@@ -2,7 +2,7 @@
 
 **Jouer : https://elzuzu.github.io/treizieme-heure-play/** (ordinateur, Edge ou Chrome, avec le son)
 
-Une aventure d'Indiana Jones à pointer et cliquer, en français et entièrement doublée. Lisbonne, 1er juin 1939, dernier tram : un vieil ami donne rendez-vous à Indy dans un musée fermé.
+Une aventure d'Indiana Jones à pointer et cliquer, en français et doublée (quelques répliques récentes n'ont pas de voix). Lisbonne, 1er juin 1939, dernier tram : un vieil ami donne rendez-vous à Indy dans un musée fermé.
 
 Clic gauche : agir. Clic droit : seconde idée d'Indy. `I` : sacoche. `Tab` : montrer ce qui s'utilise. `H` : indice. `V` : couper les voix. `Échap` : passer. La partie se sauvegarde seule, dans le navigateur.
 

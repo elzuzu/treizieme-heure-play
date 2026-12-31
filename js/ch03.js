@@ -223,7 +223,7 @@ LEI: Quatre portes. L'autre Jones est derrière l'une d'elles.
 Et derrière les trois autres, il y a des gens qui dorment. En principe.`,
   actors: {
     emp: { c: 'EMP', x: 520, y: 905, talk: () => p3CheminotTrain(), look: 'Il a changé de casquette. Celle-ci dit « Contrôle ». La première dépasse de sa poche.', on: { gl_reveils: 'EMP: J\'en ai déjà un. Je l\'ai mis contre mon cœur. Il fait tic, et je me dis : encore un de passé.', gl_role: 'EMP: Je ne lis plus, monsieur. Je tamponne.', gl_moustache: 'EMP: Elle vous irait bien. Le docteur du wagon-lit a la même.', gl_stylo: 'EMP: De l\'encre grise ? Sur du papier gris ? On n\'est pas près d\'être fixés.', '*': 'EMP: À déclarer à la frontière. La frontière, c\'est moi aussi, mais demain.' } },
-    lei: { c: 'LEI', x: 1245, y: 915, flip: true, if: () => !F.p3_leiPartie, talk: () => p3LeilaTrain(), look: 'Elle a une main sur la cloison. Les trains lui parlent. Elle trouve celui-ci un peu enroué.', on: { gl_reveils: () => D(F.p3_liste && F.voie === 'equipe' ? 'LEI: Exactement. Un réveil, et le tableau des sonnettes. Posez-le dessus, je tiens les fils.' : 'LEI: Un réveil par témoin. Il y a donc un témoin dans cette voiture.'), gl_moustache: () => p3Moustache(), gl_role: 'LEI: Six pages. Il connaît sûrement tout par cœur. Il doit s\'ennuyer.', gl_page7: 'LEI: « Demain m\'appartient. » Vous avez honte ?\nUn peu. Mais il va adorer.', '*': 'LEI: Moins fort. Les cloisons sont en contreplaqué. Le vrai.' } },
+    lei: { c: 'LEI', x: 1295, y: 915, flip: true, if: () => !F.p3_leiPartie, talk: () => p3LeilaTrain(), look: 'Elle a une main sur la cloison. Les trains lui parlent. Elle trouve celui-ci un peu enroué.', on: { gl_reveils: () => D(F.p3_liste && F.voie === 'equipe' ? 'LEI: Exactement. Un réveil, et le tableau des sonnettes. Posez-le dessus, je tiens les fils.' : 'LEI: Un réveil par témoin. Il y a donc un témoin dans cette voiture.'), gl_moustache: () => p3Moustache(), gl_role: 'LEI: Six pages. Il connaît sûrement tout par cœur. Il doit s\'ennuyer.', gl_page7: 'LEI: « Demain m\'appartient. » Vous avez honte ?\nUn peu. Mais il va adorer.', '*': 'LEI: Moins fort. Les cloisons sont en contreplaqué. Le vrai.' } },
   },
   props: {
     s1: p3Souliers(1, 432, 'les bottines du 1', 'Des bottines noires, usées en dedans. Des semelles de personne qui attend beaucoup. Un ticket de tramway est collé au talon. Lisbonne, ligne 28.'),
@@ -574,7 +574,8 @@ async function p3ToitRuse() {
   if (!F.p3_tr) { F.p3_tr = 1; await D(`Je m'approche en applaudissant. Lentement, comme un connaisseur.
 *sfx applaudir
 FJO: Merci. Merci... Attendez. Qui êtes-vous ? On n'entre pas en scène comme ça !
-Je pose la moustache, un doigt dessus. Il voit le chapeau, le blouson. La moustache. La même que la sienne.`); }
+Je pose la moustache, un doigt dessus. Il voit le chapeau, le blouson. La moustache. La même que la sienne.
+Le reste, la suie du tunnel l'a repeint en noir. Il ne voit pas un visage. Il voit un costume.`); }
   const i = await choose(['Je suis Indiana Jones.', 'Je suis votre doublure.', 'Je suis le contrôleur.']);
   if (i === 0) return D('FJO: Encore un ! Ça fait quatre, ce soir, avec le perroquet !\nLa vérité ne marche pas. Elle n\'a jamais été très bonne au théâtre.');
   if (i === 2) return D('FJO: J\'ai un billet ! J\'en ai même deux ! Je les ai montrés deux fois !\nIl serre la valise. Il faut lui proposer quelque chose que tous les acteurs attendent.');
@@ -583,6 +584,7 @@ FJO: Une... doublure ? À moi ?
 La Direction trouve que vous prenez trop de risques.
 *geste FJO 6
 FJO: C'est vrai. C'est très vrai. J'ai toujours dit que j'en prenais trop. Vous avez la carrure. Un peu moins de présence, mais de loin, ça passera.
+FJO: On m'en a déjà envoyé trois. Toutes avec un chapeau. Aucune ne s'était lavé la figure.
 FJO: Une doublure pour quoi, au juste ?
 Pour la chute.
 FJO: Quelle chute ?`);

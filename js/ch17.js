@@ -43,10 +43,10 @@ Etna : activité soutenue au cratère central. « Rien d'anormal », dit la pré
 
 /* ---------- objectifs et indices ---------- */
 OBJ(17, 'monter', `Passer l'escorte`, () => 1, () => F.etn_monte, [`Sur ce sentier, on laisse passer deux choses : les savants et la neige.`, `La guide va chercher la neige. Elle ne se met pas en route avec des menteurs, et sa mule boude. Autre solution : un carabinier court toujours vers une cloche.`, `Fouille la charrette des échantillons, donne le caillou étiqueté à la guide. Fais tomber une figue de Barbarie d'un coup de fouet, donne-la à la mule, puis dis à la guide qu'on y va. Ou bien, plus bruyant : un coup de fouet sur la cloche de la chapelle.`]);
-OBJ(17, 'capter', `Trouver d'où part l'émission`, () => has('etn_cadre') || F.etn_gonio, () => F.etn_gonio, [`Un relevé donne une ligne. Il en faut trois pour faire un point.`, `Sers-toi du cadre à l'air libre, dans trois endroits différents. Sous terre, il est sourd.`, `Utilise le cadre de Leïla sur la place, dans le bois de bouleaux et à l'observatoire. Sur la carte, tourne chaque antenne jusqu'à la barre pleine, puis clique au croisement.`]);
+OBJ(17, 'capter', `Trouver d'où part l'émission`, () => has('etn_cadre') || F.etn_gonio, () => F.etn_gonio, [`Un relevé donne une ligne. Il en faut trois pour faire un point.`, `Sers-toi du cadre à l'air libre, dans trois endroits différents. Sous terre, il est sourd.`, `Utilise le cadre de Leïla sur la place, dans le bois de bouleaux et à l'observatoire. Là-haut, il faut d'abord éloigner le faux géologue : pose-lui tes questions d'examen, puis dis-lui qu'il est recalé. Sur la carte, tourne chaque antenne jusqu'à la barre pleine, puis clique au croisement.`]);
 OBJ(17, 'voix', `Trouver où Kessler garde ses voix`, () => G.s.seen['room:etn_glaciere'], () => F.etn_cires, [`La cire n'aime pas la chaleur. Un volcan non plus n'aime pas la fraîcheur, mais on ne lui a rien demandé.`, `Dans la glacière, tous les blocs portent la marque de l'évêque. Sauf un.`, `Descends le bloc suspendu : enroule le fouet autour du poteau pour freiner la corde. Ou lâche tout, si les disques ne t'intéressent pas en un seul morceau.`]);
 OBJ(17, 'noir', `Traverser le tunnel`, () => F.etn_noir, () => G.s.seen['room:etn_honorine'], [`Quelqu'un a laissé une lampe. Elle a tout, sauf soif.`, `Une lampe à carbure s'allume avec de l'eau. La neige, c'est de l'eau qui prend son temps.`, `Prends la lampe sur le traîneau, dans la glacière, et mets-la dans le tas de neige. La fontaine de la place marche aussi. Puis entre dans le tunnel.`]);
-OBJ(17, 'sandale', `Rendre sa chaussure au philosophe`, () => F.etn_histoire, () => F.etn_ouvert, [`Les faux géologues ont pris le thé chez Onorina. Ils ne savaient pas ce qu'ils emportaient.`, `Ils avaient une table bancale. À l'observatoire, quelque chose cale le pied du gramophone.`, `Remplace la sandale par le caillou étiqueté, qui a la même épaisseur. Quand le cratère est libre, mets la sandale dans le creux, au centre du sceau de pierre.`]);
+OBJ(17, 'sandale', `Rendre sa chaussure au philosophe`, () => F.etn_histoire, () => F.etn_ouvert, [`Les faux géologues ont pris le thé chez Onorina. Ils ne savaient pas ce qu'ils emportaient.`, `Ils avaient une table bancale. À l'observatoire, quelque chose cale le pied du gramophone.`, INDICE(() => (has('etn_sandale') || F.etn_calee ? '' : (has('etn_granit') ? '' : `Prends un caillou étiqueté dans les charrettes du fond, sur la place. `) + (F.etn_sbi ? '' : `À l'observatoire, fais passer son examen au faux géologue : recalé, il s'en va. `) + `Remplace la sandale par le caillou étiqueté, qui a la même épaisseur. `) + `Quand le cratère est libre, mets la sandale dans le creux, au centre du sceau de pierre.`)]);
 OBJ(17, 'crat_r', `Vider le cratère, par la ruse`, () => F.etn_gonio && voie('ruse'), () => voie('ruse') && F.etn_libre, [`Le brigadier croit l'aiguille, pas la montagne. Il suffit que l'aiguille change d'avis.`, `Sa consigne dit ce qu'il doit faire si le tracé passe la ligne rouge. À l'observatoire, le tracé de 1928 montre à quoi ressemble une vraie colère.`, `Regarde le tracé encadré du 2 novembre 1928, puis sers-toi du gramophone et règle les trois boutons jusqu'à ce que les deux courbes se confondent. Ensuite, téléphone au brigadier et rappelle-lui sa consigne.`]);
 OBJ(17, 'crat_e', `Vider le cratère, tous ensemble`, () => F.etn_gonio && voie('equipe'), () => voie('equipe') && F.etn_libre, [`La neige passe partout. Il faut seulement devenir de la neige.`, `Onorina livre la glace de Kessler. Deux sacs, une mule, et un problème de poids.`, `Va chez Onorina, par le tunnel de la glacière, et propose-lui de monter avec la neige. Pour équilibrer les sacs : Leïla, la neige et le cadre font mon poids.`]);
 OBJ(17, 'crat_a', `Vider le cratère, à ma façon`, () => F.etn_gonio && voie('action'), () => voie('action') && F.etn_libre, [`Ils surveillent le sentier. Pas la coulée. Personne ne surveille une coulée.`, `De la galerie de l'observatoire, on descend droit sur la lave de ce matin. Elle porte, à condition de ne pas s'arrêter.`, `Monte l'escalier en colimaçon de l'observatoire et cours : saute par-dessus les bombes, baisse-toi sous les branches. Au bout, il faudra se battre, ou perdre avec élégance.`]);
@@ -325,6 +325,9 @@ GUI: Tu en as vu quatre, Salvatore. Tu leur as tenu la porte.
 async function etnaCloche() {
   if (F.etn_monte) return D(`Une fois, c'est une alerte. Deux fois, c'est une habitude. Je la laisse tranquille.`);
   if (await choose([`Faire sonner la cloche d'alarme.`, `Il y a sûrement plus discret.`]) === 1) return D(`LEI: Merci. J'ai compté neuf berceaux sur cette place.`);
+  await D(`Le brigadier déplie sa consigne. Il se tourne vers le sentier pour la relire, avec le doigt.
+*vers CAR 2660 800`); tourne(actorOf('CAR'), 'r');
+  await D(`Ici, un fouet qui claque, c'est une mule qui part. Personne ne se retourne.`); await claque();
   F.etn_cloche = 1; await D(`*sfx cloche
 *wait 500
 *sfx cloche
@@ -334,8 +337,7 @@ FOU: La lave ! La lave !
 *sfx foule
 En quarante secondes, la place est pleine. Des matelas, des pendules, une armoire qui marche. Une grand-mère passe dans son fauteuil, portée par deux petits-fils. Elle continue son tricot.
 LEI: Ils ont répété.
-Depuis vingt siècles.
-CAR: Du calme ! En colonne ! Les pendules derrière les grands-mères !
+Depuis vingt siècles.`); tourne(actorOf('CAR')); await D(`CAR: Du calme ! En colonne ! Les pendules derrière les grands-mères !
 *vers CAR 1500 900
 *wait 300
 Le sentier est libre.

@@ -41,7 +41,7 @@ RELIQUE('tesson_alx', 12, 'le devoir d\'écolier', 'Un tesson de poterie. Un él
 COUPURE('journal_alx', 12, 'Le journal du 7 juillet 1939', 'À Londres, plusieurs journaux réclament M. Churchill au gouvernement. M. Chamberlain lit d\'autres journaux.\nDans la nuit de samedi à dimanche, le sud de l\'Angleterre éteindra toutes ses lumières, pour essayer.\nÀ Wimbledon, deux Américains se disputent la finale. À Paris, on donne ce soir le nouveau film de Jean Renoir, « La Règle du jeu ». On annonce une comédie.\nAu cercle anglais d\'Alexandrie, on prend des paris sur tout : la température, le prochain ministre, la date de la guerre. Le secrétaire précise que c\'est très surveillé, puisque tout est noté.');
 
 /* ---------- objectifs ---------- */
-OBJ(12, 'confiance', 'Obtenir la confiance de Fahmy', () => !F.alx_lampe && !F.alx_valelivre, () => F.alx_ouvert, ['Il a une liste. Deux noms m\'intéressent sur cette liste, et l\'un des deux est le mien.', 'Vale se cache à l\'hôtel, derrière la porte verte, avec un livre de 1933. Et moi, je dois une réponse au sujet d\'une lampe. La vraie.', 'Frappe à la porte de l\'hôtel, demande le livre à Vale et rends-le à Fahmy. Puis parle-lui de la lampe et dis la vérité : elle est dans une vitrine, à Princeton.']);
+OBJ(12, 'confiance', 'Obtenir la confiance de Fahmy', () => !F.alx_lampe && !F.alx_valelivre, () => F.alx_ouvert, ['Il a une liste. Deux noms m\'intéressent sur cette liste, et l\'un des deux est le mien.', 'Vale se cache à l\'hôtel, derrière la porte verte, avec un livre de 1933. Et moi, je dois une réponse au sujet d\'une lampe. La vraie.', 'Dis à Fahmy que c\'est le professeur Vale qui vous envoie : il réclame son livre. Frappe alors à la porte verte de l\'hôtel, demande le livre à Vale et rends-le. Présente-toi aussi à Fahmy, puis parle-lui de la lampe et dis la vérité : elle est dans une vitrine, à Princeton.']);
 OBJ(12, 'page12', 'Rendre le livre de la page douze', () => F.alx_valelivre, () => F.alx_rendu, ['Un exemplaire unique, emprunté un lundi de 1933. L\'emprunteur est venu avec nous, et il n\'est pas fier.', 'Un rideau a des lunettes, au rez-de-chaussée de l\'hôtel.', 'Frappe à la porte verte, demande le livre à Vale, puis donne-le à Fahmy.']);
 OBJ(12, 'page41', 'Répondre de la lampe au canard', () => F.alx_lampe, () => F.alx_vrai, ['Page quarante et un, c\'est moi. Il attend une réponse depuis trois ans.', 'Il a un tampon pour les excuses. Il n\'en a pas pour la vérité.', 'Reparle à Fahmy de la lampe au canard, et dis-lui où elle est : dans une vitrine, à Princeton, avec mon nom dessous.']);
 OBJ(12, 'signes', 'Apprendre à lire les images de Fahmy', () => F.alx_ouvert && !F.alx_mots, () => F.alx_s1 && F.alx_s2 && F.alx_s3 && F.alx_s4, ['Un ibis, un œil, une flamme : ici, on écrivait aussi pour ceux qui ne savaient pas lire.', 'Fahmy a fait des fiches. Et une figure, sur la tour de son chantier, tient un phare dans la main.', 'Lis plusieurs fiches, dans la caisse à côté de lui, à la bibliothèque. Puis regarde deux fois la figure au phare, sur le chantier.']);
@@ -169,7 +169,7 @@ FAH: Dites-lui qu'il peut sortir. Dites-lui aussi que je n'ai pas encore décid�
   gagne('alx_rendu', 15); await alxOuvre();
 }
 async function alxOuvre() {
-  if (!F.alx_vrai || !F.alx_rendu) return D(F.alx_vrai ? 'FAH: Voilà pour votre page. Il en reste une autre qui me tient à cœur. La douzième. Un traité sur les échos.' : 'FAH: Voilà pour la page douze. Nous n\'avons toujours pas parlé de la vôtre. Il y a un canard dessus.');
+  if (!F.alx_vrai || !F.alx_rendu) return D(F.alx_vrai ? 'FAH: Voilà pour votre page. Il en reste une autre qui me tient à cœur. La douzième. Un traité sur les échos.\n*set alx_valelivre' : 'FAH: Voilà pour la page douze. Nous n\'avons toujours pas parlé de la vôtre. Il y a un canard dessus.\n*set alx_lampe');
   F.alx_ouvert = 1; await D(`*wait 500
 FAH: Deux lignes dans la colonne de droite, le même matin.
 Il écrit « Rendu ». Il écrit « Avoué ». Il souffle sur l'encre.
@@ -518,6 +518,12 @@ LEI: Vous êtes sur leur poste. Souvenez-vous : vous n'êtes pas vous. Vous ête
 Poli. Ravi. Sûr de tout.
 LEI: Et ne respirez pas.`);
   }
+  const { s1, s2 } = G.room.actors; [s1, s2].forEach(a => tourne(a, 'r'));
+  try { return await alxImite(); } finally { [[s1, 1], [s2, 0]].forEach(([a, f]) => { tourne(a); a.flip = !!f; }); }
+}
+async function alxImite() {
+  await D(`*face b
+Je parle tout bas, la main en cornet autour du combiné. Le vent du large fait claquer la toile. À dix mètres, on ne m'entendra que dans l'écouteur.`);
   await D('*sfx cloche\nPrès de la dalle, une boîte sonne. L\'homme au guide décroche. Il me tourne le dos. Je suis à dix mètres.\nSBI: Ja? Wer spricht?\nQui parle.');
   const a = await choose(['Euh... C\'est Jones.', 'Ici le docteur Jones. Je suis ravi de vous entendre.', 'Devinez.']);
   if (a !== 1) return D('*wait 400\nSBI: ... Das ist der Echte!\n« C\'est le vrai ! » Il raccroche, vexé. J\'hésite trop, je suis trop bref. La machine, elle, est toujours enchantée.');

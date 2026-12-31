@@ -38,6 +38,10 @@ const connait = id => trouvees().includes(id);
 
 /* ---------- les trois voies ---------- */
 const voie = v => F.voie === v;
+/* il tourne le dos (ou fait face) et n'a plus d'yeux pour Indy ; tourne(a) le rend à lui-même */
+const tourne = (a, dir) => { if (a) { a.fixe = dir ? 1 : 0; if (dir) a.flip = dir === 'l'; } };
+/* une ligne d'indice calculée au moment où on la lit */
+const INDICE = f => ({ toString: f });
 const parVoie = o => o[F.voie] ?? o.ruse ?? Object.values(o)[0];
 
 /* ---------- carte de voyage ---------- */
