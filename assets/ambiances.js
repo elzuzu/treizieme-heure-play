@@ -1,0 +1,2 @@
+const AMBIANCES={'tram':1,'nuit':1,'toits':1,'rue':1,'cafe':1,'quai_seine':1,'institut':1,'amphi':1,'atelier':1,'gare':1,'train':1,'port':1,'medina':1,'souk':1,'grotte':1,'radio':1,'hotel':1,'marche':1,'theatre':1,'crypte':1,'garage':1,'route':1,'mer':1,'lagune':1,'temple':1,'citerne':1,'bazar':1,'bibliotheque':1,'ile':1,'forge':1,'couvent':1,'mine':1,'salon':1,'laboratoire':1,'montagne':1,'vent':1,'lave':1,'musee':1,'plage':1};
+if(typeof globalThis!=="undefined")globalThis.AMBIANCES=AMBIANCES;
