@@ -50,9 +50,11 @@ COUPURE('journal_tunis', 4, 'Le journal du 22 juin 1939', 'Trois sous-marins per
 /* ---------- objectifs et indices ---------- */
 OBJ(4, 'horloge', 'Obtenir l\'horloge du bac', () => 1, () => has('horloge_bord') || F.air_cap_horloge, ['Un homme en gris s\'est occupé d\'une horloge, ce matin. L\'horloger s\'en souvient très bien.', 'Il manque à l\'horloger la clef que son apprenti a perdue en jouant près de l\'eau, et l\'ordre de ses étiquettes. Chaque horloge porte des traces de la maison où elle vit.', 'Prends la clef dans la fontaine du souk et donne-la à l\'horloger. Demande-lui pourquoi ses horloges ne sont pas d\'accord, et observe-les toutes les cinq. Puis remets les étiquettes en ordre sur l\'établi : la noire à la veuve, le réveil au boulanger, le laiton au bac, le cartel au coiffeur, la pendulette au notaire.']);
 OBJ(4, 'preuve', 'Trouver une preuve que le bac va sauter', () => 1, () => has('depeche_demain') || F.air_cap_depeche, ['Qui voudrait assister à un naufrage choisirait un endroit avec une belle vue.', 'La tour du Vent domine la rade. Quelqu\'un y a laissé du matériel.', 'Monte à la tour par l\'escalier du souk. Regarde l\'appareil photographique, puis fouille son étui : la dépêche de demain est dedans.']);
+OBJ(4, 'idee', 'Trouver comment vider un bateau', () => has('horloge_bord') || has('depeche_demain'), () => F.air_idee, ['Je peux prouver que le bac va sauter. Ça ne fera descendre personne.', 'Leïla réfléchit mieux à l\'ombre.', 'Va dans la cour des Vents et parle à Leïla : demande-lui comment on vide un bateau dont personne ne veut descendre.']);
 OBJ(4, 'p_ruse', 'Préparer une épidémie', () => airV() === 'ruse' && F.air_idee, () => airV() === 'ruse' && has('formulaire_sante') && has('tampon_ancre') && (has('bleu_methylene') || F.air_bleu), ['Un certificat, un tampon, un symptôme. Rien que de très officiel.', 'La Santé maritime a trop de formulaires et plus de tampon. Les Objets trouvés rendent ce qu\'on sait décrire. Pour le symptôme, il faut un homme qui s\'y connaisse en couleurs et en odeurs.', 'Frappe à la Santé maritime (formulaire), puis aux Objets trouvés : manche en buis, ancre à l\'envers, encre violette. Au souk, demande au parfumeur ce qui teint la langue, et dis-lui franchement ce qu\'il sent : le chameau.']);
 OBJ(4, 'p_equipe', 'Avancer l\'heure de toute la ville', () => airV() === 'equipe' && F.air_idee, () => airV() === 'equipe' && F.air_tour_ok && F.air_air, ['Le règlement de la Compagnie donne un rôle très important à sept heures du matin.', 'La tour fait la loi au port. L\'horloger sait la régler, mais il a perdu la clef et il faudra le convaincre. Retiens aussi les quatre signes gravés au-dessus des arcades de la cour.', 'Rends d\'abord ses étiquettes à l\'horloger, puis demande-lui son aide. Aux Objets trouvés : clef de fer, croissant de lune, ruban vert. À la tour, sers-toi de la clef sur le coffret : il est 19 h 20, règle-le deux heures plus loin, 2-1-2-0. Regarde la frise de la cour.']);
 OBJ(4, 'p_action', 'Se préparer à visiter une chaudière', () => airV() === 'action' && F.air_idee, () => airV() === 'action' && has('gants_gauches') && has('plan_vapeur') && F.air_manche_su, ['Il fait chaud, là-dessous. Et on n\'y entre pas par la porte.', 'L\'horloger connaît un chemin par le pont. La Compagnie a perdu une paire de gants. Leïla dessine très bien les vannes.', 'Parle à Leïla (croquis) et à l\'horloger (la grande manche à air). Lis le règlement affiché dans la cour, puis réclame les gants aux Objets trouvés : amiante, aucune main droite, noirs de charbon.']);
+OBJ(4, 'port', 'Aller au port', () => F.air_idee && G.s.room !== 'air_ferry' && !airManque(), () => G.s.seen['room:air_ferry'], ['Tout est prêt, à terre. Le bac, lui, part à l\'aube.', 'Le train de la côte va jusqu\'à La Goulette.', 'Prends l\'escalier de la gare, au souk ou à la tour du Vent, et choisis d\'aller au port attendre la nuit.']);
 OBJ(4, 'capitaine', 'Convaincre le capitaine Zammit', () => G.s.seen['room:air_ferry'], () => F.air_cap, ['Il me prend pour son bienfaiteur. Il ne croira que ce qu\'il connaît.', 'Il connaît son horloge mieux que sa femme. Et il sait lire une date.', 'Donne-lui l\'horloge du bac, puis la dépêche de demain.']);
 OBJ(4, 'v_ruse', 'Vider le bac par la ruse', () => airV() === 'ruse' && F.air_cap, () => airV() === 'ruse' && F.air_vide, ['Il faut que les passagers se croient malades. Pas un seul : tous.', 'Ils boivent tous le même thé. Après quoi, un certificat bien rédigé fera le reste.', 'Essaie d\'abord de leur parler, à la porte du salon. Verse le bleu dans la fontaine à thé. Assemble le formulaire et le tampon : Institut Pasteur, fièvre bleue des ports, langue bleue, évacuation immédiate, 23 juin. Donne le certificat au capitaine.']);
 OBJ(4, 'v_equipe', 'Vider le bac à l\'heure dite', () => airV() === 'equipe' && F.air_cap, () => airV() === 'equipe' && F.air_vide, ['Tout est prêt, à terre. Il manque quelqu\'un au micro du quai.', 'Quand la tour aura sonné, il faudra jouer l\'air de la Compagnie. Sinon, personne n\'écoutera l\'annonce.', 'Essaie d\'abord de parler aux passagers. Demande ensuite à Leïla de commencer, puis joue sur le carillon du steward les signes de la frise : vague, cloche, vent, cloche.']);
@@ -87,6 +89,8 @@ Leïla m'attend dans la cour, derrière la porte bleue. Elle a dit : « Commence
     h3: airClient('laiton', 'l\'horloge de laiton', 892, 66, 'Cinq heures vingt. Vingt minutes d\'avance.\nDes taches vertes sur le laiton. Je connais ce vert-là : c\'est du sel.', 'air_h3'),
     h4: airClient('cartel', 'le cartel doré', 957, 98, 'Cinq heures moins vingt. Il retarde.\nIl sent la lavande et le savon à barbe. Un cheveu est pris sous le verre. Un cheveu blond, qui n\'a rien à faire là.', 'air_h4'),
     h5: airClient('bureau', 'la pendulette', 1014, 54, 'Cinq heures. Exactement cinq heures.\nUne tache d\'encre violette sur le cuir, et une trace de tampon. Je n\'ai jamais vu un objet s\'ennuyer autant.', 'air_h5'),
+    etiquettes: { img: 'pr_air_etiquettes', x: 880, y: 948, h: 60, z: 2, ombre: 0, if: () => !F.air_etiq }, etiquettes2: { img: 'pr_air_etiquettes2', x: 890, y: 724, h: 24, z: 884, ombre: 0, if: () => F.air_etiq },
+    bateau: { img: 'pr_air_bateau', get x() { return 2258 + 13 * Math.sin(G.time * .5); }, get y() { return 647 + 1.4 * Math.sin(G.time * 1.1); }, h: 30, z: 3, ombre: 0 }, eclat: { img: 'pr_air_eclat', x: 2214, y: 647, h: 12, z: 2, ombre: 0, if: () => !F.air_remontoir },   // sur l'eau, et au fond
     trebuchet: { get img() { return connait('sicle_tanit') ? 'pr_air_trebuchet2' : 'pr_air_trebuchet'; }, x: 1296, y: 604, h: 54, n: 'la petite balance', at: [1330, 800, 'b'], look: () => D(connait('sicle_tanit') ? 'Le safran se pèse maintenant avec un franc de 1932. Personne ne s\'en plaindra avant deux mille ans.' : 'Une balance d\'apothicaire. Le parfumeur pèse son safran avec une vieille pièce verte. On devine un cheval, et un palmier.'), take: () => airSicle(), on: { franc_voeu: () => airSicle() }, pensee: { take: 'Emprunter cette drôle de pièce', look: 'Regarder ce qui sert de poids' } },
     etoffe: { img: 'it_etoffe_jaune', x: 1745, y: 606, h: 34, n: 'l\'étoffe jaune', if: () => !F.air_etoffe, at: [1735, 812, 'b'], look: 'Au milieu des rouges et des bruns, un carré de coton jaune citron. Il crie.', take: () => D(`ATA: Vous le voulez ? Prenez-le. Il fait peur aux tapis.
 *set air_etoffe
@@ -188,7 +192,12 @@ async function airEtiquettes() {
   if (![1, 2, 3, 4, 5].every(i => F['air_h' + i])) return D('Je n\'ai pas encore regardé toutes les horloges de près. On ne date pas un objet de l\'autre bout de la table.');
   const ok = await essai('deduction', { titre: 'Cinq horloges, cinq maisons', aide: 'Cliquez une case pour changer de propriétaire. Une horloge garde toujours la trace de la maison où elle vit.', sujets: ['La pendule noire', 'Le gros réveil', 'L\'horloge de laiton', 'Le cartel doré', 'La pendulette'], cases: ['le boulanger', 'le coiffeur', 'le notaire', 'la veuve Zerbib', 'le bac de Malte'], bon: [3, 0, 4, 1, 2],
     indices: ['Deux horloges avancent : le réveil et le laiton. Une retarde : le cartel. Une est juste, une est arrêtée.', 'Le boulanger avance la sienne pour réveiller son apprenti.', 'Le coiffeur retarde la sienne pour garder ses clients.', 'Celle du bac vit en mer. On vient de l\'avancer.', 'Le notaire paie pour l\'heure juste.', 'La veuve a arrêté la sienne un soir.', 'Farine, sel, lavande, encre : tout laisse des traces.'], non: 'L\'horloger tousse. Une de ces étiquettes le peine.' });
-  if (!ok) return; F.air_etiq = 1; gagne('air_etiq', 15); await D(`HOR: La farine, le sel, le savon à barbe, l'encre. Et madame Zerbib.
+  if (!ok) return; await D('*pose crouch\n*sfx papier\n*wait 700'); F.air_etiq = 1; gagne('air_etiq', 15); await D(`*pose reach
+*sfx papier
+*wait 400
+*pose
+*walk 1150 905 l
+HOR: La farine, le sel, le savon à barbe, l'encre. Et madame Zerbib.
 HOR: Dix heures dix. Il est mort un mardi. Vous avez vu qu'elle l'astique.
 *wait 400
 Je l'ai vu.
@@ -490,7 +499,7 @@ D'ici, on voit toute la rade. Si je voulais assister à un naufrage, je prendrai
   actors: { hor: { c: 'HOR', x: 1165, y: 806, if: () => airHorTour(), talk: () => D(F.air_tour_ok ? tour(`HOR: Je reste. Quelqu'un doit être là quand elle sonnera. On ne ment pas à une cloche et on ne la laisse pas seule après.`, 'HOR: Dites à Sadok... Non. Dites-lui qu\'il compte bien.')[F.air_hor_dit ? 1 : (F.air_hor_dit = 1, 0)] : 'HOR: Vingt-deux ans que je n\'étais pas monté. L\'escalier a grandi. Ouvrez le coffret, monsieur. Moi, je n\'ose pas.'), look: 'Il a gardé sa calotte malgré le vent. Il écoute la tour comme on écoute une vieille amie dire du mal de quelqu\'un.', on: { clef_tour: 'HOR: Gardez-la. C\'est vous qui commettez la faute. Je me contente de vous la montrer.', '*': 'HOR: Pas maintenant. Elle va sonner la demie.' }, pensee: 'Parler à l\'horloger|Regarder l\'horloger dans le vent' } },
   props: {
     coffret: { img: 'pr_air_coffret', x: 985, y: 736, z: 742, h: 123, n: 'le coffret de la tour', at: [985, 800, 'b'], look: () => D(F.air_tour_ok ? 'Vingt et une heures vingt. La tour est en avance sur le monde entier.' : 'Un coffret de bronze, rivé au socle. C\'est lui qui dit à la cloche combien elle doit sonner. La serrure a la forme d\'un croissant de lune.'), use: () => airCoffret(), on: { clef_tour: () => airCoffret(), fouet: 'Fouetter le temps ? D\'autres ont essayé.', remontoir: 'Trop petite. Il faudrait la grand-mère de cette clef.' }, pensee: { use: 'Ouvrir le coffret de la tour', look: 'Examiner la serrure en croissant' } },
-    trepied: { img: 'pr_air_trepied', x: 1505, y: 818, h: 289, n: 'l\'appareil sur trépied', at: [1420, 850, 'r'], near: 1, look: () => airPhoto(), push: () => airTourne(), on: { fouet: 'Le faire tomber ? Non. Un témoin, ça se retourne.' }, pensee: { push: 'Le tourner vers le quai', look: 'Voir ce que vise cet appareil > Regarder encore dans le viseur' } },
+    trepied: { get img() { return F.air_vise ? 'pr_air_trepied' : 'pr_air_trepied2'; }, x: 1505, y: 818, h: 289, n: 'l\'appareil sur trépied', at: [1420, 850, 'r'], near: 1, look: () => airPhoto(), push: () => airTourne(), on: { fouet: 'Le faire tomber ? Non. Un témoin, ça se retourne.' }, pensee: { push: 'Le tourner vers le quai', look: 'Voir ce que vise cet appareil > Regarder encore dans le viseur' } },
     etui: { get img() { return has('depeche_demain') ? 'pr_air_etui2' : 'pr_air_etui'; }, x: 1650, y: 846, h: 62, n: 'l\'étui de cuir', at: [1645, 890, 'b'], geste: 'crouch', look: () => D(has('depeche_demain') ? 'Il ne reste que des châssis vides et un reçu d\'hôtel. Chambre avec vue.' : 'Un étui de photographe, resté ouvert. Entre les châssis, un papier bleu pâle.'), take: () => has('depeche_demain') ? D('J\'ai pris ce qui comptait. Les châssis sont vides.') : D(`*give depeche_demain
 *set air_preuve
 Un formulaire de télégramme, déjà rempli. « Bac de Malte perdu corps et biens ce matin, 6 h 57. Cent douze morts. Photographies suivent. »
@@ -526,8 +535,11 @@ La photo du naufrage se prendra toute seule. L'auteur sera à table.
 *pts air_heure 5`);
 async function airTourne() {
   if (!F.air_heure) return D('Je ne touche pas à un appareil sans savoir ce qu\'il regarde.'); if (F.air_vise) return D('Il est bien, là. Il a une belle vue sur les vivants.');
-  await D(`*set air_vise
+  await D(`*pose pousse
+*wait 300
 *sfx bois
+*set air_vise
+*wait 300
 Un quart de tour. Il visait la mer. Il vise le quai de La Goulette.
 Si j'ai tort, ce sera la photo d'un quai vide. Si j'ai raison, ce sera celle de cent douze personnes debout, à l'heure exacte de leur mort.
 *pts air_vise 10`);
@@ -551,23 +563,29 @@ HOR: Je reste ici cette nuit. À cinq heures du matin, elle en sonnera sept. Que
 *pts air_tour_ok 15`);
 }
 async function airNuit() {
-  music('mystere'); await D(`*sfx train
+  music('mystere'); if (airV() === 'equipe') await D('L\'horloger est resté là-haut, avec sa calotte, une couverture et un sac de dattes.'); await D(`*noir
+*sfx train
 Le train électrique longe le lac, toutes fenêtres ouvertes. À La Goulette, on mange du poisson sur le trottoir. Personne n'est pressé. Nous, si.
-LEI: Les passagers embarquent ce soir. Le premier train du matin arriverait trop tard : ils dorment à bord. Enfin, ils veillent.`); if (airV() === 'equipe') await D('L\'horloger est resté là-haut, avec sa calotte, une couverture et un sac de dattes.');
+LEI: Les passagers embarquent ce soir. Le premier train du matin arriverait trop tard : ils dorment à bord. Enfin, ils veillent.`);
   await card('La Goulette', 'Quatre heures et demie du matin', 3200, 'vendredi 23 juin 1939'); await go('air_ferry', 'def');
 }
 
 /* ================= LE BAC ================= */
+const AIR_PORTE = [[246, 350], [250, 331], [262, 325], [343, 338], [343, 649], [407, 645], [407, 349], [468, 362], [478, 378], [478, 641], [407, 645], [343, 649], [246, 652]], AIR_FENETRES = [[631, 508], [693, 512], [693, 608], [780, 610], [780, 519], [828, 523], [828, 607], [823, 612], [780, 613], [780, 610], [693, 608], [688, 615], [632, 617]], airSadokDit = () => 'pr_air_sadok' + (AIRC.salut ? '3' : G.talk && G.talk.code === 'ASA' && Math.floor(G.time * 4) % 2 ? '2' : ''), AIR_CALE = [[1850, 500], [2350, 500], [2350, 906], [1850, 906]];
+let airHisse = 0; const airMonte = () => airHisse ? Math.max(0, Math.min(1, (G.time - airHisse) / 1.8)) : 1;   // le pavillon jaune, du pont jusqu'en haut du hauban
 R('air_ferry', {
   ch: 4, depart: 'bastingage', name: 'Le pont de la Concetta', bg: 'bg_air_ferry', amb: 'port', music: () => F.air_vide ? 'danger' : 'mystere', sc: [728, 207, 1045, 720],
   walk: [[45, 1015], [215, 972], [530, 912], [780, 892], [1045, 846], [1190, 796], [1335, 778], [1345, 738], [1480, 732], [1490, 748], [1700, 748], [1712, 736], [1990, 732], [2180, 728], [2400, 806], [2480, 850], [2560, 905], [2650, 970], [2715, 1045], [45, 1045]],
   obs: [pave(1715, 744, 1966, 790), pave(1052, 872, 1190, 890), pave(1330, 868, 1470, 888), pave(1888, 896, 2232, 953), pave(2262, 838, 2392, 856)],
   fg: [{ z: 756, p: [[1377, 448], [1398, 448], [1397, 738], [1406, 757], [1367, 757], [1377, 738]] }, { z: 787, p: [[1712, 772], [1728, 600], [1800, 575], [1808, 560], [1803, 430], [1840, 355], [1930, 306], [2005, 308], [2028, 370], [2015, 440], [1975, 496], [1940, 498], [1942, 600], [1960, 620], [1968, 772], [1960, 786], [1716, 786]] }, { z: 832, p: [[995, 370], [1018, 370], [1018, 790], [1030, 826], [980, 828], [995, 790]] }],
-  entry: { def: [2150, 1000, 'l'] },
+  entry: { def: [2008, 748, 'f'] },
   async first() {
-    await D(`Quatre heures et demie. Le bac sent le charbon, l'anis et la valise.
+    await D(`*walk 2150 1000 l
+Quatre heures et demie. Le bac sent le charbon, l'anis et la valise.
 *sfx foule
+*cam 0
 Derrière la porte vitrée, cent douze personnes ne dorment pas. Elles chantent.
+*cam x
 CAP: Monsieur Jones ? LE monsieur Jones ? Mela ! Le bienfaiteur !
 *vers CAP 1960 985
 CAP: Zammit, capitaine de la Concetta. Laissez-moi vous regarder. Je vous voyais plus vieux. Avec une canne.
@@ -578,16 +596,28 @@ Capitaine, il faut débarquer tout le monde. Ce bateau va sauter à six heures c
 CAP: Et modeste, avec ça ! Il veut annuler son cadeau !`); if (!F.air_billets) await D('Mon cadeau ?\nCAP: Votre lettre, votre chèque. Le docteur Jones, de l\'université ! Tout le quartier maltais dit une neuvaine pour vous.\nQuelqu\'un a rempli ce bateau à mon nom.\n*set air_billets'); await D('Il a déjà tourné les talons. Il va falloir autre chose que ma parole.\n*vers CAP 1560 935');
   },
   actors: {
-    cap: { c: 'CAP', x: 1838, y: 935, flip: true, talk: () => airCapitaine(), look: tour('Barbe noire, casquette blanche, et un rire qui fait trembler les hublots. Il a l\'air d\'un homme à qui rien n\'est jamais arrivé. C\'est ce qui m\'inquiète.', 'Le capitaine Zammit, de La Valette. Quand il se tait, on entend le bateau.'), pensee: 'Parler au capitaine > Reparler au capitaine|Observer le capitaine', on: {
+    cap: { c: 'CAP', x: 1560, y: 935, flip: true, talk: () => airCapitaine(), look: tour('Barbe noire, casquette blanche, et un rire qui fait trembler les hublots. Il a l\'air d\'un homme à qui rien n\'est jamais arrivé. C\'est ce qui m\'inquiète.', 'Le capitaine Zammit, de La Valette. Quand il se tait, on entend le bateau.'), pensee: 'Parler au capitaine > Reparler au capitaine|Observer le capitaine', on: {
       horloge_bord: () => airCapHorloge(), depeche_demain: () => airCapDepeche(), lettre_jones: 'CAP: Je l\'ai fait encadrer, moi, la copie ! Dans la timonerie, entre saint Jean et ma belle-mère.', formulaire_sante: () => airFaux(), certificat: () => airQuarantaine(), etoffe_jaune: () => airPavillon(), bleu_methylene: 'CAP: C\'est joli. C\'est pour repeindre ?', gants_gauches: 'CAP: Les gants de Toni ! Il chauffe d\'une main depuis Pâques.', '*': 'CAP: Gardez, gardez ! Vous avez assez donné.' } },
     lei: { c: 'LEI', x: 2440, y: 968, flip: true, at: [2640, 1000, 'l'], if: () => !F.air_lei_quai, talk: () => airLeilaBac(), look: 'Elle a posé la main à plat sur le bordage. Elle écoute la coque.', pensee: 'Parler à Leïla > Reparler à Leïla|Regarder Leïla', on: { depeche_demain: 'LEI: Montrez-la au capitaine. Moi, je suis déjà convaincue. Ça ne sert à rien.', '*': 'LEI: Plus tard. Il y a un bruit, sous nos pieds. Deux bruits. Un seul des deux est mécanique.' } },
   },
   props: {
+    // les cent douze passagers, derrière les vitres du salon ; ils chantent, ils se balancent
+    foule1: { img: 'pr_air_foule1', get x() { return 364 + 3 * Math.sin(G.time * 1.9); }, y: 670, h: 230, z: 1, ombre: 0, clip: AIR_PORTE, if: () => !F.air_vide }, foule2: { img: 'pr_air_foule2', get x() { return 364 - 4 * Math.sin(G.time * 1.9 + .6); }, get y() { return 670 + 2 * Math.sin(G.time * 3.8); }, h: 270, z: 1.1, ombre: 0, clip: AIR_PORTE, if: () => !F.air_vide },
+    foule3: { img: 'pr_air_foule3', get x() { return 733 + 2 * Math.sin(G.time * 1.9 + 1.5); }, y: 630, h: 150, z: 1, ombre: 0, clip: AIR_FENETRES, if: () => !F.air_vide },
+    pied: { img: 'pr_air_pied', x: 1624, get y() { return 390 + 1.6 * Math.sin(G.time * 1.3); }, h: 34, z: 1, ombre: 0, if: () => !AIRC.tete && !AIRC.sadok, clip: [[1611, 330], [1680, 330], [1680, 430], [1604, 430], [1608, 384], [1611, 356]] },
+    drapeau: { get img() { return 'pr_air_drapeau' + Math.floor(G.time * 7) % 6; }, get x() { return 1995 - 33 * airMonte(); }, get y() { return 340 - 90 * airMonte(); }, h: 84, z: 1, ombre: 0, if: () => F.air_jaune },
+    seau: { img: 'it_sid_seau', get x() { return airVol('seau', 0, 1620); }, get y() { return airVol('seau', 1, 1012); }, get h() { return airVol('seau', 2, 104); }, z: 1012, if: () => F.air_seau || AIRC.seau },
+    rame: { img: 'pr_air_rame', get x() { return airVol('rame', 0, 2130); }, get y() { return airVol('rame', 1, 1056); }, get h() { return airVol('rame', 2, 60); }, z: 1056, ombre: 0, if: () => AIRC.rame }, bache: { img: 'pr_air_bache', get x() { return airVol('bache', 0, 1425); }, get y() { return airVol('bache', 1, 945); }, get h() { return airVol('bache', 2, 170); }, z: 945, ombre: 0, if: () => AIRC.bache },
+    sadok: { get img() { return airSadokDit(); }, get x() { return airVol('sadok', 0, 1430); }, get y() { return airVol('sadok', 1, 950); }, get h() { return airVol('sadok', 2, 450); }, z: 951, if: () => AIRC.sadok },
+    tete: { get img() { return airSadokDit(); }, x: 1545, get y() { return 383 + 80 * Math.max(0, 1 - (G.time - (AIRC.tete ? AIRC.tete.t : 0)) * 4); }, h: 163, z: 1.2, ombre: 0, clip: [[1400, 100], [1700, 100], [1700, 350], [1612, 350], [1590, 311], [1545, 291], [1435, 246], [1400, 240]], if: () => AIRC.tete },
     horloge: { img: 'pr_air_hor_laiton', x: 912, y: 500, z: 500, h: 70, n: 'l\'horloge du bord', if: () => F.air_cap_horloge, look: 'Elle est revenue à sa place, sur ses trois vis. Elle avance toujours. Le capitaine a refusé qu\'on la corrige : « Elle a le droit de savoir. »' },
     carillon: { img: 'pr_air_carillon', x: 1120, y: 886, h: 205, n: 'le carillon du steward', at: [1120, 930, 'b'], look: () => D(airV() === 'equipe' ? 'Cinq tubes de métal, avec un signe gravé sur chacun : la terre, la vague, le vent, la cloche, le soleil. Le micro du haut-parleur pend juste au-dessus.' : 'Cinq tubes de métal. On joue quatre notes, et cent personnes se lèvent pour manger. Le plus vieux pouvoir du monde.'), use: () => airCarillon(), pensee: { use: 'Jouer du carillon > Rejouer du carillon', look: 'Regarder les tubes du carillon' } },
     samovar: { img: 'pr_air_samovar', x: 1412, y: 888, h: 345, n: 'la fontaine à thé', at: [1400, 928, 'b'], look: () => D(F.air_bleu ? 'Le thé est toujours vert. Les verres repartent par douze. Quelqu\'un en redemande.' : 'Du thé à la menthe, par vingt litres. Tout le monde en a bu, tout le monde en reprendra. C\'est offert par le docteur Jones, dit la pancarte.'), use: tour('Trop sucré. À ce stade, ce n\'est plus une boisson, c\'est un mortier.', 'J\'en reprends un. On ne sait jamais quand on mangera.'), on: { bleu_methylene: () => airVerse(), '*': 'Non. Le thé a déjà assez souffert.' }, pensee: { use: 'Me servir un thé > Me resservir', look: 'Regarder la fontaine à thé' } },
     pavillons: { img: 'pr_air_coffre_pavillons', x: 2328, y: 854, h: 105, n: 'le coffre à pavillons', at: [2270, 900, 'b'], look: 'Trente-neuf pavillons roulés, sur plusieurs couches. Il devrait y en avoir quarante. Il manque le jaune.', use: () => has('etoffe_jaune') ? airPavillon() : D('« Je manœuvre avec difficulté. » « J\'ai un plongeur en bas. » Il n\'y en a pas pour « descendez, bande d\'ânes ».'), on: { etoffe_jaune: () => airPavillon() }, pensee: { use: 'Chercher un pavillon utile', look: 'Compter les pavillons' } },
-    panneau: { img: 'pr_air_panneau', x: 2060, y: 950, h: 199, n: 'le panneau de cale', at: [2060, 1000, 'b'], look: () => D(F.air_vide ? 'Une barre, deux plombs d\'assurance. Et des coups, dessous. Réguliers. Trois brefs, trois longs, trois brefs.' : 'Une barre de fer et deux plombs. « Compagnie générale d\'assurances. Ne pas ouvrir avant destination. » Les plombs sont neufs. La Compagnie n\'existe pas : j\'ai regardé dans l\'annuaire.'), open: () => airCale(), pensee: { open: 'Ouvrir la cale', look: 'Examiner les plombs' } },
+    /* la cale ouverte : ce qui est dedans est coupé au ras du bord de devant */
+    trou: { img: 'pr_air_panneau2', x: 2060, y: 950, h: 335, z: 900, if: () => F.air_ouvert }, caisse: { img: 'pr_air_caisse', get x() { return F.cale === 'cylindres' ? 1672 : 2000; }, get y() { return F.cale === 'cylindres' ? 884 : 964; }, get h() { return F.cale === 'cylindres' ? 112 : 126; }, get z() { return F.cale === 'cylindres' ? 884 : 901; }, get ombre() { return F.cale === 'cylindres' ? 1 : 0; }, get clip() { return F.cale === 'cylindres' ? null : AIR_CALE; }, if: () => F.air_ouvert },
+    nino: { get img() { return 'pr_air_nino' + (G.talk && G.talk.code === 'NIN' && Math.floor(G.time * 4) % 2 ? '2' : ''); }, x: 2134, get y() { return 1138 + 1.5 * Math.sin(G.time * 1.6); }, h: 470, z: 902, ombre: 0, clip: AIR_CALE, if: () => F.air_ouvert && !F.air_libre }, chaine: { img: 'pr_air_chaine', x: 2300, y: 1002, h: 30, z: 903, ombre: 0, if: () => F.air_libre },
+    panneau: { img: 'pr_air_panneau', x: 2060, y: 950, h: 199, n: 'le panneau de cale', at: [1826, 985, 'r'], if: () => !F.air_ouvert, look: () => D(F.air_vide ? 'Une barre, deux plombs d\'assurance. Et des coups, dessous. Réguliers. Trois brefs, trois longs, trois brefs.' : 'Une barre de fer et deux plombs. « Compagnie générale d\'assurances. Ne pas ouvrir avant destination. » Les plombs sont neufs. La Compagnie n\'existe pas : j\'ai regardé dans l\'annuaire.'), open: () => airCale(), pensee: { open: 'Ouvrir la cale', look: 'Examiner les plombs' } },
   },
   hs: {
     salon: { n: 'la porte du salon', r: [235, 265, 300, 640], at: [400, 975, 'b'], look: () => D(F.air_vide ? 'Vide. Il reste des verres, un accordéon et une odeur d\'anis. On dirait que la fête a coulé toute seule.' : 'Un salon pour soixante, avec cent douze personnes dedans, onze valises par famille et un accordéon. Il fait chaud rien qu\'à les regarder.'), talk: () => airFoule(), pensee: { talk: 'Dire la vérité aux passagers > Réessayer la vérité', look: 'Regarder par la vitre' } },
@@ -604,7 +634,7 @@ CAP: Et modeste, avec ça ! Il veut annuler son cadeau !`); if (!F.air_billets) 
     manche2: { n: 'la petite manche à air', r: [2052, 432, 148, 275], at: [2128, 785, 'b'], look: tour('Celle-là donne sur la cale. J\'y colle l\'oreille.\nUn air d\'opéra monte du fond. Très faux.', 'L\'air reprend. Il rate la même note, au même endroit. Ce n\'est pas un disque : un disque aurait honte.'), use: '*sfx souffle\nHé ! Il y a quelqu\'un ?\nLe chant s\'arrête. Puis la chaudière couvre tout.', pensee: { use: 'Appeler dans la petite manche', look: 'Écouter à la petite manche à air' } },
     cote: { n: 'la côte', r: [2200, 330, 440, 185], look: 'Les lumières de la côte. Les gens de là-haut dorment encore. Ils ont de la chance : ils n\'ont rien gagné.' },
     mer: { n: 'la mer', r: [2420, 520, 300, 85], look: 'Calme et tiède. Le genre de mer qu\'on oublie de craindre.' },
-    bastingage: { n: 'le bastingage', p: [[2180, 605], [2850, 655], [2850, 790], [2760, 1000], [2650, 930], [2440, 800], [2180, 700]], at: [2610, 905, 'r'], look: 'De l\'autre côté, l\'eau. De ce côté-ci, la passerelle de planches et le quai. Quatre pas. Cent douze personnes refusent de les faire.', use: 'Sauter ? Je n\'ai pas encore épuisé les solutions sèches.' },
+    bastingage: { n: 'le bastingage', p: [[2180, 605], [2850, 655], [2850, 790], [2760, 1000], [2650, 930], [2440, 800], [2180, 700]], at: [2610, 905, 'r'], look: 'De ce côté-ci, l\'eau. De l\'autre côté, la passerelle de planches et le quai. Quatre pas. Cent douze personnes refusent de les faire.', use: 'Sauter ? Je n\'ai pas encore épuisé les solutions sèches.' },
   },
 });
 async function airCapitaine() {
@@ -717,8 +747,9 @@ ASA: C'est un métier d'horloger. Mais avec des gens.` },
   ]);
 }
 function airPavillon() {
-  if (!has('etoffe_jaune')) return D('Il manque le jaune.'); if (F.air_jaune) return; return D(`*lose etoffe_jaune
+  if (!has('etoffe_jaune')) return D('Il manque le jaune.'); if (F.air_jaune) return; airHisse = G.time + .4; return D(`*lose etoffe_jaune
 *set air_jaune
+*pose tire
 *sfx souffle
 Le carré jaune monte à la drisse.
 CAP: Le pavillon jaune ! La quarantaine !
@@ -765,6 +796,7 @@ async function airQuarantaine() {
   await D(`*lose certificat
 CAP: « Fièvre bleue des ports. » Ça existe ?
 Depuis dix minutes. Lisez-le-leur. Avec votre grosse voix.
+*cam 0
 *vers CAP 620 955
 *sfx porte
 CAP: Mes amis ! Un papier de l'Institut Pasteur. « Signe certain : la langue devient bleue. »
@@ -778,9 +810,16 @@ APV: Ils sont TOUS bleus !
 APD: Ne me touchez pas ! Tu ne me touches pas non plus, Carmelo, et on est mariés !
 CAP: « Évacuation immédiate. » Dans le calme ! Les femmes, les enfants et le gâteau d'abord !`);
   if (F.air_jaune) await D('APM: Et le pavillon jaune ! Regardez, là-haut ! Ils avaient hissé le pavillon jaune !\nPar courtoisie, je ne donne pas de cours sur le code de 1931.');
-  await D(`*sfx foule
+  await D(`*noir
+*sfx porte
+*sfx foule
 *shake 6
 La passerelle est faite pour une personne. Ils y passent à quatre de front, avec les valises. L'accordéon joue tout seul en descendant.
+*set air_vide
+*wait 500
+*jour
+*wait 700
+*cam x
 LEI: Et quand ils découvriront que c'était du colorant ?
 Demain, chez eux, en se rasant.
 *wait 300
@@ -792,19 +831,24 @@ Vous êtes en parfaite santé, capitaine. C'est écrit sur le pavillon.`); await
 
 /* ---------- l'équipe : sept heures à cinq heures ---------- */
 async function airSept() {
-  if (F.air_lei_quai) return; F.air_lei_quai = 1; await D(`LEI: Le guichet du quai a un micro et une chaise. Je prends les deux.
+  if (F.air_lei_quai) return; await D(`LEI: Le guichet du quai a un micro et une chaise. Je prends les deux.
 LEI: Quand la tour sonne, jouez l'air de la Compagnie sur le carillon. Il est branché sur le haut-parleur. Ensuite, je parle.
 Et si je joue faux ?
 LEI: Alors je serai une dame qui crie dans la nuit. Il y en a déjà deux dans la rue.
+*cam 1750
 *sort LEI 1850,738
+*set air_lei_quai
+*cam x
 *wait 600
 Il est cinq heures à ma montre. Là-haut, un vieil homme retient son souffle.`); for (let i = 0; i < 7; i++) { sfx('cloche'); await wait(i < 3 ? 650 : 420); }
   await D(`*set air_sonne
+*cam 0
 *sfx foule
 APM: Six... sept ! Sept heures ? Il fait nuit noire !
 APD: Ils ont encore changé l'heure !
 APM: En avril ils nous en ont pris une. Voilà qu'ils en prennent deux !
 CAP: Sept heures ? Mais je ne suis pas parti ! Je suis TOUJOURS parti à sept heures !
+*cam x
 Ils hésitent. Il leur faut une voix officielle. Vite, le carillon.
 *pts air_sonne 10`);
 }
@@ -813,7 +857,8 @@ async function airCarillon() {
   if (!F.air_sonne) return D(F.air_foule ? 'Pas encore. Leïla doit d\'abord être au micro du quai. C\'est à elle de donner le départ.' : 'Je garde ça pour le bon moment. Voyons d\'abord si la vérité suffit.');
   const ok = await essai('melodie', { titre: 'L\'air de la Compagnie', aide: 'Quatre notes, comme sur la frise de la cour des Vents. Sans elles, personne n\'écoutera l\'annonce.', inst: 'cloche', ecoute: false, touches: [{ n: 60, signe: 'terre' }, { n: 64, signe: 'vague' }, { n: 67, signe: 'vent' }, { n: 72, signe: 'cloche' }, { n: 76, signe: 'soleil' }], suite: [1, 3, 2, 3], non: 'APV: C\'est un gamin qui s\'amuse.' });
   if (!ok) return D('La frise de la cour. Une vague, puis une cloche. La suite va me revenir : du vent, et encore la cloche.');
-  await D(`*sfx cloche
+  await D(`*cam 0
+*sfx cloche
 *wait 300
 HPA: Avis aux passagers du bac de Malte.
 Dans le salon, les cartes s'arrêtent en l'air. C'est l'air de la Compagnie. C'est donc vrai.
@@ -821,20 +866,29 @@ HPA: Il est sept heures, heure de la tour. Le bac n'a pas quitté le quai. Confo
 *wait 600
 APM: Quatre-vingts francs ? Mais je n'ai rien payé, moi.
 *wait 800
-APM: Poussez-vous !
 *sfx foule
+*shake 5
+APM: Poussez-vous !
+*noir
+*sfx porte
 *shake 8
 APD: Carmelo ! Prends les enfants ! Prends ceux des voisins, aussi, on ne sait jamais !
 APV: Ma belle-mère compte double ?
+*set air_vide
+*wait 400
+*jour
 J'ai vu des temples s'écrouler avec moins d'énergie.
+*cam x
 *geste CAP 5
 CAP: Trente ans ! Jamais remboursé personne ! C'est la tour qui ment !
 Oui. Chut.
+*wait 300`); G.room.actors.lei.parti = 1; F.air_lei_quai = 0; await D(`*cam 1800
 *wait 300
 *entre LEI 2440 968 l 1850,738
 LEI: Ils sont cent douze devant un guichet fermé. Ils font la queue. En ordre.
 Vous leur avez dit quoi ?
-LEI: Que le caissier arrivait. En ce moment, il est le seul homme de Tunis à être en retard.`); F.air_lei_quai = 0; vanish('_LEI'); await airVidee('equipe');
+LEI: Que le caissier arrivait. En ce moment, il est le seul homme de Tunis à être en retard.
+*cam x`); await airVidee('equipe');
 }
 
 /* ---------- l'action : la vapeur ---------- */
@@ -846,40 +900,37 @@ async function airManche() {
 Hé, en bas ! Toni ! Le vrai Toni voudrait récupérer ses gants !
 *wait 500
 *sfx step
-La pelle s'arrête. Une échelle grince.`); await appear('sbi', { c: 'SBI', x: 1650, y: 830, look: 'Un bleu de chauffe tout neuf, encore plié au fer. Et de la cire dans les oreilles.', manies: [6] });
-    await D(`*vers SBI 1700 885
+La pelle s'arrête. Une échelle grince.
+*face l
+*entre SBI 1700 885 r 1840,770
 SBI: Was ist los?
 Vous n'êtes pas Toni.
 SBI: Ich bin... Toni.
 ${F.air_cire ? 'De la cire dans les oreilles. Pour quelqu\'un qui chauffe une chaudière, vous attendez un drôle de bruit.' : 'Toni est maltais, brun, et il a deux mains gauches.'}
+*vers CAP 1200 965
 *geste SBI 6
 Il a compris le ton, à défaut des mots.`);
-    const ok = await essai('bagarre', { adv: 'ab_sbire', nom: 'Le faux Toni', force: 2, fond: 'bg_air_ferry', x: 2010, apres: 'mystere' }); F.air_ko = ok ? 'gagne' : 'perdu';
-    if (ok) await D(`*sfx bois
+    const ok = await essai('bagarre', { adv: 'ab_sbire', nom: 'Le faux Toni', force: 2, fond: 'bg_air_ferry', x: 1880, apres: 'mystere' }); F.air_ko = ok ? 'gagne' : 'perdu';
+    geste('SBI', '-'); if (!ok) await airSadokSauve(); const q = actorOf('SBI'), x = q ? Math.round(q.x) : 1700;
+    await D(`*vers CAP ${x - 120} 890
 CAP: Mon ange !
 Votre ange a un couteau dans la botte et un billet de train pour Bizerte. Attachez-le au bastingage. Côté quai.
-*sort SBI`); else await D(`*sfx coup
-*shake 12
-Le pont se rapproche. Il a un bras de plus que prévu.
-ASA: Monsieur ! Baissez-vous !
-*sfx eboulis
-Du petit canot tombent, dans l'ordre : une rame, un seau, une bâche, et un mousse de douze ans.
-*geste SBI 5
-SBI: Mmmpf...
-ASA: J'ai visé avec la rame. C'est le seau qui l'a eu.
-Tu veux toujours être capitaine ?
-ASA: Oui. Mais avec un casque.
-*sort SBI`); vanish('sbi'); gagne('air_ko', 10);
+*releve SBI
+*wait 250`); if (!HEADLESS) await Promise.all([sort('SBI', '1850,738'), hx(650).then(() => sort('CAP', '1850,738'))]);
+    await D('*noir\n*sfx bois\n*sfx zip\n*wait 500'); for (const k of ['_SBI', '_ASA', '_CAP']) vanish(k); for (const k in AIRC) delete AIRC[k]; Object.assign(G.room.actors.cap, { parti: 0, x: 1560, y: 935, t0: null, t1: null }); await D('*jour'); gagne('air_ko', 10);
   }
   if (!has('gants_gauches')) return D('Il me faut des gants.');
-  await D(`*sfx fouet
+  await D(`*walk 1840 838 b
+*pose fouet3
+*sfx fouet
 Le fouet autour du col de la manche, un gant gauche à chaque main. Et je descends.
-*pose crouch
-*sfx vapeur
-En bas, il fait cinquante degrés. Trois chaudières, neuf vannes, et l'odeur d'un dimanche en enfer.
+*noir
+*sfx vapeur`); G.hero.hidden = true; await airEnBas(); await D(`En bas, il fait cinquante degrés. Trois chaudières, neuf vannes, et l'odeur d'un dimanche en enfer.
 D'après le croquis, il suffit d'envoyer la vapeur dans les manches à air plutôt que dans la machine. « Suffit » est souligné.`);
-  const ok = await essai('tuyaux', { titre: 'La vapeur vers le pont', aide: 'Clic : tourner une vanne. Reliez la chaudière, à gauche, aux manches à air du pont, à droite.', nx: 8, ny: 5, graine: 11, son: 'vapeur', couleur: '#eef4f2' }); if (!ok) return D('*sfx vapeur\nTrop chaud. Je remonte respirer. La chaudière m\'attendra, elle n\'a pas de jambes.');
-  await D(`*sfx vapeur
+  const ok = await essai('tuyaux', { titre: 'La vapeur vers le pont', aide: 'Clic : tourner une vanne. Reliez la chaudière, à gauche, aux manches à air du pont, à droite.', nx: 8, ny: 5, graine: 11, son: 'vapeur', couleur: '#eef4f2' }); if (!ok) { G.hero.hidden = false; return D('*sfx vapeur\n*jour\nTrop chaud. Je remonte respirer. La chaudière m\'attendra, elle n\'a pas de jambes.'); }
+  F.air_vapeur = 1; await D(`*cam 1250
+*sfx vapeur
+*jour
 *shake 14
 *sfx sirene
 Là-haut, les deux manches à air soufflent ensemble. Un nuage blanc roule sur le pont, entre dans le salon et s'assoit à toutes les tables.
@@ -887,18 +938,62 @@ APM: Qu'est-ce que c'est que ça ?
 APD: Elle fume ! La chaudière fume !
 APM: C'est prévu ?
 *sfx sifflet
+*geste CAP 5
 CAP: C'EST LA PRESSION ! TOUT LE MONDE DEHORS ! LAISSEZ LES CARTES !
-Personne n'a crié « au feu ». Un nuage explique très bien.
 *sfx foule
 *shake 8
+Personne n'a crié « au feu ». Un nuage explique très bien.
+*noir
+*sfx porte
 APV: Le gâteau ! Sauvez le gâteau !
 Ils sortent par la porte, par les fenêtres et, pour l'un d'eux, par un hublot qui n'est pas de cet avis.
-*wait 400
+*set air_vide
+*wait 400`); G.hero.hidden = false; await D(`*place 1840 838 f
+*jour
+*wait 500
+*cam x
 Je ressors de la manche à air. Noir, trempé, et content. Sadok avait raison.
 LEI: Vous avez touché à la dixième vanne.
 Il n'y a pas de dixième vanne.
 LEI: Plus maintenant.
 CAP: Ma Concetta... Elle n'avait jamais élevé la voix.`); await airVidee('action');
+}
+/* ce qui tombe du petit canot : d'où, vers où [x, y, taille], en combien de temps, et de combien ça monte d'abord */
+const AIRC = {}, airVol = (id, k, r) => { const q = AIRC[id]; if (!q) return r; const u = Math.max(0, Math.min(1, (G.time - q.t) / q.d)), a = q.a[k], b = q.b[k]; return k === 1 ? a + (b - a) * u * u - q.m * 4 * u * (1 - u) : a + (b - a) * u; };
+async function airLance(id, a, b, ms, m, r0 = 0, r1 = 0) { if (HEADLESS) return; AIRC[id] = { t: G.time, a, b, d: ms / 1000, m }; const p = G.room.props[id]; if (p) p.fx = r0 || r1 ? { rot: { v0: r0, v1: r1, t: G.time, d: ms / 1000 } } : null; await wait(ms); }
+async function airSadokSauve() {
+  const h = G.hero, x = Math.round(h.x) - 285, y = Math.round(h.y); h.sonne = (G.time || 0) + 9999; if (!HEADLESS) loadAll(['pr_air_sadok', 'pr_air_sadok2', 'pr_air_sadok3', 'pr_air_rame', 'pr_air_bache', 'it_sid_seau']);
+  await D(`*sfx coup
+*shake 12
+*vers SBI ${x} ${y}`); geste('SBI', 6, 90); await D('Le pont se rapproche. Il a un bras de plus que prévu.');
+  AIRC.tete = { t: G.time }; await appear('_ASA', { c: 'ASA', x: 1545, y: 330, h: 110, cache: 1, noShadow: 1 }); await D('*sfx papier\nASA: Monsieur ! Baissez-vous !');
+  if (!HEADLESS) {
+    sfx('zip'); await airLance('rame', [1590, 330, 16], [2130, 1056, 60], 800, 190, -384, -4); sfx('bois'); shake(4); await wait(250);
+    sfx('zip'); await airLance('seau', [1585, 315, 36], [x + 12, y - 520, 92], 520, 70, 0, 200); sfx('metal'); shake(8); eclat(x + 12, y - 540); geste('SBI', '-'); airLance('seau', [x + 12, y - 520, 92], [x - 150, y + 52, 104], 560, 60, 200, 360); await tombe('SBI');
+    delete AIRC.tete; sfx('souffle'); await airLance('bache', [1560, 330, 62], [1425, 945, 170], 560, 40, -40, 0); sfx('zip'); await airLance('sadok', [1585, 400, 163], [1430, 950, 450], 560, 60, -28, 0); sfx('bois'); poussiere(1430, 952); shake(5);
+  }
+  F.air_seau = 1; const s = G.tmpActors._ASA; if (s) Object.assign(s, { x: 1430, y: 950, h: 450 });
+  await D(`Du petit canot tombent, dans l'ordre : une rame, un seau, une bâche, et un mousse de douze ans.
+SBI: Mmmpf...`); h.sonne = 0; h.dir = 'l'; await D(`*wait 250
+ASA: J'ai visé avec la rame. C'est le seau qui l'a eu.
+Tu veux toujours être capitaine ?
+ASA: Oui. Mais avec un casque.`); AIRC.salut = 1; await wait(900); delete AIRC.salut;
+}
+/* la chaufferie, dessinée : trois chaudières, neuf vannes, et lui devant */
+async function airEnBas() { if (G.noir) G.noir = 2; if (HEADLESS || !G.noir) return; await loadAll(['ha_cote', 'ha_dos'].flatMap(sheetNames)); if (G.noir) G.plan = c => { airChaufferie(c); drawTalk(); }; }
+function airChaufferie(c) {
+  const t = G.time, N = '#120807', rond = (x, y, r, f, l = 5) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = f; c.fill(); if (l) { c.lineWidth = l; c.strokeStyle = N; c.stroke(); } }, tuyau = (P, l) => { c.lineCap = 'round'; c.lineJoin = 'round'; for (const [w, k] of [[l + 10, N], [l, '#6d5a4e'], [l * .3, '#a58c76']]) { c.lineWidth = w; c.strokeStyle = k; c.beginPath(); P.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y - (w === l * .3 ? l * .2 : 0))); c.stroke(); } };
+  c.save(); const f = c.createLinearGradient(0, 0, 0, H); f.addColorStop(0, '#1c100d'); f.addColorStop(.7, '#3a1e16'); f.addColorStop(1, '#1a0c09'); c.fillStyle = f; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 4; for (let x = 60; x < W; x += 230) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 860); c.stroke(); for (let y = 24; y < 860; y += 58) rond(x + 14, y, 5, '#4a2c22', 2); }
+  c.fillStyle = '#25130e'; c.fillRect(0, 850, W, 230); c.fillStyle = N; c.fillRect(0, 846, W, 8);
+  tuyau([[0, 110], [W, 110]], 44); [340, 960, 1580].forEach((x, i) => {
+    const v = .8 + .2 * Math.sin(t * (6 + i) + i * 2) * Math.sin(t * 2.7 + i); tuyau([[x - 120, 330], [x - 120, 110]], 30); tuyau([[x + 120, 330], [x + 120, 110]], 30); tuyau([[x, 300], [x, 110]], 36);
+    rond(x, 560, 296, '#4b3a33', 9); rond(x, 560, 262, '#5d483e', 5); for (let a = 0; a < 6.28; a += .2618) rond(x + 279 * Math.cos(a), 560 + 279 * Math.sin(a), 8, '#8a705f', 3); rond(x, 420, 46, '#e8dcc0', 7); c.save(); c.translate(x, 420); c.rotate(.9 + .25 * Math.sin(t * 3 + i)); c.fillStyle = '#a02818'; c.fillRect(-3, -36, 6, 42); c.restore();
+    const g = c.createRadialGradient(x, 690, 10, x, 690, 130); g.addColorStop(0, `rgba(255,236,150,${v})`); g.addColorStop(.5, `rgba(255,130,40,${v})`); g.addColorStop(1, '#8a2410'); c.fillStyle = g; c.beginPath(); c.roundRect(x - 104, 610, 208, 150, 18); c.fill(); c.lineWidth = 9; c.strokeStyle = N; c.stroke(); for (let k = -2; k < 3; k++) { c.fillStyle = N; c.fillRect(x + k * 38 - 5, 612, 10, 146); }
+    [[-120, 225], [0, 205], [120, 225]].forEach(([d, y], k) => { c.save(); c.translate(x + d, y); c.rotate(k + i); c.lineWidth = 15; c.strokeStyle = N; c.beginPath(); c.arc(0, 0, 34, 0, 7); c.stroke(); c.lineWidth = 8; c.strokeStyle = '#c0442c'; c.beginPath(); c.arc(0, 0, 34, 0, 7); c.stroke(); for (let q = 0; q < 3; q++) { c.rotate(1.047); c.fillStyle = '#c0442c'; c.fillRect(-32, -3, 64, 6); } rond(0, 0, 9, '#e08060', 3); c.restore(); });
+  });
+  drawFrame('ha_dos', 0, 650, 1050, 720);
+  c.globalCompositeOperation = 'multiply'; c.fillStyle = '#ff8a5c'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'lighter'; for (const x of [340, 960, 1580]) { const l = c.createRadialGradient(x, 690, 20, x, 690, 430); l.addColorStop(0, `rgba(255,110,30,${.34 + .05 * Math.sin(t * 7 + x)})`); l.addColorStop(1, 'rgba(255,60,10,0)'); c.fillStyle = l; c.fillRect(x - 430, 260, 860, 820); }
+  c.globalCompositeOperation = 'source-over'; for (let k = 0; k < 9; k++) { const u = (t * .22 + k / 9) % 1; const x = 220 + k * 190 + 40 * Math.sin(u * 5 + k), y = 260 - u * 240, r = 50 + 150 * u, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,214,190,${.34 * (1 - u) * Math.min(1, u * 5)})`); g.addColorStop(1, 'rgba(255,214,190,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); } c.restore();
 }
 async function airVidee(m) {
   F.air_vide = 1; F.air_style = m; gagne('air_vide', 20); music('danger'); await D(`*wait 500
@@ -912,16 +1007,18 @@ Alors, qui tape dans la cale ?`);
 }
 async function airCale() {
   if (!F.air_vide) return D(F.air_cap ? 'CAP: Attendez qu\'ils soient descendus. Si vous ouvrez ça maintenant et que ça saute, on saute tous.' : 'CAP: Ah non ! Les plombs de l\'assurance ! Si je les casse, la Compagnie me prend ma retraite.');
-  F.air_cale = 1; await D(`CAP: Les plombs de l'assurance. Si je les casse, on me prend ma retraite.
+  G.hero.dir = 'r'; F.air_cale = 1; if (!HEADLESS) loadAll(['pr_air_panneau2', 'pr_air_caisse', 'pr_air_nino', 'pr_air_nino2']); await appear('_NIN', { c: 'NIN', x: 2134, y: 906, h: 238, flip: true, cache: 1, noShadow: 1 }); await D(`CAP: Les plombs de l'assurance. Si je les casse, on me prend ma retraite.
 *wait 300
 *sfx metal
 *sfx bois
 CAP: Elle attendra.
 *pose tire
 *sfx grille
+*shake 4
+*set air_ouvert
 *sfx tic
+*wait 500
 Une cale, une odeur de cire. Et un jeune homme enchaîné à un tuyau, avec une casquette et l'air de quelqu'un qui chantait depuis longtemps.`);
-  await appear('nin', { c: 'NIN', x: 2255, y: 990, flip: true, look: 'Dix-neuf ans, des taches de rousseur, et une chaîne à la cheville.' });
   await D(`NIN: Enfin ! Trois heures que je fais le morse ! Vous êtes sourds, ou c'est l'opéra ?
 C'est l'opéra. Qui êtes-vous ?
 NIN: Nino. De Palerme. Je suivais une caisse qui chantait avec la voix de mon frère. Il est mécanicien au théâtre, et il chante faux. C'était donc bien lui.
@@ -943,21 +1040,33 @@ CAP: J'ai une hache, là-haut. Une fois en mer, je le libère. On sautera ensemb
 NIN: ... Je sais couler.
 Il a des épaules de plongeur. Il ment peut-être. Mais je n'ai pas le temps de faire les deux.`);
   const i = await choose(['Libérer Nino maintenant, et laisser la caisse.', 'Sortir la caisse. Le capitaine libérera Nino en mer.']); F.cale = i ? 'cylindres' : 'nino'; gagne('air_cale', 15);
-  if (!i) await D(`*sfx metal
+  if (!i) { await D(`*noir
+*sfx metal
+*wait 260
+*sfx metal
+*wait 260
 *sfx metal
 *shake 5
 Il faut huit coups. Au neuvième, le cadenas s'excuse.
+*set air_libre`); Object.assign(G.tmpActors._NIN || {}, { cache: 0, noShadow: 0, x: 2262, y: 985, h: undefined }); await D(`*jour
 NIN: Vous avez laissé la caisse.
 Elle chantait moins bien que vous.
 *wait 300
 NIN: Mon frère s'appelle Turi. Au théâtre, à Palerme. Si vous venez, demandez Nino, derrière les marionnettes. Je vous devrai une cheville.
-LEI: Douze voix au fond de l'eau. J'espère que ce garçon retient bien les airs.`);
-  else await D(`*sfx bois
+LEI: Douze voix au fond de l'eau. J'espère que ce garçon retient bien les airs.`); }
+  else await D(`*noir
+*sfx bois
 LEI: Prenez par la poignée. Pas celle-là. Pas comme ça.
 *shake 5
+*sfx bois
 La caisse passe la planche au moment où le capitaine largue. Douze cylindres. Pas une fêlure.
+*place 1800 900 l
+*met LEI 1545 890 r
+*met CAP 1180 935 r
 *wait 400
+*jour
 NIN: Hé ! L'Américain !
+*face r
 Je me retourne. Il est debout dans la cale, la chaîne au pied. Il n'a pas l'air d'avoir peur. Il a l'air de retenir mon visage.
 NIN: Vous avez sauvé la musique d'abord. Je m'en souviendrai.
 LEI: ... Nous avions besoin de cette caisse.
@@ -965,10 +1074,12 @@ Oui. C'est ce que j'allais dire. Je n'ai pas envie de le dire.`);
   await airFin();
 }
 async function airFin() {
-  vanish('nin'); await D(`*music emotion
+  await D(`*noir
+*music emotion
 *sfx sirene
 N: La Concetta quitta le quai à cinq heures quarante. Seule, sans un passager, avec du linge à la poupe et un gâteau oublié dans le salon.`);
   await D(F.cale === 'nino' ? 'N: Passé la dernière bouée, Zammit bloqua la barre, embrassa la timonerie, et rentra dans le petit canot. On rame le dos tourné à la terre. Il put la regarder s\'éloigner jusqu\'au bout.' : 'N: Passé la dernière bouée, Zammit cassa la chaîne à la hache et bloqua la barre. Il rentra à la rame. Nino refusa le canot. Il fit un mille à la nage, sortit de l\'eau, me regarda une fois et disparut entre les entrepôts.');
+  G.noir = 0; if (!HEADLESS) { G.fadeA = 1; G.plan = null; }   // du noir à l'illustration, sans revoir le pont
   await art('cine_04b', `*sfx boom
 G: Six heures cinquante-sept.
 CAP: Trente ans. C'est la première fois qu'elle est à l'heure.
@@ -976,8 +1087,8 @@ FOU: C'est lui ! C'est Jones ! Mes valises ! ${airV() === 'equipe' ? 'Mes quatre
 APM: J'avais un brelan de rois !
 APD: Mon gâteau était à bord, monsieur !
 G: J'ai déjà été poursuivi par des gens armés. Aucun n'avait de gâteau.
-G: Cent douze personnes en colère d'être vivantes. Je n'ai jamais rien entendu d'aussi beau.`);
-  await D(`*sfx radio
+G: Cent douze personnes en colère d'être vivantes. Je n'ai jamais rien entendu d'aussi beau.
+*sfx radio
 N: Sur le quai, le haut-parleur grésilla. Personne n'avait touché au micro.
 RAD: ... apprenons à l'instant le naufrage du bac de Malte, ce matin, au large de La Goulette. Cent douze morts. Aucun survivant.
 *wait 700
@@ -986,10 +1097,10 @@ APD: ... C'est nous ?
 APM: Je me sens très bien, moi.
 LEI: L'annonce est partie avant que la fumée ne retombe. Le signal est fort, Jones. Beaucoup trop fort.
 Ça veut dire quoi ?
-LEI: Que l'émetteur n'est ni à Paris ni à Rome. Il est à moins de dix kilomètres. Et la voix qui lit la nouvelle, je la connais. C'est celle du speaker de Radio-Tunis. Il est mort en mars.`);
-  if (F.air_vise) await D('N: Là-haut, dans la tour, un déclencheur a claqué tout seul. L\'horloger a rapporté la plaque : cent douze personnes debout sur un quai, le poing levé, à l\'heure exacte de leur mort.\n*pts air_cliche 10');
-  if (airV() === 'equipe') await D('N: Vers dix heures, qui en étaient huit, l\'horloger rendit ses deux heures à la ville. Il paraît que certains refusèrent de les reprendre.');
-  await D(`CAP: Monsieur Jones. Vous me devez un bateau.
+LEI: Que l'émetteur n'est ni à Paris ni à Rome. Il est à moins de dix kilomètres. Et la voix qui lit la nouvelle, je la connais. C'est celle du speaker de Radio-Tunis. Il est mort en mars.
+${F.air_vise ? 'N: Là-haut, dans la tour, un déclencheur a claqué tout seul. L\'horloger a rapporté la plaque : cent douze personnes debout sur un quai, le poing levé, à l\'heure exacte de leur mort.\n*pts air_cliche 10' : ''}
+${airV() === 'equipe' ? 'N: Vers dix heures, qui en étaient huit, l\'horloger rendit ses deux heures à la ville. Il paraît que certains refusèrent de les reprendre.' : ''}
+CAP: Monsieur Jones. Vous me devez un bateau.
 Je n'en ai pas.
 CAP: Alors vous me devez un verre. C'est plus facile, et ça flotte aussi.
 *wait 300

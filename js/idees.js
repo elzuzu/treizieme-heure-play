@@ -20,7 +20,7 @@ IDEES({
   lis_verriere: {
     service: { cle13: "Le numéro 13 ouvre un casier, pas un musée. Ils ont tout de même pensé à ça." },
     buste: { reveil: "Auguste s'est offert un mois entier. À celui-ci, je propose un réveil. Il n'a pas l'air de trouver le compte." },
-    balustrade: { cable: "Dix mètres de vide, huit mètres de câble. C'est une soustraction que je préfère faire en haut." },
+    echelle: { cable: "Attacher l'échelle, pour qu'on ne la vole pas. L'inverse de ce qu'on fait d'habitude avec une échelle dans un musée." },
   },
   lis_statues: {
     v2: { reveil: "Réveiller une dame de pierre. Elle dort debout depuis un siècle, et j'ai vu des étudiants mal le prendre au bout d'une heure." },

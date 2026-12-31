@@ -5,6 +5,7 @@ const sidV = () => F.voie || 'ruse';
 /* On sait que le palais n'est pas vide : par les trois lignes, par la glace du cafetier, ou par les lumières du pêcheur. Chacun des trois suffit pour chercher une entrée. */
 const sidSait = () => !!(F.sid_palais || F.sid_glace_su || F.sid_trous);
 C('SCA', 'Le cafetier', '#e8c898', null); C('SVO', 'La voisine', '#f0b0c8', null); C('SPE', 'Un pêcheur', '#a8d0e0', null); C('SSA', 'Salma', '#ffe0a8', null);
+C('GRB', 'L\'homme en gris', '#c0b8b0', 'pj_sbire2', { h: 1.01, manies: [6] }); C('GRC', 'L\'homme en gris', '#c0b8b0', 'pj_sbire', { h: 1.01, manies: [6] });   // les collègues, quand ils viennent à trois
 C('SPO', 'Derrière la porte', '#c0b8b0', null); C('SBA', 'Le baron', '#e0d8c0', null); C('SFL', 'La voix de Leïla', '#9fb8b8', null); C('SPL', 'La voix de Palerme', '#c8b0a0', null);
 
 CH[5] = {
@@ -45,17 +46,33 @@ OBJ(5, 'gonio', 'Situer l\'émetteur', () => F.sid_t1 && F.sid_t2 && F.sid_t3, (
 OBJ(5, 'avions', 'Comprendre les avions en papier', () => F.sid_av > 0 || F.sid_vu_salma, () => F.sid_deux, ['Quelqu\'un lance des avions depuis la fenêtre bleue. Il y en a trois.', 'La voisine connaît bien la petite. Une élève qui ne se trompe jamais ne se trompe pas sans raison.', 'Ramasse les avions (au sol, sur la banquette, et au fouet dans le bougainvillier). Demande à la voisine si la petite Salma est bonne en calcul, puis étudie les avions dans la sacoche. Les réponses fausses sont 4, 5, 21 et 24. Le rang des lettres dans l\'alphabet donne D, E, U, X.']);
 OBJ(5, 'garde', 'Entrer chez le baron', () => sidSait(), () => F.sid_ouvert, ['Un homme en gris garde une porte. Il laisse forcément passer quelqu\'un.', 'Le cafetier livre quelque chose tous les jours. Leïla sait se rendre invisible. Et la falaise n\'est pas gardée.', 'Trois moyens : proposer au cafetier de livrer la glace et la donner à l\'homme en gris ; prendre le seau au pied de l\'escalier et le donner à Leïla ; ou se servir du fouet sur la falaise.']);
 OBJ(5, 'vents', 'Ouvrir la porte au lion', () => G.s.seen['room:air_cave'], () => F.sid_lion, ['La porte ne veut pas une clef. Elle veut trois vents, dans l\'ordre.', 'Au village, chacun a son vent préféré : celui du linge, celui de la folie, celui des barques.', 'Presse les outres dans cet ordre : le gharbi (vent d\'ouest), le chehili (vent du sud), le chergui (vent d\'est).']);
+OBJ(5, 'salle', 'Entrer dans la salle de radio', () => F.sid_lion, () => G.s.seen['room:air_salle'], ['Le lion a ouvert la gueule. Il ne reste qu\'à entrer dedans.', 'L\'émetteur est quelque part au-dessus de cette cave.', 'Passe la porte au lion, au fond de la cave.']);
 OBJ(5, 'aziz', 'Faire dire la vérité à Aziz', () => G.s.seen['room:air_salle'], () => F.sid_aziz, ['Il ment comme on se noie : en regardant le bord.', 'Il ne répondra que si on lui prouve qu\'on sait déjà. Quelqu\'un, au village, essaie de lui faire passer un message.', 'Dis à Aziz que les cent douze sont vivants, puis que Salma lui fait dire « deux ». Si tu n\'as pas encore lu les avions en papier, remonte au village.']);
 OBJ(5, 'v_ruse', 'Reprendre la station par la ruse', () => sidV() === 'ruse' && F.sid_aziz, () => sidV() === 'ruse' && F.sid_libre, ['Les hommes en gris obéissent à une voix. Ils ne lui ont jamais demandé ses papiers.', 'La voix du patron est dans le rayonnage. Ses habitudes sont dans le registre.', 'Lis le registre, prends la voix de Palerme dans le rayonnage, puis sers-toi de l\'émetteur : trouve la station des gardes, appelle-les « Gardiens », donne une heure qui finit par cinquante-sept, et termine par « Le poisson est frais ».']);
 OBJ(5, 'v_equipe', 'Reprendre la station à quatre mains', () => sidV() === 'equipe' && F.sid_aziz, () => sidV() === 'equipe' && F.sid_libre, ['Des hommes seuls dans un palais vide entendent déjà des choses. On peut les aider.', 'Le baron a laissé sa voix à un ami, au village. Ici, on a des tuyaux de cinq mètres.', 'Demande au cafetier le cylindre du baron, puis sers-toi de l\'émetteur avec Leïla : le baron aux grands tuyaux, le soufflet aux lampes, la clef d\'Aziz à l\'antenne, Palerme au disque « tout va bien », la foudre à la terre.']);
 OBJ(5, 'v_action', 'Recevoir les hommes en gris à la cave', () => sidV() === 'action' && F.sid_aziz, () => sidV() === 'action' && F.sid_libre, ['Ils passent par la cave. Il y a là-haut cent vingt outres pleines, et une seule corde.', 'Le vieux treuil retient tout. Il n\'a plus de manivelle. Au village, quelqu\'un en a une.', 'Demande au cafetier la manivelle de son torréfacteur, mets-la sur le treuil de la cave, dégage le cliquet, puis joue du fouet.']);
 
 /* ================= LE VILLAGE ================= */
+/* le cortège sort par la porte bleue : cinq femmes, puis la petite, qui s'arrête devant Indy. SIDNOCE.t : départ des femmes ; SIDNOCE.g : départ de la petite */
+const SIDNOCE = { t: 0, g: 0 }, SIDFILE = [[0, 438], [1, 436], [2, 440], [4, 438], [5, 436], [3, 340]], SIDCHEMIN = [[664, 812], [828, 818], [900, 846], [1050, 893], [2700, 902]];
+/* avant : elles arrivent par la droite, font la queue devant la porte bleue, puis entrent une à une. t : départ, e : la porte s'ouvre */
+const SIDVIENT = { t: 0, e: 0 };
+function sidVient(i) {
+  const T = G.time || 0, t = T - SIDVIENT.t - i * .95; if (!SIDVIENT.t || i === 5 || t <= 0) return [2640, 902, 0, 0]; const q = 925 + i * 112, s = SIDVIENT.e ? T - SIDVIENT.e - .3 - i * .5 : 0; let x = Math.max(q, 2560 - 265 * t), m = x > q ? 1 : 0; if (s > 0 && !m) { x = q - 215 * s; m = 1; }
+  if (x <= 664) return [664, 812, 0, 0]; let y = 902; for (let k = 1; k < SIDCHEMIN.length; k++) { const [a, b] = SIDCHEMIN[k - 1], [c, d] = SIDCHEMIN[k]; if (x <= c) { y = b + (d - b) * (x - a) / (c - a); break; } }
+  return [x, y - m * Math.abs(Math.sin(t * 5.2)) * 7, 1, m * Math.sin(t * 5.2) * 1.3];
+}
+function sidNoce(i) {
+  if (F.sid_noce === 2) return sidVient(i);
+  const g = i === 5, t0 = g ? SIDNOCE.g : SIDNOCE.t; if (!t0) return [664, 812, 0, 0]; const t = (G.time || 0) - t0 - (g ? 0 : i * 1.25); if (t <= 0) return [664, 812, 0, 0];
+  let d = t * (g ? 205 : 235), k = 1, m = 1; const but = 1345; let [x, y] = SIDCHEMIN[0]; for (; k < SIDCHEMIN.length; k++) { const [a, b] = SIDCHEMIN[k], l = Math.hypot(a - x, b - y); if (d < l) { x += (a - x) * d / l; y += (b - y) * d / l; break; } d -= l; x = a; y = b; }
+  if (g && x > but) { x = but; y = 894; m = 0; } return [x, y - m * Math.abs(Math.sin(t * 5.2)) * 7, 1, m * Math.sin(t * 5.2) * 1.3];
+}
 R('air_sidi', {
-  ch: 5, name: 'La place de Sidi Bou Saïd', bg: 'bg_air_sidi', amb: 'mer', music: 'medina', sc: [795, 285, 1000, 530],
+  ch: 5, name: 'La place de Sidi Bou Saïd', bg: 'bg_air_sidi', amb: 'mer', music: 'medina', get sc() { return SIDSAUT.sc || [795, 285, 1000, 530]; },
   walk: [[215, 932], [430, 888], [430, 864], [590, 868], [700, 840], [760, 834], [960, 797], [1230, 806], [1667, 824], [2290, 824], [2350, 803], [2640, 808], [2655, 832], [2630, 885], [2575, 960], [2500, 1045], [330, 1045], [262, 962]],
   obs: [pave(228, 928, 385, 968), pave(592, 882, 728, 910), pave(972, 878, 1108, 906)],
-  fg: [{ z: 2000, p: [[0, 855], [26, 922], [89, 889], [155, 824], [117, 955], [133, 978], [222, 922], [291, 928], [200, 989], [294, 1022], [350, 1061], [300, 1056], [320, 1080], [0, 1080]] }, { z: 2000, p: [[2864, 620], [2811, 678], [2778, 756], [2744, 822], [2733, 889], [2716, 922], [2678, 810], [2672, 920], [2633, 839], [2655, 950], [2577, 893], [2635, 985], [2555, 945], [2600, 1010], [2500, 1055], [2520, 1080], [2864, 1080]] }],
+  fg: [{ get z() { return SIDSAUT.k === 2 ? 815 : 2000; }, get p() { return SIDCACHE[SIDSAUT.k]; } }, { z: 2000, p: [[0, 855], [26, 922], [89, 889], [155, 824], [117, 955], [133, 978], [222, 922], [291, 928], [200, 989], [294, 1022], [350, 1061], [300, 1056], [320, 1080], [0, 1080]] }, { z: 2000, p: [[2864, 620], [2811, 678], [2778, 756], [2744, 822], [2733, 889], [2716, 922], [2678, 810], [2672, 920], [2633, 839], [2655, 950], [2577, 893], [2635, 985], [2555, 945], [2600, 1010], [2500, 1055], [2520, 1080], [2864, 1080]] }],
   entry: { def: [1330, 960, 'l'], air_cave: [2590, 850, 'l'] },
   first: `Samedi 24 juin. Deux heures de l'après-midi, trente-six degrés. Le village dort, volets clos. Même les chats ont cessé de juger les gens.
 LEI: Mon cadre s'affole. Il y a du signal partout. Trop près, une antenne ne sait plus d'où vient le bruit.
@@ -64,11 +81,18 @@ LEI: On demande aux témoins.
 Il n'y a personne.
 LEI: Je parlais des casseroles. À côté d'un gros émetteur, n'importe quel métal mal vissé se met à parler. Un sommier, une gouttière, une dent. Trouvez-moi trois objets bavards, à trois endroits différents. Je trace trois lignes, et j'ai mon homme.`,
   actors: {
-    lei: { c: 'LEI', x: 1165, y: 912, flip: true, if: () => !F.sid_ouvert || !F.sid_palais, talk: () => sidLeila(), look: tour('Elle a deux écouteurs, trois tournevis et aucune patience pour les paysages.', 'Elle est née à vingt kilomètres d\'ici. Elle regarde la mer comme on vérifie qu\'un meuble est toujours là.'), pensee: 'Parler à Leïla > Reparler à Leïla|Regarder Leïla écouter', on: { sid_seau: () => sidSeau(), sid_avions: () => D(F.sid_deux ? 'LEI: Huit ans. À son âge, je démontais la sonnette de l\'école. Elle est plus forte que moi.' : `LEI: Des tables de multiplication. Avec des fautes.
+    azi: { c: 'AZI', x: 1010, y: 850, flip: true, manies: [], fixe: 1, deco: 1, get cache() { return F.sid_place === 3; }, if: () => F.sid_place === 1 || F.sid_place === 3, look: 'Il regarde le bout de la rue.', pensee: 'Regarder Aziz' },
+    lei: { c: 'LEI', x: 1165, y: 912, flip: true, if: () => !F.sid_ouvert || !F.sid_palais || !!F.sid_place, talk: () => sidLeila(), look: tour('Elle a deux écouteurs, trois tournevis et aucune patience pour les paysages.', 'Elle est née à vingt kilomètres d\'ici. Elle regarde la mer comme on vérifie qu\'un meuble est toujours là.'), pensee: 'Parler à Leïla > Reparler à Leïla|Regarder Leïla écouter', on: { sid_seau: () => sidSeau(), sid_avions: () => D(F.sid_deux ? 'LEI: Huit ans. À son âge, je démontais la sonnette de l\'école. Elle est plus forte que moi.' : `LEI: Des tables de multiplication. Avec des fautes.
 LEI: Montrez ça à quelqu'un qui connaît l'enfant. Une faute, ça dépend de qui la fait.`), sid_glace: 'LEI: Ça fond, Jones. Si vous avez un plan, il a une durée.', '*': 'LEI: Ça n\'émet pas. Ça ne m\'intéresse pas encore.' } },
-    sbi: { c: 'SBI', x: 2470, y: 852, flip: true, if: () => !F.sid_ouvert, manies: [], at: [2350, 885, 'r'], talk: () => sidGarde(), look: tour('Un homme en gris, debout sur son ombre. Il lit un guide touristique à l\'envers. Il en est à la page des hôtels.', 'Il transpire avec discipline.'), pensee: 'Parler à l\'homme en gris > Insister|Observer l\'homme en gris', on: { sid_glace: () => sidGlace(), sid_seau: 'SBI: Nein. Mann.\nIl a une idée très arrêtée de qui porte les seaux. C\'est intéressant.', fouet: 'En plein village ? Il a un sifflet autour du cou, et sûrement des amis au bout.', '*': 'SBI: Kein Souvenir. Danke.' } },
+    sbi: { c: 'SBI', x: 2470, y: 852, flip: true, if: () => !F.sid_ouvert, manies: [], pose: () => F.sid_guide ? null : 2, parle: [2], fixe: 1, at: [2225, 885, 'r'], talk: () => sidGarde(), look: tour('Un homme en gris, debout sur son ombre. Il lit un guide touristique à l\'envers. Il en est à la page des hôtels.', 'Il transpire avec discipline.'), pensee: 'Parler à l\'homme en gris > Insister|Observer l\'homme en gris', on: { sid_glace: () => sidGlace(), sid_seau: 'SBI: Nein. Mann.\nIl a une idée très arrêtée de qui porte les seaux. C\'est intéressant.', fouet: 'En plein village ? Il a un sifflet autour du cou, et sûrement des amis au bout.', '*': 'SBI: Kein Souvenir. Danke.' } },
   },
   props: {
+    ouverte: { img: 'pr_sid_bleue_ouverte', x: 828, y: 808, h: 416, z: 1, ombre: 0, if: () => F.sid_place > 1 || F.sid_noce === 1 || F.sid_noce === 2 && !!SIDVIENT.e },
+    azassis: { img: 'pj_aziz_assis_0', x: 930, y: 828, h: 218, if: () => F.sid_place === 3 },
+    ...Object.fromEntries(SIDFILE.map(([n, H], i) => ['noce' + n, { get img() { return (F.sid_noce === 2 && n !== 3 ? 'pr_sid_noceg_' : 'pr_sid_noce_') + n; }, get x() { return sidNoce(i)[0]; }, get y() { return sidNoce(i)[1]; }, get h() { return depthH(sidNoce(i)[1], ROOMS.air_sidi) * .866 * H / 440; }, get ombre() { return sidNoce(i)[0] < 850 ? 0 : 1; }, get clip() { return sidNoce(i)[0] < 828 ? [[753, 380], [903, 380], [903, 830], [753, 830]] : null; }, if: () => F.sid_noce && sidNoce(i)[2] > 0 }])),
+    ...Object.fromEntries([[990, 1], [990, 0], [1195, 1], [1195, 0]].map(([x, av], i) => ['gateau' + i, { img: 'pr_sid_gateau', x: x + (av ? -91 : 86), y: 838 - (av ? 233 : 223), h: 21, z: 838.5, ombre: 0, if: () => F.sid_noce === 1 }])),
+    guide: { img: 'pr_sid_guide', x: 2363, y: 604, h: 40, z: 852.1, ombre: 0, if: () => !F.sid_ouvert && !F.sid_guide },
+    seaulei: { img: 'it_sid_seau', x: 2360, y: 890, h: 62, ombre: 0, z: 930, if: () => F.sid_menage && !F.sid_ouvert },
     cadre: { img: 'pr_sid_cadre', x: 1040, y: 902, h: 176, n: 'le cadre de Leïla', if: () => !F.sid_ouvert || !F.sid_palais, at: [1040, 945, 'b'], look: () => D(F.sid_palais ? 'Le cadre pointe vers la tour, au bout de la place. Il n\'en démord pas.' : 'Une boucle de fil vert sur un cadre de bois, au-dessus d\'un récepteur en valise. On la tourne, et le son monte ou s\'éteint. Une girouette pour les voix.'), use: () => sidGonio(), pensee: { use: 'Tracer les trois lignes sur la carte', look: 'Examiner le cadre de Leïla' } },
     glaciere: { img: 'pr_sid_glaciere', x: 306, y: 966, h: 142, n: 'la glacière', at: [425, 992, 'l'], look: 'Des pains de glace, sous de la jute mouillée. Beaucoup trop, pour un café qui a deux clients et demi.', take: () => has('sid_glace') ? D('Un pain me suffit. Il pèse, et il coule dans ma manche.') : D('SCA: Hé ! C\'est la commande du palais. On demande, d\'abord.\nLa voix sort du noir, sans le corps.\n*set sid_glace_su'), pensee: { take: 'Prendre un pain de glace', look: 'Soulever la jute' } },
     torref: { get img() { return F.sid_mani ? 'pr_sid_torrefacteur2' : 'pr_sid_torrefacteur'; }, x: 660, y: 908, h: 168, n: 'le torréfacteur', at: [765, 928, 'l'], look: () => D(F.sid_mani ? 'Sans manivelle, c\'est un tambour qui réfléchit.' : 'Un tambour de fer, un lit de braises, une manivelle. Le café y tourne depuis trois générations. La manivelle a l\'air d\'aller avec beaucoup de choses.'), use: () => F.sid_mani ? D('Il ne tourne plus. Je lui dois une manivelle.') : D('*sfx mecanisme\nJe donne trois tours. Une odeur magnifique monte.\nSCA: Dans l\'autre sens ! Vous le décaféinez !'), take: () => sidManivelle(), pensee: { use: 'Tourner la manivelle > Retourner la manivelle', take: 'Emprunter la manivelle', look: 'Respirer le café qui grille' } },
@@ -110,7 +134,7 @@ Un doigt sur une bouche. Puis le même doigt montre le sol, la banquette, les fl
     montagne: { n: 'la montagne', p: [[1335, 495], [1500, 465], [1700, 455], [1800, 436], [2040, 500], [1335, 510]], look: 'Le Bou Kornine. « L\'homme aux deux cornes. » Carthage y sacrifiait à un dieu dont on a gardé le nom et perdu les raisons.' },
     golfe: { n: 'le golfe', r: [1500, 560, 560, 160], look: tour('Une eau à faire démissionner. Trois mille ans que des gens débarquent ici avec de bonnes raisons.', 'Quelque part là-dessous, il y a une cheminée noire et rouge, et un gâteau.') },
     parapet: { n: 'le parapet', r: [1500, 716, 640, 94], at: [1740, 852, 'b'], look: 'Quarante mètres de vide. Tout en bas, une barque verte et un chapeau de paille.', talk: () => sidPecheur(), pensee: { talk: 'Appeler le pêcheur, en bas > Rappeler le pêcheur', look: 'Regarder par-dessus le parapet' } },
-    falaise: { n: 'la falaise', p: [[2210, 735], [2235, 655], [2300, 565], [2390, 562], [2380, 700], [2240, 738]], at: [2215, 852, 'b'], look: () => D(sidSait() ? 'Elle passe sous les murs du palais. Il y a un vieux figuier, à mi-pente, et une corniche large comme un regret. Au bout, le jardin.' : 'De l\'argile et des broussailles. Les chèvres l\'évitent. J\'en prends note.'), use: () => sidFalaise(), on: { fouet: () => sidFalaise(), '*': 'Je n\'y jette rien. Ça tomberait sur le pêcheur, et il a l\'air d\'avoir déjà son compte.' }, pensee: { use: 'Passer par la falaise', look: 'Étudier la falaise' } },
+    falaise: { n: 'la falaise', p: [[2210, 692], [2235, 645], [2300, 565], [2390, 562], [2380, 666], [2240, 690]], at: [2215, 852, 'b'], look: () => D(sidSait() ? 'Elle passe sous les murs du palais. Il y a un vieux figuier, à mi-pente, et une corniche large comme un regret. Au bout, le jardin.' : 'De l\'argile et des broussailles. Les chèvres l\'évitent. J\'en prends note.'), use: () => sidFalaise(), on: { fouet: () => sidFalaise(), '*': 'Je n\'y jette rien. Ça tomberait sur le pêcheur, et il a l\'air d\'avoir déjà son compte.' }, pensee: { use: 'Passer par la falaise', look: 'Étudier la falaise' } },
     tour: { n: 'la tour du palais', r: [2292, 38, 190, 420], look: () => D(sidSait() ? 'Une tour carrée, trois fenêtres étroites de chaque côté. Entre deux créneaux, un isolateur de porcelaine. Pour un palais fermé, il tend bien l\'oreille.' : 'Le palais du baron. Un étranger tombé amoureux du village, qui s\'est fait bâtir une maison trop grande pour l\'embrasser. Il est mort en 1932. Les volets sont clos.') },
     arcades: { n: 'les arcades du palais', r: [2396, 300, 230, 186], look: 'On y jouait, le soir. Des luths, des violons, des chanteurs venus du Caire. Tout le village écoutait gratuitement, et critiquait.' },
     petite: { n: 'la petite porte du jardin', r: [2540, 500, 136, 292], at: [2590, 838, 'b'], exit: () => sidPetite(), son: 'porte', look: 'Un mètre soixante-quinze de haut. Mon chapeau en fait douze de trop. Le baron l\'avait voulue ainsi : pour entrer chez lui, il fallait saluer.', pensee: 'Entrer par la petite porte > Retourner chez le baron|Mesurer la petite porte' },
@@ -261,7 +285,8 @@ Je le crois. Trente-six degrés, col fermé.`, 'SBI: Nur Eis. Seulement glace.\n
 function sidPetite() { if (F.sid_ouvert) return 'air_cave'; D(sidSait() ? 'L\'homme en gris déplie une jambe en travers. Il ne dit rien. La jambe parle bien.' : 'Fermée. L\'homme en gris me regarde regarder la serrure. Je regarde ailleurs.'); return null; }
 async function sidGlace() {
   if (!sidSait()) return D('Livrer de la glace ici ? Il faudrait d\'abord savoir si c\'est la bonne adresse.');
-  await D(`SBI: Eis !
+  await D(`*set sid_guide
+SBI: Eis !
 *geste SBI 4
 C'est le premier homme en gris que je vois sourire. Il a des dents de lait.
 SBI: Spät ! En retard ! Schnell, schnell, die Lampen !
@@ -269,7 +294,8 @@ Les lampes. Il faut de la glace pour les lampes. Voilà donc ce qui chauffe, dan
 *sfx porte
 *lose sid_glace
 Il m'arrache le pain, le serre contre sa poitrine et ferme les yeux. Je passe derrière lui.
-*wait 400
+*walk 2575 868 r
+*wait 300
 Il a dit une prière. Je crois que c'était à la glace.
 *set sid_e_glace`); await sidEntre();
 }
@@ -278,36 +304,67 @@ async function sidSeau() {
   await D(`LEI: Vous voulez que je fasse le ménage.
 Je veux que vous entriez.
 LEI: C'est la même chose. Mon foulard, s'il vous plaît. Le seau. Voilà.
-*wait 500
-LEI: Regardez-moi bien, Jones. C'est la dernière fois que vous me voyez.
 *lose sid_seau
-*vers LEI 2360 890
-L'homme en gris lève les pieds, sans lever les yeux. Elle passe la brosse dessous. Elle passe la porte.
-*sort LEI petite
+*wait 300
+LEI: Regardez-moi bien, Jones. C'est la dernière fois que vous me voyez.
+*set sid_menage`); const sl = ROOMS.air_sidi.props.seaulei; sl.suit = () => { const a = actorOf('LEI'); return a ? [a.x + (a.flip ? -34 : 34), a.y - 120] : [-900, -900]; };   // elle le porte à la main, et il entre avec elle
+  await D(`*cam 2260
+*vers LEI 2284 930
+*wait 200`);
+  /* elle pose le seau devant ses bottes, il lève un pied, puis l'autre, le nez dans son guide */
+  const main = sl.suit, gd = actorOf('SBI'), pas = async ms => { if (!gd || presse()) return; await wait(ms); const y = gd.y; await sidGlisse(420, u => { gd.y = y - 20 * Math.sin(Math.PI * u); }); gd.y = y; sfx('pas'); };
+  sl.suit = () => [2386, 888]; sfx('eau'); geste('LEI', 1, 3);
+  await Promise.all([D('L\'homme en gris lève les pieds, sans lever les yeux. Elle passe la brosse dessous. Elle passe la porte.'), pas(500).then(() => pas(260))]);
+  sl.suit = main; await D('*sort LEI petite'); F.sid_menage = 0;
+  await D(`*wait 700
+*set sid_guide
+*geste SBI 4
 *wait 700
+*sort SBI 1125,800 vite
+*walk 2430 880 r
+*cam x
 *entre LEI 2570 850 l petite
 LEI: Je lui ai dit qu'il manquait du savon. Il est parti en acheter. Il avait l'air content de recevoir un ordre.
 Il ne vous a rien demandé ?
 LEI: Un diplôme d'ingénieur, dix ans de métier, et le meilleur passe-partout de ma vie est une serpillière. Je préfère ne pas y penser aujourd'hui.
 *set sid_e_seau`); await sidEntre();
 }
+/* la falaise : le fouet au figuier, un bond sur le parapet, et il disparaît derrière. k : ce qui le cache (1 le parapet, 2 le mur de la petite porte), sc : sa taille pendant le saut */
+const SIDSAUT = { k: 0, sc: null }, SIDCACHE = [[[0, 0], [0, 0], [0, 0]], [[1960, 690], [2108, 692], [2118, 666], [2349, 666], [2349, 1080], [1960, 1080]], [[2380, 440], [2700, 440], [2700, 803], [2646, 803], [2646, 650], [2640, 632], [2645, 600], [2640, 570], [2622, 550], [2593, 533], [2562, 550], [2553, 570], [2550, 600], [2554, 632], [2549, 650], [2549, 803], [2380, 803]]];
+const sidGlisse = (ms, f) => new Promise(r => { const t0 = G.time; G._abort = r; (function g() { const u = Math.min(1, (G.time - t0) / (ms / 1000)); f(u); if (u < 1 && !presse()) requestAnimationFrame(g); else r(); })(); });
+async function sidSaute() {
+  const h = G.hero; if (presse()) { sfx('fouet'); h.cache = 1; h.pose = null; return; }
+  const A = ['SBI', 'LEI'].map(actorOf).filter(Boolean), H1 = A.map(a => a.h); for (const a of A) a.h = a.h || depthH(a.y) * ((CHARS[a.c] || {}).h || 1); const H0 = depthH(h.y);
+  SCENE.corde = { x: 2128, y: 520, t: G.time, fixe: 1, tend: 1, crochet: 0 }; eclat(2128, 520); await wait(350); SIDSAUT.sc = [666, H0 * .92, 832, H0]; h.dir = 'l'; h.pose = 'chute'; const [x0, y0] = [h.x, h.y];
+  await sidGlisse(620, u => { h.x = x0 + (2205 - x0) * u; h.y = y0 + (668 - y0) * u - Math.sin(u * Math.PI) * 70; }); sfx('step'); h.pose = 'crouch'; await wait(420); SCENE.corde = null; SIDSAUT.k = 1; SIDSAUT.sc = [666, H0 * .92, 832, H0 * .92 + .01]; h.pose = 'chute';
+  await sidGlisse(520, u => { h.y = 668 + 380 * u * u; }); h.cache = 1; h.pose = null; SIDSAUT.k = 0; SIDSAUT.sc = null; A.forEach((a, i) => { a.h = H1[i]; });
+}
+/* il ressort par la petite porte, de l'intérieur */
+async function sidRessort() {
+  const h = G.hero; if (presse()) { h.cache = 0; [h.x, h.y, h.dir] = [2590, 842, 'l']; return; }
+  for (let k = 0; k < 80 && !(feuille('porte_air_sidi') || {}).ok; k++) await hx(25);   // la planche de la porte est là avant qu'on l'ouvre
+  await ouvre('petite'); if (!(battant && battant.lieu === G.s.room && battant.sens > 0)) { await fade(1); h.cache = 0; [h.x, h.y, h.dir, h.pose] = [2590, 842, 'l', null]; await hx(200); return fade(0); }   // machine lente : le moteur n'anime plus les portes, il ne traverse pas un battant fermé
+  SIDSAUT.k = 2; [h.x, h.y, h.dir, h.pose, h.cache] = [2470, 802, 'r', null, 0]; await sidGlisse(560, u => { h.x = 2470 + 120 * u; h.drive = G.time; }); SIDSAUT.k = 0; h.dir = 'f'; await sidGlisse(260, u => { h.y = 802 + 40 * u; h.drive = G.time; }); h.dir = 'l';
+}
 async function sidFalaise() {
   if (F.sid_ouvert) return D('J\'ai trouvé la porte. Je n\'ai plus aucune raison d\'être courageux.'); if (!sidSait()) return D('Descendre là-dedans sans savoir pourquoi ? J\'ai au moins besoin d\'une mauvaise raison.');
   await D(`LEI: Vous n'allez pas faire ça.
 Le figuier a l'air solide.
 LEI: C'est un figuier.
-*sfx fouet
+*met SBI 2470 852 r
+*walk 2215 832 r
 *pose fouet
-*wait 300
-*shake 8
-SPE: Hé, là-haut ! Vous avez perdu un chapeau !
-*pose suspendu
+*wait 200
+*sfx fouet
+*pose fouet3
+*wait 260`); await sidSaute(); F.sid_guide = 1; const L = hx(HEADLESS ? 0 : 1500).then(() => vers('LEI', 2450, 880)), S = hx(HEADLESS ? 0 : 900).then(() => vers('SBI', 1610, 846)).then(() => { const a = actorOf('SBI'); if (a) { a.fixe = 1; a.flip = true; } }); await D(`SPE: Hé, là-haut ! Vous avez perdu un chapeau !
 Il est à moi ! Gardez-le !
 *sfx eboulis
 Le figuier s'incline. Il a de l'éducation. Un pied sur la corniche, puis l'autre, puis un jardin, tête la première, dans des artichauts.
 *wait 400
-*sfx verrou
-J'ouvre la petite porte de l'intérieur. L'homme en gris est parti voir qui criait. Leïla me tend mon chapeau.
+*sfx verrou`); await Promise.all([L, S]); for (const [c, x, y, f] of [['LEI', 2450, 880, false], ['SBI', 1610, 846, true]]) { const a = actorOf(c); if (a) { a.x = x; a.y = y; a.flip = f; } } await sidRessort(); await D(`J'ouvre la petite porte de l'intérieur. L'homme en gris est parti voir qui criait. Leïla me tend mon chapeau.
+*pose chapeau
+*wait 500
 Comment avez-vous...
 LEI: Le pêcheur l'a mis au bout de sa ligne. Il dit qu'il émet, lui aussi.
 *set sid_e_falaise`); await sidEntre();
@@ -334,9 +391,9 @@ Elle ne joue pas. Elle fait son rapport. Et elle l'adresse à quelqu'un qui saur
 }
 
 /* ================= LA CAVE DU BARON ================= */
-const sidOutre = (o) => ({ ...o, push: () => sidVent(o.v), pensee: { push: 'Presser ' + o.n + ' > Presser encore', look: 'Lire l\'étiquette' } });
+const sidOutre = (o) => ({ ...o, geste: 'mur_haut', push: () => sidVent(o.v), pensee: { push: 'Presser ' + o.n + ' > Presser encore', look: 'Lire l\'étiquette' } });
 R('air_cave', {
-  ch: 5, name: 'La cave aux vents', bg: 'bg_air_cave', amb: 'grotte', music: 'crypte', sc: [760, 305, 1000, 546],
+  ch: 5, name: 'La cave aux vents', bg: 'bg_air_cave', amb: 'grotte', music: 'crypte', draw: c => sidSouffle(c), sc: [760, 305, 1000, 546],
   walk: [[112, 815], [300, 756], [500, 745], [590, 758], [602, 808], [690, 816], [1235, 816], [1326, 802], [1332, 758], [1530, 758], [1552, 778], [1850, 800], [1858, 880], [1830, 930], [1800, 1045], [150, 1045], [142, 960], [114, 905]],
   obs: [pave(292, 868, 548, 908)],
   fg: [{ z: 757, p: [[1298, 355], [1303, 374], [1316, 391], [1334, 408], [1356, 422], [1381, 435], [1405, 445], [1421, 453], [1431, 451], [1434, 438], [1438, 427], [1456, 413], [1473, 397], [1484, 376], [1486, 355]] }, { z: 2000, p: [[0, 0], [300, 0], [200, 110], [140, 230], [105, 330], [145, 370], [135, 420], [105, 480], [100, 780], [116, 800], [118, 935], [145, 960], [150, 1080], [0, 1080]] }, { z: 2000, p: [[1920, 0], [1690, 0], [1780, 90], [1850, 250], [1862, 350], [1830, 390], [1852, 480], [1870, 500], [1865, 780], [1850, 900], [1820, 925], [1810, 1080], [1920, 1080]] }],
@@ -347,12 +404,17 @@ Des outres. Des dizaines d'outres en peau, pendues aux poutres, gonflées comme 
 LEI: C'est l'air du puits. Il les remplit par en bas.
 Et pourquoi ?
 LEI: Le baron collectionnait les vents. J'ai cru que c'était une façon de parler.`,
-  actors: { lei: { c: 'LEI', x: 1215, y: 905, flip: true, if: () => !(F.sid_lion && G.s.seen['room:air_salle']), talk: () => sidLeilaCave(), look: 'Elle marche sur la pointe des pieds. Je ne lui demande pas pourquoi. Je fais pareil.', pensee: 'Parler à Leïla > Reparler à Leïla|Regarder Leïla sous les outres', on: { '*': 'LEI: Pas maintenant. J\'essaie d\'entendre laquelle fuit.' } } },
+  actors: { lei: { c: 'LEI', x: 1105, y: 925, flip: true, if: () => !(F.sid_lion && G.s.seen['room:air_salle']) || sidV() === 'action' && F.sid_aziz && !F.sid_libre, talk: () => sidLeilaCave(), look: 'Elle marche sur la pointe des pieds. Je ne lui demande pas pourquoi. Je fais pareil.', pensee: 'Parler à Leïla > Reparler à Leïla|Regarder Leïla sous les outres', on: { '*': 'LEI: Pas maintenant. J\'essaie d\'entendre laquelle fuit.' } } },
   props: {
-    porte: { img: 'pr_sid_porte', x: 1440, y: 756, h: 362, n: 'la porte au lion', at: [1440, 806, 'b'], exit: () => sidLion(), son: 'grille', look: () => D(F.sid_lion ? 'Le lion a la gueule ouverte et l\'air repu.' : `Du bronze vert, une tête de lion, trois trous au-dessus de la crinière. Des tuyaux y arrivent de partout. Pas de serrure.
+    porte: { img: 'pr_sid_porte_cadre', x: 1440, y: 756, h: 362, n: 'la porte au lion', at: [1440, 806, 'b'], exit: () => sidLion(), son: 'grille', look: () => D(F.sid_lion ? 'Le lion a la gueule ouverte et l\'air repu.' : `Du bronze vert, une tête de lion, trois trous au-dessus de la crinière. Des tuyaux y arrivent de partout. Pas de serrure.
 Une inscription, en français, dans la pierre : « Trois vents m'ouvriront. D'abord celui qui sèche le linge. Puis celui qui rend fou. Enfin celui qui ramène les pêcheurs. »
 Le baron aimait ses voisins. Il en a fait un mot de passe.
 *set sid_enigme`), pensee: 'Passer la porte au lion|Lire l\'inscription de la porte' },
+    battant: { get img() { return F.sid_baille || F.sid_lion ? 'pr_sid_battant' : 'pr_sid_battant_ferme'; }, x: 1440, y: 748.3, z: 756.1, h: 299, ombre: 0, get part() { return F.sid_lion ? .16 : 1; } },
+    trou1: { img: 'pr_sid_bouchon', x: 1412.7, y: 503.9, z: 756.2, h: 14.6, ombre: 0, if: () => F.sid_vents > 0 && !F.sid_baille && !F.sid_lion },
+    trou2: { img: 'pr_sid_bouchon', x: 1441, y: 503.9, z: 756.2, h: 14.6, ombre: 0, if: () => F.sid_vents > 1 && !F.sid_baille && !F.sid_lion },
+    trou3: { img: 'pr_sid_bouchon', x: 1469.4, y: 503.9, z: 756.2, h: 14.6, ombre: 0, if: () => F.sid_vents > 2 && !F.sid_baille && !F.sid_lion },
+    manivelle: { img: 'it_sid_manivelle', x: 520, y: 800, z: 907, h: 74, ombre: 0, if: () => F.sid_cliquet },
     treuil: { img: 'pr_sid_treuil', x: 420, y: 906, h: 232, n: 'le vieux treuil', at: [605, 930, 'l'], look: () => D(`Un treuil de carrière, chêne et fer. Toutes les cordes de la voûte finissent ici : une seule roue à cliquet retient cent vingt outres.
 ${F.sid_soufflees ? 'Il ne retient plus rien. Il a l\'air soulagé.' : 'Il manque la manivelle. Évidemment. Il manque toujours la manivelle.'}
 *set sid_treuil_vu`), use: () => D(F.sid_soufflees ? 'Il a fait sa journée.' : 'Je pousse à la main. Le treuil et moi convenons que non.\n*set sid_treuil_vu'), on: { sid_manivelle: () => sidTreuil(), fouet: 'Enrouler une corde autour d\'une corde. J\'ai déjà fait des choses plus bêtes, mais avec un public.', '*': 'Le trou est carré. Ceci n\'est pas carré.' }, pensee: { use: 'Faire tourner le treuil', look: 'Examiner le treuil' } },
@@ -367,8 +429,8 @@ Quelqu'un a gardé le souffle d'une petite fille, un jour d'anniversaire.
 LEI: C'est l'écriture de Vale. Je ne l'ai jamais entendu dire ce nom.
 *set sid_rose`), push: `*wait 300
 Non. Celle-là, non.
-LEI: Merci.`, take: 'Je la laisse là. Il y a des choses qu\'on ne prend pas, même quand on les comprend mal.', pensee: { look: 'Lire l\'étiquette au ruban', push: 'Presser la petite outre', take: 'Décrocher la petite outre' } },
-    chergui: sidOutre({ n: 'l\'outre de l\'est', v: 3, p: [[1310, 65], [1385, 65], [1470, 270], [1490, 340], [1425, 450], [1295, 350], [1285, 230]], at: [1360, 856, 'b'], look: '« Chergui. Vent d\'est. Ici même, un soir de juin. » Elle sent le sel et la friture. Quelqu\'un était heureux, ce soir-là.' }),
+LEI: Merci.`, geste: 'mur_haut', take: 'Je la laisse là. Il y a des choses qu\'on ne prend pas, même quand on les comprend mal.', pensee: { look: 'Lire l\'étiquette au ruban', push: 'Presser la petite outre', take: 'Décrocher la petite outre' } },
+    chergui: sidOutre({ n: 'l\'outre de l\'est', v: 3, p: [[1310, 65], [1385, 65], [1470, 270], [1490, 340], [1425, 450], [1295, 350], [1285, 230]], at: [1290, 850, 'b'], look: '« Chergui. Vent d\'est. Ici même, un soir de juin. » Elle sent le sel et la friture. Quelqu\'un était heureux, ce soir-là.' }),
     gregale: sidOutre({ n: 'l\'énorme outre du nord-est', v: 4, p: [[1455, 0], [1735, 0], [1750, 170], [1610, 355], [1470, 270], [1440, 120]], at: [1600, 856, 'b'], look: '« Gregale. Vent du nord-est. Malte, hiver 1926. NE PAS OUVRIR. » C\'est souligné trois fois. La troisième a troué le papier.' }),
     soupirs: { n: 'les petites outres du fond', r: [345, 350, 150, 240], look: tour('« Soupir d\'une cantatrice, Le Caire, 1932. » « Éternuement du consul. » « Silence avant l\'applaudissement. » Le baron classait tout.', '« Rire d\'Hédi, un jour où le café était bon. » C\'est la plus petite.') },
     souffles: { n: 'les outres neuves', r: [925, 365, 145, 150], look: () => D(`Des étiquettes blanches, une machine à écrire. « Speaker, inspirations. » « Ministre, hésitations. » « Mansour L., reprises de souffle. »
@@ -391,7 +453,11 @@ async function sidVent(v) {
   if (F.sid_lion) return D('La porte est ouverte. Laissons les vents dormir.');
   if (!F.sid_enigme) return D(`*sfx souffle
 L'outre se vide d'un doigt dans un tuyau. Le tuyau court vers la porte de bronze, au fond.
+*gros 1440 590 1.6
+*sfx vent
+*poussiere 1440 640
 La tête de lion éternue.
+*large
 Il doit y avoir un ordre. La porte en sait peut-être plus.`);
   if (v === 4 && !F.sid_gregale) {
     await D(`Il est écrit de ne pas ouvrir.
@@ -406,14 +472,13 @@ Mon chapeau est au fond du puits. Leïla a les cheveux de l'autre côté.
 *set sid_gregale
 *set sid_vents0`); F.sid_vents = 0; await D('Quelque chose a roulé hors de l\'outre, jusqu\'à mes pieds. Un petit oiseau en terre cuite. Il siffle tout seul, dans le courant d\'air.'); await trouve('sifflet_oiseau'); return D('*sfx souffle\nLe puits me rend mon chapeau. Il l\'a gardé le temps d\'une leçon.'); }
   const n = F.sid_vents | 0; if (v === n + 1) {
-    F.sid_vents = v; await D(`*sfx souffle\n*sfx metal\n${['', 'Le gharbi file dans le tuyau. Ça sent le drap propre. Un trou se ferme, au-dessus de la crinière.', 'Le chehili passe, brûlant. J\'ai soudain très envie de reprocher quelque chose à Leïla. Elle aussi. Un deuxième trou se ferme.', 'Le chergui. Du sel, de la friture, un dimanche. Le troisième trou se ferme.'][v]}`);
-    if (v < 3) return; F.sid_lion = 1; gagne('sid_lion', 15); return D(`*sfx mecanisme
-*wait 300
-Le lion ouvre la gueule, bâille, et la porte avec lui.
+    await D('*sfx souffle\n*wait 250\n*gros 1440 590 1.7'); F.sid_vents = v; await D(`*eclat ${[0, 1413, 1441, 1469][v]} 497\n*sfx metal\n${['', 'Le gharbi file dans le tuyau. Ça sent le drap propre. Un trou se ferme, au-dessus de la crinière.', 'Le chehili passe, brûlant. J\'ai soudain très envie de reprocher quelque chose à Leïla. Elle aussi. Un deuxième trou se ferme.', 'Le chergui. Du sel, de la friture, un dimanche. Le troisième trou se ferme.'][v]}`);
+    if (v < 3) return D('*large'); await D('*wait 300\n*sfx mecanisme\n*set sid_baille\n*wait 700\n*sfx grille\n*pivote battant .16 1100'); F.sid_lion = 1; gagne('sid_lion', 15); return D(`Le lion ouvre la gueule, bâille, et la porte avec lui.
+*large
 LEI: Il a mis ses voisins dans sa serrure. J'aurais aimé le connaître.
 Derrière, une musique très basse. Et quelqu'un qui tape du morse.`);
   }
-  F.sid_vents = 0; await D(tour('*sfx vent\nLe lion éternue. Les trous se rouvrent. Mauvais ordre.', '*sfx vent\nLe lion éternue plus fort. J\'ai de la poussière de baron plein les yeux. L\'inscription donne l\'ordre : le linge, la folie, les pêcheurs.', '*sfx vent\nÀ vos souhaits.\nLEI: Demandez aux gens du village. Chacun a son vent, ici.')[(F.sid_ett | 0) % 3]); F.sid_ett = (F.sid_ett | 0) + 1;
+  await D('*sfx souffle\n*wait 250\n*gros 1440 590 1.7\n*poussiere 1440 640'); F.sid_vents = 0; await D(tour('*sfx vent\nLe lion éternue. Les trous se rouvrent. Mauvais ordre.', '*sfx vent\nLe lion éternue plus fort. J\'ai de la poussière de baron plein les yeux. L\'inscription donne l\'ordre : le linge, la folie, les pêcheurs.', '*sfx vent\nÀ vos souhaits.\nLEI: Demandez aux gens du village. Chacun a son vent, ici.')[(F.sid_ett | 0) % 3]); F.sid_ett = (F.sid_ett | 0) + 1;
 }
 async function sidLeilaCave() {
   await tree('sid_leicave', [
@@ -430,62 +495,90 @@ LEI: Pourquoi me demandez-vous ça ?
     { q: 'Avançons.', end: 1 },
   ]);
 }
+/* l'escalier du jardin : ils descendent les marches, de plus en plus grands, puis entrent dans la cave */
+async function sidDescend(c, x, y) {
+  const a = { c, x: 1925, y: 500, flip: true, noShadow: 1, get h() { return this.y < 772 ? 262 + (this.y - 512) / 260 * 56 : depthH(this.y) * 1.01; }, set h(v) { Object.defineProperty(this, 'h', { value: v, writable: true, configurable: true }); } };
+  if (presse()) { a.x = x; a.y = y; appear('_' + c, a); return; } await appear('_' + c, a); await planchePrete(a, 'm'); await suit(a, [[1925, 500], [1824, 512], [1770, 620], [1640, 776]]); a.noShadow = 0;   // il vient de derrière la charpente, à droite
+  await suit(a, [[1640, 776], [x, y]]); a.flip = true;
+}
+/* cent vingt vents : des filets d'air et de la poussière qui traversent la cave vers le puits */
+const SIDVENT = { t: 0, fin: 0 };
+function sidSouffle(c) {
+  if (!SIDVENT.t) return; const t = G.time - SIDVENT.t, al = k => { const u = Math.sin(i_ * 12.9898 + k * 78.233) * 43758.5453; return u - Math.floor(u); }, a = Math.min(1, t / .25) * (SIDVENT.fin ? 1 - (G.time - SIDVENT.fin) / .9 : 1); if (a <= 0) { SIDVENT.t = SIDVENT.fin = 0; return; } c.save(); c.lineCap = 'round';
+  let i_ = 0; for (let i = 0; i < 46; i++) { i_ = i;
+    const v = 1700 + al(118) * 1500, L = 260 + al(108) * 420, y0 = 120 + al(121) * 900, x = 2100 - ((t * v + al(120) * 2700) % 2900), o = 14 + al(111) * 30; c.strokeStyle = `rgba(226,240,236,${(.16 + al(97) * .36) * a})`; c.lineWidth = 2 + al(119) * 6; c.beginPath();
+    for (let k = 0; k <= 12; k++) { const X = x + L * k / 12, Y = y0 + Math.sin(X / 170 + i) * o; k ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.stroke();
+  }
+  for (let i = 0; i < 60; i++) { i_ = i; const v = 1300 + al(86) * 1600, x = 2000 - ((t * v + al(88) * 2300) % 2300), y = 200 + al(89) * 820 + Math.sin(x / 90 + i) * 16, r = 2 + al(82) * 5; c.fillStyle = `rgba(${i % 3 ? '214,190,140' : '96,62,34'},${.7 * a})`; c.beginPath(); c.ellipse(x, y, r * 1.8, r, x / 60, 0, 7); c.fill(); } c.restore();
+}
 async function sidTreuil() {
   if (F.sid_soufflees) return; if (!F.sid_aziz) return D('Lâcher cent vingt vents sans raison ? Je garde ça pour quelqu\'un.');
   const ok = await essai('glissiere', { titre: 'Le cliquet du treuil', aide: 'Des cales de bois bloquent la roue. Faites-les glisser pour dégager le cliquet, la pièce claire, vers la droite.', noms: { A: 'le cliquet' }, plan: ['BB.C.D', 'E..C.D', 'EAAC..', 'E..FFG', 'H....G', 'H.IIIG'] });
   if (!ok) return D('Coincé. Le bois a soixante ans et il a ses idées.');
   await D(`*sfx declic
-*lose sid_manivelle
+*lose sid_manivelle -
+*set sid_cliquet
 Le cliquet est libre. La manivelle entre dans le trou carré avec un petit bruit de famille retrouvée.
 Il n'y a plus qu'une cale, et mon fouet autour.
 *sfx step
 *wait 300
-LEI: Jones. Dans l'escalier.`); await appear('sbi', { c: 'SBI', x: 1660, y: 840, flip: true, look: 'Le premier des trois.' });
+LEI: Jones. Dans l'escalier.
+*face r
+*cam x`); await Promise.all([D('*vers LEI 800 965'), sidDescend('SBI', 1490, 880)]);
   await D(`SBI: Wer ist da?
 Le plombier.
 SBI: Drei Männer! Hierher!
 *sfx step
-*wait 200
-Deux autres descendent derrière lui. Ils ont des matraques et des chaussures ferrées.
+*wait 200`); await Promise.all([sidDescend('GRB', 1625, 855), hx(HEADLESS ? 0 : 450).then(() => sidDescend('GRC', 1740, 905))]);
+  await D(`Deux autres descendent derrière lui. Ils ont des matraques et des chaussures ferrées.
 Messieurs, vous connaissez le gregale ?
 SBI: Was?
 C'est du maltais. Ça ne se traduit pas, ça se reçoit.`);
   const tir = await essai('lance', { titre: 'Trois cordes, trois hommes', aide: 'Cliquez quand l\'aiguille passe dans la zone claire. Chaque coup de fouet libère une corde.', n: 3, cible: .7, large: .15, vitesse: 2, son: 'fouet', non: 'Le fouet claque sur la pierre. Ils avancent.' });
-  F.sid_soufflees = 1; await D(`${tir ? '' : `*sfx coup
+  await D(`${tir ? '' : `*vers SBI 790 915
+*geste SBI 7
+*sfx coup
 *shake 10
+*pose shock
+*vers LEI 470 968
 Une matraque m'attrape l'épaule. Leïla attrape la manivelle.
 LEI: Baissez-vous !
-`}*sfx fouet
-*sfx vent
-*shake 26
+*met SBI 790 915 l
+`}*pose fouet3
+*sfx fouet
+*sfx vent`); F.sid_soufflees = 1; SIDVENT.t = G.time || .01; for (const c of ['SBI', 'GRB', 'GRC', 'LEI']) geste(c, 5, 9); G.hero.pose = 'tire';
+  await D(`*shake 26
 Cent vingt vents, d'un coup. Le chehili, le chergui, l'éternuement du consul.
-*sfx eboulis
-Le premier homme en gris traverse la cave sans toucher terre. Le deuxième s'accroche au troisième. C'était une erreur pour tous les deux.
-*sfx splash
-*wait 300
-*sfx splash
-*sfx splash
-Plouf, dit le puits. Trois fois. Cette fois, l'écho est convaincu.`); vanish('sbi');
-  await D(`SBI: Hilfe! Wasser!
+*sfx eboulis`); G.hero.pose = 'tire'; const puits = async c => { await COMMANDES.saute(c, 965, 604, 300); sfx('splash'); await chute(c, 607); };
+  await Promise.all([puits('SBI'), g('Le premier homme en gris traverse la cave sans toucher terre.')]); await Promise.all([puits('GRB'), hx(HEADLESS ? 0 : 260).then(() => puits('GRC')), g('Le deuxième s\'accroche au troisième. C\'était une erreur pour tous les deux.')]);
+  SIDVENT.fin = G.time; geste('LEI', '-'); await D(`*wait 300
+Plouf, dit le puits. Trois fois. Cette fois, l'écho est convaincu.
+SBI: Hilfe! Wasser!
 LEI: Ils ont pied ?
 Jusqu'au menton. Ils peuvent chanter.
 *wait 400
-Une seule outre est restée accrochée à sa poutre. La petite, au ruban.
+Une seule outre n'a pas été lâchée. La petite, au ruban.
 LEI: Vous avez fait exprès ?
 J'ai visé autour.
-*pts sid_soufflees 20`); F.sid_libre = 1; await go('air_salle'); await sidChoix();
+*sfx souffle
+*wait 300
+Les autres se regonflent déjà. De l'air de ce soir. Celui-là n'a pas encore d'étiquette.
+*pts sid_soufflees 20`); await go('air_salle'); F.sid_libre = 1; await sidChoix();
 }
 
 /* ================= LA SALLE DE L'ORGUE ================= */
 R('air_salle', {
   ch: 5, name: 'La salle de l\'orgue', bg: 'bg_air_salle', amb: 'radio', music: 'ondes', sc: [765, 300, 1000, 540],
   walk: [[95, 795], [310, 780], [640, 780], [700, 782], [1400, 780], [1455, 764], [1760, 750], [1850, 750], [1850, 850], [1838, 940], [1802, 1000], [1802, 1045], [130, 1045], [126, 965], [92, 905]],
-  obs: [[[470, 776], [822, 776], [822, 802], [575, 802], [505, 816], [470, 816]], pave(1029, 892, 1187, 922), pave(1346, 850, 1454, 876), pave(1652, 786, 1842, 816), pave(826, 796, 918, 818)],
-  fg: [{ z: 2000, p: [[0, 120], [110, 150], [122, 190], [105, 238], [75, 245], [92, 270], [86, 330], [60, 345], [58, 690], [76, 712], [86, 780], [90, 920], [125, 965], [126, 1080], [0, 1080]] }, { z: 2000, p: [[1715, 0], [1920, 0], [1920, 1080], [1810, 1045], [1805, 960], [1845, 930], [1860, 770], [1886, 690], [1878, 300], [1840, 250], [1836, 190], [1800, 112], [1730, 92], [1708, 50]] }],
+  obs: [[[470, 776], [822, 776], [822, 802], [575, 802], [505, 816], [470, 816]], pave(1029, 892, 1187, 922), pave(1666, 854, 1774, 880), pave(1324, 786, 1514, 816), pave(826, 796, 918, 818)],
+  fg: [{ z: 747, p: [[1380, 332], [1890, 332], [1890, 762], [1380, 762]], t: [[[1542, 623], [1542, 520], [1547, 492], [1555, 474], [1559, 488], [1556, 494], [1556, 504], [1566, 520], [1566, 623]], [[1602, 629], [1602, 520], [1611, 498], [1610, 456], [1620, 432], [1640, 412], [1664, 400], [1680, 399], [1694, 412], [1704, 436], [1705, 456], [1698, 462], [1700, 476], [1712, 492], [1712, 630]], [[1757, 632], [1757, 492], [1770, 474], [1770, 460], [1764, 454], [1772, 424], [1796, 392], [1828, 364], [1832, 332], [1888, 332], [1888, 632]]] /* la baie : on voit passer dehors, derrière les colonnes et le muret */ }, { z: 2000, p: [[0, 120], [110, 150], [122, 190], [105, 238], [75, 245], [92, 270], [86, 330], [60, 345], [58, 690], [76, 712], [86, 780], [90, 920], [125, 965], [126, 1080], [0, 1080]] }, { z: 2000, p: [[1715, 0], [1920, 0], [1920, 1080], [1810, 1045], [1805, 960], [1845, 930], [1860, 770], [1886, 690], [1878, 300], [1840, 250], [1836, 190], [1800, 112], [1730, 92], [1708, 50]] }],
   entry: { def: [400, 850, 'r'], air_cave: [400, 850, 'r'] },
   async first() {
     const a = G.room.actors.azi; a.x = 822; a.y = 846; a.pose = 6;   // au travail, la main sur la clef
-    await D(`*sfx morse
+    await D(`*sfx bois
+*pose chapeau
+Derrière le lion, un escalier. En haut, une trappe, sous un tapis. Je l'ai soulevé avec le chapeau.
+*sfx morse
 Un orgue grand comme une gare. Un soufflet grand comme un hangar.
 Dans le flanc de l'orgue, un panneau secret est resté ouvert, avec ses faux tuyaux. Il y a une station de radio dedans.
 Et devant, penché sur la clef de morse, un jeune homme qui n'est pas du même siècle.
@@ -509,11 +602,11 @@ Il ment comme d'autres se noient : en regardant le bord.`); music('ondes');
   },
   props: {
     emetteur: { img: 'pr_sid_emetteur', x: 655.2, y: 820, z: 790, h: 547.7, ombre: 0, n: 'l\'émetteur', at: [690, 850, 'b'], look: tour('Un panneau du buffet s\'ouvre comme une armoire, faux tuyaux compris. Fermé, c\'est un orgue. Ouvert, c\'est deux kilowatts.\nDes lampes grosses comme des melons, du cuivre, du verre. C\'est beau comme une cathédrale qui aurait mal tourné.', 'Un micro, une clef de morse. Entre les deux, une tasse a laissé un rond. Deux mois de ronds.'), use: () => sidEmetteur(), on: { sid_cylindre: () => sidEmetteur(), sid_manivelle: 'Pas ici. C\'est la seule machine de ce palais qui n\'ait pas besoin de manivelle.', fouet: 'Deux mille volts, et du cuir humide. Non. J\'ai une conférence en septembre.' }, pensee: { use: 'M\'installer à l\'émetteur', look: 'Examiner l\'émetteur' } },
-    registre: { img: 'pr_sid_registre', x: 1400, y: 876, h: 178, n: 'le registre', at: [1400, 922, 'b'], look: () => sidRegistre(), pensee: 'Lire le registre des ordres > Relire le registre' },
+    registre: { img: 'pr_sid_registre', x: 1720, y: 880, h: 178, n: 'le registre', at: [1640, 926, 'b'], look: () => sidRegistre(), pensee: 'Lire le registre des ordres > Relire le registre' },
     plateau: { img: 'pr_sid_plateau', x: 1108, y: 920, h: 95, n: 'le plateau à thé', at: [1108, 962, 'b'], look: tour(`Trois verres de thé. Un pour lui, deux autres que personne n'a touchés. Ses invités préfèrent sûrement la bière.
 Et une trousse d'écolière, bien fermée. Il la garde près de lui, là où d'autres garderaient une arme.
 *set sid_verres`, 'Trois verres. « Je suis seul », disait-il. Il n\'a pas compté devant moi.'), pensee: 'Compter les verres > Regarder encore le plateau' },
-    rayonnage: { img: 'pr_sid_rayonnage', x: 1748, y: 816, h: 286, n: 'le rayonnage des voix', at: [1735, 862, 'b'], look: tour(`Des voix, par ordre alphabétique. « Archevêque. » « Bey (toux). » « Mansour, Leïla. » « Ministre : il manque le mot non. » « Speaker, mort en mars. »
+    rayonnage: { img: 'pr_sid_rayonnage', x: 1419, y: 816, h: 286, n: 'le rayonnage des voix', at: [1419, 862, 'b'], look: tour(`Des voix, par ordre alphabétique. « Archevêque. » « Bey (toux). » « Mansour, Leïla. » « Ministre : il manque le mot non. » « Speaker, mort en mars. »
 Le ministre n'a jamais dit non devant un micro. Ils ont dû réécrire toute sa politique.
 *set sid_voix`, `Tout en haut, un cadre retourné contre le mur. Je le remets à l'endroit : un jeune homme en chemise blanche, devant la mer. Le frère, sans doute.
 Je le retourne de nouveau. Il l'avait tourné pour qu'il ne voie pas.`), take: () => sidRayonnage(), pensee: { take: 'Prendre une voix sur l\'étagère', look: 'Lire les noms sur les étuis' } },
@@ -543,7 +636,7 @@ Je ne lui ai rien demandé. Je repousse les boutons, doucement.`), pensee: { use
     tuyaux2: { n: 'les tuyaux de l\'est', p: [[1000, 170], [1060, 105], [1180, 200], [1260, 160], [1440, 330], [1460, 480], [1190, 480], [1000, 450]], look: 'Des tuyaux de terre cuite, faits au village. Ils ont une voix plus chaude, et un léger accent.' },
     ombres: { n: 'l\'ombre des girouettes', r: [1085, 5, 460, 190], look: 'Les girouettes de la terrasse projettent leur ombre au plafond. Tout en bas, on sait donc d\'où vient le vent. C\'est plus qu\'on ne peut dire de la plupart des gouvernements.' },
     balcon: { n: 'le balcon', r: [1475, 185, 385, 240], look: 'Le baron s\'asseyait là, les soirs de concert, une couverture sur les genoux. Il interdisait qu\'on applaudisse avant qu\'il ait fini de pleurer.' },
-    paysage: { n: 'le paysage', r: [1535, 430, 340, 250], at: [1590, 812, 'b'], look: tour('Le Zaghouan, et ce qui reste de l\'aqueduc d\'Hadrien. Cent trente kilomètres de voûtes pour que Carthage ait de l\'eau fraîche. Aujourd\'hui, on demanderait une étude.', `AZI: Le baron voulait une fenêtre à chaque bout de la maison. Une sur la mer, une sur l'eau douce.
+    paysage: { n: 'le paysage', r: [1535, 430, 340, 250], at: [1590, 812, 'b'], look: tour('La mer, une coupole blanche, des maisons qui se tiennent chaud. Le baron a choisi la vue d\'abord. La maison est venue après.', `AZI: Le baron voulait la mer à chaque bout de la maison.
 AZI: Moi, je m'assois toujours dos aux fenêtres. On travaille mieux.`) },
     trappe: { n: 'le tapis', p: [[340, 722], [488, 720], [488, 772], [300, 772]], at: [400, 850, 'b'], exit: () => F.sid_libre ? (D('Plus le temps. Il est presque six heures.'), null) : 'air_cave', son: 'bois', look: 'Sous le tapis, l\'escalier de la cave. Chez les barons, on cache la poussière et les évasions au même endroit.', pensee: 'Redescendre à la cave|Soulever un coin du tapis' },
   },
@@ -566,7 +659,7 @@ Les cent douze. Ils étaient sur le quai quand il a sauté. Furieux. Un monsieur
 AZI: ... Tous ?
 Tous. Il n'y a eu qu'un gâteau.
 *geste AZI 7
-Il s'assoit. Il ne dit plus rien. Sa bonne main compte quelque chose, sur son genou, jusqu'à cent douze.
+Il baisse la tête. Il ne dit plus rien. Derrière son dos, ses doigts comptent quelque chose, jusqu'à cent douze.
 *set sid_cent
 *pts sid_cent 10`); } },
     { q: 'Votre famille va bien ?', a: () => D(`AZI: Très bien ! Elles sont à la plage.
@@ -656,7 +749,7 @@ AZI: C'est pour les soirs où il est à l'opéra.
 *pts sid_cyl_pal 5`);
 }
 async function sidEmetteur() {
-  if (F.sid_libre) return D('LEI: Pas encore. À l\'heure dite.'); if (!F.sid_aziz) return D('AZI: Non ! Pardon. C\'est... l\'orgue. Il mord.\nIl s\'est mis devant l\'émetteur, les bras un peu écartés. Il n\'est pas large.');
+  if (F.sid_libre) return D('LEI: Pas encore. À l\'heure dite.'); if (!F.sid_aziz) return D('*vers AZI 830 868\n*walk 590 890 r\n*vers AZI 722 852\n*met AZI 722 852 l\n*geste AZI 4\nAZI: Non ! Pardon. C\'est... l\'orgue. Il mord.\nIl s\'est mis devant l\'émetteur, les bras un peu écartés. Il n\'est pas large.\n*vers AZI 960 900\n*met AZI 960 900 l');
   return parVoie({ ruse: () => sidPalerme(), equipe: () => sidMontage(), action: () => D('D\'abord, il faut recevoir les trois messieurs, à la cave. On ne lit pas les nouvelles avec des gens qui descendent l\'escalier.') })();
 }
 async function sidPalerme() {
@@ -688,11 +781,15 @@ SBI: ... Der Chef klingt müde.
 LEI: Il a changé de voix.
 Il est au téléphone avec Palerme. Tout le monde a une autre voix au téléphone.
 *wait 500
-*sfx step
-Par la fenêtre, on les voit passer sur le chemin, en file, au pas de course. Ils ont mis leurs cravates.
+*sfx step`); await Promise.all([D('*met AZI 960 900 r\nPar la fenêtre, on les voit passer sur le chemin, en file, au pas de course. Ils ont mis leurs cravates.'), sidPasse('SBI', 0), sidPasse('GRB', 550), sidPasse('GRC', 1100)]);
+  await D(`*met AZI 960 900 l
 AZI: Deux mois. Il suffisait de leur parler comme lui.
 LEI: Il suffisait d'avoir sa voix. C'est bien ce qui m'inquiète.
 *pts sid_libre 20`); F.sid_libre = 1; await sidChoix();
+}
+/* les gardes, dehors : derrière la baie, de droite à gauche */
+async function sidPasse(c, ms) {
+  if (HEADLESS) return; await hx(ms); if (G.fast || G.skip) return; const a = { c, x: 1968, y: 745, h: 278, flip: true, noShadow: 1 }; await appear('_' + c, a); await planchePrete(a, 'm'); await suit(a, [[1968, 745], [1446, 745]], { vite: 1 }); vanish('_' + c);
 }
 async function sidMontage() {
   if (!has('sid_cylindre')) return D('LEI: Il me manque un baron. Hédi, au café. Dépêchez-vous.');
@@ -728,6 +825,19 @@ AZI: Palerme entend que tout va bien. C'est la première fois que c'est vrai.
 }
 
 /* ---------- le choix, puis la fin ---------- */
+/* le dénouement se joue sur la place : 1 on cherche du monde, 2 la porte bleue est ouverte, 3 la porte est ouverte et Aziz est devant */
+function sidDehors(n) { F.sid_place = n; const A = ROOMS.air_sidi.actors; Object.assign(A.lei, { x: 1200, y: 915, flip: n === 3, parti: 0 }); Object.assign(A.azi, n === 3 ? { x: 930, y: 828, flip: false } : { x: 1650, y: 950, flip: true }); }
+/* elles ressortent en chantant devant les deux hommes en gris, un gâteau dans chaque main */
+function sidNocesFx() {
+  const P = ROOMS.air_sidi.props, fixeA = i => ({ get v0() { return sidNoce(i)[2]; }, get v1() { return sidNoce(i)[2]; }, t: 0, d: 1 }), fixeR = i => ({ get v0() { return sidNoce(i)[3]; }, get v1() { return sidNoce(i)[3]; }, t: 0, d: 1 }); SIDFILE.forEach(([n], i) => { P['noce' + n].fx = { a: fixeA(i), rot: fixeR(i) }; });
+}
+async function sidNoces() {
+  sidNocesFx(); SIDNOCE.t = SIDNOCE.g = 0; F.sid_noce = 1; Object.assign(ROOMS.air_sidi.actors.azi, { x: 1650, y: 950, flip: true }); Object.assign(G.hero, { x: 1500, y: 930, dir: 'l' });
+  await appear('n1', { c: 'SBI', x: 990, y: 838, flip: true, fixe: 1, pose: 4, manies: [] }); await appear('n2', { c: 'GRB', x: 1195, y: 838, flip: true, fixe: 1, pose: 4, manies: [] });
+  await D('*jour'); SIDNOCE.t = G.time || .01; const fin = hx(HEADLESS ? 0 : 6900); await D(`*sfx foule
+N: Dix minutes plus tard, elles ressortirent, en chantant. Trente femmes étaient entrées.`); await fin;
+  SIDNOCE.g = G.time || .01; const la = hx(HEADLESS ? 0 : 2900); await D(`N: Trente-deux ressortirent. La dernière était toute petite, et son voile traînait par terre.`); await la;
+}
 async function sidChoix() {
   music('danger'); await D(`*sfx horloge
 *wait 300
@@ -741,32 +851,32 @@ AZI: Dix minutes. Et il faut encore les faire sortir.
 LEI: À six heures, plus personne n'écoutera. Et Palerme aura compris. Ils enverront quelqu'un brûler tout ça.
 *wait 600
 AZI: Je ne vous demande rien. Je voudrais seulement que ça ne soit pas moi qui choisisse.`);
-  const i = await choose(['D\'abord Salma et sa mère. Tant pis pour le bulletin.', 'D\'abord la vérité, à dix-sept heures cinquante-sept. Toute la côte doit l\'entendre.']); F.aziz = i ? 'preuve' : 'famille'; gagne('sid_choix', 15); vanish('sbi');
+  const i = await choose(['D\'abord Salma et sa mère. Tant pis pour le bulletin.', 'D\'abord la vérité, à dix-sept heures cinquante-sept. Toute la côte doit l\'entendre.']); F.aziz = i ? 'preuve' : 'famille'; gagne('sid_choix', 15);
   if (!i) {
     music('medina'); await D(`Où sont les gens, dans ce village, quand on a besoin d'eux ?
-AZI: Derrière les volets. Ils attendent qu'on leur demande.
+AZI: Derrière les volets. Ils attendent qu'on leur demande.`); sidDehors(1); await go('air_sidi', [1420, 930, 'l']);
+    await D(`*wait 300
 *sfx step
+*sort LEI 1125,800 vite
 N: Leïla monta l'escalier et dit trois mots à la voisine. La voisine en dit deux à la suivante. En cinq minutes, le village cessa de faire la sieste.
 SVO: Khadija marie sa fille !
 Elle a huit ans.
 SVO: Sa nièce, alors. On ne va pas chipoter.
-N: Trente femmes en voile blanc descendirent vers la porte bleue, avec des plateaux, des tambourins et une chèvre. Le heurtoir clair sonna.
+*sfx foule`); if (!HEADLESS) await loadAll([0, 1, 2, 4, 5].map(n => 'pr_sid_noceg_' + n)); sidNocesFx(); SIDVIENT.e = 0; SIDVIENT.t = G.time || .01; F.sid_noce = 2; const queue = hx(HEADLESS ? 0 : 9600); await D(`N: Trente femmes en voile blanc descendirent vers la porte bleue, avec des plateaux, des tambourins et une chèvre. Le heurtoir clair sonna.`); await queue; await D(`*sfx porte
 SPO: Nein ! La famille dort !
 SVO: Justement ! On vient la réveiller !
-N: On ne ferme pas une porte devant trente femmes et une chèvre. Les deux hommes en gris reculèrent. On leur mit un gâteau dans chaque main. On ne tient pas un pistolet avec un gâteau dans chaque main.
-*sfx foule
-*wait 600
-N: Dix minutes plus tard, elles ressortirent, en chantant. Trente femmes étaient entrées.
-*wait 300
-N: Trente-deux ressortirent. La dernière était toute petite, et son voile traînait par terre.
-*wait 500
+*sfx porte`); SIDVIENT.e = G.time || .01; const entrent = hx(HEADLESS ? 0 : 5200); await D(`N: On ne ferme pas une porte devant trente femmes et une chèvre. Les deux hommes en gris reculèrent. On leur mit un gâteau dans chaque main. On ne tient pas un pistolet avec un gâteau dans chaque main.
+*sfx foule`); await entrent; await D('*noir\n*wait 300'); await sidNoces(); await D(`*wait 300
 SSA: C'est vous, le monsieur aux avions ?
 C'est moi.
 SSA: Sept fois huit ?
 *wait 300
 Cinquante-six.
 SSA: Bon. Vous pouvez être notre ami.
-N: Aziz ne dit rien. Il la porta jusqu'à la barque verte, sans la poser une seule fois. Le chergui se levait. Il soufflait dans le mauvais sens, et le pêcheur rama. Il ne s'en plaignit pas.
+*vers AZI 1440 916
+*wait 500
+*noir
+N: Aziz ne dit rien. Il la porta jusqu'à la barque verte, sans la poser une seule fois. Le chergui se levait. Il soufflait dans le mauvais sens, et le pêcheur rama. Il ne s'en plaignit pas.`); F.sid_noce = 0; vanish('n1'); vanish('n2'); sidDehors(2); await D(`*jour
 *wait 500
 LEI: Il est six heures cinq. Il reste peut-être quelqu'un à l'écoute.`);
     await art('cine_05b', `*sfx etincelle
@@ -800,7 +910,7 @@ LEI: J'en suis à la première page !
 G: Résumez !
 N: Elle ne résuma rien. Elle lut les ordres, les heures, l'adresse. Elle lut les cent douze noms, un par un, et après chacun elle dit : vivant.
 N: Un capitaine de La Goulette pleura dans son verre. À Palerme, suite 23, quelqu'un posa sa montre sur la table.`);
-    await D(`N: Quand nous sommes redescendus, la grande porte bleue était ouverte.
+    sidDehors(3); await go('air_sidi', [1400, 935, 'l']); await D(`N: Quand nous sommes redescendus, la grande porte bleue était ouverte.
 *wait 700
 N: Le thé était encore chaud. Il y avait une craie par terre. Sur le mur, à hauteur d'enfant, une dernière opération, commencée et pas finie.
 N: Aziz était assis sur le seuil. Il avait la trousse d'écolière sur les genoux.

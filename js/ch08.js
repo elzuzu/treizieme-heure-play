@@ -41,6 +41,7 @@ COUPURE('journal_pal26', 8, 'Le journal du 26 juin 1939', 'Le roi et la reine d\
 OBJ(8, 'camion', 'Réparer le camion de Nino', () => 1, () => F.cir_camion, ['Le moteur a perdu une courroie. Nino connaît un marchand, à cent kilomètres.', 'Il faut du cuir long et solide. Tout un mur du garage en est couvert.', 'Prends une sangle parmi les harnais, sur le mur de gauche, et mets-la sur le moteur du camion.']);
 OBJ(8, 'palais', 'Entrer dans le palais', () => 1, () => G.s.seen['room:pal_palais'], ['Quelqu\'un, dans cette ruelle, voit passer tous les enterrements.', 'Donna Assunta pleure pour de l\'argent. Elle voudrait qu\'on la fasse pleurer gratis.', 'Parle au balcon, demande la clé du palais, et raconte d\'où vient ton prénom. Puis prends la clé dans le panier et ouvre la porte rouge.']);
 OBJ(8, 'gris', 'Passer le garde du palais', () => F.cir_vuotto, () => F.cir_otto, ['Il est très patient. Trop.', 'Il ne cligne pas des yeux, il brille, et il sent le miel.', 'Parle-lui trois fois, ou regarde-le de très près. Un coup de fouet donne la réponse plus vite.']);
+OBJ(8, 'voute', 'Descendre sous le palais', () => F.cir_otto, () => G.s.seen['room:pal_catacombes'], ['Un garde en cire ne garde pas grand-chose.', 'Il se tenait devant une voûte. Il en sort un air frais, avec un peu d\'encens.', 'Au fond du palais, passe la voûte sous l\'escalier.']);
 OBJ(8, 'muettes', 'Rendre la voix au clavecin', () => F.cir_muettes && !F.cir_voix, () => F.cir_plaques, ['Cinq notes se taisent. Leïla dit qu\'elles ne sont pas cassées.', 'Quelque chose appuie sur les cordes. On ne le voit pas de l\'extérieur.', 'Ouvre le clavecin et prends ce qu\'on a jeté dessus.']);
 OBJ(8, 'vers', 'Retrouver le poème du prince', () => (F.cir_v1 || F.cir_v2 || F.cir_v3) && !F.cir_leviers, () => F.cir_v1 && F.cir_v2 && F.cir_v3, ['Les tableaux sont vendus. Les titres sont restés, et ils se suivent.', 'Il y en a trois, sur le mur du palais. Ils sont numérotés.', 'Lis les trois cadres vides : à gauche, puis les deux du fond, entre les fauteuils et les fenêtres.']);
 OBJ(8, 'noms', 'Rendre leurs noms aux morts', () => F.cir_voix || F.cir_plaques && G.s.seen['room:pal_catacombes'], () => F.cir_niche, ['On a volé cinq plaques. Elles ne sont pas loin : les hommes en gris travaillaient dans le palais.', 'Le clavecin a cinq notes muettes. Quelque chose est posé sur les cordes.', 'Ouvre le clavecin du palais, prends les plaques, et rends-les : l\'officier est Ruggero, la dame en rouge Agata, le canotier Pippo, la dame voilée Concetta, le haut-de-forme Corrado.']);
@@ -65,7 +66,7 @@ NIN: Avec ce camion, comptez d'abord le camion.
 Avant Marsala, il me faut un mort. Il reçoit jusqu'à onze heures.`,
   actors: {
     nin: { c: 'NIN', x: 1010, y: 815, manies: [7], if: () => !F.cir_fini, talk: () => cirNino(), look: () => D(cirAmi() ? 'Il a mis une chemise propre pour la mécanique. Il dit que le moteur est sensible à la politesse.' : 'Il me répond quand je lui parle. Il finit même ses phrases. C\'est très froid.'), pensee: 'Parler mécanique avec Nino > Reparler à Nino|Regarder Nino', on: { courroie_cir: 'NIN: Pas sur moi, dottore. Sur le moteur.', cle_soleil: 'NIN: La porte rouge ! Petit, je jetais des cailloux au soleil. Il ne m\'en a jamais voulu.', masque_cir: 'NIN: Oh. ... Il est bien. Il est mieux que vous le matin.', brioche_cir: 'NIN: Ne me la montrez pas si c\'est pour la donner à un autre.', '*': 'NIN: Ça n\'entre pas dans un moteur. Et j\'ai déjà vu entrer beaucoup de choses.' } },
-    lei: { c: 'LEI', x: 1395, y: 822, flip: true, if: () => !F.cir_dedans, talk: () => cirLeila(), look: 'Elle a la tête dans le moteur et elle parle à voix basse. Je n\'écoute pas. Ça a l\'air personnel.', pensee: 'Demander à Leïla son diagnostic > Déranger encore Leïla|Regarder Leïla sous le capot', on: { courroie_cir: () => cirReparer(), '*': 'LEI: Si ce n\'est pas une courroie, ça attendra.' } },
+    lei: { c: 'LEI', x: 1395, y: 822, flip: true, if: () => !F.cir_dedans, talk: () => cirLeila(), look: 'Elle écoute le moteur sans le toucher, et elle lui parle à voix basse. Je n\'écoute pas. Ça a l\'air personnel.', pensee: 'Demander à Leïla son diagnostic > Déranger encore Leïla|Regarder Leïla écouter le moteur', on: { courroie_cir: () => cirReparer(), '*': 'LEI: Si ce n\'est pas une courroie, ça attendra.' } },
   },
   props: {
     brioche: { img: 'pr_cir_brioche', x: 250, y: 592, h: 46, n: 'le petit déjeuner de Nino', if: () => !F.cir_brioche, at: [280, 850, 'b'], look: 'Une brioche, de la glace aux amandes. C\'est ainsi qu\'on commence la journée, ici. Je comprends mieux qu\'on ne soit pas pressé de la finir.', take: () => cirBrioche(), pensee: { take: 'Prendre la brioche', look: 'Regarder ce petit déjeuner' } },
@@ -134,7 +135,10 @@ NIN: À Trapani, chez un cousin. Cent kilomètres.
 Et pour y aller ?
 NIN: ... Il faut une courroie.` },
     { q: 'On trouverait du cuir plus près, non ?', if: () => !F.cir_camion && !has('courroie_cir'), a: `NIN: Du cuir ? Dans un garage ?
-Il s'adosse aux harnais pour réfléchir.` },
+*vers NIN 470 805
+Il s'adosse aux harnais pour réfléchir.
+*wait 700
+*vers NIN 1010 815` },
     { q: 'Des nouvelles de Bianca ?', a: () => D(F.tano === 'rendue' ? `NIN: Elle est passée à l'aube. Elle a laissé un bidon d'essence, et une boîte de pastilles à la violette. Elles sont mauvaises, dottore. J'en ai mangé six.
 NIN: Le fondeur lui fera une casserole. Une seule. Elle dit qu'elle chantera quand l'eau bouillira, mais juste.` : `NIN: Elle a envoyé un bidon d'essence. Avec une facture.
 Combien ?
@@ -175,19 +179,53 @@ LEI: Et il aurait eu raison. Il y a un nid dans le filtre.` },
 }
 
 /* ================= LA RUELLE ================= */
+/* l'éventail de Donna Assunta : il bat quand elle parle */
+const CIRVENT = () => { const t = G.time || 0, p = G.talk && G.talk.code === 'PLE'; return Math.sin(t * (p ? 11 : 2.2)) * (p ? 3.4 : 1.2); };
+/* Donna Assunta : cachée derrière ses géraniums, elle se redresse quand elle parle, et elle replonge */
+const CIRPLE = { u: 0, t: -9, d: 0, rit: 0 };
+function cirPle() {
+  const t = G.time || 0, p = F.cir_vuple && G.talk && G.talk.code === 'PLE', d = Math.max(0, Math.min(.1, t - CIRPLE.d)); CIRPLE.d = t; if (p) { CIRPLE.t = t; CIRPLE.rit = /CHIEN|je pleure\. Reg/.test(G.talk.text || ''); }
+  CIRPLE.u = Math.max(0, Math.min(1, CIRPLE.u + (t - CIRPLE.t < 1.6 ? d : -d) / .32)); return CIRPLE.u * CIRPLE.u * (3 - 2 * CIRPLE.u);
+}
+/* ils sont déjà là quand la lumière revient : posés sous le noir, avant l'image. L : [[nom, personnage], …] */
+// personne en double : celui du lieu qui porte le même code s'efface jusqu'au prochain changement de lieu
+function cirSeuls(lieu, L) { const A = ROOMS[lieu].actors || {}; for (const k in A) if (L.some(([id, a]) => id !== k && a.c === A[k].c) && vis(A[k])) A[k].parti = 1; }
+async function cirArrive(lieu, e, L) {
+  const met = () => (cirSeuls(lieu, L), L).map(([id, a]) => { const p = appear(id, a); a.t0 = -9; return p; }); if (HEADLESS) { await go(lieu, e); return met(); }
+  L.forEach(([, a]) => filmCharge(aimg(a))); await loadAll(L.flatMap(([, a]) => sheetNames(aimg(a)))); const av = G.tmpActors, p = go(lieu, e);
+  await new Promise(r => (function f() { if (G.tmpActors !== av && G.s.room === lieu) { met(); r(); } else requestAnimationFrame(f); })()); await p;
+}
+/* la rue en deuil : chacun suit Leïla, à son pas, en sortant par la porte rouge. [planche, hauteur de la planche, décalage de voie] */
+const CIRRUE = [[4, 456, 0], [1, 370, 14], [5, 424, -8], [2, 454, 10], [3, 377, 16], [0, 477, -4]];
+function cirDeuil(i) {
+  const l = G.room && G.room.id === 'pal_ruelle' && F.cir_deuil && actorOf('LEI'); if (!l) return [1870, 872, 0, 0]; const x = l.x + 158 + i * 138 + (i % 2) * 14; if (x >= 1870) return [1870, 872, 0, 0];
+  const u = Math.max(0, Math.min(1, (1740 - x) / 170)), m = l.va ? Math.sin(x / 26 + i) : 0; return [x, 872 + (930 + CIRRUE[i][2] - 872) * u - Math.abs(m) * 5, 1, m * 1.1];
+}
 R('pal_ruelle', {
   ch: 8, name: 'La ruelle du soleil', bg: 'bg_pal_ruelle', amb: 'rue', music: 'palerme', sc: [858, 355, 1040, 455],
   walk: [[104, 875], [350, 855], [440, 842], [900, 842], [1385, 864], [1500, 872], [1835, 888], [1845, 960], [1845, 1040], [112, 1040], [108, 940]],
   obs: [],
-  fg: [{ z: 2000, p: [[0, 0], [120, 0], [96, 180], [70, 330], [84, 500], [82, 645], [80, 760], [92, 905], [94, 935], [0, 968]] }, { z: 2000, p: [[1815, 0], [1920, 0], [1920, 1080], [1858, 1080], [1870, 835], [1864, 742], [1892, 655], [1886, 330], [1840, 185], [1855, 120]] }],
+  fg: [{ z: 4, p: [[880, 160], [937, 141], [937, 148], [880, 168]] }, { z: 4, p: [[725, 222], [800, 195], [800, 202], [725, 229]] }, { z: 2000, p: [[0, 0], [120, 0], [96, 180], [70, 330], [84, 500], [82, 645], [80, 760], [92, 905], [94, 935], [0, 968]] }, { z: 2000, p: [[1815, 0], [1920, 0], [1920, 1080], [1858, 1080], [1870, 835], [1864, 742], [1892, 655], [1886, 330], [1840, 185], [1855, 120]] }],
   entry: { def: [540, 880, 'r'], pal_garage: [540, 880, 'r'], pal_palais: [1680, 930, 'l'], fin: [1500, 940, 'l'] },
   first: `Une ruelle en pente, du linge, une Madone, une porte rouge avec un soleil. Il ne manque qu'un chat.
 *sfx chat
 Bon.
 PLE: Vous êtes en retard ! L'enterrement était samedi !
 Une voix, là-haut, derrière les géraniums. Je ne vois qu'un éventail.`,
+  actors: { ple: { c: 'PLE', img: 'pj_leila', look: 0, x: 870, y: 760, h: 238, deco: 1, cache: 1, noShadow: 1, fixe: 1, if: () => F.cir_vuple } },   // jamais dessinée : c'est la place de ses mots, sous le balcon (elle-même, c'est l'objet assunta)
   props: {
-    panier: { img: 'pr_cir_panier', x: 860, y: 800, h: 415, n: 'le panier', if: () => F.cir_panier && !F.cir_clepris, at: [860, 880, 'b'], take: () => { F.cir_clepris = 1; return D('*pose haut\n*give cle_soleil\nSous la serviette, une clé longue comme la main. Et un caramel. Je prends la clé.\nPLE: Le caramel aussi ! Vous êtes maigre comme un cierge !'); }, look: 'Le panier descend du balcon au bout d\'une corde. Le facteur, le boulanger et les secrets utilisent le même.', pensee: 'Prendre ce qu\'il y a dans le panier|Regarder dans le panier' },
+    eventail: { img: 'pr_cir_eventail', get x() { return 800 + CIRVENT(); }, get y() { return 166 - CIRVENT() / 2; }, h: 74, z: 1, ombre: 0, if: () => cirPle() < .1 },
+    assunta: { get img() { return 'pj_assunta_' + (CIRPLE.rit ? 2 : G.talk && G.talk.code === 'PLE' ? 1 : 0); }, x: 850, get y() { return 226 + (1 - cirPle()) * 122; }, get h() { return CIRPLE.rit ? 133 : 125; }, z: 2, ombre: 0, clip: [[740, 0], [960, 0], [960, 218], [740, 218]], if: () => !PAMEE.t && cirPle() > 0 },
+    evanouie: { get img() { return ['pr_cir_evanouie', 'pr_cir_portee_1', 'pr_cir_portee_2'][cirPamee()[5]]; }, get x() { return cirPamee()[0]; }, get y() { return cirPamee()[1]; }, get h() { return cirPamee()[2]; }, get z() { return cirPamee()[4] ? 970 : 2; }, ombre: 0, get clip() { return cirPamee()[4] ? null : [[500, 0], [1250, 0], [1250, 178], [1010, 172], [935, 145], [722, 225], [500, 225]]; }, fx: { rot: { get v0() { return cirPamee()[3]; }, get v1() { return cirPamee()[3]; }, t: 0, d: 1 } }, if: () => PAMEE.t },
+    brasg: { img: 'pr_cir_avantbras_g', get x() { return cirBras('SBI', 1)[0]; }, get y() { return cirBras('SBI', 1)[1]; }, get h() { return cirBras('SBI', 1)[2]; }, z: 971, ombre: 0, if: () => cirRecue() },   // leurs bras de devant repassent par-dessus elle
+    brasd: { img: 'pr_cir_avantbras_d', get x() { return cirBras('GRB', -1)[0]; }, get y() { return cirBras('GRB', -1)[1]; }, get h() { return cirBras('GRB', -1)[2]; }, z: 971, ombre: 0, if: () => cirRecue() },
+    geraniums: { img: 'pr_cir_pot', x: 843, y: 268, h: 136, z: 3, ombre: 0 },
+    ...Object.fromEntries(CIRRUE.map(([n, H], i) => ['deuil' + n, { img: 'pr_cir_deuil_' + n, get x() { return cirDeuil(i)[0]; }, get y() { return cirDeuil(i)[1]; }, get h() { return depthH(cirDeuil(i)[1], ROOMS.pal_ruelle) * H / 480; }, get ombre() { return cirDeuil(i)[0] < 1680 ? 1 : 0; }, get clip() { return cirDeuil(i)[0] < 1664 ? null : [[1300, 300], [1764, 300], [1764, 960], [1300, 960]]; }, if: () => F.cir_deuil && cirDeuil(i)[2] > 0 }])),
+    biere: { img: 'pr_cir_biere', x: 1180, y: 988, h: 176, z: 974, ombre: 0, if: () => F.cir_biere },
+    bierombre: { img: 'pr_cir_bierombre', get x() { const b = ROOMS.pal_ruelle.props.biere; return b.suit ? b.suit()[0] : 1180; }, y: 999, h: 46, z: 1.5, ombre: 0, if: () => F.cir_biere },
+    voile: { img: 'pr_cir_voile', x: 1610, y: 935, h: 389, get z() { const a = actorOf('LEI'); return a ? a.y + 1 : 936; }, ombre: 0, if: () => F.cir_voile },
+    pot: { img: 'pr_cir_pot', x: 930, y: 262, h: 98, z: 1000, ombre: 0, if: () => F.cir_pot },
+    panier: { img: 'pr_cir_panier', x: 860, y: 800, h: 415, n: 'le panier', if: () => F.cir_panier && !F.cir_clepris, at: [860, 880, 'b'], take: () => D('*pose reach\n*give cle_soleil\nSous la serviette, une clé longue comme la main. Et un caramel. Je prends la clé.\nPLE: Le caramel aussi ! Vous êtes maigre comme un cierge !\n*sfx grille\n*bouge panier 0 -640 1000\n*set cir_clepris'), look: 'Le panier descend du balcon au bout d\'une corde. Le facteur, le boulanger et les secrets utilisent le même.', pensee: 'Prendre ce qu\'il y a dans le panier|Regarder dans le panier' },
   },
   hs: {
     balcon: { n: 'le balcon de Donna Assunta', r: [728, 0, 285, 390], at: [860, 885, 'b'], talk: () => cirAssunta(), look: tour('Des volets verts, un pot de fleurs, un éventail. Toute la surveillance du quartier tient sur deux mètres carrés.', 'Elle est derrière le volet gauche. Quand je regarde à gauche, elle passe à droite.'), pensee: { talk: 'Saluer la dame du balcon > Reparler au balcon', look: 'Chercher la dame derrière les volets' }, on: { brioche_cir: 'PLE: Gardez-la, elle est d\'hier. Je l\'ai vue passer hier.', masque_cir: 'PLE: Madonna ! ... Il est mieux que dans le journal. Vous le vendez ?', cle_soleil: 'PLE: Ne me la rendez pas ! Tant que c\'est vous qui l\'avez, ce n\'est plus moi qui suis coupable.', plaques_cir: 'PLE: Le petit Riso ! Il m\'avait promis des glaces. Remettez-les où elles étaient. Un mort sans nom, on ne sait plus pour qui on pleure.', '*': 'PLE: Mettez-le dans le panier, je vous dirai si c\'est utile.' } },
@@ -243,7 +281,7 @@ PLE: Faites-moi pleurer, et je vous descends la clé.
     else if (i === 1) await D('PLE: Elle contenait quoi ?\nRien.\nPLE: Alors c\'est de la vaisselle.');
     else if (i === 3) return;
     else {
-      F.cir_panier = 1; return D(`PLE: À qui ?
+      return D(`PLE: À qui ?
 Indiana. Mon vrai prénom, c'est Henry. Indiana, c'était...
 *wait 500
 PLE: Un frère ?
@@ -257,7 +295,10 @@ PLE: Oh, mon Dieu. Oh, je pleure. Regardez-moi, j'en ai partout !
 *wait 500
 C'était un très bon chien.
 PLE: Je n'en doute pas, monsieur. Il a donné son nom à un professeur.
+*bouge panier 0 -640 1
+*set cir_panier
 *sfx grille
+*bouge panier 0 0 1300
 La corde descend. Il y a une serviette pliée au fond du panier.
 *pts cir_panier 10`);
     }
@@ -285,7 +326,7 @@ Un éventail claque. Un volet répond, puis un autre. En une minute, la moitié 
 R('pal_palais', {
   ch: 8, name: 'Le palais Roccaviva', bg: 'bg_pal_palais', amb: 'salon', music: 'mystere', sc: [748, 209, 1045, 714],
   walk: [[122, 888], [560, 872], [600, 822], [680, 800], [980, 785], [1200, 775], [1600, 762], [1690, 772], [2215, 778], [2270, 760], [2490, 748], [2560, 776], [2760, 792], [2790, 880], [2700, 985], [2650, 1045], [145, 1045], [112, 965]],
-  obs: [{ si: () => !F.cir_charge, p: pave(1235, 806, 1500, 830) }],
+  obs: [{ si: () => !F.cir_charge && !F.cir_pesee, p: pave(1235, 806, 1500, 830) }],
   fg: [{ z: 868, p: [[130, 652], [545, 652], [548, 718], [528, 725], [540, 760], [530, 800], [540, 818], [518, 820], [508, 780], [520, 730], [470, 725], [265, 728], [240, 770], [246, 835], [230, 850], [222, 780], [208, 728], [165, 728], [145, 770], [158, 825], [132, 832], [130, 770], [140, 725], [128, 715]] }, { z: 2000, p: [[0, 0], [110, 0], [80, 200], [110, 232], [118, 262], [70, 320], [62, 480], [74, 640], [70, 900], [86, 925], [80, 960], [118, 985], [138, 1080], [0, 1080]] }, { z: 2000, p: [[2856, 0], [2770, 0], [2780, 205], [2745, 225], [2790, 330], [2802, 880], [2768, 915], [2775, 990], [2715, 1050], [2660, 1080], [2856, 1080]] }],
   entry: { def: [260, 930, 'r'], pal_ruelle: [260, 930, 'r'], pal_catacombes: [2440, 810, 'l'] },
   first: `Le palais Roccaviva. Des plafonds comme un ciel, des murs comme une lessive, et trois fauteuils qui attendent qu'on les vende.
@@ -296,10 +337,12 @@ Au fond, sous l'escalier, un homme en gris monte la garde. Il nous a vus. Il ne 
 *set cir_vuotto`,
   actors: {
     lei: { c: 'LEI', x: 660, y: 905, flip: true, if: () => !F.cir_fini, talk: () => cirLeila2(), look: 'Elle a enlevé ses gants pour toucher le clavecin. Pour les moteurs, elle ne les enlève pas.', pensee: 'Parler à Leïla|Regarder Leïla au clavecin', on: { plaques_cir: 'LEI: Des noms ? Posés sur les cordes, pour qu\'on n\'entende rien. Ces gens étouffent tout ce qu\'ils touchent.', masque_cir: 'LEI: C\'est très ressemblant.\nMerci.\nLEI: Il vous manque quelque chose. ... Non. C\'est à lui.', carnet_cire: 'LEI: « Vale. Mort prévue en mai, remise. »\n*geste LEI 5\nLEI: Remise. Comme un rendez-vous chez le dentiste.', '*': 'LEI: Pas sur le clavecin, s\'il vous plaît.' } },
-    otto: { c: 'SBI', x: 2310, y: 806, flip: true, fixe: 1, manies: [], n: () => F.cir_otto ? 'le garde en cire' : 'le garde', if: () => !F.cir_ottopris, at: [2205, 830, 'r'], talk: () => cirOtto(), look: tour('Un homme en gris, au garde-à-vous. Pas un cheveu qui dépasse. Pas un mouvement non plus.', () => cirOttoVu()), on: { fouet: () => F.cir_otto ? D('Laissons-lui l\'autre oreille.') : D('*pose fouet\n*sfx fouet\nJe voulais seulement l\'impressionner. La lanière lui emporte une oreille.\n*wait 500\nIl ne crie pas. L\'oreille rebondit deux fois. Elle est rose, elle est pleine, elle sent le miel.\nDe la cire.\n*set cir_otto\n*pts cir_otto 5'), masque_cir: 'Je les mets face à face. Ils n\'ont rien à se dire non plus.', brioche_cir: 'Je lui propose un morceau. Il résiste très bien à la corruption.', '*': 'Il ne regarde même pas ce que je lui montre.' }, pensee: 'Négocier le passage > Négocier encore|Regarder le garde de près' },
+    otto: { c: 'SBI', x: 2310, y: 806, flip: true, fixe: 1, manies: [], n: () => F.cir_otto ? 'le garde en cire' : 'le garde', if: () => !F.cir_ottopris && !F.cir_ottotombe, at: [2205, 830, 'r'], talk: () => cirOtto(), look: tour('Un homme en gris, au garde-à-vous. Pas un cheveu qui dépasse. Pas un mouvement non plus.', () => cirOttoVu()), on: { fouet: () => F.cir_otto ? D('Laissons-lui l\'autre oreille.') : D('*pose fouet\n*sfx fouet\nJe voulais seulement l\'impressionner. La lanière lui emporte une oreille.\n*wait 500\nIl ne crie pas. L\'oreille rebondit deux fois. Elle est rose, elle est pleine, elle sent le miel.\nDe la cire.\n*set cir_otto\n*pts cir_otto 5'), masque_cir: 'Je les mets face à face. Ils n\'ont rien à se dire non plus.', brioche_cir: 'Je lui propose un morceau. Il résiste très bien à la corruption.', '*': 'Il ne regarde même pas ce que je lui montre.' }, pensee: 'Négocier le passage > Négocier encore|Regarder le garde de près' },
   },
   props: {
-    caisses: { img: 'pr_cir_caisses', x: 1368, y: 830, h: 185, n: 'les caisses', if: () => !F.cir_charge, at: [1368, 868, 'b'], look: tour('Trois caisses neuves, sans aucune marque. Dans de la paille, on devine un front.', 'Le bon de livraison est plié sous la corde. « Marsala. Au frais. À charger lundi, dix heures. »\nDix heures. Je regarde ma montre.\n*set cir_bon'), open: 'Une tête de notaire, une tête d\'archevêque, une tête que je ne connais pas et qui a l\'air de s\'en excuser. Je remets la paille.', push: 'Je les pousse d\'un pouce. Elles me repoussent d\'autant.', pensee: { open: 'Ouvrir la caisse du dessus', look: 'Examiner les caisses' } },
+    pesee: { img: 'pr_cir_pesee', x: 1370, y: 925, h: 395, if: () => F.cir_pesee },
+    ottocire: { img: 'pr_cir_otto', x: 2310, y: 806, h: 310, ombre: 0, get z() { return OTTO.c ? 700 : 806; }, get clip() { return OTTO.c ? [[2400, 738], [2400, 520], [2425, 490], [2480, 470], [2535, 490], [2558, 520], [2558, 738]] : null; }, if: () => F.cir_ottotombe && OTTO.c < 2 },
+    caisses: { img: 'pr_cir_caisses', x: 1368, y: 830, h: 185, n: 'les caisses', if: () => !F.cir_charge && !F.cir_pesee, at: [1368, 868, 'b'], look: tour('Trois caisses neuves, sans aucune marque. Dans de la paille, on devine un front.', 'Le bon de livraison est plié sous la corde. « Marsala. Au frais. À charger lundi, dix heures. »\nDix heures. Je regarde ma montre.\n*set cir_bon'), open: 'Une tête de notaire, une tête d\'archevêque, une tête que je ne connais pas et qui a l\'air de s\'en excuser. Je remets la paille.', push: 'Je les pousse d\'un pouce. Elles me repoussent d\'autant.', pensee: { open: 'Ouvrir la caisse du dessus', look: 'Examiner les caisses' } },
   },
   hs: {
     clavecin: { n: 'le clavecin', p: [[128, 640], [160, 630], [415, 485], [500, 495], [488, 650], [548, 655], [548, 725], [530, 820], [130, 830]], at: [410, 905, 'b'], look: 'Un clavecin de 1740, laque noire et chinoiseries. Le prince accompagnait ses créanciers jusqu\'à la porte en musique.', use: () => D(F.cir_plaques ? '*sfx applaudir\nUn menuet, presque entier. Leïla ferme les yeux. À la fin, elle les rouvre un peu vite.\nLEI: Vous avez d\'autres qualités, Jones.' : `*sfx faux
@@ -310,8 +353,8 @@ LEI: Elles ne sont pas cassées. Elles sont retenues. Il y a quelque chose sur l
     cadre2: { n: 'le deuxième tableau disparu', r: [1692, 435, 108, 165], at: [1735, 815, 'b'], near: 1, look: () => D('*set cir_v2\nEncore un tableau vendu. Le titre, lui, n\'a pas trouvé d\'acheteur.\n« II. La montagne arrête le nuage. »'), pensee: 'Lire le titre du deuxième tableau > Relire le deuxième titre' },
     cadre3: { n: 'le troisième tableau disparu', r: [1892, 405, 132, 190], at: [1950, 815, 'b'], near: 1, look: () => D('*set cir_v3\nLe troisième est parti avec son clou.\n« III. Le nuage rend l\'eau à la mer. »\nLe prince parlait en vers à ses domestiques. Il devait attendre longtemps son café.'), pensee: 'Lire le titre du troisième tableau > Relire le troisième titre' },
     vue1: { n: 'la première fenêtre', r: [722, 240, 185, 420], look: 'Un château en ruine, des cyprès, le ciel. La vue est comprise dans le palais. Le palais, lui, est compris dans la dette.' },
-    vue2: { n: 'la deuxième fenêtre', r: [1155, 225, 175, 440], at: [1200, 860, 'b'], near: 1, look: tour('Une baie, une ville blanche, un volcan qui fume. Très beau.\n*wait 400\nPalerme n\'a pas de volcan.', 'Je tends la main. C\'est du plâtre. La baie, le volcan et même la poignée. Le prince s\'est fait peindre la vue de Naples entre deux vraies fenêtres.\nSa femme était napolitaine. Elle est repartie quand même.', 'La fumée est très réussie. Je viens de souffler dessus.'), pensee: 'Admirer la vue > Toucher la vue > Admirer la fumée' },
-    vue3: { n: 'la troisième fenêtre', r: [1470, 300, 75, 370], look: 'Une vraie, celle-là. Il y a un pigeon.' },
+    vue2: { n: 'la deuxième fenêtre', r: [1155, 225, 175, 440], at: [1200, 860, 'b'], near: 1, look: tour('Une baie, une ville blanche, un volcan qui fume. Très beau.\n*wait 400\nPalerme n\'a pas de volcan.', 'Je tends la main. C\'est du plâtre. La baie, le volcan et même la poignée. Le prince s\'est fait peindre la vue de Naples à côté d\'une vraie fenêtre.\nSa femme était napolitaine. Elle est repartie quand même.', 'La fumée est très réussie. Je viens de souffler dessus.'), pensee: 'Admirer la vue > Toucher la vue > Admirer la fumée' },
+    vue3: { n: 'la troisième fenêtre', r: [1470, 300, 75, 370], look: 'La peinture déborde jusqu\'ici : un bout de volcan, un bout de mer. Le prince avait pris le grand format.' },
     plafond: { n: 'le ciel peint', r: [1380, 20, 700, 240], look: 'Des nuages, des branches, un coin d\'azur qui s\'écaille. Par endroits, on voit la charpente. Le ciel tient avec des clous.' },
     faut1: { n: 'le premier fauteuil', r: [1684, 626, 112, 118], look: 'Louis XV, velours cerise. Il a gardé la forme du dernier occupant.' },
     faut2: { n: 'le deuxième fauteuil', r: [1882, 626, 118, 120], look: 'Une étiquette de commissaire-priseur pend au pied. « Lot 41. Confortable, mais ingrat. »' },
@@ -384,7 +427,11 @@ Pendant trois siècles, les familles sont venues ici le dimanche. On changeait u
 Huit personnes debout, et une place libre.
 *wait 400
 Il manque des plaques. Cinq d'entre eux n'ont plus de nom.`,
-  props: {},
+  props: {
+    ottobas: { img: 'pr_cir_otto', get x() { return cirOttoTombe()[0]; }, get y() { return cirOttoTombe()[1]; }, get h() { return cirOttoTombe()[2]; }, get z() { return Math.min(800, cirOttoTombe()[1]); }, ombre: 0, if: () => F.cir_ottobas },
+    fond: { img: 'pr_cir_niche', x: 1332, y: 746, h: 546, z: 1, ombre: 0, if: () => F.cir_niche },
+    ...Object.fromEntries([[652, 786, 1], [868, 778], [1078, 770], [1550, 748], [1746, 744], [1912, 734], [2068, 722, 1], [2230, 712, 1]].map(([x, y, a], i) => ['plaque' + (i + 1), { get img() { return a || F.cir_niche || F.cir_noms ? 'pr_cir_plaque' : 'pr_cir_crochet'; }, x, y, h: 44, z: 2, ombre: 0 }])),
+  },
   hs: {
     m1: { n: 'le moine au capuchon', r: [560, 175, 180, 570], at: [650, 905, 'b'], near: 1, look: '« Frà Benedetto, portier. Il ouvrait à tout le monde. » Sa plaque est encore là. Il se tient un peu penché, comme pour demander qui est là.', pensee: 'Saluer le moine portier' },
     m2: cirMort({ n: 'la dame en rouge', r: [785, 190, 165, 550], at: [868, 885, 'b'], voir: 'Saluer la dame en rouge', look: () => D(F.cir_niche ? '« Agata Spadaro. Elle aimait les roses. Elle choisissait toujours la première. »\nElle a de nouveau l\'air de le savoir.' : 'Une dame en rouge, avec trois roses au chapeau. Le velours a tenu, la couleur aussi. Ce devait être le plus cher de la boutique.') }),
@@ -430,17 +477,24 @@ async function cirPlaques() {
     titre: 'À chacun son nom', aide: 'Cinq noms, cinq défunts. Cliquez une case pour changer la réponse, et regardez bien comment chacun se tient.', sujets: ['Ruggero Amato', 'Agata Spadaro', 'Pippo Riso', 'Concetta Vasile', 'Corrado Filangeri'], cases: ['la dame en rouge', 'le haut-de-forme', 'l\'officier', 'la dame voilée', 'le canotier'], bon: [2, 0, 4, 3, 1],
     indices: ['Ruggero. On lui demandait des ordres. Il consultait le ciel.', 'Agata. Elle aimait les roses. Elle choisissait toujours la première.', 'Pippo. Il devait aller à la plage dimanche.', 'Concetta. Trois maris en neuf ans. Elle n\'avait plus le temps de se changer.', 'Corrado. Il n\'a manqué aucune première. Il est mort à l\'entracte.'], non: 'La porte ne bouge pas. J\'ai dû vexer quelqu\'un.' });
   if (!ok) return D('Je reprends les plaques. Mieux vaut pas de nom qu\'un faux. Il y en a déjà trop en circulation.');
-  F.cir_niche = 1; await D(`*pose mur
+  await D(`*pose mur
 *lose plaques_cir
 *sfx metal
+*set cir_noms
 *wait 300
 Ruggero. Agata. Pippo. Concetta. Corrado.
 *wait 500
 Je les ai dits à voix haute. Il n'y avait personne pour trouver ça ridicule.
+*walk 1130 885 r
+*gros 1300 520 1.35 700
 *sfx mecanisme
 *sfx pierre
 *shake 4
+*set cir_niche
+*poussiere 1330 735
 Au fond de la niche, le mur recule, puis il tourne.
+*wait 500
+*large
 GRA: Ah ! De l'air ! Enfin, de l'air de catacombe. Entrez, entrez. Essuyez vos pieds.
 *pts cir_niche 15`);
 }
@@ -463,6 +517,7 @@ GRA: C'est du fard, monsieur. Je me suis fait beau pour l'éternité. Et l'éter
     gra: { c: 'GRA', x: 1285, y: 830, flip: true, if: () => !F.cir_fini, talk: () => cirGraveur(), look: tour('Soixante-douze ans, une blouse, des doigts de pianiste. Il parle de lui au passé. Par politesse, je crois.', 'Il me regarde le menton. Il a déjà pris les mesures.'), pensee: 'Parler au défunt > Reparler au défunt|Observer Maestro Ceraulo', on: { brioche_cir: () => cirMange(), plaques_cir: 'GRA: Pas à moi ! Aux crochets !', masque_cir: 'GRA: Tenez-le par le front, jamais par le nez. J\'ai perdu un cardinal comme ça.', carnet_cire: 'GRA: Gardez-le. Un mort n\'a plus de clients.', '*': 'GRA: De mon vivant, j\'aurais trouvé une place pour ça.' } },
   },
   props: {
+    ...Object.fromEntries([['feu', 490, 543, 175], ['mont', 1641, 532, 180], ['nuage', 1296, 538, 164], ['mer', 846, 538, 160]].map(([k, x, y, h], n) => ['bas_' + k, { img: 'pr_cir_lev_' + k, x, y, h, z: 1, ombre: 0, if: () => F.cir_leviers || (F.cir_lev || 0) > n }])),
     etabli: { img: 'pr_cir_etabli', x: 1610, y: 872, h: 400, n: 'l\'établi du cirier', at: [1420, 885, 'r'], look: tour('Une tête en cours, des pots de cire, des yeux dans un bocal. Et trois miroirs, pour travailler les profils.', 'De la cire rose, de la cire ivoire. Sous le premier pot, une étiquette : « Anglais ».'), use: () => cirCire(), pensee: { use: 'Me servir de la cire', look: 'Examiner l\'établi' } },
     cercueil: { img: 'pr_cir_cercueil', x: 540, y: 940, h: 366, n: 'le cercueil', at: [790, 935, 'l'], look: tour('Du sapin, deux tréteaux, un édredon. Il a corné la page de son livre. C\'est un roman policier.', 'Il y a un nom gravé dans le bois. Ce n\'est pas le sien.\nGRA: D\'OCCASION, monsieur ! Ils m\'ont mis dans un cercueil d\'occasion !'), open: 'Sous l\'oreiller, il y a une boîte de biscuits. Vide. C\'est un homme qui a tout prévu, sauf la durée.', pensee: { open: 'Fouiller le cercueil', look: 'Examiner le cercueil' } },
     cabinet: { get img() { return F.cir_carnet ? 'pr_cir_cabinet' : 'pr_cir_cabinet0'; }, x: 1075, y: 562, h: 285, n: 'le cabinet des visages', if: () => F.cir_leviers, at: [1075, 625, 'b'], look: () => D(F.cir_carnet ? 'Quarante visages endormis. En les voyant ainsi, on parlerait plus bas.' : 'Un couloir dans l\'épaisseur du mur. Il y fait noir comme dans un encrier. On devine des étagères, et sur les étagères, des gens.'), use: () => cirCabinet(), pensee: { use: 'Entrer dans le cabinet > Retourner dans le cabinet', look: 'Regarder dans le cabinet' } },
@@ -484,7 +539,7 @@ async function cirLevier(k) {
   if (F.cir_leviers) return D('Il ne bouge plus. Il a fait ce qu\'il avait à faire, et il attend un autre prince.');
   const n = F.cir_lev || 0;
   if (k !== CIR_ORDRE[n]) { F.cir_lev = 0; return D(n ? '*pose tire\n*sfx mecanisme\n*sfx metal\nUn claquement. Les autres leviers remontent tout seuls. J\'ai perdu le fil.' : tourOnce('cir_levrate', '*pose tire\n*sfx metal\nIl descend, il hésite, il remonte. Il doit y avoir un ordre.\nGRA: Il y en a un ! Ces messieurs le connaissent. Moi, on me disait de regarder le mur.', '*pose tire\n*sfx metal\nIl remonte. Ce n\'est pas par lui qu\'il faut commencer.\nGRA: Le prince mettait tout en vers. Il en a laissé partout. J\'habitais dans un poème, monsieur, et la rime fuyait.')); }
-  F.cir_lev = n + 1; if (n < 3) return D(['*pose tire\n*sfx pierre\n*sfx feu\nCelui de la flamme reste en bas. Sur la mosaïque, le quartier du feu s\'enfonce d\'un doigt.', '*pose tire\n*sfx pierre\nLa montagne reste en bas. Ça gronde sous le dallage.', '*pose tire\n*sfx pierre\n*sfx vent\nLe nuage reste en bas. Un souffle passe entre les pierres.'][n]);
+  await D('*pose tire\n*wait 220'); F.cir_lev = n + 1; await D('*poussiere ' + [[830, 640], [1230, 730], [800, 735], [1230, 640]][n].join(' ')); if (n < 3) return D(['*pose tire\n*sfx pierre\n*sfx feu\nCelui de la flamme reste en bas. Sur la mosaïque, le quartier du feu s\'enfonce d\'un doigt.', '*pose tire\n*sfx pierre\nLa montagne reste en bas. Ça gronde sous le dallage.', '*pose tire\n*sfx pierre\n*sfx vent\nLe nuage reste en bas. Un souffle passe entre les pierres.'][n]);
   F.cir_leviers = 1; await D(`*pose tire
 *sfx eau
 *wait 300
@@ -616,29 +671,31 @@ GRA: Maintenant, brossez ce chapeau. L'autre était propre. Et tenez-vous comme 
 
 /* ================= DIX HEURES ================= */
 async function cirDepart() {
-  await D('*sfx cloche\n*wait 300\nDix heures. Et des pas, dans l\'escalier de la rue.'); await ({ ruse: cirRuse, equipe: cirEquipe, action: cirAction }[F.voie] || cirRuse)(); F.cir_fini = 1; F.cir_charge = 1; gagne('cir_verrou', 20); await cirFin();
+  cirGris(); await D('*sfx cloche\n*wait 300\nDix heures. Et des pas, dans l\'escalier de la rue.'); await ({ ruse: cirRuse, equipe: cirEquipe, action: cirAction }[F.voie] || cirRuse)(); F.cir_fini = 1; F.cir_charge = 1; gagne('cir_verrou', 20); await cirFin();
 }
 async function cirChoix(L, bon) { for (; ;) { const i = await choose(L.map(l => l[0])); await D(L[i][1]); if (bon == null || i === bon) return i; } }
 async function cirRuse() {
-  await D('GRA: Allez-y. Et surtout, moins vivant !'); await go('pal_catacombes', 'scene'); music('danger'); await appear('s1', { c: 'SBI', x: 640, y: 955 }); await appear('s2', { c: 'SBI', img: 'pj_sbire2', x: 395, y: 985, manies: [6] });
-  await D(`*sfx grille
-*sfx step
-Deux hommes en gris. De la chair, cette fois. Le premier a une liste. Le second a un sandwich.
+  await D('GRA: Allez-y. Et surtout, moins vivant !'); await go('pal_catacombes', 'scene'); music('danger');
+  await D('*sfx grille\n*sfx step'); await cirArrivent();
+  await D(`Deux hommes en gris. De la chair, cette fois. Le premier sort une liste. Le second finit de mâcher.
 *pose hanches
 Je mets les poings sur les hanches et je regarde au loin. Il n'y a pas de loin, dans une catacombe. Je regarde quand même.
 SBI: Herr Jones ! Vous deviez attendre à Marsala.
 Il me croit faux. Je n'ai jamais été aussi fier de mal m'imiter.
 SBI: Losung. Le mot de passe.`);
-  await cirChoix([['« La fortune et la gloire. »', 'SBI: Non.\n*wait 400\nIl pose son sandwich. Vite, autre chose.'], ['« Sa place est dans un musée. »', `Sa place est dans un musée.
+  await cirChoix([['« La fortune et la gloire. »', 'SBI: Non.\n*wait 400\nIl arrête de mâcher. Vite, autre chose.'], ['« Sa place est dans un musée. »', `Sa place est dans un musée.
 SBI: Avec le ton, bitte.
 Avec le ton.
 *pose pointe
 SA PLACE EST DANS UN MUSÉE !
 SBI: Sehr gut. On s'y croirait.
 Je dis cette phrase depuis vingt ans. C'est la première fois qu'on me félicite.`], ['« Je hais les serpents. »', 'SBI: Ça, c\'était le mois dernier.']], 1);
-  await D(`Il approche sa lampe de mon menton. Il compare avec une photo.
+  await D(`*vers SBI 1165 905
+*geste SBI 2 4
+Il approche sa lampe de mon menton. Il compare avec une photo.
 SBI: La cicatrice est du bon côté. Celui de la photo.
 C'est-à-dire du mauvais. J'approuve, sans bouger la bouche.
+*vers SBI 1105 912
 SBI: Et le vrai ? On nous a dit qu'il était en ville.`);
   await cirChoix([['Je l\'ai croisé. Il est plus petit que moi.', 'SBI: Ach. On est toujours déçu.\n*wait 300\nSBI: Il paraît qu\'il perd tout le temps son chapeau.\nJamais.\nSBI: Wie bitte?\nJamais entendu parler.'], ['Il doit être en train de fouiller une poubelle.', 'SBI: Ha ! Une poubelle grecque.\nIls rient. Je ris aussi. C\'est ce que j\'ai fait de plus difficile depuis Lisbonne.'], ['Je crois qu\'il est mort.', 'SBI: Pas avant juillet. C\'est écrit.\n*wait 500\nIl l\'a dit comme on lit un horaire de chemin de fer.']]);
   await D(`*wait 300
@@ -653,11 +710,21 @@ Le camion est en bas. Rouge, avec des chevaliers.
 SBI: C'est très voyant.
 C'est l'idée. Qui soupçonnerait un théâtre ?
 SBI: ... Genial. Das ist Kessler.
+*noir
+*sfx bois
+*wait 300
+*sfx bois
+*wait 300
+*sfx bois
 Ils chargent les trois caisses eux-mêmes. Dans la troisième, il y a un vieux monsieur de soixante-douze ans, sous la paille. En passant, elle éternue.
 SBI: Gesundheit.
 Merci.
-*wait 500
+*wait 500`);
+  vanish('s1'); vanish('_GRB'); await appear('s2', { c: 'SBI', img: 'pj_sbire2', x: 560, y: 950, manies: [] });
+  await D(`*jour
+*vers SBI 1165 905
 Le second revient sur ses pas. Il a rougi. Il me tend un carnet.
+*geste SBI 2 3
 SBI: C'est pour mon fils. Il a huit ans. Vous pourriez signer... comme le vrai ?
 *wait 400
 SBI: Lui, il préfère le vrai.
@@ -667,11 +734,17 @@ Je signe. Je m'applique. C'est la seule chose authentique de toute la matinée.
 Une goutte rose tombe sur la page.
 SBI: ... Herr Jones ? Votre cicatrice. Elle descend.
 Il fait très chaud, à Palerme.
-*walk 2440 790 r`); vanish('s1'); vanish('s2');
+*walk 2440 790 r`);
+}
+/* deux hommes en gris arrivent par la grille de la rue, l'un derrière l'autre : elle s'ouvre et se referme dans le noir */
+const cirGris = () => { if (HEADLESS) return; for (const n of ['pj_sbire', 'pj_sbire2']) filmCharge(n); return loadAll(['pj_sbire', 'pj_sbire2'].flatMap(sheetNames)); };   // demandé à dix heures, prêt quand la grille s'ouvre
+async function cirArrivent() {
+  await cirGris(); await D('*noir\n*sfx grille\n*wait 300'); await appear('s1', { c: 'SBI', x: 255, y: 935, manies: [] }); await appear('_GRB', { c: 'GRB', x: 175, y: 945, manies: [] }); await D('*jour');
+  await Promise.all([vers('SBI', 640, 950), hx(HEADLESS ? 0 : 500).then(() => vers('GRB', 440, 968))]);
 }
 async function cirEquipe() {
-  await go('pal_palais', 'pal_catacombes'); G.hero.x = 1180; G.hero.y = 880; music('opera'); await appear('ins', { c: 'INS', x: 1010, y: 880 }); await appear('gra2', { c: 'GRA', x: 1560, y: 900, flip: true });
-  await D(`Le grand salon est plein. Toute la ruelle est montée en noir. Au milieu, un cercueil sur une bascule. Et derrière la bascule, un uniforme.
+  F.cir_pesee = 1; await cirArrive('pal_palais', [975, 930, 'r'], [['ins', { c: 'INS', x: 1300, y: 852, flip: true, fixe: 1 }], ['gra2', { c: 'GRA', x: 1745, y: 905, flip: true }]]); music('opera');
+  await D(`La ruelle attend dehors, en noir. Dans le grand salon, un cercueil sur une bascule. Et derrière la bascule, un uniforme.
 INS: Docteur Jones. On me signale un mort qui sort.
 Il est mort samedi. Tout est en règle.
 INS: Entré samedi. Sorti lundi. Un mort qui sort, c'est un mort qui voyage. Et ce qui voyage passe par moi.
@@ -698,29 +771,45 @@ INS: Cinq kilos de chagrin.
 Il cherche sur son manège. Il n'a pas le tampon.
 *sfx tampon
 INS: J'ai mis « évaporation ». C'est ce qu'on met pour le marsala.`);
-  vanish('ins'); vanish('gra2'); await go('pal_ruelle', 'fin'); music('emotion'); await appear('s1', { c: 'SBI', x: 980, y: 925 }); await appear('s2', { c: 'SBI', img: 'pj_sbire2', x: 800, y: 955 });
+  if (!HEADLESS) { for (const n of ['pj_nino', 'pj_leila']) filmCharge(n); await loadAll([...sheetNames('pj_nino'), ...sheetNames('pj_leila')]); }
+  await cirArrive('pal_ruelle', [690, 905, 'r'], [['s1', { c: 'SBI', x: -120, y: 965, manies: [] }], ['s2', { c: 'GRB', x: -270, y: 985, manies: [] }]]); F.cir_pesee = 0; music('emotion');
   await D(`*sfx cloche
 *wait 400
+*sfx porte
+*ouvre porte
+*entre NIN 905 990 l porte
 La porte rouge s'ouvre en grand. Nino d'abord, avec des plumes noires. Il fait le cheval. Il le fait très bien.
-PLE: AAAAAH ! MAESTRO ! QUI NOUS FERA DES VISAGES, MAINTENANT ?
+*noir
+*sfx foule
+*set cir_biere
+Derrière lui, un cercueil sous une montagne de fleurs. Et derrière le cercueil, toute la rue, qui pousse.
+*jour
+PLE: AAAAAH ! MAESTRO ! QUI NOUS FERA DES VISAGES, MAINTENANT ?`); await cirMontent(); await D(`*geste SBI 1 9
+*geste GRB 1 9
 Les deux hommes en gris montaient la ruelle, une liste à la main. Ils s'arrêtent. Ils baissent la tête. Il y a des choses plus fortes que les ordres.
 PLE: IL AVAIT DES MAINS D'OR ! IL AVAIT DES DETTES CHEZ LE BOULANGER !
 SBI: Wer ist gestorben?
 Maestro Ceraulo.
 SBI: Mais... il est mort samedi. J'y étais.
 C'était la répétition.
-*wait 500
+*wait 500`);
+  { const V = ROOMS.pal_ruelle.props.voile, L = () => actorOf('LEI'); V.suit = () => { const a = L(); return a ? [a.x, a.y] : [-400, 0]; }; F.cir_voile = 1; }
+  { const P = ROOMS.pal_ruelle.props, v = k => ({ get v0() { return k(); }, get v1() { return k(); }, t: 0, d: 1 }); CIRRUE.forEach(([n], i) => { P['deuil' + n].fx = { a: v(() => cirDeuil(i)[2]), rot: v(() => cirDeuil(i)[3]) }; }); }
+  await D(`*entre LEI 1545 935 l porte
+*set cir_deuil
 Leïla marche derrière le cercueil, sous un voile noir. Elle a tiré la veuve à la courte paille.
 SBI: Mes condoléances, gnädige Frau.
 LEI: Il parlait beaucoup de vous.
 *wait 400
 ${F.tano === 'rendue' ? `Au-dessus de la rue, une fenêtre s'ouvre. Bianca chante. Pas de machine, pas de pavillon. Même les draps s'arrêtent de bouger.
 ` : `Au-dessus de la rue, une fenêtre s'ouvre. Bianca nous regarde passer. Elle ne chante pas. Puis elle fait un signe de croix, et elle referme.
-`}Il manque deux porteurs, à gauche. Le cercueil penche.
+`}`); anime('biere', { rot: -2, dy: -6 }, 350); await D(`Il manque deux porteurs, à gauche. Le cercueil penche.
 *wait 300
 Messieurs. S'il vous plaît.
-Ils se regardent. Ils posent la liste. Ils prennent chacun une poignée.
-*sfx step
+Ils se regardent. Ils posent la liste. Ils prennent chacun une poignée.`);
+  await cirPorteurs();
+  const marche = cirCortege();
+  await D(`*sfx step
 SBI: Il est lourd.
 C'était quelqu'un.
 GRA: Plus lentement !
@@ -732,19 +821,73 @@ PLE: Lui ! Il a toujours été exigeant !
 Ils ralentissent. Le plus grand des deux renifle.
 SBI: C'est très beau. Chez nous, on fait ça sans les gens.
 *sfx foule
-Quarante personnes, trois ruelles, une pluie de pétales. Les deux hommes en gris portent leur mort jusqu'au camion. Ils le hissent. Ils saluent.
-PLE: Aaah !
-Donna Assunta s'évanouit dans leurs bras. Avec évanouissement : c'était compris. Ils en ont pour un quart d'heure.
-GRA: Deux cents personnes, monsieur. J'ai compté par le trou de la serrure.`); vanish('s1'); vanish('s2');
+Quarante personnes, trois ruelles, une pluie de pétales. Les deux hommes en gris portent leur mort jusqu'au camion. Ils le hissent. Ils saluent.`);
+  await Promise.race([marche, hx(HEADLESS ? 0 : 9000)]); await cirSousLeBalcon();
+}
+/* le camion est chargé. Les deux hommes en gris repassent sous le balcon : elle crie, bascule par-dessus la rambarde, et ils la reçoivent à bout de bras */
+const PAMEE = { t: 0 }, PAMEEL = 1.4;   // elle tombe à t ; elle touche leurs bras PAMEEL secondes après
+const cirPoids = () => { const t = PAMEE.t ? (G.time || 0) - PAMEE.t - PAMEEL : -1; return t <= 0 ? 0 : 1 - Math.exp(-6.5 * t) * Math.cos(15 * t); };   // l'amorti : ils plient, elle s'enfonce, un petit rebond
+function cirPamee() {   // [x, y du bas, hauteur, angle, au-dessus de la rambarde ?, reçue ?] : la taille d'abord soulevée au-dessus de la rambarde pendant qu'elle se renverse, puis la chute
+  const t = PAMEE.t ? Math.max(0, (G.time || 0) - PAMEE.t) : 0; if (t >= PAMEEL) return [831, 605 + 23 * cirPoids() + 183, 333, 0, true, t < PAMEEL + .09 ? 1 : 2];
+  const u = Math.min(1, t / .75), v = Math.max(0, (t - .75) / (PAMEEL - .75)), e = u * u * (3 - 2 * u), w = v * v, h = 322 + 53 * w, a = -88 * e, k = a * Math.PI / 180, X = 861 + (769 - 861) * (e * .35 + w * .65), Y = 203 - 103 * e + 503 * w, d = .166 * h; return [X - Math.sin(k) * d, Y + Math.cos(k) * d + h / 2, h, a, v > 0, 0];
+}
+const cirBras = (c, s) => { const a = actorOf(c), k = a ? (a.h || 419) / 400 : 1; return a ? [a.x + s * 20.2 * k, a.y + 2.1 * k, 404 * k] : [-900, 0, 9]; }, cirRecue = () => PAMEE.t && cirPamee()[5] && anim() && filmPret('pj_sbire', 'g5') && filmPret('pj_sbire2', 'g5');
+async function cirSousLeBalcon() {
+  const h = G.hero, s = actorOf('SBI'), g = actorOf('GRB'), T = `Donna Assunta s'évanouit dans leurs bras. Avec évanouissement : c'était compris. Ils en ont pour un quart d'heure.`; if (HEADLESS || !s || !g) return D('*noir\n*jour\nPLE: Aaah !\n' + T);
+  const G5 = ['pj_sbire_g5', 'pj_sbire2_g5']; await loadAll(['pr_cir_evanouie', 'pr_cir_portee_1', 'pr_cir_portee_2', 'pr_cir_avantbras_g', 'pr_cir_avantbras_d', 'pj_assunta_1', ...sheetNames('pj_sbire'), ...sheetNames('pj_sbire2')]); for (let k = 0; k < 100 && anim() && !G5.map(feuille).every(p => p.ok || p.bad); k++) await hx(25);
+  await D('*noir'); F.cir_biere = F.cir_deuil = F.cir_voile = 0; for (const k in G.tmpActors) if (G.tmpActors[k] !== s && G.tmpActors[k] !== g) delete G.tmpActors[k];
+  for (const [a, x, f] of [[s, 556, false], [g, 1108, true]]) { const H0 = depthH(968) * ((CHARS[a.c] || {}).h || 1); Object.assign(a, { x, y: 968, flip: f, fixe: 1, va: null, pose: null }); Object.defineProperty(a, 'h', { get: () => H0 * (1 - .05 * cirPoids()), set() { }, configurable: true, enumerable: true }); }
+  Object.assign(h, { x: 1395, y: 905, dir: 'l', pose: null, walk: null }); const jusqu = t => new Promise(r => (function f() { presse() || G.time - PAMEE.t >= t ? r() : requestAnimationFrame(f); })());
+  await D('*jour\n*wait 700\nPLE: Aaah !'); if (!presse()) { PAMEE.t = G.time; await Promise.all([suit(s, [[556, 968], [606, 968]]), suit(g, [[1108, 968], [1058, 968]])]); s.pose = g.pose = 5; await jusqu(PAMEEL); sfx('coup'); shake(8); await jusqu(PAMEEL + .9); }
+  if (!PAMEE.t || presse()) PAMEE.t = G.time - 9; s.x = 606; g.x = 1058; s.va = g.va = null; s.pose = g.pose = 5; await D(T); await hx(400); await fade(1); PAMEE.t = 0; s.pose = g.pose = null;
+}
+/* ils entrent par le bord gauche de l'image, l'un derrière l'autre */
+async function cirMontent() {
+  const s = actorOf('SBI'), g = actorOf('GRB'); if (!s || !g) return; if (presse()) { Object.assign(s, { x: 505, y: 940 }); Object.assign(g, { x: 330, y: 965 }); return; }
+  await Promise.all([suit(s, [[s.x, s.y], [505, 940]]), suit(g, [[g.x, g.y], [330, 965]])]);
+}
+/* les deux hommes en gris prennent le cercueil par les bouts, le soulèvent, puis descendent la ruelle derrière Nino */
+async function cirPorteurs() {
+  geste('SBI', '-'); geste('GRB', '-'); await Promise.all([vers('NIN', 790, 992), vers('SBI', 935, 968), vers('GRB', 1425, 968)]); const s = actorOf('SBI'), g = actorOf('GRB'), B = ROOMS.pal_ruelle.props.biere; for (const a of [s, g, actorOf('LEI')]) if (a) { a.flip = true; a.fixe = 1; }
+  if (presse()) return; sfx('bois'); await anime('biere', { dy: -74, rot: 0 }, 600); B.suit = () => [(s.x + g.x) / 2, 988];
+}
+async function cirCortege() {
+  if (presse()) return; const s = actorOf('SBI'), g = actorOf('GRB'), n = actorOf('NIN'), l = actorOf('LEI'); if (!s || !g) return;
+  if (n) suit(n, [[n.x, n.y], [-260, 985]]); await hx(300);   // ils portent : tous du même pas, lentement, et la rue derrière
+  await Promise.all([s, g, l].filter(Boolean).map(a => new Promise(r => { const x = a.x - 1500; a.va = { L: [[a.x, a.y], [x, a.y]], i: 1, x, y: a.y, k: 98 / (depthH(a.y) * ((CHARS[a.c] || {}).h || 1) * ALLURE), r }; })));
+}
+/* Otto, raide, glisse sur les talons jusque sous l'arche, puis descend l'escalier, marche après marche. c : 1 il est passé sous l'arche, 2 on ne le voit plus */
+const OTTO = { c: 0, t: 0 };
+async function cirOttoPart() {
+  OTTO.c = 0; if (presse()) { OTTO.c = 2; return; } await anime('ottocire', { rot: -9 }, 260); sfx('bois'); await anime('ottocire', { dx: 168, dy: -58 }, 620); OTTO.c = 1; shake(6);
+  for (let k = 1; k < 7; k++) { sfx(k % 2 ? 'bois' : 'step'); await anime('ottocire', { dy: -58 + k * 52, rot: k % 2 ? -4 : -10 }, 170); await hx(60); } OTTO.c = 2; await hx(500);
+}
+/* en bas, vu des catacombes : il sort de la petite porte, descend les quatre marches et tombe à plat devant les deux hommes en gris. [x, y du bas, hauteur, angle] */
+function cirOttoTombe() {
+  const t = OTTO.t ? Math.max(0, (G.time || 0) - OTTO.t) : 0, u = Math.min(1, t / 1.15), v = Math.max(0, Math.min(1, (t - 1.2) / .32)), p = Math.floor(u * 4) / 4 + Math.min(.25, (u * 4 % 1) * .4) * (u < 1 ? 1 : 0), w = v * v, h = 262 + 150 * p + 38 * w;
+  const y = 596 + 130 * p, c = y - h / 2; return [2510 - 20 * p - 60 * w, c + (788 - c) * w + h / 2, h, (u < 1 ? Math.sin(t * 22) * 3 : 0) + 88 * w];
+}
+async function cirOttoBas() {
+  const h = G.hero; if (presse()) { F.cir_ottobas = 0; return D('SBI: Achtung! Kamerad! Er ist gefallen!\nSBI: Il ne respire plus !\nSBI: Er... er ist geschmolzen.'); }
+  await loadAll(['pr_cir_otto']); OTTO.t = 0; await fade(1); h.cache = 1; F.cir_ottobas = 1; await cirArrive('pal_catacombes', [2440, 800, 'l'], [['s1', { c: 'SBI', x: 2140, y: 850, fixe: 1, manies: [] }], ['_GRB', { c: 'GRB', x: 1985, y: 880, fixe: 1, manies: [] }]]);
+  const q = () => cirOttoTombe()[3]; ROOMS.pal_catacombes.props.ottobas.fx = { rot: { get v0() { return q(); }, get v1() { return q(); }, t: 0, d: 1 } }; OTTO.t = G.time; for (const k of [0, 290, 290, 290]) { await hx(k); sfx('bois'); } await hx(620); sfx('coup'); shake(12); poussiere(2430, 850);
+  await D(`SBI: Achtung! Kamerad! Er ist gefallen!
+*vers SBI 2255 850
+*vers GRB 2110 885
+SBI: Il ne respire plus !
+*geste GRB 1 9
+*wait 500
+SBI: Er... er ist geschmolzen.`); await fade(1); F.cir_ottobas = 0; h.cache = 0; await go('pal_palais', [2175, 822, 'l']);
 }
 async function cirAction() {
-  await go('pal_catacombes', 'scene'); music('danger'); await appear('s1', { c: 'SBI', x: 620, y: 955 }); await appear('s2', { c: 'SBI', img: 'pj_sbire2', x: 385, y: 985 });
+  if (!HEADLESS) { loadAll(sheetNames('ab_sbire')); filmCharge('ab_sbire'); }   // l'homme assommé est prêt avant sa chute
+  await go('pal_catacombes', 'scene'); music('danger');
   await D(`GRA: Et moi, je fais quoi ?
 Vous sortez par le palais, avec Leïla. Tranquillement. Personne ne vous regardera.
 GRA: Pourquoi ?
 *sfx grille
-Parce que je vais faire du bruit.
-*wait 300
+Parce que je vais faire du bruit.`); await cirArrivent();
+  await D(`*wait 300
 Deux hommes en gris, au pied des marches. Le premier a une liste. Il lève la tête.
 SBI: Jones? Welcher?
 Lequel ? C'est une bonne question. On me la pose de plus en plus souvent.`);
@@ -760,52 +903,69 @@ SBI: Das ist der Echte! C'est le vrai !
 Merci. Ça fait plaisir, un jour comme aujourd'hui.` : `Vos billets, messieurs. C'est une concession à perpétuité.
 Le second fouille ses poches. Le premier lui donne un coup de coude.
 SBI: Fangt ihn!`);
-  await D(`*sfx pas
-Je remonte les quarante marches. Derrière moi, huit morts regardent passer deux hommes en gris. Je ne crois pas qu'ils prennent parti, mais une plaque tombe, et le premier glisse dessus.
+  await cirPoursuite();
+  await D(`Je remonte les quarante marches. Derrière moi, huit morts regardent passer deux hommes en gris. Je ne crois pas qu'ils prennent parti, mais une plaque tombe, et le premier glisse dessus.
 *sfx metal
+*bouge plaque6 -14 118 320
+*tombe SBI
 SBI: Aua!
-Merci, Pippo.`); vanish('s1'); vanish('s2'); await go('pal_palais', 'pal_catacombes'); await appear('s1', { c: 'SBI', x: 2560, y: 850, flip: true });
-  await D(`En haut, il y a Otto. Toujours au garde-à-vous. Fidèle.
+Merci, Pippo.`); await go('pal_palais', 'pal_catacombes');
+  await D(`*walk 2175 822 r
+En haut, il y a Otto. Toujours au garde-à-vous. Fidèle.
 Je n'aime pas faire ça.
 *pose pousse
-*set cir_ottopris
-*sfx bois
-*sfx metal
-*shake 14
-Il part les pieds devant, dans l'escalier, raide comme un principe.
-SBI: Achtung! Kamerad! Er ist gefallen!
-SBI: Il ne respire plus !
-*wait 500
-SBI: Er... er ist geschmolzen.
-Il est tombé en service. Je n'ai que quelques secondes.`); vanish('s1');
+*set cir_ottotombe
+*sfx coup`);
+  F.cir_ottopris = 1; const part = cirOttoPart(); await D(`Il part les pieds devant, dans l'escalier, raide comme un principe.`); await part; await cirOttoBas(); F.cir_ottotombe = 0;
+  await D('Il est tombé en service. Je n\'ai que quelques secondes.');
   const ok = await essai('course', { titre: 'La ruelle du soleil', theme: 'ruelle', fond: 'bg_course_ruelle', duree: 24, vitesse: 1, graine: 11 });
-  await go('pal_ruelle', 'fin'); if (ok) await D(`*sfx foule
+  await go('pal_ruelle', [ok ? 900 : 770, 950, 'l']); if (ok) await D(`*sfx foule
+*entre SBI 1230 945 l porte
 La porte rouge, les cierges, le linge. J'ai pris un drap au passage. Le premier homme en gris a pris l'autre.
 PLE: C'est Roland ! Par ici, Roland ! À gauche, le notaire !
+*vers SBI 1470 925
+*met SBI 1470 925 r
 *sfx moteur
 En bas, le camion ronfle. Il roule déjà. Nino a compris « moteur en marche » à sa façon.
 *pose fouet
+*wait 250
+*pose fouet3
 *sfx fouet
+*wait 300
+*noir
+*sfx moteur
 La lanière attrape le fronton. Je quitte la rue par le haut, avec un drap sur l'épaule et mon visage sous le bras.
-*pts cir_course 5`); else await D(`*sfx coup
+*pts cir_course 5`); else { G.hero.sonne = (G.time || 0) + 9999; await D(`*sfx coup
 *shake 16
-Le pavé, le linge, puis encore le pavé. Je m'arrête sous le balcon, sur le dos. L'homme en gris arrive au-dessus de moi. Il souffle comme un phoque.
+Le pavé, le linge, puis encore le pavé. Je m'arrête sous le balcon, sur le dos.
+*entre SBI 935 958 l porte
+L'homme en gris arrive au-dessus de moi. Il souffle comme un phoque.
 SBI: Jetzt... ist... Schluss.
 PLE: Attention, monsieur ! C'est lourd !
+*set cir_pot
+*bouge pot 0 300 380
 *sfx boom
-*wait 400
+*eclat 930 560
+*shake 8`);
+  await Promise.all([anime('pot', { dx: 70, dy: 700 }, HEADLESS ? 0 : 320).then(() => { if (!HEADLESS) poussiere(1000, 962); }), tombe('SBI')]);
+  await D(`*wait 300
 Des géraniums. Rouges. Avec le pot.
 *wait 500
 PLE: J'avais dit attention.
 L'homme en gris dort, une fleur derrière l'oreille. Il n'a jamais eu l'air aussi aimable.
 *sfx moteur
-En bas, le camion a démarré. Je me relève, et je cours derrière en boitant. C'est moins noble, mais ça avance.`);
+En bas, le camion a démarré. Je me relève, et je cours derrière en boitant. C'est moins noble, mais ça avance.`); G.hero.sonne = 0; await D('*walk 520 900 l'); }
+}
+/* il court vers l'escalier du palais, l'homme en gris derrière lui jusque sous le jeune homme au canotier */
+async function cirPoursuite() {
+  sfx('pas'); if (presse()) return; const s = actorOf('SBI'), g = actorOf('GRB');
+  await Promise.all([walkTo(2440, 790, 'r'), hx(450).then(() => Promise.all([s && suit(s, route(s, 1930, 830), { vite: 1 }), g && suit(g, route(g, 1500, 880), { vite: 1 })]))]);
 }
 async function cirFin() {
-  await go('pal_garage', 'fin'); music('emotion'); await appear('_NIN', { c: 'NIN', x: 1140, y: 822, flip: true }); await appear('_LEI', { c: 'LEI', x: 1330, y: 850, flip: true }); await appear('_GRA', { c: 'GRA', x: 660, y: 850 });
+  await cirArrive('pal_garage', 'fin', [['_NIN', { c: 'NIN', x: 1140, y: 822, flip: true }], ['_LEI', { c: 'LEI', x: 1330, y: 850, flip: true }], ['_GRA', { c: 'GRA', x: 660, y: 850 }]]); music('emotion');
   await D(`*sfx moteur
 La cour. Tout le monde y est, même le mort.
-${voie('action') ? 'Leïla a sorti Ceraulo par la porte du palais, à petits pas, une ombrelle à la main. On les a salués deux fois.\n' : ''}GRA: ${F.voie === 'equipe' ? 'C\'était beau. J\'ai pleuré, monsieur. De l\'intérieur.' : 'Du soleil. De face. J\'avais oublié que ça chauffe des deux côtés du nez.'}
+${voie('action') ? 'Leïla a sorti Ceraulo par la porte du palais, à petits pas, une ombrelle à la main. On les a salués deux fois.\n' : ''}GRA: ${F.voie === 'equipe' ? 'Deux cents personnes, monsieur. J\'ai compté par le trou de la serrure.\nGRA: C\'était beau. J\'ai pleuré, monsieur. De l\'intérieur.' : 'Du soleil. De face. J\'avais oublié que ça chauffe des deux côtés du nez.'}
 LEI: Le carnet dit les visages. Il manque les dates et les bateaux.
 C'est dans le registre, à la thonerie de Marsala.
 LEI: Et lui ? Que fait-on de lui ?
@@ -819,9 +979,11 @@ GRA: Signer.
 GRA: Trente-sept visages, monsieur. Je n'en ai pas signé un seul. Je mettais le poinçon derrière, là où personne ne regarde.
 LEI: Je peux écrire, et vous relisez.
 GRA: Non, non. J'ai une très belle main.
+*vers GRA 1475 800
 *sfx papier
 Il écrit debout, sur le capot. Quatre pages. À la fin, il met la date, son nom, et il ajoute : « vivant ».
-GRA: Voilà. Je ne parle plus de moi au passé. C'est très fatigant, d'ailleurs, on croit toujours qu'on a fini.` : `*wait 700
+GRA: Voilà. Je ne parle plus de moi au passé. C'est très fatigant, d'ailleurs, on croit toujours qu'on a fini.
+*vers GRA 1045 905` : `*wait 700
 GRA: ... Vraiment ?
 Officiellement, je n'ai vu personne.
 *wait 500

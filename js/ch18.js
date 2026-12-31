@@ -5,7 +5,7 @@
 CH[18] = {
   titre: 'La treizième heure', lieu: `Sous l'Etna`, ville: 'Etna', date: '17 juillet 1939, 23 h 04', image: 'cine_18a', debut: 'etn_pont', entree: 'def',
   garde: ['etn_essai', 'etn_cires', 'etn_lampe2', 'etn_sandale'],
-  but: () => !F.tre_passe ? `Traverser un pont qui n'a pas de milieu.` : F.tre_tu ? !F.tre_pose ? treizMasques() < 4 ? `Écouter les quatre masques. Retenir l'ordre des douze signes.` : `Porter le disque au cœur de la montagne.` : `Poser la cloche au centre du disque. Et décider.` : !F.tre_vu ? `Trouver la porte de l'orgue.` : F.tre_pret ? parVoie({ ruse: `Faire parler Kessler jusqu'à 23 h 57.`, equipe: `S'asseoir à l'orgue de Kessler, à 23 h 57.`, action: `Tomber sur Kessler, à 23 h 57.` }) : parVoie({ ruse: `Faire mentir la machine de Kessler, avec sa propre voix.`, equipe: `Appeler ceux qui nous attendent.`, action: `Arriver à l'orgue par où personne n'arrive.` }),
+  but: () => !F.tre_passe ? `Traverser un pont qui n'a pas de milieu.` : F.tre_tu ? !F.tre_pose ? treizMasques() < 4 ? `Écouter les quatre masques. Retenir l'ordre des douze signes.` : `Porter le disque au cœur de la montagne.` : `Poser la cloche au centre du disque. Et décider.` : !F.tre_vu ? `Trouver la porte de l'orgue.` : F.tre_pret ? parVoie({ ruse: `Faire parler Kessler jusqu'à 23 h 57.`, equipe: `Se mettre au clavier de Kessler, à 23 h 57.`, action: `Tomber sur Kessler, à 23 h 57.` }) : parVoie({ ruse: `Faire mentir la machine de Kessler, avec sa propre voix.`, equipe: `Appeler ceux qui nous attendent.`, action: `Arriver à l'orgue par où personne n'arrive.` }),
   resume: `L'escalier d'Empédocle descend jusqu'à l'orgue de pierre. Kessler y est déjà, avec le professeur Vale, des micros, et douze voix qui n'ont jamais dit ce qu'elles vont dire. Il lui manquait le disque et la cloche. Nous les lui apportons.`,
   acquis: { f: { fin: 'silence' }, inv: [] },
   async intro() {
@@ -47,14 +47,16 @@ En page quatre, un avis aux lecteurs : l'horoscope est désormais rédigé par u
 
 /* ---------- objectifs ---------- */
 OBJ(18, 'pont', 'Traverser le pont brisé', () => F.tre_pris, () => F.tre_passe, [`Trois mètres cinquante de vide. Il ne s'agit pas de sauter : quand on se vante, le trou s'agrandit.`, `Il y a une inscription sur le pilier de gauche. L'Amour écoute. Encore faut-il lui dire quelque chose qui coûte.`, `Parle à la statue de l'Amour, trois fois. Choisis chaque fois la réponse la moins flatteuse pour toi. À la troisième, laisse parler Leïla.`]);
+OBJ(18, 'rive', 'Rejoindre l\'autre rive', () => F.tre_passe, () => G.s.seen['room:etn_portes'], ['Le pont a fini de discuter.', 'Après les rochers, un porche laisse passer de la lumière.', 'Prends d\'abord un morceau de pierre au bout du pont : il servira. Puis passe sur l\'autre rive.']);
 OBJ(18, 'portes', `Ouvrir la porte de l'orgue`, () => G.s.seen['room:etn_portes'], () => F.tre_pn, [`Quatre portes, quatre éléments. Et une table qui dit ce qu'elles veulent.`, `« Donne à chacune ce qui lui manque. » La porte des nuages a trop d'air. Son contraire est la terre, ou la pierre.`, `Prends un morceau de rambarde sur le pont, du côté gauche. Pose-le contre la porte des nuages : il bouche l'arrivée d'air.`]);
 OBJ(18, 'colonne', `Voir où mènent les câbles`, () => G.s.seen['room:etn_portes'], () => F.tre_pv, [`Les câbles de Kessler passent sous une porte. Derrière, il doit y avoir l'émetteur.`, `La porte de la vague est prise dans la glace. Un peu de feu lui ferait du bien.`, `Utilise la lampe sur la porte de la vague.`]);
+OBJ(18, 'orgue', 'Voir la machine de près', () => F.tre_pn, () => F.tre_vu, ['Une porte s\'est ouverte, et derrière, ça bourdonne.', 'On dirait une cathédrale qui se racle la gorge. Kessler doit être assis devant.', 'Passe la porte des nuages.']);
 OBJ(18, 'machine', `Retourner la machine de Kessler`, () => F.tre_vu && F.tre_pv && voie('ruse'), () => F.tre_pret, [`Son opérateur n'obéit qu'à sa voix. Nous avons un disque plein de sa voix.`, `Deux choses à faire au standard : changer les fils de place, puis recoudre l'essai de Kessler. On ne peut coller que des mots qu'il a dits. Réécoute le disque dans la sacoche.`, `Dis d'abord à l'opérateur que vous venez pour le sifflement. Puis, au standard : le micro de Kessler va aux haut-parleurs, les ministres à la terre, notre platine au casque de l'opérateur, et le micro de l'opérateur à l'antenne. Ensuite, pose l'essai de Kessler sur le standard : « Ici Kessler », « Quelqu'un imite ma voix », « N'obéissez à aucun ordre », « Un ordre se donne une seule fois », « Maintenant, coupez ce courant ».`]);
 OBJ(18, 'appel', `Appeler les amis`, () => F.tre_vu && F.tre_pv && voie('equipe'), () => F.tre_pret, [`Un émetteur capable de parler à toute la Méditerranée peut aussi l'écouter.`, `Il faut d'abord que l'opérateur quitte sa chaise : il attend une relève depuis dix-neuf heures. Ensuite, Leïla a donné un rendez-vous sur les ondes à quelqu'un qui chante faux.`, `Parle à l'opérateur et dis-lui que tu es la relève. Puis sers-toi de l'émetteur et cherche, entre Tunis et Daventry, l'homme qui chante faux.`]);
 OBJ(18, 'grimpe', `Arriver par le haut`, () => F.tre_vu && F.tre_pv && voie('action'), () => F.tre_pret, [`Kessler surveille la porte. Il ne surveille pas le plafond.`, `Quelqu'un a laissé des prises dans la colonne. Des prises en forme de mains. Il faut d'abord franchir l'eau.`, `Utilise le fouet sur l'anneau de fer de la colonne. Ensuite, sers-toi des empreintes de mains pour monter.`]);
 OBJ(18, 'heure', `Tenir jusqu'à 23 h 57`, () => F.tre_pret, () => F.tre_tu, [`Tout est prêt. Il ne manque que lui.`, `L'affrontement a lieu devant l'orgue. Rejoins Kessler.`, `Va devant l'orgue et parle à Kessler : dis-lui que c'est l'heure. Par la voie des airs, grimpe plutôt par les mains de la colonne.`]);
-OBJ(18, 'masques', `Écouter les quatre masques`, () => F.tre_tu, () => treizMasques() >= 4, [`L'orgue n'a pas fini de rendre. Chaque masque a encore quelque chose dans la bouche.`, `À Rome, il existe une bouche de pierre où l'on met la main. Celles-ci sont en bronze.`, `Mets la main dans la bouche des quatre masques. Chacun donne trois jetons et trois phrases. Relis-les dans la sacoche.`]);
-OBJ(18, 'coeur', `Poser les douze signes au cœur`, () => F.tre_tu, () => F.tre_pose, [`Le disque se remplit au cœur de la montagne, derrière la porte de la flamme.`, `La porte de la flamme brûle : il lui faut de l'eau, celle de la lagune, dans quelque chose qui se porte. Prends aussi le disque devant l'orgue. Sur place, le feu est en haut, l'air à droite, l'eau en bas, la terre à gauche.`, INDICE(() => (treizMasques() < 4 ? `Mets d'abord la main dans la bouche des quatre masques de l'orgue : ils donnent les douze jetons. ` : '') + `Prends la tasse sur la table à thé, remplis-la dans la lagune, vide-la sur la porte de la flamme. Reprends le disque, devant l'orgue. Au cœur, pose le disque sur la plate-forme. À partir du haut et en tournant à droite : soleil, flamme, étoile, rose, ibis, poisson, lune, galère, scarabée, épi, montagne, coq.`)]);
+OBJ(18, 'masques', `Écouter les quatre masques`, () => F.tre_tu, () => treizMasques() >= 4, [`L'orgue n'a pas fini de rendre. Chaque masque a encore quelque chose dans la bouche.`, `À Rome, il existe une bouche de pierre où l'on met la main. Celles-ci sont en bronze.`, `Mets la main dans le trou rond, sous chacun des quatre masques. Chacun donne trois jetons et trois phrases. Relis-les dans la sacoche.`]);
+OBJ(18, 'coeur', `Poser les douze signes au cœur`, () => F.tre_tu, () => F.tre_pose, [`Le disque se remplit au cœur de la montagne, derrière la porte de la flamme.`, `La porte de la flamme brûle : il lui faut de l'eau, celle de la lagune, dans quelque chose qui se porte. Prends aussi le disque devant l'orgue. Sur place, le feu est en haut, l'air à droite, l'eau en bas, la terre à gauche.`, INDICE(() => (treizMasques() < 4 ? `Mets d'abord la main dans le trou rond, sous chacun des quatre masques de l'orgue : ils donnent les douze jetons. ` : '') + `Prends la tasse sur la table à thé, remplis-la dans la lagune, vide-la sur la porte de la flamme. Reprends le disque, devant l'orgue. Au cœur, pose le disque sur la plate-forme. À partir du haut et en tournant à droite : soleil, flamme, étoile, rose, ibis, poisson, lune, galère, scarabée, épi, montagne, coq.`)]);
 OBJ(18, 'fin', `Décider`, () => F.tre_pose, () => F.fin && F.tre_fini, [`Il ne reste qu'une place, au milieu.`, `Leïla et Vale ont chacun leur avis. Tu peux les écouter avant.`, `Pose la cloche au centre du disque, puis choisis.`]);
 
 const treizTour = (k, L) => { const n = G.s.c[k] || 0; G.s.c[k] = n + 1; return L[Math.min(n, L.length - 1)]; };
@@ -89,18 +91,25 @@ LEI: Elle n'était même pas fâchée, la montagne. Elle me les rendait, c'est t
 ]);
 
 /* ================= LE PONT DE L'AMOUR ET DE LA HAINE ================= */
-/* quand les deux moitiés se rejoignent, on prolonge la rambarde intacte par-dessus la cassure */
-let treizT0 = -9;
+/* Le pont suit nos réponses (art/tools/accessoires_ch18.py) : 0 cassé, 1 et 2 plus près, 3 les bouts se touchent, 4 la rambarde est refaite. tre_recul : il recule un instant. */
+const treizK = { v: null, t: 0 }, treizVise = () => F.tre_joint ? 4 : Math.min(F.tre_v || 0, 2) - (F.tre_recul ? .35 : 0);
+function treizPas() { const b = treizVise(); if (treizK.v == null || G.time < treizK.t || G.time - treizK.t > 3) treizK.v = b; else { const d = (G.time - treizK.t) / 1.6; treizK.v = Math.abs(b - treizK.v) <= d ? b : treizK.v + Math.sign(b - treizK.v) * d; } treizK.t = G.time; return treizK.v; }
+const treizS = () => { const k = treizPas(); return k <= 0 ? k * 50 : k < 1 ? k * 50 : k < 2 ? 50 + (k - 1) * 32 : Math.min(115, 82 + (k - 2) * 33); }, treizBout = () => Math.max(0, Math.min(1, treizPas() - 3));
+const treizCache = (x0, x1) => [[x0, 420], [x1, 420], [x1, 740], [x0, 740]];
 R('etn_pont', {
-  draw(c) {
-    if (!F.tre_joint) return; const b = decor('bg_etn_pont'); if (!b.ok) return; const k = Math.min(1, (G.time - treizT0) / 1.8), g = 176 * k, d = 260 * k;
-    if (g < 1) return; c.save(); c.translate(778, 0); c.scale(-1, 1); c.drawImage(b, 1254 + 176 - g, 447, g, 62, -g, 446, g, 62); c.restore(); c.drawImage(b, 1254 + 260 - d, 447, d, 62, 1208 - d, 446, d, 62);
-  },
-  ch: 18, name: `Le pont de l'Amour et de la Haine`, bg: 'bg_etn_pont', amb: 'lave', music: () => F.tre_tu ? 'emotion' : 'mystere', sc: [845, 300, 1000, 415], fx: [['ember', 770, 800], ['ember', 1370, 800], ['ember', 960, 780]],
-  walk: [[300, 856], [1600, 856], [1700, 880], [1760, 940], [1780, 1045], [150, 1045], [170, 940], [230, 880]],
+  ch: 18, draw(c) { treizMeche(c); }, name: `Le pont de l'Amour et de la Haine`, bg: 'bg_etn_pont', amb: 'lave', music: () => F.tre_tu ? 'emotion' : 'mystere', get sc() { return F.tre_surpont ? [469, 98, 1000, 415] : [845, 300, 1000, 415]; }, fx: [['ember', 770, 800], ['ember', 1370, 800], ['ember', 960, 780]],
+  walk: [[300, 856], [850, 856], [838, 890], [800, 945], [765, 1000], [740, 1045], [150, 1045], [170, 940], [230, 880]],
   fg: [{ z: 600, p: [[1218, 440], [1250, 440], [1252, 448], [1545, 448], [1545, 496], [1222, 496], [1222, 452], [1218, 448]] }, { z: 600, p: [[376, 452], [724, 452], [726, 442], [774, 442], [774, 496], [376, 496]] }],
-  entry: { def: [480, 930, 'r'], etn_portes: [1450, 930, 'l'] },
-  first: () => treizEchange(),
+  entry: { def: [480, 930, 'r'], etn_portes: [470, 890, 'r'] },
+  first: () => treizEchange(), enter: () => { F.tre_surpont = 0; Object.assign(ROOMS.etn_pont.actors.lei, { x: 620, y: 890, flip: false }); },
+  props: {
+    faille: { img: 'pr_etn_faille', x: 1023, y: 1080, z: 2, h: 242, ombre: 0 },   // la terrasse aussi est coupée : la rive d'en face ne se gagne que par le pont
+    sansg: { img: 'pr_etn_boutg_sans', x: 864.5, y: 620, z: 1, h: 171, ombre: 0, if: () => treizS() }, sansd: { img: 'pr_etn_boutd_sans', x: 1171.5, y: 709, z: 1, h: 257, ombre: 0, if: () => treizS() },
+    boutg: { img: 'pr_etn_boutg', get x() { return 863.5 + treizS(); }, y: 617, z: 3, h: 163, ombre: 0, clip: treizCache(829, 1221), if: () => treizS() && treizBout() < .9 }, boutd: { img: 'pr_etn_boutd', get x() { return 1174 - treizS(); }, y: 707, z: 3, h: 250, ombre: 0, clip: treizCache(829, 1221), if: () => treizS() && treizBout() < .9 },
+    traveed: { img: 'pr_etn_traveed', get x() { return 1115.5 + (1 - treizBout()) * (195 - treizS()); }, y: 528, z: 700, h: 80, ombre: 0, clip: treizCache(829, 1221), if: () => treizS() > 0 }, traveeg: { img: 'pr_etn_traveeg', get x() { return 928 - (1 - treizBout()) * (198 - treizS()); }, y: 528, z: 701, h: 90, ombre: 0, clip: treizCache(829, 1221), if: () => treizS() > 0 },
+    etui: { img: 'pr_etn_etui', get x() { return treizVol(0); }, get y() { return treizVol(1); }, get h() { return treizVol(2); }, z: 1050, ombre: 0, if: () => treizJet && G.time - treizJet < (treizRoule ? 1.5 : .95) },
+    pendu: { img: 'pr_etn_vale_pendu', get x() { return treizCheville()[0] - 12; }, y: 589, h: 92, z: 699, ombre: 0, clip: [[1040, 496], [1125, 496], [1136, 508], [1147, 520], [1147, 760], [1040, 760]], if: () => treizPend === 1 },
+  },
   actors: {
     lei: { c: 'LEI', x: 620, y: 890, talk: () => treizLeila(), look: tour(`Elle mesure le trou des yeux. Puis elle mesure mes jambes. Elle ne fait pas de commentaire. C'est délicat.`, `Elle s'est mise à un mètre du bord. Exactement un mètre. Elle a dû poser la question à quelqu'un, un jour.`), pensee: 'Faire le point avec Leïla|Regarder Leïla' },
     kes: { c: 'KES', x: 1199, y: 469, h: 101, flip: true, manies: [], if: () => !F.tre_pris, talk: `Il est à trente mètres. Il n'a pas besoin de crier. Les voûtes le font pour lui.`, look: `Il tient Vale par le coude, comme on aide un vieux monsieur à traverser. L'autre main est dans la poche du manteau. Elle n'y cherche pas un mouchoir.`, pensee: `Répondre à Kessler, par-dessus le vide|Surveiller les mains de Kessler` },
@@ -110,8 +119,9 @@ R('etn_pont', {
     amour: { n: `l'Amour`, p: [[60, 440], [180, 160], [300, 20], [440, 60], [450, 160], [650, 155], [720, 175], [560, 230], [480, 400], [300, 375], [280, 480], [100, 640]], at: [470, 880, 'b'], near: 1, look: tour(`Une femme de vingt mètres. Des lys dans les cheveux, un lys sur le cœur, et la main tendue vers l'autre bout du pont. Elle l'attend depuis deux mille quatre cents ans. Il ne vient pas.`, `Son oreille est creusée très profond. Trop, pour un sculpteur. On voit l'entrée d'un conduit.
 LEI: C'est une oreille qui marche.
 *set tre_oreille`), talk: () => treizDire(), use: () => treizDire(), pensee: { talk: `Parler à l'Amour > Lui dire autre chose`, look: `Lever les yeux vers la statue > Regarder son oreille` } },
-    haine: { n: 'la Haine', p: [[1235, 180], [1440, 210], [1430, 80], [1560, 30], [1790, 15], [1870, 100], [1880, 330], [1700, 380], [1520, 370], [1470, 240]], at: [1440, 880, 'b'], near: 1, look: tour(`Même taille, même pierre, même geste de la main. Mais des ronces, une lance, et un serpent enroulé autour. Elle se penche vers l'autre. À y regarder de près, elle ne la repousse pas. Elle essaie de l'attraper.`, `Empédocle les a mises face à face. L'une assemble le monde, l'autre le défait. Il pensait qu'il fallait les deux. Il n'avait pas vu 1939.`), talk: () => D(F.tre_passe ? `Laissons-la bouder.` : treizTour('tre_ha', [`Vous avez une très mauvaise influence.
+    haine: { n: 'la Haine', p: [[1235, 180], [1440, 210], [1430, 80], [1560, 30], [1790, 15], [1870, 100], [1880, 330], [1700, 380], [1520, 370], [1470, 240]], at: [800, 880, 'r'], near: 1, look: tour(`Même taille, même pierre, même geste de la main. Mais des ronces, une lance, et un serpent enroulé autour. Elle se penche vers l'autre. À y regarder de près, elle ne la repousse pas. Elle essaie de l'attraper.`, `Empédocle les a mises face à face. L'une assemble le monde, l'autre le défait. Il pensait qu'il fallait les deux. Il n'avait pas vu 1939.`), talk: () => treizRecule(F.tre_passe ? `Laissons-la bouder.` : treizTour('tre_ha', [`Vous avez une très mauvaise influence.
 *sfx eboulis
+*set tre_recul
 *shake 6
 Le pont recule d'un pas. Elle a pris ça pour un compliment.`, `Je pourrais l'insulter. J'ai eu un maître d'escrime qui se battait comme ça, avec des phrases. Mais je crois qu'elle les connaît toutes.`, `LEI: N'insiste pas. Avec celle-là, plus on répond, plus elle s'élargit.`])), pensee: { talk: 'Dire son fait à la Haine > Insister', look: 'Regarder la statue furieuse' } },
     lys: { n: 'le lys de pierre', p: [[180, 450], [235, 415], [290, 450], [270, 505], [215, 560], [200, 650], [160, 660]], look: `Un lys, haut comme une armoire. Chaque pétale est plus mince que mon doigt. Quelqu'un a passé dix ans là-dessus, dans le noir, pour que personne ne le voie.` },
@@ -122,8 +132,8 @@ Le pont recule d'un pas. Elle a pris ça pour un compliment.`, `Je pourrais l'in
 *wait 300
 LEI: Un pont qui se mérite. Qui a eu cette idée ?
 Un philosophe. On ne devrait jamais leur confier les ponts.`), pensee: `Lire l'inscription > Relire l'inscription` },
-    trou: { n: () => F.tre_passe ? 'le milieu du pont' : 'le trou', r: [890, 430, 230, 110], at: [960, 870, 'b'], look: () => D(F.tre_passe ? `Les deux morceaux se touchent. À peine. Comme des gens qui se sont réconciliés le matin même.` : [`Trois mètres cinquante.`, `Deux mètres.`, `Un mètre.`][F.tre_v || 0] + ` Et en dessous, à deux cents mètres, un fleuve qui n'a pas besoin de barque.`), use: () => treizSauter(), pensee: { use: 'Prendre mon élan', look: 'Mesurer le trou' } },
-    tablier: { n: 'le bout du pont', r: [780, 445, 110, 120], at: [820, 870, 'b'], geste: 'crouch', look: `La cassure est nette. Il n'a pas été détruit. Il a été construit en deux morceaux, et on les a laissés choisir.`, take: () => { if (has('tre_pierre')) return D(`J'en ai déjà quinze kilos. Les musées appellent ça une collection.`); if (F.tre_pn) return D(`J'en ai assez pris. Il en faut pour les suivants.`); give('tre_pierre'); return D(`*sfx pierre
+    trou: { n: () => F.tre_passe ? 'le milieu du pont' : 'le trou', r: [890, 430, 230, 110], at: [815, 875, 'r'], look: () => D(F.tre_passe ? `Les deux morceaux se touchent. À peine. Comme des gens qui se sont réconciliés le matin même.` : [`Trois mètres cinquante.`, `Deux mètres.`, `Un mètre.`][F.tre_v || 0] + ` Et en dessous, à deux cents mètres, un fleuve qui n'a pas besoin de barque.`), use: () => treizSauter(), pensee: { use: 'Prendre mon élan', look: 'Mesurer le trou' } },
+    tablier: { n: 'le bout du pont', r: [780, 445, 110, 120], at: [815, 875, 'r'], geste: 'crouch', look: `La cassure est nette. Il n'a pas été détruit. Il a été construit en deux morceaux, et on les a laissés choisir.`, take: () => { if (has('tre_pierre')) return D(`J'en ai déjà quinze kilos. Les musées appellent ça une collection.`); if (F.tre_pn) return D(`J'en ai assez pris. Il en faut pour les suivants.`); give('tre_pierre'); return D(`*sfx pierre
 Un balustre cassé, posé là comme exprès. Quinze kilos.
 LEI: Tu prends un souvenir ?
 Il était déjà par terre.
@@ -132,10 +142,33 @@ LEI: C'est ce que disent tous les musées.`); }, pensee: { take: `Prendre un mor
     lave: { n: 'les chutes de lave', p: [[740, 340], [780, 340], [800, 700], [1000, 690], [1010, 560], [1060, 560], [1040, 830], [760, 830]], look: tour(`De la roche fondue qui tombe en silence. On attend le bruit. Il n'arrive pas. C'est plus inquiétant qu'un bruit.`, `LEI: Onze cents degrés.\nTu l'as déjà dit tout à l'heure.\nLEI: Ça n'a pas baissé.`) },
     cone: { n: 'le petit volcan', p: [[1005, 195], [1100, 95], [1080, 20], [1200, 10], [1170, 100], [1240, 195]], look: `Un volcan, dans le volcan. Tout petit, très appliqué. La montagne a gardé un modèle.` },
     aqueducs: { n: 'les aqueducs', p: [[880, 220], [1180, 240], [1190, 390], [1000, 380], [900, 300]], look: `Des aqueducs. Il n'y passe pas d'eau. Il y passe du vent, et le vent va jusqu'à Mozia, jusqu'à Stromboli, jusqu'à une soufrière près de Caltanissetta. Toute la Sicile est percée comme une flûte.` },
-    passage: { n: `l'autre rive`, p: [[1420, 840], [1490, 700], [1700, 640], [1880, 560], [1900, 700], [1780, 780], [1620, 845]], at: [1590, 880, 'r'], look: () => D(F.tre_passe ? `Un porche, après les rochers. Il en sort une lumière d'après-midi. Il est onze heures du soir, à trois cents mètres sous terre.` : `C'est là qu'il faut aller. Entre elle et nous, il y a un philosophe.`), exit: () => F.tre_passe ? go('etn_portes', 'etn_pont') : D(`Il manque toujours le milieu du pont.`), pensee: `Passer sur l'autre rive|Regarder de l'autre côté` },
-    remonter: { n: `l'escalier d'Empédocle`, r: [0, 440, 170, 390], at: [240, 900, 'l'], look: `Deux cent onze marches, vers le haut. Je les ai comptées. J'aurais préféré ne pas savoir.`, exit: () => D(F.tre_tu ? `LEI: Pas par là. Tu entends ? Ça tombe, au-dessus.\nIl reste une porte que nous n'avons pas essayée.` : `Remonter ? Vale est de l'autre côté. Et il n'a pas mis sa petite laine.`), pensee: `Remonter vers le cratère|Regarder l'escalier` },
+    passage: { n: `l'autre rive`, p: [[1420, 840], [1490, 700], [1700, 640], [1880, 560], [1900, 700], [1780, 780], [1620, 845]], get at() { return F.tre_passe ? [440, 870, 'r'] : [820, 880, 'r']; }, look: () => D(F.tre_passe ? `Un porche, après les rochers. Il en sort une lumière d'après-midi. Il est onze heures du soir, à trois cents mètres sous terre.` : `C'est là qu'il faut aller. Entre elle et nous, il y a un philosophe.`), exit: () => F.tre_passe ? treizTraverse() : D(`Il manque toujours le milieu du pont.`), pensee: `Passer sur l'autre rive|Regarder de l'autre côté` },
+    remonter: { n: `derrière les rochers, l'escalier d'Empédocle`, r: [0, 440, 170, 390], at: [240, 900, 'l'], look: `Deux cent onze marches, vers le haut. Je les ai comptées. J'aurais préféré ne pas savoir.`, exit: () => D(F.tre_tu ? `LEI: Pas par là. Tu entends ? Ça tombe, au-dessus.\nIl reste une porte que nous n'avons pas essayée.` : `Remonter ? Vale est de l'autre côté. Et il n'a pas mis sa petite laine.`), pensee: `Remonter vers le cratère|Regarder l'escalier` },
   },
 });
+/* le pont recule, puis il revient bouder à sa place */
+const treizRecule = t => D(t).then(() => { F.tre_recul = 0; });
+/* l'étui vole d'une rive à l'autre : il rapetisse avec la distance */
+let treizRoule = 0, treizPend = 0, treizPendT = 0;
+let treizJet = 0; const treizVol = i => { const t = G.time - treizJet; if (treizRoule) { const r = Math.min(1, t / .55), u = Math.max(0, Math.min(1, (t - .55) / .9)), x0 = G.hero.x + 34; return [x0 + (848 - x0) * r + 344 * u, 890 - 26 * r - 424 * u - Math.sin(u * Math.PI) * 150, 52 - 34 * u][i]; } const u = Math.min(1, (G.time - treizJet) / .9), [mx, my] = mainHero(), x = mx + (1192 - mx) * u, y = my + (424 - my) * u - Math.sin(u * Math.PI) * 150; return [x, y, 52 - 34 * u][i]; };
+/* le fouet : de la main d'Indy à la pierre du bout du pont, et de la pierre à la cheville du professeur */
+const treizCheville = () => [1115 + 5 * Math.sin((G.time - treizPendT) * 2.3), 506];
+function treizMeche(c) {
+  if (treizPend !== 1) return; const h = G.hero; if (h.pose === 'tire') h.tpose = Math.max(h.tpose || 0, G.time - 1.6);   // il tient bon, même quand on parle
+  const mx = h.x + 28, my = h.y - 254, [ax, ay] = treizCheville(), L = [], q = [(mx + 1126) / 2, (my + 482) / 2 + 26]; for (let i = 0; i <= 24; i++) { const u = i / 24; L.push([(1 - u) ** 2 * mx + 2 * u * (1 - u) * q[0] + u * u * 1126, (1 - u) ** 2 * my + 2 * u * (1 - u) * q[1] + u * u * 482]); }
+  L.push([1121, 490], [ax - 5, ay - 2], [ax + 6, ay + 1], [ax - 5, ay + 4]); c.save(); c.lineCap = c.lineJoin = 'round'; for (const [col, e] of [['#1c0f08', 3], ['#8a5529', 0]]) { c.strokeStyle = col; for (let i = 1; i < L.length; i++) { c.lineWidth = Math.max(1.8, 5 - i * .13) + e; c.beginPath(); c.moveTo(...L[i - 1]); c.lineTo(...L[i]); c.stroke(); } } c.restore();
+}
+/* un personnage monte ou descend derrière un bord */
+async function treizHisse(a, y, ms) { const y0 = a.y, t0 = G.time; while (!presse() && G.time - t0 < ms / 1000) { a.y = y0 + (y - y0) * (G.time - t0) / ms * 1000; await hx(16); } a.y = y; }
+/* on passe : la première fois on le voit, de loin, derrière la rambarde */
+async function treizTraverse() {
+  if (F.tre_traverse) return go('etn_portes', 'etn_pont');
+  F.tre_traverse = 1; await D(`*noir
+*sfx pas
+*wait 500`); F.tre_surpont = 1; await D(`*place 790 469 r
+*met LEI 715 469 r
+*jour`); D('*vers LEI 1150 469'); await walkTo(1235, 469, 'r', true); await go('etn_portes', 'etn_pont'); F.tre_surpont = 0;
+}
 async function treizEchange() {
   await D(`*cam 1250
 KES: Le disque, docteur Jones. Contre l'homme. C'est un tarif de fin de saison.
@@ -147,8 +180,9 @@ VAL: Ne lui donnez rien, Jones. Il va me lâcher de toute façon. Ou il ne me l�
 *cam x`);
   const i = await choose([`Lancer l'étui. Un homme vaut plus qu'un bronze.`, `Refuser. Et préparer le fouet.`]);
   F.tre_echange = i ? 'fouet' : 'donne'; lose('disque');
-  if (!i) await D(`*pose pointe
-*sfx rate
+  if (!i) { await D('*walk 775 895 r\n*pose haut\n*wait 260'); treizJet = G.time; await D(`*sfx rate
+*wait 900
+*geste KES 2
 N: L'étui de feutre a traversé le vide. Deux mille quatre cents ans, et je l'ai lancé comme une balle au champ gauche.
 KES: Beau bras.
 *wait 400
@@ -161,26 +195,28 @@ Alors venez.
 *wait 900
 VAL: C'est que... elle est là-dedans, vous comprenez. Avec la cloche, ce serait complet. Il a promis de me laisser écouter le reste.
 LEI: Il ment.
-VAL: Oui. Mais il me laissera écouter le reste.`);
-  else await D(`Non.
+VAL: Oui. Mais il me laissera écouter le reste.`); }
+  else { await D(`*walk 775 895 r
+Non.
 *wait 500
 KES: Soit.
 *sfx rate
 N: Il a ouvert la main. Il l'a ouverte poliment, un doigt après l'autre.
-*sfx fouet
+*geste KES 2`); const v = ROOMS.etn_pont.actors.val; const tombe = D('*chute VAL 476'); await D('*wait 200'); await D(`*sfx fouet
 *pose fouet3
 *shake 10
+*wait 260`); await tombe; delete v.z; Object.assign(v, { x: 1104, y: 589, h: 92, parti: 0, flip: true, cache: 1 }); treizPend = 1; treizPendT = G.time; if (!HEADLESS) G.room.props.pendu.fx = { dy: { v0: -100, v1: 8, t: G.time, d: .3 } }; await D(`*pose tire
+*wait 300
+*bouge pendu 0 -8 160
 N: Vingt ans de pratique, et je n'ai pas réfléchi. La mèche a pris le professeur par la cheville.
 VAL: C'est très haut.
 Ne regardez pas !
 VAL: J'ai la tête en bas, Jones. Je n'ai pas le choix.
-*wait 300
-N: J'ai tiré. Ma sacoche a glissé de mon épaule. L'étui de feutre a glissé de la sacoche. Il a roulé sur le pont, il a pris son élan, et il a sauté le trou tout seul.
-KES: Merci. C'est plus élégant que ce que j'avais prévu.
-*wait 400
-N: Vale s'est accroché à la rambarde. Du mauvais côté. Kessler lui a tendu une main gantée. Il l'a prise.
-LEI: Professeur !
-VAL: Il a le disque, Leïla. Elle est dedans. Je ne peux pas... Je vous demande pardon. Je descends écouter.`);
+*wait 300`); const tire = D(`*pose tire
+N: J'ai tiré. Ma sacoche a glissé de mon épaule. L'étui de feutre a glissé de la sacoche. Il a roulé sur le pont, il a pris son élan, et il a sauté le trou tout seul.`); await wait(300); await COMMANDES.bouge('pendu', 0, -104, 380); treizPend = 0; Object.assign(v, { x: 1158, y: 572, masque: 474, noShadow: 1, cache: 0 }); geste('VAL', 5, 9); await treizHisse(v, 520, 300); await wait(1500); treizRoule = 1; treizJet = G.time; await tire; treizRoule = treizJet = 0; await D(`KES: Merci. C'est plus élégant que ce que j'avais prévu.
+*wait 400`); const tend = D(`*geste KES 2
+N: Vale s'est accroché à la rambarde. Du mauvais côté. Kessler lui a tendu une main gantée. Il l'a prise.`); await wait(2600); await treizHisse(v, 471, 600); delete v.masque; delete v.noShadow; geste('VAL', '-'); await treizValeVa(1172, 471); v.flip = true; await tend; await D(`LEI: Professeur !
+VAL: Il a le disque, Leïla. Elle est dedans. Je ne peux pas... Je vous demande pardon. Je descends écouter.`); }
   await D(`*cam 1250
 KES: Il me manque la cloche, je crois. Vous me l'apporterez vous-même. Vous êtes un homme qui rapporte les choses.
 KES: Un conseil. Ce pont mesure ce qu'on lui dit. Avec moi, il a reculé de onze mètres.
@@ -198,8 +234,9 @@ Je l'avais presque trouvé impressionnant.`);
 }
 function treizSauter() {
   if (F.tre_passe) return D(`Plus besoin. On peut y marcher, comme des gens normaux.`);
-  return D(treizTour('tre_saut', [`Trois mètres cinquante. J'ai sauté plus loin que ça, en 1936.
+  return treizRecule(treizTour('tre_saut', [`Trois mètres cinquante. J'ai sauté plus loin que ça, en 1936.
 *sfx eboulis
+*set tre_recul
 *shake 8
 *wait 300
 Le trou s'est agrandi d'un mètre.
@@ -207,7 +244,8 @@ LEI: Tu as sauté plus loin que ça ?
 ... Presque aussi loin.
 *sfx pierre
 Il est revenu d'un demi-mètre. Il chipote.
-*set tre_vante`, `Je recule. Je prends mon élan. Je cours. Le pont recule aussi. On se regarde, lui et moi.
+*set tre_vante`, `*set tre_recul
+Je recule. Je prends mon élan. Je cours. Le pont recule aussi. On se regarde, lui et moi.
 LEI: Vous avez l'air bêtes, tous les deux.`, `LEI: Arrête. Il court mieux que toi, et il ne fume pas.`]));
 }
 /* trois vérités : chacune rapproche les deux moitiés */
@@ -217,10 +255,9 @@ async function treizDire() {
 LEI: ${F.tre_lu ? 'Ce qui te coûte, il paraît.' : 'Je ne sais pas. La vérité, ça se fait encore ?'}`); }
   if (v === 0) {
     const i = await choose([`« Je suis venu sauver la paix. »`, `« Je suis venu parce que j'ai reçu un billet. »`, `« Je suis venu parce que je ne sais pas rester chez moi. »`]);
-    if (i === 0) return D(`*sfx eboulis\n*shake 10\nLe pont recule d'un bon mètre.\nLEI: Elle a l'air de trouver que c'est beaucoup, pour un seul homme.`);
+    if (i === 0) return treizRecule(`*sfx eboulis\n*set tre_recul\n*shake 10\nLe pont recule d'un bon mètre.\nLEI: Elle a l'air de trouver que c'est beaucoup, pour un seul homme.`);
     if (i === 1) return D(`*wait 700\nRien.\nLEI: C'est exact.\nC'est exact.\nLEI: Elle n'a pas demandé si c'était exact. Elle a demandé si ça coûtait.`);
-    F.tre_v = 1; return D(`*wait 500
-*sfx pierre
+    await D('*wait 500'); F.tre_v = 1; return D(`*sfx pierre
 *shake 6
 Les deux moitiés se rapprochent. Un mètre cinquante, à peu près.
 *wait 300
@@ -230,12 +267,11 @@ LEI: Je m'en doutais. Tu as un chapeau de voyage, et tu n'as pas de chapeau.
   }
   if (v === 1) {
     const i = await choose([`« Je fais confiance au professeur Vale. »`, `« À sa place, j'aurais fait la même chose. »`, `« Le professeur Vale est un faussaire. »`]);
-    if (i === 0) return D(`*sfx eboulis\n*shake 8\nLe pont recule.\nLEI: Moi aussi, j'aurais bien voulu.`);
+    if (i === 0) return treizRecule(`*sfx eboulis\n*set tre_recul\n*shake 8\nLe pont recule.\nLEI: Moi aussi, j'aurais bien voulu.`);
     if (i === 2) return D(`*wait 700\nRien.\nC'est pourtant vrai.\nLEI: Il l'a dit lui-même, à Istanbul. C'est à lui que ça a coûté.`);
-    F.tre_v = 2; return D(`*wait 700
+    await D(`*wait 700
 Je n'ai pas de fille. Mais si j'avais une machine qui me rende la voix de quelqu'un, je tournerais la manivelle. Et je dirais que c'est pour la science.
-*wait 500
-*sfx pierre
+*wait 500`); F.tre_v = 2; return D(`*sfx pierre
 *shake 6
 Encore un mètre. Il en reste un.
 LEI: Tu l'as dit doucement.
@@ -244,7 +280,7 @@ Elle est grande. Elle n'est pas sourde.
   }
   await D(`Il reste un mètre. J'ai donné ce que j'avais.\n*wait 400\nLeïla regarde la main de pierre. Elle ne regarde pas la mienne.`);
   const i = await choose([`« Tu n'es pas obligée. »`, `« Ça s'enjambe, un mètre. »`, `Ne rien dire.`]);
-  if (i === 1) return D(`*sfx eboulis\n*shake 6\nUn mètre vingt.\nLEI: Tu vois. Même ça, elle l'a mal pris.`);
+  if (i === 1) return treizRecule(`*sfx eboulis\n*set tre_recul\n*shake 6\nUn mètre vingt.\nLEI: Tu vois. Même ça, elle l'a mal pris.`);
   F.tre_v = 3; F.tre_passe = 1; gagne('tre_pont', 20); await D(`${i ? '' : 'LEI: Je sais.\n'}*wait 900
 LEI: Les cornets de l'orgue. Ceux qui vont porter ses voix. C'est moi qui les ai dessinés. L. M., en bas à droite.
 *wait 500
@@ -254,7 +290,7 @@ LEI: Même maintenant. À Istanbul, quand Nermin a levé son marteau, j'ai regar
 *wait 900
 *sfx pierre
 *sfx mecanisme
-*shake 12`); F.tre_joint = 1; treizT0 = G.time; await D(`*wait 1500
+*shake 12`); F.tre_joint = 1; await D(`*wait 3200
 Les deux moitiés se touchent. Une poussière tombe, puis plus rien. On dirait que ça n'a jamais été cassé.
 *wait 500
 LEI: On ne raconte ça à personne.
@@ -352,7 +388,7 @@ Avec une déesse. La tasse aidait.`);
 
 /* ================= LA COLONNE DE COLAPESCE ================= */
 R('etn_colonne', {
-  ch: 18, name: 'La colonne de Colapesce', bg: 'bg_etn_colonne', amb: 'lagune', music: () => F.tre_tu ? 'emotion' : 'lagune', sc: [822, 290, 1000, 425], fx: [['dust', 26, '150,255,235']],
+  ch: 18, name: 'La colonne de Colapesce', bg: 'bg_etn_colonne', amb: 'lagune', music: () => F.tre_tu ? 'emotion' : 'lagune', get sc() { return treizHaut ? [0, 212, 1000, 212] : [822, 290, 1000, 425]; }, fx: [['dust', 26, '150,255,235']],
   walk: [[95, 832], [1780, 826], [1830, 850], [1825, 930], [1760, 985], [1715, 1045], [70, 1045], [60, 900]],
   obs: [pave(285, 838, 555, 872), pave(700, 848, 850, 864), pave(1590, 850, 1760, 870)],
   fg: [{ z: 2000, p: [[1920, 945], [1850, 965], [1790, 1010], [1745, 1040], [1730, 1080], [1920, 1080]] }, { z: 815, p: [[0, 500], [90, 520], [110, 600], [125, 700], [130, 765], [80, 772], [70, 800], [0, 805]] }],
@@ -373,6 +409,9 @@ Un homme en gris, debout devant l'émetteur, un casque sur les oreilles. Il ne s
     ope: { c: 'SBI', x: 590, y: 868, flip: true, manies: [], if: () => !F.tre_releve && !F.tre_tu, talk: () => treizOpe(), look: tour(`L'opérateur. Casque sur les oreilles, crayon derrière, tasse vide à la main. Il écoute le vide avec beaucoup de sérieux.`, `Il a des cernes comme des valises diplomatiques. Et un petit manuel dans la poche de poitrine. Il le connaît jusqu'à la page un.`), pensee: `Parler à l'opérateur > Reparler à l'opérateur|Observer l'opérateur`, on: { fouet: `Il tourne le dos. On ne frappe pas un homme qui a un casque. C'est comme frapper quelqu'un qui dort.`, etn_essai: `Si je lui donne le disque comme ça, il écoutera un homme qui demande du thé. Il faut d'abord le faire parler autrement.`, tre_tasse: `SBI: Elle est vide.\nOui.\nSBI: La mienne aussi.\nNous partageons un moment.`, '*': `SBI: Ce n'est pas dans le manuel.` } },
   },
   props: {
+    casque: { get img() { return (treizCasque() || [])[2] === 26 ? 'pr_etn_casque_pose' : (treizCasque() || [])[3] ? 'pr_etn_casque_g' : 'pr_etn_casque'; }, get x() { return treizCasque()[0]; }, get y() { return treizCasque()[1]; }, get h() { return treizCasque()[2]; }, get z() { return F.tre_casque ? 903 : F.tre_releve ? 862.5 : 868.5; }, ombre: 0, if: () => !!treizCasque() },
+    tassope: { img: 'it_tre_tasse', get x() { return treizTasse()[0]; }, get y() { return treizTasse()[1]; }, h: 17, get z() { return treizTasse()[2]; }, ombre: 0, if: () => !F.tre_tu },
+    fouet: { img: 'pr_etn_fouet', x: 1037.5, y: 843, h: 387, z: 790, ombre: 0, if: () => F.tre_corde && !F.tre_monte && !F.tre_tu },
     emetteur: { img: 'pr_tre_emetteur', x: 420, y: 868, h: 375, n: `l'émetteur`, at: [600, 905, 'l'], look: () => D(treizTour('tre_em', [`Une armoire de deux mètres, pleine de lampes, avec deux tuyaux qui boivent dans la lagune. Il ronronne.
 LEI: Vingt kilowatts. Avec les conduits de pierre pour antenne, il couvre tout, de Gibraltar à Beyrouth.
 LEI: Et il a peint les boutons en gris. Tous. Quel genre d'homme peint les boutons en gris ?`, `Une plaque : douze fréquences. En face de chacune, le nom d'une station. Radio-Rome, Tunis, Marseille, Le Caire. À 23 h 57, il parle à leur place à toutes.`])), use: () => treizEmetteur(), on: { tre_eau: `Verser de l'eau sur vingt kilowatts, à côté d'une lagune, en semelles de cuir. J'ai un collègue qui a fait ça. Il y a une bourse à son nom.`, fouet: `LEI: Non.\nJe n'ai encore rien fait.\nLEI: Tu as levé le bras. Si tu le casses, il a un second émetteur dans un camion. Il nous le faut debout.`, '*': `LEI: Ne mets rien là-dedans. S'il te plaît. Rien.` }, pensee: { use: `Se servir de l'émetteur`, look: `Examiner l'émetteur > Lire la plaque` } },
@@ -419,9 +458,21 @@ Alors ce soir, on les dérange beaucoup.` },
     quai: { n: 'le bord du quai', r: [130, 768, 760, 42], look: `Des blocs taillés, usés par des cordes. On a chargé des bateaux, ici. Sous une montagne. Je relis cette phrase plus tard, à tête reposée.` },
     tuyaux: { n: `la bouche d'air`, p: [[1640, 0], [1900, 0], [1900, 40], [1720, 80], [1630, 100]], look: () => D(`Au-dessus de la colonne, un trou noir, bien rond. De là descend un bourdonnement. La colonne entre dans l'orgue par le bas, comme un pied dans une chaussure.
 *set tre_trou`), pensee: 'Regarder le trou au-dessus de la colonne' },
-    retour: { n: 'la porte de la vague', r: [0, 500, 125, 300], at: [150, 900, 'l'], exit: 'etn_portes', look: `Le couloir de glace. Il fond gentiment.`, pensee: 'Retourner aux quatre portes' },
+    retour: { n: 'derrière les rochers, le couloir de glace', r: [0, 500, 125, 300], at: [150, 900, 'l'], exit: 'etn_portes', look: `Le couloir de glace. Il fond gentiment.`, pensee: 'Retourner aux quatre portes' },
   },
 });
+/* le casque de l'opérateur suit sa tête (mesurée sur ses planches), passe dans sa main puis dans celle d'Indy, et finit posé sur le standard */
+let treizHaut = 0, treizDonne = 0;
+const treizVers = a => a.va ? !!a.flip : G.talk && G.talk.actor === a || Math.abs(G.hero.x - a.x) < 520 ? G.hero.x < a.x : !!a.flip;
+function treizCasque() {
+  if (F.tre_tu) return null; if (F.tre_releve || F.tre_casque && G.time - treizDonne > 2 && treizDonne) return [752, 669, 26, 0]; const a = G.tmpActors._SBI || ROOMS.etn_colonne.actors.ope, H = depthH(868) * 1.01, fl = treizVers(a), s = fl ? -1 : 1;
+  if (F.tre_casque) { treizDonne = treizDonne || G.time; const u = doux((G.time - treizDonne - .5) / .5), w = doux((G.time - treizDonne - 1.5) / .5), [x, y] = mainDe(ROOMS.etn_colonne.actors.ope), [mx, my] = mainHero(); const px = x + (mx - x) * u, py = y + (my - y) * u + 24; return [px + (752 - px) * w, py + (669 - py) * w, .16 * H, fl]; }
+  const g = GESTE.SBI, t = g ? G.time - g.t : 9, k = t < 0 ? g.i : 0; let dx = k === 2 || k === 3 ? -.027 : k ? 0 : -.02, dy = .005;
+  if (g && g.i === 5) { const u = t < 0 ? doux((t + 2.45) / .4) : 1 - doux((t - .45) / .45); dx = -.02 + .055 * u; dy = .005 - .08 * u; }
+  return [a.x + s * dx * H, a.y - (.8326 + dy) * H, .185 * H, fl];
+}
+/* sa tasse vide : dans la main qui ne bouge pas, ou sur le standard quand il fait un geste */
+const treizTasse = () => { const a = G.tmpActors._SBI || ROOMS.etn_colonne.actors.ope, g = GESTE.SBI, H = depthH(868) * 1.01; return F.tre_releve || g && g.t > G.time - .9 || a.va ? [718, 667, 862.6] : [a.x + (treizVers(a) ? -1 : 1) * .117 * H, a.y - .435 * H, 868.6]; };
 async function treizOpe() {
   if (!F.tre_ope) { F.tre_ope = 1; await D(`SBI: Chut. J'écoute.
 *wait 500
@@ -456,7 +507,8 @@ SBI: C'est tout ce que je demande.
   ]);
 }
 async function treizReleve() {
-  F.tre_releve = 1; gagne('tre_releve', 10); await D(`*wait 400
+  gagne('tre_releve', 10); treizDonne = 0; await D(`*walk 748 902 l
+*wait 400
 Pour la première fois, il se retourne.
 SBI: Vous n'avez pas l'uniforme.
 Il n'y en a plus. Il en a donné quatre aux géologues.
@@ -467,10 +519,15 @@ LEI: Je suis le manuel.
 *wait 500
 Il a réfléchi. On voyait passer les dix-neuf heures, une par une, au fond de ses yeux.
 SBI: Page un, il ne dit jamais deux fois la même chose. Page deux, il n'y a pas de page deux.
+*geste SBI 2
+*wait 350
 *sfx declic
+*set tre_casque
+*pose reach
 Il m'a mis le casque dans les mains, encore chaud. Il a pris sa petite valise. Il a salué l'émetteur.
 SBI: La théière est à moi. Le reste est à lui.
 *sort SBI retour
+*set tre_releve
 LEI: Tu lui as rendu service, tu sais. Dans une heure, il sera le seul homme en gris de Sicile à n'avoir rien vu.`);
 }
 /* --- ruse --- */
@@ -503,7 +560,7 @@ Il faut que l'opérateur ne le croie plus. Et qu'il éteigne tout.`);
     { nom: 'La page un', choix: ['« Je ne répète jamais. »', '« Un client se donne une seule fois. »', '« Un ordre se donne une seule fois. »'], bon: 2, non: `L'opérateur connaît la page un par cœur. Il attend la phrase exacte.` },
     { nom: 'La fin', choix: ['« Maintenant, du thé. »', '« Maintenant, coupez ce courant. »', '« Maintenant, coupez tout. »'], bon: 1, non: `Il faut que tout s'éteigne, et il n'a pas dit « tout ». Il s'est plaint d'un courant d'air. Il suffit de retirer l'air.` }] });
   if (!ok) return D(`LEI: On réécoute, et on recommence. Je n'ai qu'une bobine de fil.`);
-  F.tre_message = 1; F.tre_pret = 1; lose('etn_essai'); give('tre_message', 1); gagne('tre_message', 20); await D(`N: Leïla a coupé la cire à la lame, au dixième de seconde. Elle a recousu les morceaux au fil blanc. Elle tirait la langue.
+  F.tre_message = 1; lose('etn_essai'); give('tre_message', 1); gagne('tre_message', 20); await D(`N: Leïla a coupé la cire à la lame, au dixième de seconde. Elle a recousu les morceaux au fil blanc. Elle tirait la langue.
 *sfx declic
 *wait 300
 KES: Ici Kessler. Quelqu'un imite ma voix. N'obéissez à aucun ordre. Un ordre se donne une seule fois. Maintenant, coupez ce courant.
@@ -512,9 +569,10 @@ LEI: Il y a un petit saut, à « courant ». C'était « courant d'air ».
 On n'entend rien.
 LEI: Moi, j'entends. Le professeur entendrait aussi.
 *wait 500
+*vers LEI 890 895
 LEI: Je reste ici, et je le lance au bon moment. Il va demander l'antenne. Ce sera le moment. Toi, tu vas là-haut, et tu le fais parler jusqu'à vingt-trois heures cinquante-sept.
 Je le fais parler de quoi ?
-LEI: De lui.`);
+LEI: De lui.`); F.tre_pret = 1;
 }
 /* --- équipe --- */
 async function treizEmetteur() {
@@ -534,7 +592,8 @@ LEI: Je ne savais pas laquelle serait libre. J'ai dit : cherchez quelqu'un qui c
     { f: 81, nom: 'Daventry', texte: 'La BBC. Un monsieur explique le cricket à l\'Empire. L\'Empire ne répond pas.' },
     { f: 93, nom: 'Le Caire', texte: 'Une chanteuse. Elle tient la même note depuis que nous écoutons. La salle pleure.' }] });
   if (!ok) return D(`LEI: Continue. C'est quelqu'un qui chante faux, mais de bon cœur. Ça s'entend entre deux stations sérieuses.`);
-  F.tre_pret = 1; gagne('tre_amis', 25); await D(`*sfx radio
+  gagne('tre_amis', 25); await D(`*vers LEI 890 895
+*sfx radio
 LEI: Ici L. M. Qui m'entend ?
 *wait 700
 *sfx morse
@@ -560,16 +619,20 @@ LEI: Ce sera parfait, docteur.
 *wait 400
 LEI: Va, Indy. Il y a quatre claviers, là-haut, et chaque touche va jusqu'à l'un d'eux. Moi, je tiens les fils. Toi, tu joues.
 Je ne sais pas jouer.
-LEI: Tu as trois doigts et un air de douze notes. Le reste, c'est de l'optimisme.`);
+LEI: Tu as trois doigts et un air de douze notes. Le reste, c'est de l'optimisme.`); F.tre_pret = 1;
 }
 /* --- action --- */
 async function treizAnneau() {
-  if (!voie('action')) return D(`*sfx fouet\nLe fouet mord l'anneau, du premier coup. Et ensuite ? Je me balance au-dessus d'une déesse pour aller serrer la main d'une colonne.\n${voie('ruse') ? 'Il y a plus simple. Il y a un standard.' : 'Il y a plus simple. Il y a un émetteur, et des amis au bout.'}`);
+  if (!voie('action')) return D(`*walk 1200 850 l\n*pose fouet3\n*wait 450\n*sfx fouet\nLe fouet mord l'anneau, du premier coup. Et ensuite ? Je me balance au-dessus d'une déesse pour aller serrer la main d'une colonne.\n${voie('ruse') ? 'Il y a plus simple. Il y a un standard.' : 'Il y a plus simple. Il y a un émetteur, et des amis au bout.'}`);
   if (!F.tre_vu) return D(`LEI: Avant de faire l'acrobate, tu ne veux pas savoir où ça mène ? L'orgue est derrière la porte des nuages.`);
   if (F.tre_corde) return D(`Le fouet est déjà accroché. Il ne reste qu'à monter.`);
   const ok = await essai('lance', { titre: `L'anneau de Colapesce`, aide: `Cliquez (ou espace) quand l'aiguille passe dans la zone claire. Deux coups : un pour l'anneau, un pour le nœud.`, n: 2, cible: .66, large: .13, vitesse: 2.2, non: `La mèche claque sur le bronze et retombe dans l'eau. Je la ramène. Elle a pris du poids.` });
   if (!ok) return D(`LEI: Tu veux que j'essaie ?\nNon.\nLEI: Je demandais.`);
-  F.tre_corde = 1; gagne('tre_corde', 10); await D(`*sfx fouet
+  gagne('tre_corde', 10); await D(`*walk 1200 850 l
+*pose fouet3
+*wait 450
+*sfx fouet
+*set tre_corde
 La mèche fait deux tours et se mord la queue. Je tire. La Sicile tient bon.
 LEI: Et maintenant ?
 Maintenant, je monte. Il a laissé des prises.`);
@@ -579,42 +642,63 @@ async function treizGrimper() {
   if (!voie('action')) return D(`Six mains, comme une échelle. Ça doit mener au plafond de l'orgue. C'est un très bon plan pour quelqu'un qui aime tomber. ${voie('ruse') ? 'Ce soir, j\'aimerais mieux qu\'il tombe, lui.' : 'Ce soir, nous sommes plusieurs, et j\'aimerais en profiter.'}`);
   if (!F.tre_vu) return D(`Une échelle de mains. Elle entre dans le plafond. Avant d'arriver chez les gens par le haut, j'aime bien savoir comment c'est en bas.`);
   if (!F.tre_corde) return D(`Quatre mètres d'eau jusqu'à la première main. L'anneau de fer est un peu plus haut. Il me faudrait quelque chose à y accrocher.`);
-  if (!F.tre_pret) { F.tre_pret = 1; await D(`LEI: Attends. À vingt-trois heures cinquante-sept, il va demander l'antenne. À ce moment-là, je coupe la lumière. Cinq secondes. Tu en feras ce que tu voudras.
+  if (!F.tre_pret) { await D(`*vers LEI 890 895
+LEI: Attends. À vingt-trois heures cinquante-sept, il va demander l'antenne. À ce moment-là, je coupe la lumière. Cinq secondes. Tu en feras ce que tu voudras.
 Cinq secondes.
-LEI: Je t'ai vu perdre une bagarre en trois. Ça te laisse de la marge.`); }
+LEI: Je t'ai vu perdre une bagarre en trois. Ça te laisse de la marge.`); F.tre_pret = 1; }
   if (await choose([`Monter. Il est presque l'heure.`, `Redescendre un instant.`]) === 1) return D(`LEI: Je note. Il a encore réfléchi.`);
-  await D(`*sfx fouet
-*pose suspendu
-N: Un élan, quatre mètres de vert, et la pierre dans les côtes. J'ai mis ma main dans la sienne.
-*wait 500
-N: Elle m'allait. Les six. Une main, un pied, une main. Quand j'ai manqué la quatrième prise, quelque chose a tenu à ma place, pendant une demi-seconde. J'ai dit merci. On ne sait jamais.
+  await D(`*walk 1030 850 b
+*pose mur_haut
+*wait 400`); await treizElan(); F.tre_monte = 1; const A = Object.values(ROOMS.etn_colonne.actors); for (const a of A) a.h = depthH(a.y) * (CHARS[a.c].h || 1); treizHaut = 1; ROOMS.etn_colonne.noShadow = 1;   // lui seul est loin : les autres gardent leur taille
+  await D(`*place 1412 712 b
+*pose mur_haut
+N: Un élan, quatre mètres de vert, et la pierre dans les côtes. J'ai mis ma main dans la sienne.`); const haut = treizPrises(1412, 712, 470, 11); await D(`N: Elle m'allait. Les six. Une main, un pied, une main. Quand j'ai manqué la quatrième prise, quelque chose a tenu à ma place, pendant une demi-seconde. J'ai dit merci. On ne sait jamais.
+*noir
 *sfx vent
 N: Puis le noir, et un tuyau de pierre, juste assez large pour un homme et son chapeau. Ça montait en vibrant. Ma cage thoracique jouait un la.
 N: En haut, il y avait de la lumière rouge, et une voix, en dessous, très polie.`);
-  await go('etn_orgue', [2230, 830, 'l']); await treizHeure();
+  treizHaut = 2; await haut; treizHaut = 0; for (const a of A) delete a.h; ROOMS.etn_colonne.noShadow = 0; F.tre_plafond = 1; await go('etn_orgue', [1380, 940, 'r']); await treizHeure();
 }
+/* pendu au fouet, il recule d'un pas, passe au-dessus de l'eau et se plaque contre la colonne, de plus en plus loin de nous */
+const treizVa = (d, f) => new Promise(r => { const t0 = G.time; G._abort = r; (function g() { const u = Math.min(1, (G.time - t0) / d); f(u); if (u < 1 && !presse()) requestAnimationFrame(g); else r(); })(); });
+async function treizElan() {
+  const h = G.hero, x0 = h.x, y0 = h.y, H0 = depthH(h.y); if (presse()) { sfx('fouet'); [h.x, h.y] = [1412, 712]; return; }
+  SCENE.corde = { x: 1037, y: 458, t: G.time - 1, fixe: 1, tend: 1, crochet: 0 }; F.tre_monte = 1; [h.dir, h.pose, h.hf] = ['r', 'balance2', H0];
+  await treizVa(.6, u => { const e = u * u * (3 - 2 * u); h.x = x0 - 75 * e; h.y = y0 - 24 * e; }); h.pose = 'balance'; sfx('vent');
+  const vol = (a, b) => u => { const v = a + (b - a) * u, e = v * v * (3 - 2 * v); h.x = x0 - 75 + (1487 - x0) * e; h.y = y0 - 24 + (736 - y0) * e + Math.sin(e * Math.PI) * 18; h.hf = H0 + (212 - H0) * e; };
+  await treizVa(.75, vol(0, .68)); SCENE.corde = null; h.pose = 'mur_haut'; await treizVa(.26, vol(.68, 1));   // il lâche tout, et la pierre arrive
+  h.hf = null; sfx('bois'); shake(8);
+}
+/* il lâche prise : quatre mètres, droit sur le garde, qui fait tomber son collègue */
+async function treizTombe() {
+  const h = G.hero, R = ROOMS.etn_orgue; F.tre_plafond = 0; [h.x, h.y, h.dir, h.pose] = [1262, 925, 'r', 'chute']; if (presse()) { h.pose = null; return D('*tombe SBI\n*sfx coup\n*tombe GST'); }
+  h.hf = depthH(925); h.z = 1000; R.noShadow = 1; await treizVa(.55, u => { h.y = 925 * u * u; }); R.noShadow = 0; h.hf = h.z = null; h.pose = 'crouch'; sfx('coup'); shake(16); poussiere(1262, 930);
+  const un = D('*tombe SBI'); await wait(240); sfx('coup'); await Promise.all([un, tombe('GST')]);
+}
+/* il monte de prise en prise : ses pieds vont de y0 à y1 en s secondes, puis il tient */
+async function treizPrises(x, y0, y1, s) { const h = G.hero, t0 = G.time; h.x = x; while (!presse() && treizHaut === 1 && G.time < t0 + s) { h.pose = 'echelle1'; h.y = y0 + (y1 - y0) * (G.time - t0) / s; h.x = x - (y0 - h.y) * .1; await new Promise(r => setTimeout(r, 16)); } if (!presse() && treizHaut === 1) h.pose = 'mur_haut'; }
 
 /* ================= L'ORGUE DE PIERRE ================= */
-C('KEJ', 'Une voix plus jeune', '#c8d4dc', null); C('OPE', 'L\'opérateur', '#b8e0c0', null); C('KAR', 'Karl', '#e0dcc8', null);
+C('KEJ', 'Une voix plus jeune', '#c8d4dc', null); C('OPE', 'L\'opérateur', '#b8e0c0', null); C('KAR', 'Karl', '#e0dcc8', null); C('GST', `L'homme en gris`, '#c0b8b0', 'pj_sbire2', { h: 1.01, manies: [6] });   // le second garde, blond
 const TREIZMASQUE = [null,
   { n: 'le masque du feu', el: 'Le feu', signes: ['coq', 'soleil', 'flamme'], x: 650, dit: [['AZI', `Le coq vient juste avant le soleil. Il croit que c'est lui qui le lève.`], ['REC', `Le soleil, tout en haut. Douze coups. Je les ai comptés.`], ['FON', `La flamme juste après. Le bronze n'attend pas.`]] },
   { n: `le masque de l'air`, el: `L'air`, signes: ['etoile', 'rose', 'ibis'], x: 1160, dit: [['BOU', `La première étoile se lève à côté de la flamme. C'est noté.`], ['CRM', `La rose au milieu, entre l'étoile et l'oiseau. C'est plus joli.`], ['FAH', `L'ibis garde toujours un pied dans l'eau. C'est sa seule faiblesse.`]] },
   { n: `le masque de l'eau`, el: `L'eau`, signes: ['poisson', 'lune', 'galere'], x: 1940, dit: [['NIN', `Le poisson reste derrière l'oiseau. Comme ça, il le voit venir.`], ['CAP', `La lune, tout en bas, juste en face du soleil. C'est ce qui fait bouger mon bateau.`], ['PAS', `La galère rentre du côté de la terre. Et après, c'est la dernière fois.`]] },
   { n: 'le masque de la terre', el: 'La terre', signes: ['scarabee', 'epi', 'montagne'], x: 2445, dit: [['ROC', `Le scarabée attend la galère. Il pousse ce qu'elle décharge.`], ['ANG', `L'épi, au milieu de son champ. Il n'a besoin de personne.`], ['GUI', `Et la montagne touche au feu. Vous n'aviez pas remarqué ?`]] }];
 const treizNotes = () => { const L = [1, 2, 3, 4].filter(i => F['tre_m' + i]); return `${['', 'Trois jetons', 'Six jetons', 'Neuf jetons', 'Douze jetons'][L.length]}. J'ai noté ce que disaient les masques.\n` + L.map(i => { const m = TREIZMASQUE[i]; return `${m.el}. ` + m.dit.map(d => `« ${d[1]} »`).join(' '); }).join('\n') + (L.length < 4 ? `\nIl m'en manque encore.` : `\nLe tour est complet. Il commence en haut, avec le feu, et il tourne comme une montre : le feu, l'air, l'eau, la terre.`); };
-const treizHsMasque = (i, p, at) => ({ n: TREIZMASQUE[i].n, p, at: [at, 832, 'b'], look: () => D(F['tre_m' + i] ? `Il a fini. Il a l'air soulagé, pour quelqu'un qui crie depuis deux mille quatre cents ans.` : [null, `Un visage de bronze, la bouche grande ouverte. Sur son front, une flamme. Sous lui, trois claviers, et un trou bien rond, où l'on parle.`, `Celui-ci a les joues gonflées. Trois lignes de vent sur le front. Les touches sont usées au milieu. On jouait surtout des choses tristes.`, `Une femme, celle-là. Des vagues sur le front. Il y a du sel au coin de ses yeux. Du vrai.`, `Les paupières sont fermées. Un champ sur le front. Il crie comme on ronfle.`][i]), use: () => treizMain(i), on: { cloche: () => D(F.tre_tu ? `Pas ici. Une fois m'a suffi.` : `KES: Pas encore, docteur. À l'heure.`), '*': `Je ne mets rien là-dedans que je veuille revoir.` }, pensee: { use: `Mettre la main dans la bouche`, look: `Regarder ce masque` } });
+const treizHsMasque = (i, p, at) => ({ n: TREIZMASQUE[i].n, p, at: [at, 832, 'b'], look: () => D(F['tre_m' + i] ? `Il a fini. Il a l'air soulagé, pour quelqu'un qui crie depuis deux mille quatre cents ans.` : [null, `Un visage de bronze, la bouche grande ouverte. Sur son front, une flamme. Sous lui, trois claviers, et un trou bien rond, où l'on parle.`, `Celui-ci a les joues gonflées. Trois lignes de vent sur le front. Les touches sont usées au milieu. On jouait surtout des choses tristes.`, `Une femme, celle-là. Des vagues sur le front. Il y a du sel au coin de ses yeux. Du vrai.`, `Les paupières sont fermées. Un champ sur le front. Il crie comme on ronfle.`][i]), use: () => treizMain(i), on: { cloche: () => D(F.tre_tu ? `Pas ici. Une fois m'a suffi.` : `KES: Pas encore, docteur. À l'heure.`), '*': `Je ne mets rien là-dedans que je veuille revoir.` }, pensee: { use: `Mettre la main dans le trou, sous le masque`, look: `Regarder ce masque` } });
 R('etn_orgue', {
-  ch: 18, name: `L'orgue de pierre`, bg: 'bg_etn_orgue', amb: 'lave', music: () => F.tre_tu ? 'emotion' : 'orgue', sc: [800, 195, 1000, 395], fx: [['ember', 1560, 700], ['ember', 280, 690], ['ember', 2230, 700]],
+  ch: 18, name: `L'orgue de pierre`, bg: 'bg_etn_orgue', amb: 'lave', music: () => F.tre_tu ? 'emotion' : 'orgue', get sc() { return treizSurMarche && G.hero.y < 800 ? [735, 160, 800, 195] : [800, 195, 1000, 395]; }, get noHero() { return !!F.tre_plafond; }, fx: [['ember', 1560, 700], ['ember', 280, 690], ['ember', 2230, 700]],
   get filter() { return F.tre_noir ? 'brightness(.5) saturate(1.3)' : null; },
   walk: [[140, 872], [505, 838], [525, 812], [2240, 808], [2290, 828], [2590, 832], [2735, 848], [2740, 885], [2640, 925], [2560, 1000], [2535, 1045], [465, 1045], [430, 1008], [330, 995], [220, 985], [205, 900]],
-  obs: [{ si: () => !F.tre_tu, p: pave(1440, 866, 1540, 884) }, { si: () => !F.tre_tu, p: pave(1625, 850, 1865, 876) }, { si: () => !F.tre_disque, p: pave(1300, 852, 1395, 872) }],
+  obs: [pave(1440, 866, 1540, 884), pave(1625, 850, 1865, 876), { si: () => !F.tre_disque, p: pave(1300, 852, 1395, 872) }],
   fg: [{ z: 2000, p: [[0, 870], [90, 868], [160, 880], [195, 905], [200, 985], [215, 1015], [330, 1005], [410, 1040], [448, 1080], [0, 1080]] }, { z: 2000, p: [[0, 0], [60, 0], [90, 200], [60, 420], [50, 560], [90, 700], [108, 840], [90, 870], [0, 870]] }, { z: 2000, p: [[2858, 880], [2760, 880], [2690, 930], [2640, 950], [2600, 1020], [2560, 1080], [2858, 1080]] }],
   entry: { def: [330, 930, 'r'], etn_portes: [330, 930, 'r'] },
   first: () => treizArrivee(),
   actors: {
     leia: { c: 'LEI', x: 560, y: 912, if: () => !F.tre_pret, talk: () => treizLeila(), look: tour(`Elle regarde les cornets, au-dessus. Ses cornets. Elle a mis ses mains dans ses poches, bien au fond.`, `Elle suit les câbles des yeux, un par un, jusqu'au bout. Elle prépare quelque chose. Elle a la même tête quand elle fait un gâteau.`), pensee: 'Faire le point avec Leïla|Regarder Leïla' },
     leib: { c: 'LEI', x: 1040, y: 905, if: () => F.tre_tu, talk: () => treizLeila(), look: `Elle a remis son casque autour du cou. Il n'est branché à rien. Elle le garde quand même.`, pensee: 'Faire le point avec Leïla|Regarder Leïla' },
-    kes: { c: 'KES', x: 1575, y: 905, flip: true, manies: [6], if: () => !F.tre_tu, talk: () => treizKessler(), look: tour(`Le long manteau de cuir, les gants, et pas une goutte de sueur. Il fait quarante degrés. Je lui en veux surtout pour ça.`, `Il range un crayon parallèlement à un autre crayon. Puis il recule, pour voir.`), pensee: `Parler à Kessler > Reparler à Kessler|Observer Kessler`, use: () => D(voie('action') ? `Cinq mètres, un micro, deux hommes armés. Par devant, je n'irai pas loin. Par-dessus, je ne dis pas.` : `KES: Je vous en prie. Mes hommes ont l'ordre de tirer sur mademoiselle, et non sur vous. J'ai étudié votre dossier.`), on: { fouet: `KES: Rangez cela. On va croire que nous nous disputons.`, cloche: `KES: À l'heure, docteur. Gardez-la-moi encore un peu.`, photo: `KES: Lisbonne. Un beau cliché. La main n'est pas réussie. Le retoucheur ne travaille plus pour nous.`, etn_essai: `Lui montrer que j'ai sa voix ? Il me la redemanderait. Poliment.`, etn_cires: `KES: Ah. C'était donc vous. Gardez-les, j'ai des doubles.`, '*': `KES: Non, merci. Je n'achète plus rien ce soir.` } },
+    kes: { c: 'KES', x: 1575, y: 905, flip: true, manies: [6], pose: () => F.tre_clochek && !F.tre_clochet ? 2 : null, if: () => !F.tre_tu, talk: () => treizKessler(), look: tour(`Le long manteau de cuir, les gants, et pas une goutte de sueur. Il fait quarante degrés. Je lui en veux surtout pour ça.`, `Il range un crayon parallèlement à un autre crayon. Puis il recule, pour voir.`), pensee: `Parler à Kessler > Reparler à Kessler|Observer Kessler`, use: () => D(voie('action') ? `Cinq mètres, un micro, deux hommes armés. Par devant, je n'irai pas loin. Par-dessus, je ne dis pas.` : `KES: Je vous en prie. Mes hommes ont l'ordre de tirer sur mademoiselle, et non sur vous. J'ai étudié votre dossier.`), on: { fouet: `KES: Rangez cela. On va croire que nous nous disputons.`, cloche: `KES: À l'heure, docteur. Gardez-la-moi encore un peu.`, photo: `KES: Lisbonne. Un beau cliché. La main n'est pas réussie. Le retoucheur ne travaille plus pour nous.`, etn_essai: `Lui montrer que j'ai sa voix ? Il me la redemanderait. Poliment.`, etn_cires: `KES: Ah. C'était donc vous. Gardez-les, j'ai des doubles.`, '*': `KES: Non, merci. Je n'achète plus rien ce soir.` } },
     val: { c: 'VAL', x: 1215, y: 852, flip: true, manies: [7], if: () => !F.tre_tu, talk: () => treizValeAvant(), look: tour(`Il est penché sur un clavier de pierre avec un tournevis. Il écoute chaque touche avant de passer à la suivante. Son nœud papillon est neuf. Je sais où est l'ancien.`, `Il règle une machine à déclencher une guerre, et il souffle la poussière entre les touches. C'est ça, le pire. Il fait bien son travail.`), pensee: 'Parler à Vale > Reparler à Vale|Regarder Vale travailler', on: { boite: `VAL: Il manque toujours la lame. Oui. Gardez-la, Jones. Je n'ai plus de poche qui ferme.`, cloche: `*wait 400\nVAL: Ne la faites pas sonner ici. Surtout pas ici.\n*set tre_avert`, '*': `VAL: Plus tard, si vous voulez bien.` } },
     vale: { c: 'VAL', x: 1190, y: 912, if: () => F.tre_tu, manies: [], talk: () => treizVale(), look: `Il a posé son tournevis. Il regarde ses mains, comme un homme qui vient de rendre un outil prêté.`, pensee: 'Parler à Vale > Reparler à Vale|Regarder Vale' },
     sbi: { c: 'SBI', x: 2080, y: 870, flip: true, if: () => !F.tre_tu, talk: tour(`SBI: Vous êtes l'archéologue du journal ?
@@ -622,15 +706,24 @@ Lequel ?
 SBI: Celui de demain. Page trois. Vous êtes très bien.
 Qu'est-ce que j'y fais ?
 SBI: Vous niez.`, `SBI: On m'a dit de tirer sur la dame, si vous bougez. Je préférerais que vous ne bougiez pas. Elle m'a aidé pour mon casque.`, `SBI: Restez tranquille, s'il vous plaît. Il n'y en a plus pour longtemps.`), look: `Un homme en gris, un fusil, et les yeux fixés sur les tuyaux. Il n'aime pas être ici. Il a l'impression qu'on l'écoute.`, pensee: `Parler au garde|Observer le garde` },
+    sbi2: { c: 'GST', x: 2330, y: 880, flip: true, if: () => !F.tre_tu, talk: `Il me regarde, puis il regarde son collègue. C'est l'autre qui parle. Lui, il a le fusil du même modèle, et pas de conversation.`, look: `Le second garde. Il compte les tuyaux, lui aussi. Il a l'air d'en trouver un de plus à chaque fois.`, pensee: `Parler au second garde|Observer le second garde` },
   },
   props: {
-    micro: { img: 'pr_tre_micro', x: 1490, y: 880, h: 258, n: 'le microphone', if: () => !F.tre_tu, at: [1410, 925, 'r'], look: `Un micro de radio, gros comme une tête. Kessler y a noué un petit chiffon, contre les postillons. Il va mettre le feu à la mer, et il pense aux postillons.`, use: `KES: Pas encore, docteur. On vous citera demain, si vous y tenez.`, pensee: { use: 'Dire quelque chose dans le micro', look: 'Regarder le micro' } },
-    platines: { img: 'pr_tre_platines', x: 1745, y: 872, h: 190, n: 'les deux platines', if: () => !F.tre_tu, at: [1745, 915, 'b'], look: () => D(`Deux plateaux, et une rangée de disques debout. « Amiral, italien. » « Ministre, anglais. » « Speaker, Marseille. »${F.etn_cires ? ` Ce sont des doubles. Un marchand sérieux ne descend jamais avec l'original.` : ''}`), take: `KES: Reposez cela, s'il vous plaît. C'est un amiral.`, use: `KES: Je préfère les lancer moi-même. Il y a un ordre.`, pensee: { take: `Prendre un disque`, look: 'Lire les étiquettes des disques' } },
+    fusil1: treizFusil('sbi', '_SBI'), fusil2: treizFusil('sbi2', '_GST'),
+    clochek: { img: 'it_cloche', get x() { return F.tre_clochet ? 1572 : mainDe(ROOMS.etn_orgue.actors.kes)[0]; }, get y() { return F.tre_clochet ? 944 : mainDe(ROOMS.etn_orgue.actors.kes)[1] + 6; }, h: 40, get z() { return F.tre_clochet ? 944 : ROOMS.etn_orgue.actors.kes.y + .5; }, ombre: 0, if: () => F.tre_clochek && !F.tre_tu },
+    fusilpose: { img: 'pr_etn_fusil', x: 2098, y: 812, h: 120, z: 800, ombre: 0, if: () => F.tre_fusil },
+    fusilsol: { img: 'pr_etn_fusil_sol', x: 1250, y: 962, h: 23, ombre: 0, if: () => F.tre_micropris && !F.tre_tu },
+    microtete: { img: 'pr_etn_microtete', get x() { return treizMicro()[0]; }, get y() { return treizMicro()[1]; }, get h() { return treizMicro()[2]; }, get z() { return treizMicro()[3]; }, ombre: 0, if: () => F.tre_micropris && !F.tre_microjete && treizMicro()[4] },
+    cymbale1: treizCymbale(-13, .2), cymbale2: treizCymbale(13, .4),
+    micropied: { img: 'pr_etn_micropied', get x() { return F.tre_pied ? 1632 : 1490; }, get y() { return F.tre_pied ? 934 : 880; }, get h() { return F.tre_pied ? 172 : 157; }, n: 'le pied du micro', if: () => F.tre_micropris, at: [1410, 925, 'r'], look: `Un pied de micro, sans micro. On ne m'a jamais aussi bien écouté.`, pensee: 'Regarder ce qui reste du micro' },
+    disques: { img: 'pr_etn_disques', x: 1745, y: 926, h: 74, z: 860, n: 'les disques cassés', ombre: 0, if: () => F.tre_casse, at: [1745, 945, 'b'], look: `Un amiral, un ministre, un speaker. En petits morceaux, on les distingue très mal.`, pensee: 'Regarder les morceaux par terre' },
+    micro: { img: 'pr_tre_micro', x: 1490, y: 880, h: 258, n: 'le microphone', if: () => !F.tre_micropris, at: [1410, 925, 'r'], look: () => D(F.tre_tu ? `Le petit chiffon est resté noué dessus. Il a protégé le micro des postillons jusqu'au bout.` : `Un micro de radio, gros comme une tête. Kessler y a noué un petit chiffon, contre les postillons. Il va mettre le feu à la mer, et il pense aux postillons.`), use: () => D(F.tre_tu ? `Un, deux. Un, deux. Personne ne répond. C'est très bien comme ça.` : `KES: Pas encore, docteur. On vous citera demain, si vous y tenez.`), pensee: { use: 'Dire quelque chose dans le micro', look: 'Regarder le micro' } },
+    platines: { img: 'pr_tre_platines', x: 1745, y: 872, h: 190, n: 'les deux platines', at: [1745, 915, 'b'], look: () => D(F.tre_tu ? F.tre_casse ? `Deux plateaux arrêtés. Les disques sont en morceaux, rangés par langue.` : `Deux plateaux arrêtés. Les voix sont toujours debout dans leur casier, rangées par langue. Elles n'ont plus rien à dire.` : `Deux plateaux, et une rangée de disques debout. « Amiral, italien. » « Ministre, anglais. » « Speaker, Marseille. »${F.etn_cires ? ` Ce sont des doubles. Un marchand sérieux ne descend jamais avec l'original.` : ''}`), take: () => D(F.tre_tu ? `Je les laisse ici. Une montagne, c'est un bon tiroir.` : `KES: Reposez cela, s'il vous plaît. C'est un amiral.`), use: () => D(F.tre_tu ? `Je ne les remets pas en marche. On vient d'avoir du silence.` : `KES: Je préfère les lancer moi-même. Il y a un ordre.`), pensee: { take: `Prendre un disque`, look: 'Lire les étiquettes des disques' } },
     disque: { img: 'pr_tre_disque2', x: 1347, y: 868, h: 190, n: 'le disque de bronze', if: () => !F.tre_disque, at: [1347, 915, 'b'], look: () => D(F.tre_tu ? `Il a fini de vibrer. Les douze alvéoles sont vides. Celle du centre aussi. Il a la taille d'une assiette, et toute la Méditerranée a tenu dedans.` : `Ils l'ont mis sur un trépied chromé, comme un trophée de tennis. Un fil fin part du centre et va jusqu'aux tuyaux. Il vibre. Il écoute déjà.`), take: () => { if (!F.tre_tu) return D(`KES: Vous venez de me l'apporter, docteur. Ne soyez pas sentimental.`); F.tre_disque = 1; give('disque'); return D(`*pose reach
 Je le détache de son trépied. Il est tiède. Il pèse exactement ce qu'il pesait. J'aurais cru que ça changerait quelque chose.
 VAL: Il n'est pas vide, Jones. Il a tout rendu, mais il n'a rien oublié. Il attend qu'on le remplisse.
 *pts tre_disque 5`); }, pensee: { take: 'Reprendre le disque', look: 'Regarder le disque' } },
-    montre: { img: 'it_montre_k', x: 1610, y: 930, h: 21, n: 'la montre', if: () => F.tre_tu && !connait('montre_k'), at: [1550, 945, 'r'], geste: 'crouch', look: `Elle est tombée à l'endroit où il s'est tu. Le cadran est fendu.`, take: async () => { await D(`*pose crouch
+    montre: { img: 'it_montre_k', x: 1610, y: 930, h: 21, n: 'la montre', if: () => (F.tre_tu || F.tre_clochet) && !connait('montre_k'), at: [1550, 945, 'r'], geste: 'crouch', look: `Elle est tombée à l'endroit où il s'est tu. Le cadran est fendu.`, take: async () => { await D(`*pose crouch
 Pas d'aiguilles. Deux petits trous, au centre. On les a retirées à la pince, avec soin.
 *wait 400
 Au dos, une inscription. « Karl, pour ta majorité. 1918. »`); await trouve('montre_k'); }, pensee: { take: 'Ramasser la montre de Kessler', look: 'Regarder par terre' } },
@@ -641,7 +734,7 @@ Au dos, une inscription. « Karl, pour ta majorité. 1918. »`); await trouve('m
     masque2: treizHsMasque(2, [[1090, 430], [1110, 375], [1160, 366], [1215, 380], [1232, 430], [1200, 470], [1185, 540], [1140, 540], [1130, 470]], 1120),
     masque3: treizHsMasque(3, [[1876, 430], [1895, 380], [1940, 366], [1990, 380], [2008, 430], [1980, 470], [1965, 540], [1920, 540], [1910, 470]], 1940),
     masque4: treizHsMasque(4, [[2371, 420], [2400, 335], [2450, 322], [2510, 340], [2538, 420], [2500, 460], [2480, 530], [2430, 530], [2415, 460]], 2430),
-    clavier: { n: 'les claviers', p: [[1050, 600], [1160, 545], [1265, 600], [1262, 700], [1160, 725], [1050, 700]], at: [1100, 832, 'b'], look: `Trois rangs de touches en pierre blanche. Des touches d'orgue, deux siècles avant le premier orgue. En posant le doigt, on ne pousse rien. On retient. C'est le contraire d'un piano : l'orgue parle tout le temps, et les doigts le font taire.`, use: () => { if (F.tre_tu) return D(`Je pose un doigt. Une seule note, très grave. Elle dit bonsoir, et elle s'en va.`); if (F.tre_pret && voie('equipe')) return treizHeure(); return D(`KES: Vous jouez, docteur ?\nMal.\nKES: Alors attendez qu'il n'y ait plus personne pour l'entendre. Ce ne sera pas long.`); }, pensee: { use: () => F.tre_pret && voie('equipe') && !F.tre_tu ? `S'asseoir et jouer l'air de Rose` : `Poser un doigt sur le clavier`, look: `Examiner les claviers de pierre` } },
+    clavier: { n: 'les claviers', p: [[1050, 600], [1160, 545], [1265, 600], [1262, 700], [1160, 725], [1050, 700]], at: [1100, 832, 'b'], look: `Trois rangs de touches en pierre blanche. Des touches d'orgue, deux siècles avant le premier orgue. En posant le doigt, on ne pousse rien. On retient. C'est le contraire d'un piano : l'orgue parle tout le temps, et les doigts le font taire.`, use: () => { if (F.tre_tu) return D(`Je pose un doigt. Une seule note, très grave. Elle dit bonsoir, et elle s'en va.`); if (F.tre_pret && voie('equipe')) return treizHeure(); return D(`KES: Vous jouez, docteur ?\nMal.\nKES: Alors attendez qu'il n'y ait plus personne pour l'entendre. Ce ne sera pas long.`); }, pensee: { use: () => F.tre_pret && voie('equipe') && !F.tre_tu ? `Se mettre au clavier et jouer l'air de Rose` : `Poser un doigt sur le clavier`, look: `Examiner les claviers de pierre` } },
     tuyaux: { n: 'les grands tuyaux', p: [[1300, 330], [1330, 120], [1440, 0], [1740, 0], [1830, 110], [1860, 330], [1700, 350], [1560, 300], [1430, 340]], look: tour(`Des orgues de basalte. Les géologues appellent ça comme ça partout : une coulée refroidit, elle se fend en colonnes. Ici, quelqu'un a pris le mot au sérieux, et il les a percées.`, `Au bout de chaque tuyau, on a vissé un cornet de cuivre. Du beau travail. Je ne dis rien. Leïla non plus.`) },
     arche: { n: `l'arche cassée`, p: [[1385, 700], [1385, 540], [1450, 430], [1570, 390], [1690, 440], [1760, 560], [1760, 700]], look: () => D(F.tre_tu ? `Il est parti par là. Il y a un pont, au loin, au-dessus de la lave. On ne voit personne dessus. On n'entend personne non plus.` : `Derrière l'orgue, un autre pont, et un fleuve rouge. La clef de voûte pend. Elle tient par habitude.`) },
     lave: { n: 'les chutes de feu', p: [[60, 540], [100, 300], [280, 330], [390, 370], [360, 560], [240, 690], [100, 690]], look: `C'est la soufflerie. La lave chauffe l'air, l'air monte dans les tuyaux, et la montagne chante. Les anciens n'ont rien inventé d'autre que des trous au bon endroit.` },
@@ -649,9 +742,24 @@ Au dos, une inscription. « Karl, pour ta majorité. 1918. »`); await trouve('m
     registres: { n: 'les tirettes', r: [1855, 600, 40, 80], at: [1860, 832, 'b'], look: tour(`Soixante petits boutons blancs, avec un signe chacun. Des noms de voix. « Vieillard », « enfant », « marchand », « veuve ». Deux mille ans avant Vale, quelqu'un rangeait déjà les gens par timbre.`, `Une des tirettes a été ajoutée. Elle est en os neuf. Elle porte un crayon et une rose.
 *wait 400
 Il a fait ça proprement. Au bon endroit, par ordre de taille.`), use: `Je ne tire sur rien qui porte un prénom.` },
-    retour: { n: 'la porte des nuages', p: [[0, 640], [80, 680], [110, 840], [165, 875], [205, 910], [205, 1000], [0, 1020]], at: [260, 925, 'l'], exit: () => go('etn_portes', 'etn_orgue'), look: `Le couloir par où nous sommes arrivés. Le balustre tient toujours. Le vent est vexé.`, pensee: 'Retourner aux quatre portes' },
+    retour: { n: 'derrière les rochers, le couloir des nuages', p: [[0, 640], [80, 680], [110, 840], [165, 875], [205, 910], [205, 1000], [0, 1020]], at: [260, 925, 'l'], exit: () => go('etn_portes', 'etn_orgue'), look: `Le couloir par où nous sommes arrivés. Le balustre tient toujours. Le vent est vexé.`, pensee: 'Retourner aux quatre portes' },
   },
 });
+/* le fusil à la bretelle suit son garde, même quand il s'en va ; un garde à terre l'a lâché */
+function treizFusil(id, tmp) {
+  const qui = () => { const a = G.tmpActors[tmp], q = ROOMS.etn_orgue.actors[id]; return a ? a.t1 == null ? a : null : q.parti || q.ko || q.cache ? null : q; }, H = a => a.h || depthH(a.y) * 1.01;
+  return { get img() { const a = qui(); return a && treizVers(a) ? 'pr_etn_fusil_g' : 'pr_etn_fusil'; }, get x() { const a = qui(); return a ? a.x - (treizVers(a) ? -1 : 1) * .185 * H(a) : 0; }, get y() { const a = qui(); return a ? a.y - .53 * H(a) : 0; }, get h() { const a = qui(); return a ? .6 * H(a) : 10; }, get z() { const a = qui(); return a ? a.y - .3 : 0; }, ombre: 0, if: () => !F.tre_tu && !!qui() && !(id === 'sbi' && F.tre_fusil) };
+}
+/* les deux derniers disques, dans la main de Vale */
+function treizCymbale(dx, dz) { return { img: 'pr_etn_disque_noir', get x() { return mainDe(ROOMS.etn_orgue.actors.val)[0] + dx; }, get y() { return mainDe(ROOMS.etn_orgue.actors.val)[1] + 20; }, h: 50, get z() { return ROOMS.etn_orgue.actors.val.y + dz; }, ombre: 0, if: () => F.tre_cymbales }; }
+/* la tête du micro : arrachée, elle passe la balustrade et tombe dans la lave, sous l'arche. [x, y, taille, plan, visible] */
+let treizJetee = 0;
+function treizMicro() { const u = treizJetee ? Math.min(1, (G.time - treizJetee) / .9) : 0; return [1490 + 135 * u, 723 - 90 * u - Math.sin(u * Math.PI) * 60 + (u > .75 ? (u - .75) * 420 : 0), 101 - 62 * u, u > .7 ? 100 : 881, u < 1]; }
+/* les quatre marches devant les claviers : plus on monte, plus on est loin. Pendant qu'Indy y est, les autres gardent leur taille */
+let treizSurMarche = 0; const treizTaille = y => y < 800 ? 160 + (y - 735) * .54 : 195 + (y - 800);
+function treizGrade(on) { treizSurMarche = on; for (const a of Object.values(ROOMS.etn_orgue.actors)) if (on) Object.defineProperty(a, 'h', { get: () => treizTaille(a.y) * (CHARS[a.c].h || 1), configurable: true }); else delete a.h; }
+async function treizMonte(x, y) { await walkTo(x, 832, 'b'); treizGrade(1); await walkTo(x, y, 'b', true); }
+async function treizDescend(x) { await walkTo(x, 836, 'f', true); treizGrade(0); }
 async function treizArrivee() {
   await D(`*cam 1450
 N: Des colonnes de basalte, hautes comme des immeubles, rangées par taille. Quatre visages de bronze, la bouche ouverte. Une montagne entière taillée pour une seule chose : ne rien laisser perdre.
@@ -821,16 +929,15 @@ KES: Vale !
 VAL: Vous voyez. Il n'aurait pas crié.
 SBI: On va attendre le vrai.
 KES: OÙ ?
-SBI: Dehors.
-*sort SBI retour
+SBI: Dehors.`); const autre = sort('GST', 'retour'); await D(`*sort SBI retour
 *sfx pas
 *wait 500
 N: Il avait passé dix ans à apprendre au monde qu'une voix ne prouve rien. Le monde venait de retenir la leçon.
-*pts tre_voie 30`);
+*pts tre_voie 30`); await autre;
 }
 async function treizEquipe() {
-  await D(`*walk 1105 868 b
-KES: Vous vous asseyez à l'orgue ? À cette heure ?
+  await treizMonte(1150, 738); await D(`*wait 200
+KES: Vous vous mettez au clavier ? À cette heure ?
 Je n'aurai peut-être plus l'occasion.
 KES: Jouez, docteur. Il faut bien un fond sonore. L'histoire a horreur des silences.
 *geste KES 6
@@ -842,13 +949,15 @@ RAD: Achtung. Achtung.
 RAD: Nous sommes au regret d'annoncer...
 N: Douze voix, dans douze langues, toutes à la fois. Elles étaient parfaites. Elles respiraient au bon endroit.
 ${F.rou_etiquettes ? '*wait 300\nN: Toutes, sauf une.\n' : ''}${treizAmiral()}*wait 500
+*pose touche_dos
 N: J'ai mis un doigt sur la première touche. J'ai pensé à une boîte à musique, avec une lame cassée.
 *geste VAL 5
 N: À côté de moi, Vale a cessé de respirer.
 VAL: Pas si vite. Elle le jouait lentement. Elle voulait que ça dure jusqu'au goûter.`);
   const A = typeof ROSE_AIR !== 'undefined' ? ROSE_AIR : [79, 76, 79, 76, 72, 74, 76, 77, 74, 67, 69, 71], N = [...new Set(A)].sort((a, b) => a - b), Q = ['Rocco', 'Pietro', 'Zammit', 'Fahmy', 'Nermin', 'Aziz', 'Nino', 'Carmela'];
   const ok = await essai('melodie', { titre: `L'air de Rose`, aide: `Chaque touche ouvre la ligne de quelqu'un. Écoutez l'air, suivez les touches qui s'éclairent, puis rejouez-le. Les touches 1 à 8 marchent aussi.`, touches: N.map((n, i) => ({ n, nom: Q[i] || '' })), suite: A.map(n => N.indexOf(n)), montre: true, tempo: 640, inst: 'orgue', non: `VAL: Pas celle-là. Reprenez au début, je vous prie. Elle ne se vexait pas.` });
-  await D(`${ok ? '' : `*geste VAL 3
+  await D(`${ok ? '*pose touche_dos\n' : `*vers VAL 1215 748
+*pose touche_dos
 N: J'ai perdu le fil au milieu. Une main s'est posée à côté de la mienne, tachée d'encre. Il a repris la mélodie, sans regarder, à l'endroit exact où je l'avais laissée tomber.
 `}*sfx radio
 ROC: Laaaa...
@@ -873,51 +982,67 @@ N: À vingt-trois heures cinquante-neuf, les douze disques sont arrivés au bout
 CAP: Et la dernière ?
 LEI: Il n'y en a pas. Elle est cassée.
 *wait 500
-FAH: Ce n'est pas grave. On l'entend quand même.
-*sfx declic
+FAH: Ce n'est pas grave. On l'entend quand même.`); const v = ROOMS.etn_orgue.actors.val; if (!ok) { if (!presse()) await suit(v, [[v.x, v.y], [1240, 852]]); [v.x, v.y] = [1240, 852]; } await treizDescend(1130);
+  await D(`*sfx declic
 *wait 500
 SBI: Monsieur ? Est-ce que je peux descendre ? C'était vraiment ma sœur.
-*sort SBI retour
+*cam 1950
+*vers SBI 2080 838
+*set tre_fusil
+*sfx bois
 N: Il a posé son fusil contre l'orgue, bien droit, pour ne pas rayer la pierre.
-*pts tre_voie 30`);
+*cam x`); const autre = sort('GST', 'retour');
+  await D(`*sort SBI retour
+*pts tre_voie 30`); await autre;
 }
 async function treizAction() {
   await D(`*geste KES 6
 KES: Vingt-trois heures cinquante-sept. Opérateur...
 *sfx moteurcoupe
 *set tre_noir
-*wait 300
-KES: Opérateur ?
+*wait 300`); const gardes = Promise.all([vers('SBI', 1215, 940), vers('GST', 1000, 925)]);   // plus de lumière : les deux gardes courent au micro
+  await D(`KES: Opérateur ?
 *wait 500
-VOI: L'opérateur est parti se coucher. Ici mademoiselle Mansour. Cinq secondes, Indy.
-*sfx fouet
-*pose hanches
+VOI: L'opérateur est parti se coucher. Ici mademoiselle Mansour. Cinq secondes, Indy.`); await gardes; await treizTombe();
+  await D(`*walk 1395 925 r
 N: Je suis tombé de l'octave du bas. Quatre mètres. J'avais prévu d'atterrir sur les pieds. J'ai atterri sur un garde, et je n'ai pas eu à me plaindre du changement.
-*sort SBI
+*vers KES 1700 918
+*pose reach
+*wait 300
 *sfx bois
+*set tre_micropris
+*wait 350`); treizJetee = G.time; await D(`*pose lance
+*sfx fouet
 N: Quatre secondes. Le micro. Je l'ai arraché de son pied, et je l'ai jeté dans la lave, avec son petit chiffon.
+*set tre_microjete
 N: Trois. Deux.
 *wait 300
 KES: Une.
 *shake 6
 N: Il avait retiré ses gants. Il les a pliés, et il les a posés sur le pupitre. Il a gardé son manteau. Il ne comptait pas rester longtemps.
 KES: J'ai été champion de Leipzig, docteur Jones. En 1912. Je vous préviens par honnêteté. C'est une expérience intéressante.`);
-  const ok = await essai('bagarre', { titre: `Pour l'antenne`, adv: 'ab_kessler', nom: 'Kessler', force: 3, pv: 115, fond: 'bg_etn_orgue', x: 1570 });
-  await D(ok ? `*sfx coup
+  const ok = await essai('bagarre', { titre: `Pour l'antenne`, adv: 'ab_kessler', nom: 'Kessler', force: 3, pv: 115, fond: 'bg_etn_orgue', x: 1570 }); F.tre_casse = 1;
+  if (ok) await D(`*sfx coup
 *sfx bois
 N: Il est tombé sur les platines. L'amiral a cassé en premier, puis le ministre, puis le speaker de Marseille. Ça faisait un bruit de vaisselle, un soir de dispute.
 N: Il a essayé de se relever avec dignité. C'est très difficile. Même Rome n'y est pas arrivée.
 KES: J'avais... des doubles.
 VAL: Non.
-*wait 500
-*geste VAL 2
-N: Vale tenait un disque dans chaque main. Il les a regardés. Il les a cognés l'un contre l'autre, comme des cymbales, très doucement. Les deux ont cassé.
-VAL: Je crois que c'étaient les derniers. Je suis désolé. Ils étaient assez réussis.` : `*sfx coup
+*vers VAL 1560 925`); F.tre_cymbales = 1; geste('VAL', 2, 30);
+  if (ok) await D(`N: Vale tenait un disque dans chaque main. Il les a regardés. Il les a cognés l'un contre l'autre, comme des cymbales, très doucement. Les deux ont cassé.`); F.tre_cymbales = 0; geste('VAL', '-');
+  if (ok) await D(`*sfx verre
+VAL: Je crois que c'étaient les derniers. Je suis désolé. Ils étaient assez réussis.`); else await D(`*sfx coup
 *sfx coup
 N: Champion de Leipzig, 1912. Il ne mentait donc pas toujours. J'étais par terre, et je voyais une chaussure cirée prendre son élan.
+*noir
+*met KES 1728 922 l
+*met VAL 1580 925 r
+*set tre_pied
 *sfx metal
-*wait 700
+*tombe KES
+*wait 300
 N: La chaussure n'est pas arrivée.
+*jour
 *geste VAL 5
 N: Vale tenait encore le pied du micro. Il regardait Kessler couché dans les platines, au milieu d'un amiral en morceaux.
 VAL: Je n'avais jamais frappé personne. C'est extrêmement bruyant.
@@ -947,7 +1072,7 @@ N: C'est ainsi qu'à la treizième heure, dans douze pays, il n'y a eu à la rad
 /* ---------- la cloche ---------- */
 async function treizCloche() {
   F.tre_noir = 0; music('danger'); await D(`*wait 600
-KES: Assez.
+${voie('action') ? '*releve KES\n' : ''}KES: Assez.
 *sfx arme
 *shake 6
 N: Un seul coup, en l'air. Toute la montagne l'a répété, tuyau après tuyau. Il tenait un pistolet tout petit. Il avait l'air de le mépriser.
@@ -974,6 +1099,8 @@ VAL: Jones. S'il vous plaît. Pas elle.
 N: J'ai retiré ma main. Il y a des choses qu'on ne peut pas tenir au-dessus d'un feu devant un père.
 KES: Merci, professeur.`][i]);
   await D(`KES: Vingt-trois heures cinquante-sept, docteur. Vous m'avez fait perdre une minute. Je la reprends.
+*vers KES 1655 922
+*set tre_clochek
 *wait 400
 ${F.feu_midi ? 'N: Il a levé la cloche à la hauteur de son visage, entre deux doigts.' : 'N: Il a dénoué le battant, et le nœud papillon est tombé par terre. Je l\'ai ramassé. Il a levé la cloche à la hauteur de son visage, entre deux doigts.'}
 VAL: Jones, Leïla. Mettez les mains sur vos oreilles. Ça ne servira à rien, mais ça occupe.
@@ -1059,10 +1186,12 @@ N: Il a mis la main à sa gorge. Il a essayé encore. La montagne lui avait rend
 KEJ: Puisque je te le dis !
 *wait 500
 N: La voix s'éloignait. Elle allait vers le pont, derrière l'arche. Il a lâché la cloche. Il a lâché la montre. Il est parti derrière, en courant, les bras tendus, comme on court après quelqu'un qui n'a pas entendu.
-*sort KES 1560,806 vite
+*set tre_clochet
+*vers KES 1556 812
+*noir
 *wait 1400
 N: Il n'y a pas eu de cri. Il n'en avait plus.`);
-  F.tre_tu = 1; give('cloche', 1); await go('etn_orgue', [1180, 925, 'r']); music('emotion');
+  F.tre_tu = 1; give('cloche', 1); await go('etn_orgue', [1330, 940, 'l']); music('emotion');
   await D(`*wait 900
 VAL: Elle a gardé la petite pour la fin.
 *wait 300
@@ -1084,16 +1213,30 @@ VAL: À ce moment-là, il fera ce qu'on lui demande. Une seule chose. Une seule 
 async function treizMain(i) {
   const m = TREIZMASQUE[i]; if (!F.tre_tu) return D(`KES: S'il vous plaît. Il est à l'antenne dans un quart d'heure.`);
   if (F['tre_m' + i]) return D(`Il est vide. Je remercie, et je retire ma main avant qu'il change d'avis.`);
-  const n = treizMasques(); await D([`*pose reach
-À Rome, il y a une bouche de pierre qui coupe la main des menteurs. J'ai beaucoup menti, cet été. J'y vais de la gauche.
-*wait 600
+  const n = treizMasques(); await treizMonte([0, 663, 1185, 1982, 2499][i], 778); await D([`À Rome, il y a une bouche de pierre qui coupe la main des menteurs. J'ai beaucoup menti, cet été. J'y vais de la gauche.
+*face b
+*pose mur_haut
+*wait 1000
 *sfx mecanisme
-Trois jetons ronds me tombent dans la paume. Et une voix me passe entre les doigts.`, `*pose reach
-On s'habitue. C'est tiède, et ça vibre. Trois jetons.`, `*pose reach
+*wait 300
+Trois jetons ronds me tombent dans la paume. Et une voix me passe entre les doigts.`, `*face b
+*pose mur_haut
+*wait 1000
+*sfx mecanisme
+*wait 300
+On s'habitue. C'est tiède, et ça vibre. Trois jetons.`, `*face b
+*pose mur_haut
+*wait 1000
+*sfx mecanisme
+*wait 300
 LEI: Tu y mets le bras entier, maintenant.
-Nous nous connaissons mieux.`, `*pose reach
+Nous nous connaissons mieux.`, `*face b
+*pose mur_haut
+*wait 1000
+*sfx mecanisme
+*wait 300
 Le dernier. Il me rend trois jetons, et il a l'air de vouloir me serrer la main.`][n]);
-  F['tre_m' + i] = 1; give('tre_jetons', n > 0); gagne('tre_m' + i, 5);
+  F['tre_m' + i] = 1; give('tre_jetons', n > 0); gagne('tre_m' + i, 5); await treizDescend([0, 670, 1120, 1940, 2430][i]);
   await D(m.dit.map(d => `${d[0]}: ${d[1]}`).join('\n*wait 250\n') + (treizMasques() === 4 ? `\n*wait 600\nLEI: Douze.\nJ'ai tout noté. Il ne reste qu'à les mettre dans l'ordre.\nVAL: Le tour part d'en haut. Le feu, l'air, l'eau, la terre. Comme une montre, Jones. Une montre avec des aiguilles.` : `\nJe note. Trois jetons, trois phrases, et un ordre.`));
 }
 const treizVale = () => tree('tre_vale2', [
@@ -1135,9 +1278,9 @@ const treizDisque = () => jeu('treizieme', {
   },
 });
 R('etn_coeur', {
-  ch: 18, name: 'Le cœur', bg: 'bg_etn_coeur', amb: 'lave', music: () => F.tre_pose ? 'emotion' : 'volcan', sc: [660, 285, 1000, 455], fx: [['ember', 300, 560], ['ember', 960, 420], ['ember', 1650, 560], ['glow', 960, 500, 520, 'rgb(255,190,90)']],
+  ch: 18, name: 'Le cœur', bg: 'bg_etn_coeur', amb: 'lave', music: () => F.tre_pose ? 'emotion' : 'volcan', draw(c) { treizVoile(); if (treizP.m === 1 && G.hero.pose === 'haut') G.hero.tpose = Math.max(G.hero.tpose || 0, G.time - 1.6); const k = treizFeuBas(); if (k <= 0) return; c.save(); c.globalCompositeOperation = 'color'; c.fillStyle = `rgba(226,198,146,${.5 * k})`; c.fillRect(0, 0, 1920, 1080); c.restore(); }, sc: [660, 285, 1000, 455], fx: [['ember', 300, 560], ['ember', 960, 420], ['ember', 1650, 560], ['glow', 960, 500, 520, 'rgb(255,190,90)']],
   walk: [[40, 672], [560, 670], [960, 676], [1340, 670], [1860, 668], [1830, 740], [1800, 830], [1760, 875], [1700, 965], [1480, 1010], [1460, 1045], [345, 1045], [330, 1010], [230, 975], [150, 985], [130, 900], [90, 872], [25, 860]],
-  fg: [{ z: 2000, p: [[0, 870], [90, 868], [130, 905], [150, 985], [215, 970], [290, 1000], [330, 1050], [355, 1080], [0, 1080]] }, { z: 2000, p: [[1920, 870], [1780, 885], [1740, 930], [1710, 1000], [1610, 1002], [1510, 1035], [1470, 1080], [1920, 1080]] }],
+  fg: [{ z: .1, img: 'pr_etn_signed', x: 1245, y: 454 }, { z: .1, img: 'pr_etn_signeb', x: 859, y: 521 }, { z: .2, img: 'etn_voile', x: 0, y: 0 }, { z: 2000, p: [[0, 870], [90, 868], [130, 905], [150, 985], [215, 970], [290, 1000], [330, 1050], [355, 1080], [0, 1080]] }, { z: 2000, p: [[1920, 870], [1780, 885], [1740, 930], [1710, 1000], [1610, 1002], [1510, 1035], [1470, 1080], [1920, 1080]] }],
   entry: { def: [420, 930, 'r'], etn_portes: [420, 930, 'r'] },
   first: () => D(`*wait 400
 Un cratère. Pas celui de tout à l'heure : un autre, plus rond, plus vieux, qui n'est sur aucune carte. Il est ouvert en haut. On voit la nuit, des nuages, et de la fumée qui va les rejoindre.
@@ -1151,7 +1294,12 @@ ${F.tre_tu ? `LEI: Quel âge ça a ?\nVAL: L'âge de quelqu'un qui attendait une
     val: { c: 'VAL', x: 1290, y: 800, flip: true, if: () => F.tre_tu, manies: [], talk: () => F.tre_pose ? treizAvisVale() : treizVale(), look: `Il s'est arrêté à trois mètres de la plate-forme. Il n'avance plus. Il a l'air d'un homme devant la grille d'une école.`, pensee: 'Parler à Vale > Demander son avis à Vale|Regarder Vale' },
   },
   props: {
-    pose: { img: 'pr_tre_pose', x: 957, y: 499, h: 22, z: 1, n: 'le disque', if: () => F.tre_pose, at: [960, 700, 'b'], look: `Douze signes, douze heures. Il tourne encore, si lentement qu'on en doute. Au centre, il y a un trou rond, de la taille d'une petite cloche.`, use: () => treizFin(), on: { cloche: () => treizFin(), '*': `Il ne manque qu'une chose au milieu, et elle sonne.` }, pensee: { use: `Poser la cloche au milieu`, look: 'Regarder le disque tourner' } },
+    morceaux: { img: 'pr_etn_bronzecasse', x: 957, y: 503, h: 27.5, z: 1, ombre: 0, if: () => F.tre_brise && !F.tre_pousse },
+    clochep: { img: 'it_cloche', x: 957, y: 493, h: 16, z: 1.5, ombre: 0, if: () => F.tre_clochep },
+    caillou: { img: 'pr_etn_pierre', get x() { return treizPierre()[0]; }, get y() { return treizPierre()[1]; }, h: 24, z: 531, ombre: 0, if: () => treizP.m > 0 && !(treizP.m === 1 && G.time - treizP.t < .4) && !F.tre_pousse },
+    genou1: { img: 'pr_etn_vale_genou', x: 1005, y: 501, h: 104, z: 500, if: () => treizG === 1 }, genou2: { img: 'pr_etn_vale_genou2', x: 1010, y: 501, h: 121.7, z: 500, if: () => treizG === 2 }, serviette: { img: 'pr_etn_serviette', x: 1098, y: 508, h: 42, z: 509, if: () => treizG > 0 },
+    fele: { img: 'pr_etn_bronzefele', x: 957, y: 499, h: 22, z: 1, ombre: 0, if: () => F.tre_fele && !F.tre_brise },
+    pose: { img: 'pr_tre_pose', x: 957, y: 499, h: 22, z: 1, n: 'le disque', if: () => F.tre_pose && !F.tre_fele, at: [960, 700, 'b'], look: `Douze signes, douze heures. Il tourne encore, si lentement qu'on en doute. Au centre, il y a un trou rond, de la taille d'une petite cloche.`, use: () => treizFin(), on: { cloche: () => treizFin(), '*': `Il ne manque qu'une chose au milieu, et elle sonne.` }, pensee: { use: `Poser la cloche au milieu`, look: 'Regarder le disque tourner' } },
   },
   hs: {
     plateforme: { n: 'la plate-forme', p: [[215, 590], [380, 480], [700, 425], [960, 416], [1250, 425], [1545, 490], [1700, 590], [1400, 645], [900, 662], [500, 640]], at: [960, 700, 'b'], look: () => D(F.tre_pose ? `Le disque est posé dans le creux, exactement. On l'avait taillé pour lui.` : `Deux marches, un cercle parfait. Au centre, un creux rond, peu profond. De la taille d'une assiette.
@@ -1169,17 +1317,42 @@ Onorina dirait qu'il était poli. Il ne l'interrompait pas.`, on: { disque: () =
     parois: { n: 'les parois', p: [[1500, 220], [1720, 100], [1840, 120], [1850, 300], [1600, 330], [1480, 300]], look: `De la roche en rubans, comme un rideau qu'on aurait figé au moment du salut.` },
     marches: { n: 'les deux marches', r: [560, 600, 700, 58], at: [900, 700, 'b'], look: `Deux marches usées au milieu. Beaucoup de gens sont montés. Je me demande combien sont redescendus contents.` },
     fissures: { n: 'les fissures du sol', p: [[480, 790], [680, 765], [900, 800], [820, 940], [560, 960]], look: `Le sol a déjà bougé, et on l'a réparé. Avec du plomb fondu, il y a très longtemps. Quelqu'un tenait à cet endroit.` },
-    retour: { n: 'le couloir rouge', r: [0, 600, 40, 260], at: [70, 800, 'l'], exit: () => F.tre_pose ? D(`Il manque la cloche. Je ne vais pas laisser la montagne au milieu d'une phrase.`) : go('etn_portes', 'etn_coeur'), look: `Le couloir par où l'on arrive. Il y reste un peu de vapeur.`, pensee: 'Retourner aux quatre portes' },
+    retour: { n: 'derrière les rochers, le couloir rouge', r: [0, 600, 40, 260], at: [70, 800, 'l'], exit: () => F.tre_pose ? D(`Il manque la cloche. Je ne vais pas laisser la montagne au milieu d'une phrase.`) : go('etn_portes', 'etn_coeur'), look: `Le couloir par où l'on arrive. Il y reste un peu de vapeur.`, pensee: 'Retourner aux quatre portes' },
   },
 });
+/* le disque est au milieu de la plate-forme : Indy monte les deux marches, et Vale aussi quand on l'appelle */
+async function treizMilieu() { if (G.hero.y < 560) return; await walkTo(905, 690, 'b'); await walkTo(897, 524, 'r', true); }
+const treizBas = () => G.hero.y < 660 ? walkTo(930, 700, 'f', true) : null;
+async function treizValeVa(x, y) { const a = actorOf('VAL'); if (!a) return; if (presse()) { a.x = x; a.y = y; return; } await suit(a, [[a.x, a.y], [x, y]]); }
+/* un coup de pierre sur le bronze */
+/* Vale : 1 à genoux, la main à plat sur le disque ; 2 la main refermée devant lui ; 0 debout. Sa serviette reste posée à côté de lui. */
+let treizG = 0;
+async function treizGenou(k) { const a = actorOf('VAL'); if (!a) return; if (!presse() && (!treizG || !k)) { a.cache = 0; treizG = 0; a.flip = true; geste('VAL', 6, .4); await wait(320); } treizG = k; a.cache = k ? 1 : 0; await wait(k ? 350 : 200); }
+async function treizCoup(force) {
+  treizLeve(1); G.hero.dir = 'r'; G.hero.pose = 'haut'; await wait(700); treizLeve(2); G.hero.pose = 'crouch'; await wait(170); sfx('metal'); eclat(957, 486); shake(force); await wait(500);
+}
+/* la pierre : 1 levée à deux mains, 2 sur le disque, 3 posée par terre */
+let treizP = { m: 0, t: 0, de: [840, 528] };
+function treizPierre() { const p = treizP, a = [null, [893, 274], [950, 491], [838, 530]][p.m] || p.de, u = p.m === 1 ? 1 : Math.max(0, Math.min(1, (G.time - p.t) / .17)); return [p.de[0] + (a[0] - p.de[0]) * u, p.de[1] + (a[1] - p.de[1]) * u]; }
+function treizLeve(m) { treizP = { m, t: G.time, de: treizP.m ? treizPierre() : [838, 530] }; }
+/* fin de Rose : le feu se baisse jusqu'à une lumière d'après-midi, puis remonte. Un voile clair devant les flammes, derrière les gens ; puis tout tire vers l'or pâle */
+let treizFeuT = -9, treizVoileK = 0;
+function treizFeuBas() { const u = Math.max(0, Math.min(1, (G.time - treizFeuT) / 2.6)); return F.tre_basse ? u : 1 - u; }
+if (!HEADLESS) { IMG.etn_voile = toile(1920, 640); IMG.etn_voile.ready = Promise.resolve(); }
+function treizVoile() {
+  const k = Math.round(treizFeuBas() * 30) / 30; if (HEADLESS || k === treizVoileK) return; treizVoileK = k; const x = IMG.etn_voile.x, g = x.createLinearGradient(0, 120, 0, 600);
+  for (const [p, a] of [[0, 0], [.3, .66], [.58, .7], [.74, .3], [1, 0]]) g.addColorStop(p, `rgba(243,222,172,${a * k})`); x.clearRect(0, 0, 1920, 640); x.fillStyle = g; x.fillRect(0, 0, 1920, 640);
+}
 async function treizPoser() {
   if (F.tre_pose) return D(`Il est en place. Il manque ce qui va au milieu.`);
   if (!has('disque')) return D(F.tre_tu ? `La place est prête. Le disque est resté devant l'orgue, sur son trépied.` : `La place est prête. L'invité est chez Kessler.`);
   if (treizMasques() < 4) return D(`VAL: Pas encore, Jones. Il lui faut ses douze heures. ${treizMasques() ? `Vous n'avez que ${['', 'trois', 'six', 'neuf'][treizMasques()]} jetons.` : 'Les jetons sont dans la bouche des masques.'}\nUn disque à moitié rempli. Je n'ai pas envie de savoir ce que ça fait, à moitié.`);
   const ok = await treizDisque(); if (!ok) return D(`VAL: Ne forcez pas. Il a attendu deux mille quatre cents ans. Il attendra que vous relisiez vos notes.`);
-  F.tre_pose = 1; lose('disque', 'tre_jetons'); gagne('tre_pose', 30); music('emotion'); await D(`*pose crouch
+  await treizMilieu(); await D(`*pose crouch
+*wait 350
 *sfx pierre
-Le creux avait la bonne taille. Évidemment.
+*set tre_pose
+*wait 400`); lose('disque', 'tre_jetons'); gagne('tre_pose', 30); music('emotion'); await D(`Le creux avait la bonne taille. Évidemment.
 *wait 500
 *sfx mecanisme
 *shake 6
@@ -1194,7 +1367,8 @@ LEI: Moi non plus. C'est la première fois depuis le mois de juin.
 *wait 700
 VAL: Il est plein. Il ne lui manque que la treizième. Quand vous poserez la cloche, il fera une chose. Celle que vous voudrez.
 *wait 500
-VAL: Je vais me mettre un peu plus loin. Pour ne pas peser.`);
+VAL: Je vais me mettre un peu plus loin. Pour ne pas peser.
+*vers VAL 1560 850`); { const v = actorOf('VAL'); if (v) v.flip = true; } await treizBas();
 }
 const treizAvisLeila = () => tree('tre_al', [
   { q: `Qu'est-ce que tu ferais, toi ?`, a: `LEI: Moi ? J'ai l'antenne. Douze fréquences. Si le disque rend tout ce que Kessler a dit devant lui, je peux le donner à toute la Méditerranée. Ce soir. Avec les noms, les prix, les dates.
@@ -1233,12 +1407,12 @@ VAL: J'ai planté un clou, à la place. Pour accrocher un tableau. Il n'y avait 
 /* ---------- les trois fins ---------- */
 async function treizFin() {
   if (F.tre_fini) return; if (!has('cloche')) give('cloche', 1);
-  await D(`*pose crouch
+  await treizMilieu(); await D(`*pose crouch
 La cloche est petite, dans ma main. Tiède. Un nœud papillon a laissé son pli sur le battant.
 *wait 500
 Une chose. Une seule fois.`);
   const i = await choose([`Tout diffuser. Que le monde entende Kessler, et qu'il en fasse ce qu'il veut.`, `Tout détruire. Que plus personne ne s'en serve.`, `La rendre à son père. Une minute.`, `Attendre encore.`]);
-  if (i === 3) return D(`Je me relève. Elle ne presse pas. Elle n'a jamais pressé personne.`);
+  if (i === 3) { await D(`Je me relève. Elle ne presse pas. Elle n'a jamais pressé personne.`); return treizBas(); }
   F.fin = ['preuves', 'silence', 'rose'][i]; F.tre_fini = 1; lose('cloche', 'etn_essai', 'tre_message', 'tre_tasse', 'tre_eau', 'tre_pierre', 'etn_lampe2'); gagne('tre_fin', 25);
   await [treizPreuves, treizSilence, treizRose][i](); await treizSortie();
 }
@@ -1254,7 +1428,10 @@ Je sais.
 VAL: Non, c'est bien. Il ne faut pas couper. On entend toujours les coupures.
 *sfx radio
 VOI: Indy ? C'est Leïla. J'ai les douze. À toi.
+*face r
 *pose crouch
+*wait 300
+*set tre_clochep
 *sfx cloche
 *wait 1400
 N: Elle a sonné une seule fois. Puis le disque s'est mis à parler, sans se presser, et la montagne a porté chaque mot jusqu'au bout.
@@ -1313,6 +1490,10 @@ N: À la fin, il a dit : « Des questions ? » Et il a attendu, longtemps, le do
 }
 async function treizSilence() {
   music('final'); await D(`*wait 500
+*face l
+*pose crouch
+*wait 450`); treizLeve(3); await D(`*wait 250
+*face r
 J'ai rangé la cloche. J'ai ramassé une pierre.
 *wait 700
 LEI: Indy.
@@ -1324,34 +1505,29 @@ LEI: Je peux le faire, si tu veux.
 Non. Si quelqu'un doit le regretter, autant que ce soit quelqu'un du métier.
 *wait 900
 N: J'ai passé ma vie à ramasser des morceaux. Je sais recoller une amphore les yeux fermés. Je n'avais jamais essayé dans l'autre sens.
-*pose crouch
+`); G.hero.dir = 'l'; G.hero.pose = 'crouch'; await wait(450); treizLeve(1); G.hero.dir = 'r'; G.hero.pose = 'haut'; await wait(600); await D(`*pose haut
 N: J'ai levé la pierre.
 *wait 700
 VAL: Attendez.
-*wait 900
-N: Il s'est approché. Il s'est mis à genoux, avec difficulté. Il a posé la main à plat sur le bronze, comme on touche le front d'un enfant pour voir s'il a de la fièvre.
+*wait 300`); G.hero.dir = 'l'; G.hero.pose = 'crouch'; treizLeve(3); await wait(500); await D(`*vers VAL 1085 690`); await treizValeVa(1040, 502); await D('*wait 300'); await treizGenou(1); await D(`N: Il s'est approché. Il s'est mis à genoux, avec difficulté. Il a posé la main à plat sur le bronze, comme on touche le front d'un enfant pour voir s'il a de la fièvre.
 VAL: Elle est là-dessous. À peu près ici. Entre la galère et la lune.
 *wait 900
 Professeur, elle n'est pas là-dessous.
 *wait 700
 VAL: Non. Je sais. C'est l'endroit où j'ai l'habitude de la chercher.
-*wait 1000
+*wait 1000`); await treizGenou(2); await D(`*wait 300
 N: Il a retiré sa main. Il l'a gardée fermée, comme s'il emportait quelque chose.
-VAL: Allez-y, Jones. Et ne vous excusez pas. Je sais que vous allez vous excuser.
+*wait 300`); await treizGenou(0); await D(`VAL: Allez-y, Jones. Et ne vous excusez pas. Je sais que vous allez vous excuser.
 *wait 700
 Je suis désolé.
-*sfx metal
-*shake 14
-*wait 900`);
-  await D(`N: Le bronze ne casse pas comme du verre. Il a fallu trois fois.
-*sfx metal
-*shake 10
-N: À la deuxième, les voix sont sorties. Toutes, et sans bruit. On les a senties passer, comme on sent passer des gens dans le noir. Une odeur de vin et de goudron. Une odeur de craie. De la pluie. Quelqu'un qui avait froid.
+*wait 300`); await treizCoup(14); F.tre_fele = 1; await D(`*pose crouch
+*wait 500
+N: Le bronze ne casse pas comme du verre. Il a fallu trois fois.`);
+  await treizCoup(10); await D(`N: À la deuxième, les voix sont sorties. Toutes, et sans bruit. On les a senties passer, comme on sent passer des gens dans le noir. Une odeur de vin et de goudron. Une odeur de craie. De la pluie. Quelqu'un qui avait froid.
+*wait 700`); await treizCoup(18); F.tre_brise = 1; await D(`*pose crouch
 *wait 700
-*sfx metal
-*shake 18
-*wait 900
 N: À la troisième, il n'est resté qu'une voix. La plus vieille, celle du fond. Un homme qui comptait, dans une langue que nous sommes quarante à lire, et que personne n'avait entendue depuis Carthage.
+*pose
 N: Il comptait des amphores. Il s'est trompé. Il a ri. Il a recommencé.
 *wait 1000
 N: Et puis plus rien.
@@ -1362,7 +1538,13 @@ LEI: C'était important ?
 *wait 500
 Dix-sept. Il a dit dix-sept, et il y en avait dix-huit.
 *wait 900
+*noir
+*set tre_pousse
+*pose
+*place 930 700 r
+*met VAL 1150 760 l
 N: Nous avons poussé les morceaux dans la lave, du bout du pied. C'est allé vite. Un peu de vert dans le rouge, et plus de vert.
+*jour
 *wait 500
 N: Il n'y avait plus de disque, plus d'aveux, plus rien à montrer à personne. Demain, on me demanderait ce que j'avais trouvé sous l'Etna, et je dirais : une très jolie colonne.
 LEI: Et Lisbonne ? Et le vol, et l'affiche ?
@@ -1386,16 +1568,18 @@ VAL: Non. Jones, non. Il y a de quoi pendre la moitié de l'Europe, là-dedans. 
 *wait 500
 Vous avez une minute. Ne la passez pas à me convaincre.
 *wait 900
-*vers VAL 1065 745
-N: Il est venu. Il a enlevé ses lunettes, puis il les a remises, puis il a refait son col. Il a touché son nœud papillon. J'avais gardé l'ancien. Je le lui ai rendu.
+*vers VAL 1085 690`); await treizValeVa(1036, 530); await D(`N: Il est venu. Il a enlevé ses lunettes, puis il les a remises, puis il a refait son col. Il a touché son nœud papillon. J'avais gardé l'ancien. Je le lui ai rendu.
 *wait 700
 LEI: Vous l'avez mis de travers.
 VAL: Oui. Elle disait que c'était plus gentil comme ça.
 *wait 900
 N: Leïla a éteint la lampe. Je ne sais pas pourquoi. On y voyait très bien.
+*face r
 *pose crouch
+*wait 300
+*set tre_clochep
 *sfx cloche
-*wait 1800
+*wait 1500`); treizFeuT = G.time; F.tre_basse = 1; await D(`*wait 300
 N: La note est montée, comme une question. Et le feu s'est baissé tout autour, jusqu'à n'être plus qu'une lumière d'après-midi.
 *wait 900
 N: Des vagues. Des cigales. Un volet qui bat. Un crayon sur du papier.
@@ -1426,8 +1610,7 @@ N: Le disque n'a pas répondu. Il ne répond pas, c'est du bronze. Mais l'autre 
 *wait 1200
 ENF: Il va pleuvoir.
 *wait 1800
-*sfx souffle
-N: Le feu est remonté, doucement. Il faisait nuit. Il n'y avait plus sur la pierre qu'un plat de bronze, avec douze trous et un treizième au milieu.
+*sfx souffle`); treizFeuT = G.time; F.tre_basse = 0; await D(`N: Le feu est remonté, doucement. Il faisait nuit. Il n'y avait plus sur la pierre qu'un plat de bronze, avec douze trous et un treizième au milieu.
 *wait 1200`);
   await D(`N: Cinquante-huit secondes. Leïla les avait comptées. Elle s'en est excusée plus tard.
 *wait 900
@@ -1439,7 +1622,7 @@ LEI: Professeur...
 VAL: Vous l'avez entendue ? La dernière note ? Je vous l'avais dit. Affreuse.
 *wait 700
 LEI: Affreuse.
-*wait 900
+*wait 900`); F.tre_clochep = 0; await D(`*recoit cloche VAL
 N: Il a pris la cloche, et il me l'a mise dans la main. Puis il a refermé mes doigts dessus, un par un.
 VAL: Je n'en ai plus besoin. Elle avait posé sa question. J'ai répondu.
 *wait 1000

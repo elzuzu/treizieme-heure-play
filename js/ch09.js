@@ -107,10 +107,16 @@ QUA: Donnez-moi un chiffre. Un vrai. Il n'y a que ça qui me calme.
   if (await choose(['Il y a quatre bateaux au mur.', 'Il y a cinq bateaux au mur.', 'Il y a six bateaux au mur.']) !== 1) return D('QUA: Non. Non, non. On m\'a dit un autre nombre, quand je suis entré. Ne me dites pas à peu près, monsieur ! C\'est avec des à-peu-près qu\'on enterre les gens !');
   await D('QUA: Cinq. Oui. Deux et trois. C\'est bien, cinq. ... Et des tonneaux ?');
   if (await choose(['Deux.', 'Trois.', 'Quatre, avec moi.']) !== 1) return D('QUA: Vous avez dit ça trop vite. Regardez-les. Ils sont là, ils ne demandent que ça !');
-  F.sel_sorti = 1; await D(`QUA: Trois.
+  const q = ROOMS.eau_taverne.props.comptable; q.clip = [[0, 0], [1484, 0], [1484, 603], [1453, 603], [1453, 1080], [0, 1080]]; q.ombre = 0;   // derrière l'aquarium et son muret, on ne le voit pas
+  await D(`QUA: Trois.
 *wait 500
 QUA: Cinq et trois, huit. Un monsieur qui sait compter jusqu'à huit ne peut pas être envoyé par eux. Ils disent toujours « quelques-uns ».
+*walk 1180 905 r
+*bouge comptable 160 -85 1
+*set sel_sorti
 *sfx step
+*bouge comptable -30 -85 1300`);
+  q.clip = null; delete q.ombre; await D(`*bouge comptable 0 0 600
 Il sort de derrière l'aquarium, de profil, un gros livre serré contre lui.
 QUA: Ragionier Quaglia. Comptable du thon.
 *pts sel_sorti 10`);
@@ -141,7 +147,7 @@ QUA: J'attendrai près de la barque. Dites aux autres de ne pas me parler, je ri
 *pts sel_vient 5` },
     { q: 'Respirez.', end: 1 },
   ]);
-  if (F.sel_vient) F.sel_quai = 1;
+  if (F.sel_vient && !F.sel_quai) await D('*noir\n*sfx porte\n*wait 500\n*set sel_quai\n*jour');   // il part devant, vers la barque
 }
 async function selFaussaire() {
   if (!F.sel_fauvu) { F.sel_fauvu = 1; await D(`FAU: Si vous venez pour un portrait, je suis en deuil.
@@ -275,15 +281,24 @@ LEI: Je le cherche.
 LEI: Écoutez. Pas une vague, pas un clapot. Il y a deux mille hectares d'eau, et on dirait qu'elle retient son souffle.
 Au bord de la route, un douanier lève les bras. Les grenouilles se taisent.`,
   actors: {
-    lei: { c: 'LEI', x: 1010, y: 838, if: () => !F.sel_fin, talk: () => selLeila(), look: 'Elle a retroussé son pantalon. Elle écoute la lagune comme on écoute un moteur suspect.', pensee: 'Parler à Leïla|Regarder Leïla', on: { bonbonne_sel: 'LEI: C\'est pour boire ou pour payer ?\nPour payer.\nLEI: Dommage.', laissez_sel: 'LEI: Il a fait la faute exprès ?\nIl y tient beaucoup.\nLEI: C\'est la première fois que j\'aime un faux.', avis_sel: 'LEI: Ils ont le droit de fermer une lagune ?\nIls ont un tampon.', '*': 'LEI: J\'écoute l\'eau, Jones. Gardez-le.' } },
-    pas: { c: 'PAS', x: 720, y: 800, manies: [7], if: () => !F.sel_fin && !F.sel_noye, talk: () => selPasseur(), look: tour('Le passeur. Un bonnet, une ceinture rouge, le regard au large. Je crois qu\'il parle. Je ne vois pas à qui.', 'Il a craché dans l\'eau, à l\'instant. Pour lui, c\'est une phrase entière.'), pensee: 'Parler au passeur > Reparler au passeur|Observer le passeur', on: { bonbonne_sel: () => selPayer(), avis_sel: 'PAS: Je ne lis pas.\n*wait 300\nPAS: Je sais. Mais je ne lis pas.', laissez_sel: 'PAS: Pas à moi. À celui qui remue les bras.', registre: 'PAS: Plus tard.', '*': 'PAS: Non.' } },
+    lei: { c: 'LEI', x: 1010, y: 838, if: () => !F.sel_fin && !F.sel_embarque, talk: () => selLeila(), look: 'Elle a retroussé son pantalon. Elle écoute la lagune comme on écoute un moteur suspect.', pensee: 'Parler à Leïla|Regarder Leïla', on: { bonbonne_sel: 'LEI: C\'est pour boire ou pour payer ?\nPour payer.\nLEI: Dommage.', laissez_sel: 'LEI: Il a fait la faute exprès ?\nIl y tient beaucoup.\nLEI: C\'est la première fois que j\'aime un faux.', avis_sel: 'LEI: Ils ont le droit de fermer une lagune ?\nIls ont un tampon.', '*': 'LEI: J\'écoute l\'eau, Jones. Gardez-le.' } },
+    pas: { c: 'PAS', x: 720, y: 800, if: () => !F.sel_fin && !F.sel_noye, talk: () => selPasseur(), look: tour('Le passeur. Un bonnet, une ceinture rouge, le regard au large. Je crois qu\'il parle. Je ne vois pas à qui.', 'Il a craché dans l\'eau, à l\'instant. Pour lui, c\'est une phrase entière.'), pensee: 'Parler au passeur > Reparler au passeur|Observer le passeur', on: { bonbonne_sel: () => selPayer(), avis_sel: 'PAS: Je ne lis pas.\n*wait 300\nPAS: Je sais. Mais je ne lis pas.', laissez_sel: 'PAS: Pas à moi. À celui qui remue les bras.', registre: 'PAS: Plus tard.', '*': 'PAS: Non.' } },
     dou: { c: 'DOU', x: 1520, y: 806, flip: true, manies: [6], if: () => !F.sel_fin && !F.sel_noye, talk: () => selDouanier(), look: tour('Un douanier en uniforme, casquette vissée, par trente-quatre degrés. Il dirige la lagune, d\'un doigt. Un moulin grince, il lui fait signe d\'attendre.', 'La main gauche retient les grenouilles. La droite encourage le vent. Il a l\'air heureux. Ça ne doit pas être dans le règlement.'), pensee: 'Aborder le douanier > Reparler au douanier|Écouter ce que dirige le douanier', on: { laissez_sel: () => selRuse(), avis_sel: 'DOU: Remettez-le où il était. C\'est un très mauvais texte, mais il est officiel.', bonbonne_sel: 'DOU: Jamais en service. En revanche, si vous vouliez bien souffler dans le goulot... Non. Rien.', '*': 'DOU: Rien à déclarer ? Alors silence, s\'il vous plaît. Nous sommes en plein adagio.' } },
-    fau: { c: 'FAU', x: 1900, y: 870, flip: true, if: () => F.sel_fauquai && !F.sel_fin, talk: 'FAU: Je me tiens à cent pas du brigadier, à contre-jour. C\'est notre convention. En semaine, il ne me voit pas.', look: 'Il époussette ses chaussures neuves et regarde la lagune comme un tableau qu\'il pourrait améliorer.', pensee: 'Parler à Bellafirma|Regarder Bellafirma' },
+    fau: { c: 'FAU', x: 1850, y: 870, flip: true, if: () => F.sel_fauquai && !F.sel_fin, talk: 'FAU: Je me tiens à cent pas du brigadier, à contre-jour. C\'est notre convention. En semaine, il ne me voit pas.', look: 'Il époussette ses chaussures neuves et regarde la lagune comme un tableau qu\'il pourrait améliorer.', pensee: 'Parler à Bellafirma|Regarder Bellafirma' },
+    lei2: { c: 'LEI', x: 1400, y: 560, deco: 1, look: 0, manies: [], if: () => F.sel_embarque && !F.sel_fin },   // déjà loin sur la chaussée
+    // le retour : ils sont là quand l'image s'éclaire
+    leif: { c: 'LEI', x: 760, y: 860, deco: 1, look: 0, if: () => F.sel_fin }, ninf: { c: 'NIN', x: 1560, y: 900, flip: true, deco: 1, look: 0, if: () => F.sel_fin }, douf: { c: 'DOU', x: 1900, y: 860, flip: true, deco: 1, look: 0, if: () => F.sel_fin }, fauf: { c: 'FAU', x: 2060, y: 900, flip: true, deco: 1, look: 0, if: () => F.sel_fin }, pasf: { c: 'PAS', x: 350, y: 850, deco: 1, look: 0, if: () => F.sel_fin },
   },
   props: {
-    comptable: { img: 'pr_sel_comptable', x: 470, y: 838, h: 300, n: 'le comptable', if: () => F.sel_quai && !F.sel_fin, at: [560, 860, 'l'], talk: () => D('QUA: Onze pas jusqu\'à la barque. Je les ai faits quatre fois. Quarante-quatre. Je ne parle à personne, monsieur. Même pas à vous.'), look: 'Il tourne le dos à l\'uniforme, et il remue les lèvres. Il en est à deux cent douze.', pensee: 'Parler à Quaglia|Regarder Quaglia compter' },
+    // l'orchestre derrière le grand tas de sel, la vaisselle sur le muret
+    orchestre: { img: 'pr_sel_orchestre', x: 2546, y: 552, h: 136, z: 3, ombre: 0, clip: [[2300, 380], [2790, 380], [2790, 548], [2750, 548], [2700, 514], [2640, 476], [2580, 440], [2552, 424], [2530, 436], [2470, 470], [2400, 508], [2325, 548], [2300, 548]], if: () => F.sel_orch }, basse: { img: 'it_bonbonne_sel', x: 1099, y: 641, h: 46, z: 4, ombre: 0, if: () => F.sel_vaisselle && !F.sel_embarque }, vaisselle: { img: 'pr_sel_vaisselle', x: 1167.5, y: 631, h: 66, z: 4, ombre: 0, if: () => F.sel_vaisselle && !F.sel_fin },
+    // la barque quand elle navigue : l'eau à sa place, la coque entière, puis son bord devant les jambes
+    sansbarque: { img: 'pr_sel_sansbarque', x: 435, y: 712, h: 197, z: 1, ombre: 0, if: () => F.sel_noye }, coque: { img: 'pr_sel_barque', x: 435, y: 712, h: 197, z: 500, ombre: 0, if: () => F.sel_noye }, bord: { img: 'pr_sel_barqueav', x: 435, y: 712, h: 197, z: 640, ombre: 0, if: () => F.sel_noye },
+    noye: { img: 'pr_sel_noye', x: 1010, y: 596, h: 44, z: 510, ombre: 0, if: () => F.sel_noye === 2 }, casquette: { img: 'pr_sel_casquette', x: 800, y: 634, h: 26, z: 650, ombre: 0, if: () => F.sel_noye === 2 || F.sel_noye === 3 }, bonne: { img: 'it_bonbonne_sel', x: 492, y: 588, h: 46, z: 588, ombre: 0, if: () => F.sel_noye === 4 },   // au dernier voyage, la bonbonne est entre le comptable et moi
+    hamecon: { img: 'it_hamecon_sel', x: 2010, y: 742, h: 15, z: 5, ombre: 0, if: () => !connait('hamecon_sel') },
+    comptable: { img: 'pr_sel_comptable', get x() { return F.sel_noye === 4 ? 452 : 470; }, get y() { return F.sel_noye === 4 ? 597 : 838; }, get h() { return F.sel_noye === 4 ? 142 : 300; }, n: 'le comptable', if: () => F.sel_quai && !F.sel_fin, at: [560, 860, 'l'], talk: () => D('QUA: Onze pas jusqu\'à la barque. Je les ai faits quatre fois. Quarante-quatre. Je ne parle à personne, monsieur. Même pas à vous.'), look: 'Il tourne le dos à l\'uniforme, et il remue les lèvres. Il en est à deux cent douze.', pensee: 'Parler à Quaglia|Regarder Quaglia compter' },
     turi: { img: 'pr_sel_turi', x: 1130, y: 880, h: 330, n: 'Turi', if: () => F.sel_fin, talk: 'TUN: La donna è...\nNIN: Mobile !\nTUN: Je sais ! Je prenais mon élan !', look: 'Deux frères, un seul nez. Il a gardé la couverture, et personne n\'a osé la lui reprendre.', at: [1010, 895, 'r'] },
-    quaglia2: { img: 'pr_sel_comptable', x: 560, y: 870, h: 312, n: 'Quaglia', if: () => F.sel_fin, talk: 'QUA: Huit. Je nous ai comptés. Huit !', look: 'Il a posé les comptes du thon par terre. Il ne sait pas quoi faire de ses bras.', at: [670, 885, 'l'] },
+    quaglia2: { img: 'pr_sel_comptable', x: 560, y: 870, h: 312, n: 'Quaglia', if: () => F.sel_fin, talk: 'QUA: Huit. Je nous ai comptés. Huit !', look: 'Il serre toujours les comptes du thon contre lui. Mais il a cessé de les compter.', at: [670, 885, 'l'] },
   },
   hs: {
     barque: { n: 'la petite barque', p: [[298, 552], [350, 548], [655, 528], [665, 540], [648, 600], [360, 632], [320, 632]], at: [570, 780, 'b'], use: () => selBarque(), look: 'Une barque plate, trois places. Quatre si personne ne respire. Elle s\'appelle « La Petite ». Il doit donc y en avoir une grande.', pensee: { use: 'Monter dans la barque', look: 'Examiner la barque' } },
@@ -296,7 +311,8 @@ Au bord de la route, un douanier lève les bras. Les grenouilles se taisent.`,
     moulin1: { n: 'le petit moulin', r: [1838, 288, 172, 208], look: 'Il tourne à l\'envers de l\'autre. Le douanier lui a déjà fait trois remarques.' },
     moulin2: { n: 'le grand moulin', p: [[2170, 170], [2240, 60], [2310, 30], [2370, 170], [2440, 20], [2510, 40], [2600, 130], [2600, 215], [2560, 330], [2450, 440], [2360, 430], [2240, 350]], look: 'Six ailes de bois. Il pompe l\'eau d\'un bassin à l\'autre, et l\'eau s\'en va en laissant ses affaires. C\'est ce qu\'on appelle le sel.' },
     sel1: { n: 'le petit tas de sel', r: [2020, 445, 250, 90], look: 'Du sel de l\'année. Il est encore rose. Il prendra l\'air de tout le monde en séchant.' },
-    sel2: { n: 'le grand tas de sel', p: [[2325, 548], [2552, 425], [2750, 548]], at: [2480, 775, 'b'], look: 'Trois mètres de sel. Dedans, il y a quelque chose de vert, gros comme un doigt.', take: async () => { if (await trouve('hamecon_sel')) await D('*pose reach\nJe plonge le bras jusqu\'au coude.\n*wait 300\nAïe.\nUn hameçon. De bronze. Phénicien. Il attendait depuis vingt-six siècles, et c\'est moi qu\'il attrape.'); else await D('Du sel. Et une petite coupure au pouce. Les deux ne s\'entendent pas.'); }, pensee: { take: 'Plonger la main dans le sel', look: 'Regarder le grand tas de sel' } },
+    sel3: { n: 'le grand tas de sel', p: [[2325, 548], [2552, 425], [2750, 548]], look: 'Trois mètres de sel, montés à la pelle. L\'homme qui a fait ça doit avoir de très beaux bras, et très mal au dos.', pensee: 'Regarder le grand tas de sel' },
+    sel2: { n: 'la croûte de sel', p: [[1700, 708], [1950, 700], [2320, 705], [2320, 740], [2120, 752], [2000, 752], [1700, 738]], at: [2000, 772, 'b'], geste: 'crouch', look: () => D(connait('hamecon_sel') ? 'Du sel. Et une petite coupure au pouce. Les deux ne s\'entendent pas.' : 'L\'eau s\'en va, le sel reste. Au bord, dans la croûte, il y a quelque chose de vert, gros comme un doigt.'), take: async () => { if (await trouve('hamecon_sel')) await D('*pose crouch\nJe gratte la croûte de sel, au bord du bassin.\n*wait 300\nAïe.\nUn hameçon. De bronze. Phénicien. Il attendait depuis vingt-six siècles, et c\'est moi qu\'il attrape.'); else await D('Du sel. Et une petite coupure au pouce. Les deux ne s\'entendent pas.'); }, pensee: { take: 'Gratter la croûte de sel', look: 'Regarder la croûte de sel' } },
     bassins: { n: 'les bassins roses', p: [[1600, 575], [2000, 570], [2640, 680], [2640, 735], [1640, 735], [1590, 660]], look: 'L\'eau est rose à cause d\'une algue minuscule. Leïla en a goûté. Elle a dit : « C\'est de la mer, mais on a perdu la recette. »' },
     figue: { n: 'les figues de Barbarie', p: [[60, 690], [185, 790], [180, 850], [100, 880], [60, 800]], look: 'Elles viennent du Mexique. La Sicile les a adoptées, et depuis elles piquent en sicilien.' },
     maison: { n: 'la taverne', p: [[2445, 390], [2700, 300], [2858, 295], [2858, 480], [2760, 480], [2600, 430], [2450, 480]], at: [2500, 790, 'b'], exit: 'eau_taverne', look: 'La taverne des Salines. Une porte, un toit, une odeur de thon qui vient à votre rencontre.', pensee: 'Retourner à la taverne' },
@@ -404,16 +420,21 @@ async function selBarque() {
   if (!F.sel_paye) { F.sel_prix = 1; return D('PAS: Une bonbonne.\nJ\'ai déjà un pied dans la barque.\nPAS: Une bonbonne, et l\'autre pied.'); }
   if (!F.sel_pass) { if (voie('action') && F.sel_prep) return selAction(); F.sel_ferme = 1; return D('DOU: Halte ! La lagune est fermée !\nIl n\'a même pas ouvert les yeux. Il a l\'oreille.'); }
   if (!F.sel_vient) return D('Sans le comptable, je chercherais un livre dans une usine. Il est à la taverne, ou derrière.');
-  F.sel_fauquai = 1; await D(F.sel_embarque ? 'PAS: On recommence.' : `Je compte. Un comptable. ${F.sel_fauvu ? 'Un faussaire, qui vient d\'arriver avec ses chaussures neuves.' : 'Un monsieur en panama, qui vient d\'arriver en courant. « Bellafirma, faussaire. J\'ai une carte à revoir, là-bas. »'} Un douanier, qui tient à surveiller tout ça. Et la bonbonne.
+  await D(F.sel_embarque ? 'PAS: On recommence.' : `${selVient()}Je compte. Un comptable. ${F.sel_fauvu ? 'Un faussaire, qui vient d\'arriver avec ses chaussures neuves.' : 'Un monsieur en panama, qui vient d\'arriver en courant. « Bellafirma, faussaire. J\'ai une carte à revoir, là-bas. »'} Un douanier, qui tient à surveiller tout ça. Et la bonbonne.
 PAS: Deux à la fois. Plus vous.
 QUA: Je ne peux pas rester avec l'uniforme. Je vais tout avouer. J'ai déjà commencé, tout bas.
 DOU: Je ne peux pas rester avec l'homme au panama. Nous sommes lundi : si je le vois, je l'arrête.
 FAU: Qu'on ne laisse pas la bonbonne avec le comptable. Quand il a peur, il compte les gorgées.
 PAS: Ni avec l'autre. Il souffle dedans.
-Leïla est déjà au milieu de la lagune, à pied, ses chaussures à la main. Elle fait signe que c'est par là.
-*set sel_embarque`);
+*vers LEI 1400 560
+*set sel_embarque
+*geste LEI 3
+Leïla est déjà partie à pied, par la chaussée. Elle fait signe que c'est par là.`);
   const ok = await essai('traversee', { titre: 'Trois places', aide: 'Deux passagers à la fois, plus Indy. Cliquez pour embarquer ou débarquer. Attention à qui reste avec qui.', passagers: ['Quaglia', 'Bellafirma', 'le brigadier', 'la bonbonne'], conflits: [[0, 2, 'Quaglia a déjà avoué une dette de 1911. Il ne faut pas le laisser avec l\'uniforme.'], [1, 2, 'Le brigadier sort ses menottes. Bellafirma lui propose de les refaire en mieux.'], [0, 3, 'Quaglia compte les gorgées. Il en est à quatre.'], [2, 3, 'Le brigadier souffle dans le goulot pour avoir un la. On nous entendrait jusqu\'à Trapani.']], places: 2, rives: ['Les salines', 'La thonerie'] });
   if (!ok) return D('PAS: Revenez quand vous serez d\'accord entre vous.');
+  /* le dernier voyage : tout le monde est à bord, le brigadier devant, le dos tourné au panama */
+  await D('*noir'); F.sel_noye = 4; selDoubles(1, [['PAS', 'pas'], ['DOU', 'dou'], ['FAU', 'fau']]); for (const [c, x, y, o] of [['PAS', 345, 599, { pose: 6 }], ['FAU', 398, 598, { manies: [] }], ['DOU', 604, 588, { manies: [6] }]]) Object.assign(G.tmpActors['_' + c], { x, y, flip: false, fixe: 1, ...o });
+  await D('*place 540 594 l\n*gros 560 560 1.5 1\n*jour'); const arret = selGlisse(18); if (!presse()) cadreVers(cadreGros(860, 560, 1.5), 19000);
   await D(`*sfx eau
 Au dernier voyage, il y a de la place pour tout le monde, et plus personne n'ose parler.
 QUA: Cinq allers et retours. Non. Trois allers, deux retours. ... Monsieur, est-ce qu'un retour qui n'a pas lieu compte pour un aller ?
@@ -421,9 +442,14 @@ Pas aujourd'hui.
 DOU: Je ne vois personne en panama. Le soleil m'éblouit beaucoup.
 FAU: Je suis un reflet, brigadier.
 PAS: Les reflets rament.
-*pts sel_traverse 15`);
+*pts sel_traverse 15
+*wait 500
+*noir`); arret(); F.sel_noye = 0; selDoubles(0, [['PAS', 'pas'], ['DOU', 'dou'], ['FAU', 'fau']]); SCENE.zoom = null;
   await go('eau_tonnara', 'def');
 }
+
+/* Bellafirma arrive de la taverne, à pied, la première fois qu'on parle de lui au bord de l'eau */
+const selVient = () => F.sel_fauquai ? '' : '*dehors fau\n*set sel_fauquai\n*entre FAU 1850 870 l maison\n';
 
 /* ----- les trois façons d'ouvrir une lagune ----- */
 async function selRuse() {
@@ -466,43 +492,61 @@ DOU: « Vu. » C'est tout ce que j'ai le droit d'écrire. Et c'est vrai, je l'ai
 DOU: Naturellement, je monte à bord. Un inventaire exige la présence d'un douanier.
 Ce n'est pas écrit.
 DOU: C'est un oubli. Dites-lui de l'ajouter. ... Dites à Rome de l'ajouter.
-*set sel_fauquai
-Au loin, à contre-jour, un panama se soulève. Le brigadier regarde ailleurs, avec beaucoup de soin.
+${selVient()}Au loin, à contre-jour, un panama se soulève. Le brigadier regarde ailleurs, avec beaucoup de soin.
 DOU: Et dites aussi à Rome que je mange.`);
   gagne('sel_verrou', 20); music('lagune');
 }
 async function selEquipe() {
-  F.sel_pass = 1; music('emotion'); F.sel_fauquai = 1;
+  const dou = ROOMS.eau_mozia.actors.dou; F.sel_pass = 1; music('emotion');
   await D(`Brigadier. Vous avez fini, avec les grenouilles ?
 DOU: Elles ne savent que le début.
 *wait 300
 Alors retournez-vous.
 *wait 700
 *sfx foule
+*bouge orchestre 0 70 1
+*set sel_orch`); Object.assign(dou, { fixe: 1, flip: false }); await D(`*gros 2540 490 2.4 800
+*bouge orchestre 0 0 1100
 Ils sont arrivés sans bruit, et ils se sont mis à l'ombre, derrière le grand tas de sel. On ne voit que les chapeaux. Le boulanger et son accordéon. Deux neveux avec une chaise. Six saliniers en rang. Et la patronne, enfin, ou presque : elle est si petite que son tonnelet a l'air de marcher tout seul.
 OST: On n'a pas répété, Placido. On s'est dit que tu nous dirais.
+*large 700
 *geste DOU 5
 DOU: Ils sont... c'est pour moi ?
 Il manque des violons. On a une chaise.
 DOU: Une chaise.
 *wait 500
 DOU: En quelle tonalité ?
+*vers LEI 1275 750
+*fond vaisselle 0 1
+*fond basse 0 1
+*set sel_vaisselle
+*fond vaisselle 1 400
+*gros 1200 640 1.6
 Leïla a aligné les bouteilles sur le muret. Elle y verse la lagune, goutte par goutte, en tapant du doigt.
 LEI: Il me manque une basse. Quelque chose de gros, avec un goulot.
 ${F.sel_paye ? 'Le passeur regarde sa bonbonne. Il me regarde. Il la pose devant elle, sans un mot.\nPAS: Je la prête.' : 'La patronne pose une bonbonne devant elle. Avec Garibaldi dessus.\nOST: Une fausse ! Allez-y !'}
+*fond basse 1 300
+*sfx verre
 LEI: La basse, le tonnelet, la bouteille, le verre. Voilà. C'est presque un instrument.
-FAU: Je suis le public. Je suis très en avance, et j'ai une loge.
+*large
+${selVient()}FAU: Je suis le public. Je suis très en avance, et j'ai une loge.
 DOU: Rigoletto. Acte trois. Docteur Jones, vous tenez le chant.
+*walk 1010 752 r
 Je ne chante pas.
 DOU: Je sais. J'ai des oreilles. Vous tapez.
 *geste DOU 6
 Il lève les deux bras. Je n'ai jamais vu un uniforme aussi bien porté.`);
   const ok = await essai('melodie', { titre: 'Rigoletto, acte trois', aide: 'Écoutez l\'air du brigadier, puis rejouez-le sur la vaisselle. Les touches 1 à 4 marchent aussi.', inst: 'boite', tempo: 430, touches: [{ n: 62, nom: 'basse' }, { n: 64, nom: 'tonnelet' }, { n: 65, nom: 'bouteille' }, { n: 67, nom: 'verre' }], suite: [1, 1, 1, 3, 2, 0, 0, 0, 2, 1], non: 'DOU: Non ! Légère ! Comme une plume ! Pas comme un piano !' });
   music('opera'); await D(ok ? `*sfx applaudir
+*gros 2540 490 2.4 800
 Je tape la dernière note. Les saliniers la prennent, et ils ne la rendent pas. L'accordéon entre par la droite, la chaise par la gauche. C'est faux de partout, et ça avance d'un seul pas.
 *pts sel_melo 5` : `Je rate une note, puis une autre. Le brigadier n'arrête pas. Il ramasse mes erreurs une à une, il les donne à l'accordéon, qui en fait quelque chose.
+*gros 2540 490 2.4 800
 DOU: Continuez ! C'est faux, mais c'est ensemble !`);
-  await appear('gris', { c: 'SBI', x: 2160, y: 890, flip: true }); await D(`*sfx step
+  await D(`*large 700
+*walk 1290 880 r
+*sfx step
+*entre SBI 1690 905 l maison
 Un homme en gris descend le chemin. Il a entendu du bruit. Il a une main dans sa veste.
 SBI: Was ist hier los? La lagune est interdite !
 DOU: SILENCE !
@@ -520,10 +564,13 @@ Un coup. Un seul. Exactement là où il fallait.
 *geste SBI 5
 SBI: ... Es war richtig?
 DOU: C'était parfait.
-L'homme en gris s'assoit dans le sel. Il tient sa fourchette contre lui. Il ne nous a plus rien demandé.`); vanish('gris');
-  await D(`*sfx foule
+*sort SBI 2940,880
+L'homme en gris remonte le chemin. Il tient sa fourchette contre lui. Il ne nous a plus rien demandé.
+*sfx foule
 *sfx applaudir
+*gros 2540 490 2.4 800
 FAU: BRAVO ! BIS ! REMBOURSEZ LES AUTRES !
+*large 700
 Le brigadier baisse les bras. Il reste un moment le dos tourné, face à la lagune.
 *wait 900
 DOU: Trente-huit ans, docteur Jones. Depuis cette fanfare.
@@ -532,7 +579,29 @@ OST: On remet ça jeudi, Placido. J'en ai assez de choquer deux verres.
 DOU: La lagune est fermée. Je dois surveiller toutes les embarcations.
 Il essuie sa moustache.
 DOU: Un chef dirige les yeux fermés. Je n'ai donc rien vu. Mais je monte à bord : j'ai encore l'acte quatre, et il n'y en a pas. Je le ferai en route.`);
-  gagne('sel_verrou', 20); music('lagune');
+  await D('*gros 2540 490 1.9 700\n*bouge orchestre 0 70 900\n*large'); F.sel_orch = 0; dou.fixe = 0; dou.flip = true; gagne('sel_verrou', 20); music('lagune');
+}
+/* La barque glisse avec tout ce qu'elle porte : la coque, son bord, Indy et ses passagers */
+const selFx = (x, y) => ({ dx: { v0: x, v1: x, t: 0, d: 1 }, dy: { v0: y, v1: y, t: 0, d: 1 } });
+function selVogue(dx, dy, ms) {
+  const P = G.room.props, h = G.hero, L = [h, ...['_PAS', '_DOU'].map(k => G.tmpActors[k]).filter(o => o && !o.rive)], A = L.map(o => [o.x, o.y]), f = P.coque.fx, x = f ? f.dx.v1 : 0, y = f ? f.dy.v1 : 0, t0 = G.time;
+  const met = u => { L.forEach((o, i) => { o.x = A[i][0] + dx * u; o.y = A[i][1] + dy * u; }); P.coque.fx = P.bord.fx = selFx(x + dx * u, y + dy * u); }; if (presse() || !ms) { met(1); return Promise.resolve(); }
+  return new Promise(r => (function g() { const u = Math.min(1, (G.time - t0) / ms * 1000); met(doux(u)); if (u < 1 && !presse()) requestAnimationFrame(g); else { met(1); r(); } })());
+}
+/* la barque chargée s'éloigne doucement pendant qu'on parle ; la fonction rendue l'arrête */
+function selGlisse(vx) {
+  const P = G.room.props, L = [G.hero, ...['_PAS', '_DOU', '_FAU'].map(k => G.tmpActors[k])], A = L.map(o => [o.x, o.y]); let on = !presse(), dx = 0, v = 0, t = G.time;
+  (function q() { if (!on) return; const d = Math.min(.05, G.time - t); t = G.time; v += (vx - v) * Math.min(1, d * 1.2); dx = Math.min(400, dx + v * d); const y = Math.sin(t * 1.4) * 1.6 - dx * .02; L.forEach((o, i) => { o.x = A[i][0] + dx; o.y = A[i][1] + y; }); P.coque.fx = P.bord.fx = P.comptable.fx = P.bonne.fx = selFx(dx, y); requestAnimationFrame(q); })();
+  return () => { on = 0; for (const k of ['coque', 'bord', 'comptable', 'bonne']) delete P[k].fx; };
+}
+/* le noyé vient au bout du fouet */
+function selRamene(ms) {
+  const p = G.room.props.noye, C = SCENE.corde, t0 = G.time; if (presse()) return Promise.resolve();
+  return new Promise(r => (function g() { const u = Math.min(1, (G.time - t0) / ms * 1000), x = -270 * doux(u); p.fx = selFx(x, Math.sin(u * 14) * 2); if (C) C.x = 962 + x; if (u < 1 && !presse()) requestAnimationFrame(g); else r(); })());
+}
+/* le temps de la traversée, le passeur et le brigadier sont des doubles : leurs places sur la rive ne bougent pas */
+function selDoubles(oui, L = [['PAS', 'pas'], ['DOU', 'dou']]) {
+  for (const [c, k] of L) { const q = ROOMS.eau_mozia.actors[k]; if (oui) { G.tmpActors['_' + c] = { ...q, id: '_' + c, if: null, parti: 0, t0: null }; q.parti = 1; } else { vanish('_' + c); q.parti = 0; } }
 }
 async function selAction() {
   await D(`*walk 570 780 b
@@ -542,11 +611,14 @@ PAS: Le largo.
 *wait 500
 Il a fermé les yeux.
 PAS: Maintenant.`);
-  F.sel_noye = 1; G.hero.hidden = true; await D(`*sfx eau
-On glisse. Pas un bruit. Le passeur pousse sur la rame comme on ferme une porte dans une maison où l'on dort.
-*wait 500
-Dix mètres. Vingt.
-*sfx coup
+  await D('*noir'); F.sel_noye = 1; selDoubles(1); const pas = G.tmpActors._PAS, bri = G.tmpActors._DOU, vue = (x, y, ms) => { if (!presse()) cadreVers(cadreGros(x, y, 1.5), ms); };
+  Object.assign(pas, { x: 520, y: 592, flip: false, pose: 6 }); Object.assign(bri, { rive: 1, manies: [] }); const seule = !F.sel_embarque; if (seule) await D('*met LEI 1400 880 l'); G.room.props.comptable.fx = selFx(-228, 0);   // ceux qui restent sur la rive ne cachent pas la barque
+  await D('*place 395 598 r\n*gros 620 560 1.5 1\n*jour');
+  let v = selVogue(130, -4, 4200); vue(720, 560, 4200); await D(`*sfx eau
+On glisse. Pas un bruit. Le passeur pousse sur la rame comme on ferme une porte dans une maison où l'on dort.`); await v;
+  v = Promise.all([selVogue(150, -4, 3200), vers('DOU', 1075, 738)]); vue(850, 560, 3200); await D(`*wait 500
+Dix mètres. Vingt.`); await v; await D('*saute DOU 902 584 157'); bri.rive = 0; bri.flip = true;
+  v = selVogue(26, 8, 260).then(() => selVogue(-26, -8, 420)); await D(`*sfx coup
 *shake 5
 La barque penche. Il y a quelqu'un debout à l'arrière.
 DOU: Au nom du ministère des Finances !
@@ -555,12 +627,13 @@ Il a sauté. Depuis la chaussée. Les yeux fermés.
 DOU: Vous avez raté l'entrée des bassons. J'ai entendu la rame.
 PAS: Assis.
 DOU: Je suis en service, je reste deb...
-PAS: Les bouches.
-*sfx eau
+PAS: Les bouches.`); await v; v = selVogue(-90, 14, 380).then(() => selVogue(60, -16, 500)); await D(`*sfx eau
 *shake 8
-Le courant nous prend par le travers. Ce n'est plus la peine de discuter.`);
+Le courant nous prend par le travers. Ce n'est plus la peine de discuter.`); await v;
   music('poursuite');
   const ok = await essai('barque', { titre: 'Les bouches de la lagune', aide: 'Flèches ou clic : avancer d\'une case. Les courants vous emportent. Évitez les pieux.', plan: ['...#...v.#..', '#..v>>>..>.v', '..<..#<.#^.A', 'D.>....<.#.>', '.#..v..>^...', '^>v#..#v^#.<', '...#...#.^.>'], fond: 'jeu_carte', but: 'tour' });
+  // la barque s'est arrêtée au large ; le brigadier n'est plus dedans
+  F.sel_noye = 2; Object.assign(pas, { x: 545, y: 574, flip: false, pose: ok ? 6 : null }); G.hero.x = 612; G.hero.y = 578; G.hero.dir = 'r'; Object.assign(bri, { x: 1010, y: 596, z: 0, h: 60, cache: 1, fixe: 1 }); G.room.props.coque.fx = G.room.props.bord.fx = selFx(70, -18); G.room.props.casquette.fx = { dx: { v0: 60, v1: -70, t: G.time, d: 40 } }; vue(760, 540, 1);
   await D(ok ? `*sfx splash
 On ressort de l'autre côté comme un noyau de cerise. La barque tourne deux fois sur elle-même, et elle s'arrête, très contente.
 PAS: Bien.
@@ -579,9 +652,9 @@ DOU: BLOUB !`);
 L'eau arrive à la ceinture !
 DOU: PAS À LA MIENNE ! JE SUIS DANS LE TROU !
 *pose fouet
-*sfx fouet
-La lanière s'enroule autour d'un poignet. Je tire. Le passeur me tient par la ceinture, sans lâcher sa pipe. Je n'avais pas remarqué qu'il avait une pipe.
-*sfx splash
+*sfx fouet`); if (!presse()) SCENE.corde = { x: 962, y: 568, t: G.time, fixe: 1, tend: 1, crochet: 0 }; v = selRamene(4200); await D(`*pose tire
+La lanière s'enroule autour d'un poignet. Je tire. Le passeur me tient par la ceinture, sans lâcher sa pipe. Je n'avais pas remarqué qu'il avait une pipe.`); await v; SCENE.corde = null; F.sel_noye = 3; Object.assign(bri, { x: 690, y: 590, h: 110 });
+  await D(`*sfx splash
 Un brigadier, ça pèse. Mouillé, ça pèse un grade de plus.
 *wait 600
 Il est couché au fond de la barque. Il crache un peu de lagune, puis un petit poisson. Le poisson a l'air vexé.
@@ -592,17 +665,20 @@ DOU: Le ministère ne l'a pas demandé.
 DOU: Au fond du trou, docteur Jones, il y a un bruit. Un accord. Très grave. Très juste.
 *wait 700
 DOU: Vous me croyez ?
-J'ai une amie qui va vouloir vous parler.
-*sfx eau
-Le passeur nous ramène au bord.`);
-  F.sel_noye = 0; G.hero.hidden = false; await D(`Le brigadier essore sa vareuse, la remet, la boutonne jusqu'en haut.
+J'ai une amie qui va vouloir vous parler.`); v = selVogue(-70, 18, 2600); vue(600, 560, 2600); await D(`*sfx eau
+Le passeur nous ramène au bord.`); await v;
+  await D('*noir'); F.sel_noye = 0; selDoubles(0); SCENE.zoom = null; delete G.room.props.comptable.fx; if (seule) await D('*met LEI 1120 838 l'); await D(`*place 600 860 r
+*met DOU 880 862 l
+*jour
+Le brigadier essore sa vareuse, la remet, la boutonne jusqu'en haut.
 DOU: Je suis tenu de vous arrêter.
 Bien sûr.
 DOU: Le règlement interdit la traversée de la lagune. « La » traversée. Au singulier.
 *wait 400
 DOU: Vous l'avez faite. Elle est interdite, c'est noté, je suis très fâché. De la deuxième, il ne dit rien.
 PAS: Il est malin, quand il est mouillé.
-DOU: Je monte à bord. Je veux réentendre cet accord. De plus haut, si possible.`);
+DOU: Je monte à bord. Je veux réentendre cet accord. De plus haut, si possible.
+*vers DOU 1520 806`);
   F.sel_pass = 1; gagne('sel_verrou', 20); music('lagune');
 }
 
@@ -612,34 +688,40 @@ R('eau_tonnara', {
   walk: [[196, 800], [560, 796], [800, 772], [950, 762], [1265, 775], [1445, 772], [1700, 780], [1760, 790], [2100, 800], [2685, 806], [2690, 860], [2600, 900], [2560, 960], [2520, 1045], [230, 1045], [212, 960], [200, 880]],
   obs: [pave(768, 836, 985, 862), pave(2080, 836, 2215, 858)],
   fg: [{ z: 2000, p: [[0, 440], [24, 560], [62, 660], [110, 740], [182, 840], [180, 890], [204, 960], [208, 1080], [0, 1080]] }, { z: 2000, p: [[2856, 0], [2620, 0], [2668, 90], [2706, 250], [2680, 262], [2690, 330], [2712, 350], [2706, 640], [2694, 850], [2620, 900], [2600, 950], [2560, 1000], [2530, 1080], [2856, 1080]] }],
-  entry: { def: [2290, 910, 'l'] },
+  entry: { def: [1800, 815, 'r'] },
   first: `La thonerie. Des ancres au garde-à-vous, des filets qui sèchent depuis huit ans, deux chaudières grandes comme des chapelles.
 De ce côté du mur, il fait plein jour. Le ciel est bleu. Je préfère ne pas comparer.
 *wait 300
 LEI: Une demi-heure que je vous attends. J'ai eu le temps de sécher.
+*vers SBI 2050 880
 SBI: Halt! Was ist das? C'est fermé !
 DOU: Inventaire du thon.
 SBI: Il n'y a pas de thon.
 DOU: Alors ce sera vite fait. Ragioniere, écrivez : zéro.
 QUA: Z... zéro.
 *wait 400
-L'homme en gris hésite. Il regarde l'uniforme, le comptable, le gros livre. Il hausse les épaules et il retourne à sa place. Mais il écoute.`,
+L'homme en gris hésite. Il regarde l'uniforme, le comptable, le gros livre. Il hausse les épaules et il retourne à sa place. Mais il écoute.
+*vers SBI 1620 850`,
   actors: {
     gar: { c: 'SBI', x: 1620, y: 850, n: 'le garde', manies: [], at: [1510, 868, 'r'], if: () => !F.sel_parti, talk: () => selGarde(), look: () => D(F.sel_chante ? 'Deux boules de cire rose dans les oreilles, le nez vers la mer. Il sourit. C\'est un homme en vacances.\nDans son dos, à la ceinture, il y a une clé couverte de givre.' : tourOnce('sel_gar', 'Un homme en gris, tout seul depuis le matin. Il a des cernes. Au moindre bruit, une de ses paupières saute.', 'Une clé pend à sa ceinture, dans le dos. Elle est blanche de givre. Il ne me tourne le dos que quand rien ne fait de bruit, et il se retourne dès que je bouge.')), pensee: 'Parler au garde|Observer le garde', on: { fouet: () => selCle(), registre: 'Non. Vraiment, non.', cle_glace: 'Je ne vais pas la lui rendre.', '*': 'SBI: Was? Non. Inventaire. Dépêchez-vous.' } },
     lei: { c: 'LEI', x: 285, y: 888, if: () => !F.sel_parti, talk: () => selLeila2(), look: 'Elle fait le tour des chaudières, une main à plat sur le cuivre, comme chez le vétérinaire.', pensee: 'Parler à Leïla|Regarder Leïla', on: { registre: 'LEI: Pas ici. Dehors. Vite.', cle_glace: 'LEI: Elle est gelée. Ouvrez, Jones, il y a quelqu\'un là-dedans.', '*': 'LEI: Plus tard. J\'écoute la petite. Elle a de l\'asthme.' } },
     fau: { c: 'FAU', x: 1290, y: 905, manies: [6], if: () => !F.sel_parti, talk: () => D(has('registre') ? 'FAU: Ma carte est dedans ! Laissez-moi voir le bleu. Rien que le bleu.' : tourOnce('sel_fau2', 'FAU: Huit ans que je livre ici des étiquettes. « Thon à l\'huile. » « Thon au naturel. » Dans les boîtes, il y avait des passeports.\nFAU: À l\'huile, pour les Suisses.', 'FAU: Je ne dis rien, je ne suis pas là. Nous sommes toujours lundi.')), look: 'Il s\'est collé contre un pilier. Le brigadier s\'est placé de façon à ne pas voir le pilier. C\'est une vieille amitié.', pensee: 'Parler à Bellafirma|Regarder Bellafirma' },
-    dou: { c: 'DOU', x: 2530, y: 836, flip: true, manies: [6], if: () => !F.sel_parti, talk: () => D(F.sel_chante ? 'DOU: Qui chante ? C\'est faux. C\'est faux avec une régularité ! Je n\'ai jamais entendu quelqu\'un se tromper toujours au même endroit !' : 'DOU: L\'acoustique est magnifique. Huit secondes de réverbération. Vous toussez au premier acte, on vous entend au second.'), look: 'Il claque dans ses doigts et il écoute revenir le bruit. Il a déjà placé les violons.', pensee: 'Parler au brigadier|Regarder le brigadier' },
+    dou: { c: 'DOU', x: 2385, y: 862, flip: true, manies: [6], if: () => !F.sel_parti, talk: () => D(F.sel_chante ? 'DOU: Qui chante ? C\'est faux. C\'est faux avec une régularité ! Je n\'ai jamais entendu quelqu\'un se tromper toujours au même endroit !' : 'DOU: L\'acoustique est magnifique. Huit secondes de réverbération. Vous toussez au premier acte, on vous entend au second.'), look: 'Il claque dans ses doigts et il écoute revenir le bruit. Il a déjà placé les violons.', pensee: 'Parler au brigadier|Regarder le brigadier' },
   },
   props: {
     pupitre: { img: 'pr_sel_pupitre', x: 878, y: 862, h: 232, n: 'le pupitre du comptable', if: () => 1, at: [890, 892, 'b'], look: tour('Un boulier, un encrier, une queue de thon en guise de presse-papiers. « Comptes du thon, 1931-1939. » Huit ans de zéros, à l\'encre bleue.', 'Au mois de mars, il a mis un zéro en rouge. Une petite folie.'), pensee: 'Regarder les comptes du thon > Feuilleter les comptes du thon' },
     comptable: { img: 'pr_sel_comptable', x: 1075, y: 858, h: 324, n: 'Quaglia', if: () => !F.sel_parti, at: [985, 885, 'r'], talk: () => selComptable2(), look: 'Il est à sa place, il a taillé son crayon. De loin, c\'est un jour comme les autres. De près, le crayon tremble.', pensee: 'Parler à Quaglia > Reparler à Quaglia|Regarder Quaglia' },
-    turi: { img: 'pr_sel_turi', x: 470, y: 868, h: 336, n: 'Turi', if: () => F.sel_libre && !F.sel_parti, at: [580, 890, 'l'], talk: 'TUN: Je continue ? Je peux monter plus haut !\nJ\'en suis sûr.', look: 'Une couverture, du givre dans les cheveux, et une main sur le cœur. Il chante vers la mer. Un goéland a changé de cap.', pensee: 'Parler à Turi|Regarder Turi' },
+    turi: { img: 'pr_sel_turi', x: 720, y: 905, get h() { const f = this.fx; return f && f.dy ? 336 * depthH(905 + valeurFx(f.dy, 'dy')) / depthH(905) : 336; }, n: 'Turi', if: () => F.sel_libre && !F.sel_parti, at: [580, 915, 'r'], talk: 'TUN: Je continue ? Je peux monter plus haut !\nJ\'en suis sûr.', look: 'Une couverture, du givre dans les cheveux, et une main sur le cœur. Il chante vers la mer. Un goéland a changé de cap.', pensee: 'Parler à Turi|Regarder Turi' },
+    // la grande chaudière ouverte ; la glacière ouverte ; la herse tombée devant la vedette
+    registres: { img: 'pr_sel_registres', x: 430, y: 502, h: 122, z: 1, ombre: 0, if: () => F.sel_ouvert }, couvercle: { img: 'pr_sel_couvercle', x: 430, y: 502, h: 122, z: 2, part: .2, ombre: 0, if: () => F.sel_ouvert },
+    glace: { img: 'pr_sel_glace', x: 604, y: 782, h: 154, z: 1, ombre: 0, if: () => F.sel_grille }, grille: { img: 'pr_sel_grille', x: 604, y: 782, h: 154, z: 2, part: .16, ombre: 0, if: () => F.sel_grille },
+    vedette: { img: 'pr_sel_vedette', x: 2576, y: 708, h: 112, z: .4, ombre: 0, clip: [[2492, 577], [2655, 577], [2655, 714], [2492, 714]], if: () => F.sel_vedette }, herse2: { img: 'pr_sel_herse', x: 2566, y: 712, h: 156, z: .6, ombre: 0, clip: [[2462, 560], [2672, 560], [2672, 713], [2462, 713]], if: () => F.sel_herse },
     chaine: { img: 'pr_sel_chaine', x: 2343, y: 770, h: 340, z: 1 },   // du tambour au haut de la herse (art/tools/details.py)
     treuil: { img: 'pr_sel_treuil', x: 2148, y: 858, h: 160, n: 'le treuil de la herse', if: () => 1, at: [2150, 890, 'b'], look: 'Une roue dentée, un cliquet, une chaîne qui monte jusqu\'à la herse. Un seul bout de fer empêche deux tonnes de descendre.\nIl y a une poulie. Pas de poulet. Je suis presque déçu.', use: 'Pas maintenant. Le garde se demanderait pourquoi l\'inventaire ferme la porte.', pensee: { use: 'Actionner le treuil', look: 'Examiner le treuil' } },
   },
   hs: {
     grande: { n: 'la grande chaudière', p: [[185, 235], [210, 170], [300, 130], [300, 0], [410, 0], [415, 130], [500, 175], [525, 240], [520, 580], [230, 570], [185, 500]], at: [450, 820, 'b'], look: 'Six mètres de cuivre. On y cuisait quarante thons à la fois. Maintenant, elle ronronne pour une machine à glace.' },
-    trou: { n: 'le couvercle rond', r: [370, 380, 115, 120], at: [450, 820, 'b'], look: () => D(F.sel_ouvert ? 'Ouvert. Ça sent le cuir, la vapeur et la comptabilité.' : 'Un trou d\'homme, au milieu de la grande chaudière. Huit boulons, un volant. Le bord brille : on l\'ouvre souvent. Pour une chaudière qui marche, c\'est curieux.'), open: () => selCouvercle(), pensee: { open: 'Tourner le volant du couvercle', look: 'Examiner le couvercle rond' } },
+    trou: { n: 'le couvercle rond', r: [370, 380, 115, 120], at: [470, 812, 'b'], geste: 0, look: () => D(F.sel_ouvert ? 'Ouvert. Ça sent le cuir, la vapeur et la comptabilité.' : 'Un trou d\'homme, au milieu de la grande chaudière. Huit boulons, un volant. Le bord brille : on l\'ouvre souvent. Pour une chaudière qui marche, c\'est curieux.'), open: () => selCouvercle(), pensee: { open: 'Tourner le volant du couvercle', look: 'Examiner le couvercle rond' } },
     petite: { n: 'la petite chaudière', p: [[555, 330], [600, 270], [680, 265], [755, 330], [755, 600], [560, 570]], at: [690, 830, 'b'], look: 'C\'est elle qui travaille. Elle siffle, elle fuit, elle tient la note. L\'autre se contente d\'être impressionnante.' },
     tuyaux: { n: 'les tuyaux', p: [[415, 0], [505, 0], [510, 110], [660, 150], [675, 250], [610, 250], [600, 190], [470, 160], [460, 40]], look: 'Des coudes, des vannes, des raccords. Un plombier a passé ici les plus belles années de sa vie.' },
     escalier: { n: 'l\'escalier des chaudières', p: [[215, 580], [370, 570], [560, 760], [555, 785], [330, 790]], at: [450, 822, 'b'], look: 'Des marches de pierre. Je compte. Neuf.\n*set sel_neuf', pensee: 'Compter les marches' },
@@ -771,15 +853,25 @@ La clé est au bout de la lanière. Elle fume de froid.
 }
 async function selLiberer() {
   if (F.sel_libre) return;
-  F.sel_libre = 1; await D(`*pose reach
+  await D(`*walk 492 884 r
+*gros 640 720 1.5
+*pose reach
 *lose cle_glace
 *sfx verrou
+*pivote grille 1 1
+*set sel_grille
 *sfx grille
+*pivote grille .16 800
 TUN: ... È DI PENSIER !
 Venez. Vous êtes libre.
 TUN: Je m'arrête ?
 Surtout pas.
-*wait 400
+*fond turi 0 1
+*bouge turi -112 -122 1
+*set sel_libre
+*fond turi 1 450
+*bouge turi 0 0 1000
+*large
 Il sort de la glace, une couverture sur les épaules, du givre dans la moustache. Il a la tête de Nino, en plus large. Il cligne des yeux, il voit la mer, il remplit ses poumons.
 TUN: LA DONNA È MOBIIILE !
 LEI: Mon Dieu.
@@ -788,28 +880,42 @@ LEI: C'est vraiment toujours au même endroit.
 *pts sel_libre 10`);
   await selFini();
 }
+/* les neuf marches : il monte jusqu'au volant, puis il redescend. Là-haut, il garde la taille qu'il a sur l'estrade (1,36 m au-dessus du sol) */
+async function selMonte(haut) {
+  bornesH.set(G.room, { w: G.room.walk, a: -.045, z: 1.45 }); if (haut) { await walkTo(470, 800); await walkTo(338, 588, 'r', true); if (!presse()) await cadreVers(cadreGros(520, 560, 1.55), 700); }
+  else { if (!presse()) cadreVers(null, 700); if (G.hero.y < 700) await walkTo(470, 806, 'f', true); }
+}
 async function selCouvercle() {
   if (F.sel_ouvert) return D('J\'ai pris ce qu\'il fallait. Le reste, c\'est du thon.');
-  if (!F.sel_chante) { F.sel_couine = 1; return D(`*pose tire
+  await selMonte(1); if (await selVolant()) { await selMonte(0); await selFini(); } else await selMonte(0);
+}
+async function selVolant() {
+  if (!F.sel_chante) { F.sel_couine = 1; await D(`*pose tire
 *sfx grille
 COUIIIC.
+*large 300
 SBI: WAS WAR DAS?
+*vers SBI 1180 930
 Il a traversé la moitié de la salle avant que je lâche le volant.
 DOU: Inventaire des chaudières. Deux.
 QUA: D... deux.
 *wait 300
-L'homme en gris repart à reculons. Il a l'oreille très fine. C'est son métier, ou son malheur.`); }
+*vers SBI 1620 850
+L'homme en gris retourne à sa place. Il a l'oreille très fine. C'est son métier, ou son malheur.`); return; }
   await D(F.sel_purge ? 'LEI: On reprend. Toute la vapeur vers la glace, rien vers vous.' : `*pose tire
 *sfx grille
 COUIIIC. Le garde sourit à la mer.
+*sfx vapeur
+*poussiere 440 470
 Un tour. Deux tours. Un jet de vapeur me siffle sous le menton.
+*poussiere 440 470
 LEI: Arrêtez ! Elle est sous pression ! Si vous ouvrez, on vous retrouvera à Tunis !
 Et si on éteint ?
 LEI: Il faudrait deux heures. On va plutôt la contourner. J'envoie la vapeur tout droit dans la machine à glace. Aidez-moi à tourner les coudes.
 *set sel_purge`);
   const ok = await essai('tuyaux', { titre: 'La vapeur contourne', aide: 'Clic : tourner un tuyau. Menez la vapeur de la petite chaudière, à gauche, jusqu\'à la machine à glace, à droite.', nx: 7, ny: 5, graine: 23, couleur: '#f3e6d0', son: 'vapeur' });
-  if (!ok) return D('*sfx vapeur\nLEI: Ça revient vers nous. Fermez, fermez !\nOn a perdu un joint et la moitié de mes cils. On recommencera.');
-  F.sel_ouvert = 1; await D(`*sfx vapeur
+  if (!ok) { await D('*sfx vapeur\n*poussiere 440 470\nLEI: Ça revient vers nous. Fermez, fermez !\nOn a perdu un joint et la moitié de mes cils. On recommencera.'); return; }
+  await D(`*sfx vapeur
 *wait 300
 *sfx declic
 Les tuyaux toussent, puis ils chantent. Derrière le mur, la machine à glace se met au galop.
@@ -817,15 +923,20 @@ LEI: Maintenant.
 *pose tire
 *sfx grille
 Trois tours. Quatre.
+*pivote couvercle 1 1
+*set sel_ouvert
 *sfx metal
+*pivote couvercle .2 800
+*gros 440 470 2.2
 Un écho de casserole. Une très grande casserole.
 *wait 400
 Dedans, il fait tiède. Une étagère. Neuf gros volumes bleus : « Comptes du thon ». Je les sors un par un. Mille neuf cent trente et un. Trente-deux. Zéro. Zéro. Zéro.
 Sous le neuvième, un registre brun, sans titre. Le seul qui n'ait pas de poussière.
 *give registre
+*large
 QUA: C'est lui. C'est mon écriture. ... Je ne la reconnais pas.
 *pts sel_registre 20`);
-  await selFini();
+  return 1;
 }
 async function selFini() {
   if (!has('registre')) return D('Il reste le registre. Et Turi a du souffle, mais pas jusqu\'à demain.');
@@ -837,10 +948,16 @@ async function selFini() {
 async function selDepart() {
   music('danger'); await D(`*sfx moteur
 *wait 500
+*entre PAS 1870 850 r 1960,797
 PAS: Vedette.
-Le passeur est à l'entrée du bassin. Je ne sais pas depuis quand.
+Le passeur est sur le petit quai. Je ne sais pas depuis quand.
 QUA: Six heures moins dix. Ils ont dix minutes d'avance ! Ils ne sont JAMAIS en avance !
+*bouge vedette 175 0 1
+*set sel_vedette
+*gros 2430 660 1.7 700
+*bouge vedette 22 0 2200
 Quatre hommes en gris, debout dans une vedette grise. Ils arrivent droit sur la herse.
+*large
 DOU: Six heures. D'habitude, je regarde les moulins.
 *wait 600
 Il se tourne vers la mer. Il la regarde bien en face.
@@ -850,13 +967,23 @@ DOU: D'ici, je ne vois aucun moulin.
 *sfx fouet
 La lanière attrape le cliquet du treuil. Je tire.
 *sfx mecanisme
+*bouge herse2 0 -152 1
+*set sel_herse
+*gros 2430 660 1.5 350
+*bouge herse2 0 0 420
 *sfx metal
 *sfx splash
+*poussiere 2520 712
+*poussiere 2620 712
 *shake 18
 Deux tonnes de fer tombent dans l'eau, juste devant la proue. La vedette freine. Une vedette ne freine pas.
+*bouge vedette 0 0 500
 *sfx boom
-*wait 600
-SBI: ... Hilfe.
+*tourne vedette 7 200
+*eclat 2500 690
+*wait 600`);
+  if (!HEADLESS) await appear('naufrage', { c: 'SBI', x: 2580, y: 706, h: 100, cache: 1, deco: 1, pied: 0 });   // celui qui parle est derrière la grille, pas le garde
+  await D(`SBI: ... Hilfe.`); vanish('naufrage'); await D(`*large
 ${voie('ruse') ? 'DOU: Entrée interdite pendant l\'inventaire ! C\'est écrit !\nFAU: C\'est écrit ! Je viens de l\'écrire !' : voie('equipe') ? 'DOU: Le rideau est tombé, messieurs ! On n\'entre pas pendant l\'acte !' : 'DOU: Et ne me dites pas que vous ne savez pas nager ! On apprend très vite !'}
 *wait 400
 Notre garde n'a rien entendu. Il nous tourne le dos, il regarde un goéland. Il doit trouver que c'est la plus belle journée depuis trois semaines.
@@ -938,7 +1065,7 @@ G: Elle était vide.`);
   await selFin();
 }
 async function selFin() {
-  F.sel_fin = 1; await go('eau_mozia', 'fin'); music('emotion'); await appear('_LEI', { c: 'LEI', x: 760, y: 860 }); await appear('_NIN', { c: 'NIN', x: 1560, y: 900, flip: true }); await appear('_DOU', { c: 'DOU', x: 1900, y: 860, flip: true }); await appear('_FAU', { c: 'FAU', x: 2060, y: 900, flip: true }); await appear('_PAS', { c: 'PAS', x: 350, y: 850 });
+  F.sel_fin = 1; await go('eau_mozia', 'fin'); music('emotion');
   await D(`*sfx eau
 La lagune, de nouveau. Le soleil n'a pas bougé. Je ne lui demande plus rien.
 Turi n'a pas arrêté de chanter depuis la thonerie. Le passeur a mis sa main sur une oreille. L'autre tient la rame.

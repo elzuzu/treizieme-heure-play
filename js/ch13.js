@@ -46,6 +46,7 @@ RELIQUE('obsidienne', 13, 'la lame d\'obsidienne', 'Du verre de volcan taillé �
 COUPURE('journal_str', 13, 'Le journal du 13 juillet 1939', 'Rome rappelle son ambassadeur à Londres, le comte Grandi. À Londres, on l\'a appris par les journaux.\nLes étrangers doivent quitter la province de Bolzano, touristes compris. Raisons politiques et militaires. Les montagnes, elles, peuvent rester.\nÀ Washington, une commission du Sénat refuse de toucher à la loi de neutralité. Douze voix contre onze. L\'Europe tient à une voix.\nLe temps : chaleur exceptionnelle. On n\'avait pas vu ça depuis l\'été dernier.');
 
 /* ---------- objectifs et indices ---------- */
+OBJ(13, 'auberge', 'Trouver où l\'on se tait à plusieurs', () => 1, () => G.s.seen['room:feu_auberge'], ['Sur ce port, personne ne répond. Ils doivent bien se taire quelque part ensemble.', 'Une porte verte, sans enseigne.', 'Entre à l\'auberge : c\'est la porte verte, à gauche du port.']);
 OBJ(13, 'commande', 'Commander sans ouvrir la bouche', () => G.s.seen['room:feu_auberge'], () => F.feu_panier || F.feu_garde, ['Ici, on sonne. L\'ardoise posée sur la table explique la grammaire.', 'Le café de « celui d\'en haut » passe tous les barrages. Le passeur sait comment il le prend, et il ne le boit pas à l\'auberge.', 'Sans sucre et à emporter : se taire à la fenêtre, sonner la petite cloche, se taire encore, sonner la grande. Puis taper sur la table.']);
 OBJ(13, 'escalier', 'Passer l\'homme en gris', () => F.feu_vugarde, () => F.feu_garde, ['Il applique les ordres à la lettre. Autant lui apporter la bonne lettre.', 'Personne ne monte, sauf le café. Et il cherche un homme avec un chapeau. On peut aussi s\'y prendre avec un fouet, ou avec les poings.', 'Montre-lui le panier de Pietro et ôte ton chapeau. Ou décroche d\'un coup de fouet la raquette du figuier de Barbarie qui penche au-dessus de lui. Ou bats-toi.']);
 OBJ(13, 'pietro', 'Convaincre le fondeur', () => F.feu_garde, () => F.feu_liste, ['On m\'a parlé d\'une église en ruine, et de quelqu\'un qui travaille dessous.', 'Le porche de l\'église descend à la forge. Pietro refuse ce qu\'on lui commande. Il écoute ce qu\'on lui explique.', 'Entre dans la forge par l\'église, parle à Pietro du disque, puis de l\'Anglais, et demande-lui de fondre la cloche pour de bon.']);
@@ -55,7 +56,13 @@ OBJ(13, 'crete_e', 'Éloigner le guetteur de la crête, tous ensemble', () => F.
 OBJ(13, 'crete_a', 'Éloigner le guetteur de la crête, à ma façon', () => F.feu_liste && voie('action'), () => F.feu_verrou, ['Il surveille le chemin et la porte.', 'Il ne regarde jamais derrière lui, parce que derrière lui, il tombe des pierres.', 'Sur la crête, passe par le flanc de la coulée et cours entre les salves.']);
 OBJ(13, 'orgue', 'Rendre son souffle à la montagne', () => F.feu_verrou, () => F.feu_souffle, ['Sous la cabane, il y a une fosse et des échelons.', 'L\'air entre par la galerie verte, côté mer. Il doit sortir par la galerie dorée, côté forge.', 'Entre dans la cabane, descends, et sers-toi des registres de pierre : relie l\'arrivée de gauche à la sortie de droite.']);
 OBJ(13, 'voix', 'Une voix que quelqu\'un attend', () => F.feu_liste, () => F.feu_voixok, ['Vale tient sa serviette à deux mains. Il a peur de perdre ce qui reste.', 'Leïla a travaillé près de lui. Elle sait pourquoi il n\'écoute plus son cylindre.', 'Dans la forge, demande à Vale de donner son cylindre à Pietro : il refuse. Va demander pourquoi à Leïla, près de l\'église. Puis reviens dire à Vale que tu sais qu\'il ne l\'écoute plus.']);
+OBJ(13, 'coulee', 'Fondre la treizième pièce', () => F.feu_alliage && F.feu_souffle && F.feu_voixok, () => F.feu_fini, ['Le métal, le souffle, la voix. Il ne manque plus rien.', 'Pietro attend dans sa forge, à côté d\'un moule vide.', 'Retourne à la forge et sers-toi du moule.']);
 OBJ(13, 'depart', 'Retrouver la trace de Vale', () => F.feu_fini, () => F.feu_pars, ['Il est passé par l\'auberge. Et par la plage.', 'Les traces sont sur le sable, devant la jetée. Donna Carmela a vu quelque chose de très inhabituel.', 'Examine les traces, parle au plafond de l\'auberge, puis dis au passeur que nous partons. Et tiens ta promesse de midi.']);
+
+/* ---------- mise en scène ---------- */
+/* tête nue, le panier sur la main et le chapeau sur la cafetière (pr_feu_tetenue) : il prend la place d'Indy tant que feu_nu est posé */
+const feuNu = () => ({ img: 'pr_feu_tetenue', ombre: 0, if: () => F.feu_nu, get x() { return G.hero.x; }, get y() { return G.hero.y + depthH(G.hero.y) * .0225; }, get h() { return depthH(G.hero.y) * 1.1; } });
+function feuDecouvert(v) { F.feu_nu = v; G.hero.hidden = !!v; G.hero.pose = null; }
 
 /* ================= LE QUAI ================= */
 const feuNuit = () => F.feu_soir && !F.feu_aube;
@@ -72,7 +79,7 @@ Une île où on ne claque pas la porte. On la pose.`);
   },
   async enter() { if (F.feu_soir) F.feu_nuit = 1; if (F.feu_fini && !F.feu_reveil) { F.feu_reveil = 1; await feuReveil(); } },
   actors: {
-    pas: { c: 'PAS', x: 1235, y: 905, flip: true, manies: [7], talk: () => feuPasseur(), look: tour('Le passeur. À Mozia, il avait juré que c\'était la dernière fois. Il a l\'air d\'un homme qui tient le compte de ses serments.', 'Il a passé la matinée à boucher un trou. Il en parle comme d\'un ami.'), pensee: 'Parler au passeur > Déranger encore le passeur|Observer le passeur', on: { feu_cafe: () => feuCafePasseur(), feu_panier: 'PAS: Celui-là, je n\'y touche pas. C\'est le café de celui d\'en haut. Il n\'y a pas de sucre, et il compte les tasses.', feu_plaque: 'PAS: Vendue, c\'est vendu. Même contre un café.', cloche: 'PAS: Si petite ? On a perdu un ponton pour ça ?', '*': 'PAS: J\'ai déjà un trou dans la coque. Ne me donnez pas en plus des choses à garder.' } },
+    pas: { c: 'PAS', x: 1235, y: 905, flip: true, talk: () => feuPasseur(), look: tour('Le passeur. À Mozia, il avait juré que c\'était la dernière fois. Il a l\'air d\'un homme qui tient le compte de ses serments.', 'Il a passé la matinée à boucher un trou. Il en parle comme d\'un ami.'), pensee: 'Parler au passeur > Déranger encore le passeur|Observer le passeur', on: { feu_cafe: () => feuCafePasseur(), feu_panier: 'PAS: Celui-là, je n\'y touche pas. C\'est le café de celui d\'en haut. Il n\'y a pas de sucre, et il compte les tasses.', feu_plaque: 'PAS: Vendue, c\'est vendu. Même contre un café.', cloche: 'PAS: Si petite ? On a perdu un ponton pour ça ?', '*': 'PAS: J\'ai déjà un trou dans la coque. Ne me donnez pas en plus des choses à garder.' } },
     lei: { c: 'LEI', x: 2000, y: 915, flip: true, pose: () => F.feu_fini ? null : 6, if: () => !F.feu_soir || F.feu_fini, talk: () => F.feu_fini ? feuLeilaFin() : feuLeilaJour(), look: () => D(F.feu_fini ? 'Elle a refait son sac trois fois. Elle regarde le large comme on regarde un poste en panne.' : 'Leïla sèche son poste au soleil, pièce par pièce. Elle lui parle en arabe. Il répond en italien.'), pensee: 'Parler à Leïla|Regarder Leïla sécher son poste', on: { feu_cafe: 'LEI: Trois sucres ? Vous voulez me vendre quelque chose.', '*': 'LEI: Gardez. J\'ai déjà une radio qui goutte.' } },
     gar: { c: 'SBI', x: 2432, y: 868, flip: true, manies: [], if: () => !['poings', 'figues'].includes(F.feu_garde) && !F.feu_fini, talk: () => feuGarde(), use: () => feuBagarre(), look: () => D('*set feu_vugarde\nUn homme en gris au pied de l\'escalier. Il tient une feuille pliée en quatre et la relit. Voilà quelqu\'un qui ne sera jamais pris au dépourvu, sauf par la vie.'), pensee: { talk: 'Demander poliment à passer > Demander encore', use: 'Régler ça à l\'ancienne', look: 'Le jauger de loin' }, on: { feu_panier: () => feuGardePanier(), feu_cafe: `SBI: C'est le café ?
 C'est un café.
@@ -81,6 +88,9 @@ SBI: Le café est dans un panier. C'est écrit. « Dans son panier. »`, fouet: 
   props: {
     barque: { get img() { return feuNuit() ? 'pr_feu_barque_nuit' : 'pr_feu_barque'; }, x: 905, y: 882, h: 330, n: 'la barque', at: [905, 918, 'b'], look: tour('Une planche clouée sur le trou, un maillet, un bout de corde. Elle nous a sauvé la vie et elle nous le fera payer.', 'Le passeur l\'a appelée « Dernière Fois ». C\'est peint à l\'arrière. La peinture est ancienne.'), use: 'Pousser une barque rapiécée à la mer ? J\'ai lancé des fouilles avec moins que ça. On m\'a demandé un rapport.' },
     ponton: { get img() { return feuNuit() ? 'pr_feu_ponton_nuit' : 'pr_feu_ponton'; }, x: 1605, y: 870, h: 165, n: 'les débris du ponton', at: [1605, 906, 'b'], look: () => D(F.feu_plaque1 ? 'Il ne reste que du bois. On en fera des bancs, ou un autre ponton.' : 'Huit mètres de ponton, en petits morceaux. Les pieux étaient habillés de cuivre contre les vers. Le cuivre n\'a rien pu contre la poudre.\n*set feu_vucuivre'), take: () => feuCuivre(), pensee: { take: 'Arracher une plaque de cuivre', look: 'Examiner les débris du ponton' } },
+    tetenue: feuNu(),
+    trou: { get img() { return feuNuit() ? 'pr_feu_sansraquette_nuit' : 'pr_feu_sansraquette'; }, x: 2700, y: 552, h: 78, z: 1, ombre: 0, if: () => F.feu_raquette },
+    raquette: { img: 'pr_feu_raquette', x: 2392, y: 886, h: 62, ombre: 0, if: () => F.feu_raquette },
   },
   hs: {
     olivier: { n: 'la branche d\'olivier', r: [500, 0, 380, 190], look: 'Un olivier. Il a vu plus d\'éruptions que moi de conférences, et il s\'est moins endormi.' },
@@ -95,7 +105,7 @@ SBI: Le café est dans un panier. C'est écrit. « Dans son panier. »`, fouet: 
     jetee: { n: 'la jetée de pierre', r: [1330, 640, 530, 130], look: 'Intacte. Trop haute pour une barque, trop basse pour un vapeur. On avait bâti le ponton pour ça. On avait.' },
     maisons: { n: 'le village', p: [[1420, 520], [1500, 440], [1700, 400], [1880, 360], [2100, 290], [2260, 310], [2240, 400], [2060, 500], [1900, 560], [1700, 580]], look: () => D(feuNuit() ? 'Six fenêtres allumées pour deux cents maisons. Les autres propriétaires dorment à Melbourne.' : 'Des cubes blancs, et la moitié sont vides. Après la grande éruption de 1930, les gens sont partis en Australie. Ils ont laissé les volets peints. On ne sait jamais.') },
     volcan: { n: 'le volcan', p: [[1560, 300], [1700, 200], [1850, 135], [1990, 135], [2290, 235], [2290, 265], [2050, 280], [1700, 390], [1480, 400]], look: tour('Les gens d\'ici disent « Iddu ». « Lui. » On évite de prononcer son nom. Il croirait qu\'on l\'appelle.', 'Il explose tous les quarts d\'heure, comme une pendule de mauvaise humeur. C\'est quand il est en retard qu\'on s\'inquiète.') },
-    figuier: { n: 'le figuier de Barbarie', p: [[2665, 360], [2690, 250], [2770, 200], [2858, 195], [2858, 500], [2760, 540], [2655, 520], [2700, 440]], at: [2330, 850, 'r'], look: () => D(F.feu_garde === 'figues' ? 'Il lui manque une raquette. Il en reste assez pour une armée.' : 'Des raquettes grosses comme des pelles, couvertes de fruits, couverts d\'épines. La plus haute penche au-dessus de l\'escalier. Et de ce qui se trouve dessous.'), take: tour('Aïe.', 'J\'en ai encore dans le pouce. L\'érudition ne protège de rien.'), on: { fouet: () => feuFigues() }, pensee: { take: 'Cueillir une figue de Barbarie > Cueillir une autre figue, en connaissance de cause', look: 'Étudier la raquette qui penche' } },
+    figuier: { n: 'le figuier de Barbarie', p: [[2665, 360], [2690, 250], [2770, 200], [2858, 195], [2858, 500], [2760, 540], [2655, 520], [2700, 440]], at: [2180, 878, 'r'], look: () => D(F.feu_garde === 'figues' ? 'Il lui manque une raquette. Il en reste assez pour une armée.' : 'Des raquettes grosses comme des pelles, couvertes de fruits, couverts d\'épines. La plus haute penche au-dessus de l\'escalier. Et de ce qui se trouve dessous.'), take: tour('Aïe.', 'J\'en ai encore dans le pouce. L\'érudition ne protège de rien.'), on: { fouet: () => feuFigues() }, pensee: { take: 'Cueillir une figue de Barbarie > Cueillir une autre figue, en connaissance de cause', look: 'Étudier la raquette qui penche' } },
     chaux: { n: 'le mur repeint', r: [2085, 400, 215, 170], look: 'Ce pan est plus blanc que le reste. Dessous, on devine des lettres hautes comme un homme. Quelqu\'un a peint un slogan. Quelqu\'un d\'autre a acheté de la chaux.' },
     traces: { n: 'les traces de pas', if: () => F.feu_fini, r: [1180, 935, 420, 90], at: [1390, 930, 'f'], near: 1, look: tour(`Trois hommes ont longé l'eau, sur le sable noir. Deux en bottes. Un en souliers de ville, trop grands d'une pointure.
 *set feu_vutraces
@@ -145,7 +155,7 @@ async function feuCuivre() {
 Elle a failli me tomber dessus. Je l'ai vue avant vous.
 PAS: Vous l'avez vue de trop près. Ça ne compte pas.
 Combien ?
-PAS: Un café. Je suis assis devant une auberge depuis l'aube et je ne sais pas sonner. Avec du sucre. Et dehors : je ne laisse pas la barque.`); }
+PAS: Un café. Je suis planté devant une auberge depuis l'aube et je ne sais pas sonner. Avec du sucre. Et dehors : je ne laisse pas la barque.`); }
   return D('PAS: Un café. Sucré. Ici, dehors. Après, prenez tout le cuivre que vous voudrez.');
 }
 async function feuCafePasseur() {
@@ -181,7 +191,8 @@ SBI: Il en a raté dix-neuf. Monsieur Kessler les compte. Quand il compte, il ne
 async function feuPasser(m) { F.feu_garde = m; gagne('feu_garde', 15); }
 async function feuGardePanier() {
   if (F.feu_garde) return D('SBI: Il est déjà monté, le café. Deux fois, ce serait du thé.');
-  await D(`SBI: Le café. Bien.
+  await D(`*walk 2278 882 r
+SBI: Le café. Bien.
 SBI: Un panier. Bien. Un homme. Bien.
 *geste SBI 3
 SBI: Un chapeau.`);
@@ -191,27 +202,40 @@ SBI: Un chapeau.`);
 SBI: L'homme que je cherche, oui.
 *set feu_chapeau
 Je marche mal en dialectique. Je devrais plutôt me séparer du chapeau. Une minute.`);
-  await D(`*pose chapeau
+  await D('*pose chapeau\n*wait 750'); feuDecouvert(1);   // le chapeau quitte sa tête pour la cafetière
+  await D(`*gros 2350 740 1.75
 SBI: Un homme. Sans chapeau. Bien.
-*geste SBI 7
+*geste SBI 3
 SBI: Et ça ?
 C'est le couvercle. Pietro l'aime brûlant.
 *wait 700
 SBI: Ce n'est pas écrit que le café a un couvercle.
 C'est écrit qu'il n'en a pas ?
 *wait 500
-SBI: ... Montez. Tenez bien le couvercle.`); await feuPasser('cafe'); await go('feu_sentier', 'feu_quai');
+SBI: ... Montez. Tenez bien le couvercle.`); await feuPasser('cafe'); await go('feu_sentier', 'feu_quai'); F.feu_nu = 0;
 }
 async function feuFigues() {
   if (F.feu_garde || F.feu_fini) return D('Il a déjà donné. Au sens propre.');
   await D(`*set feu_vugarde
 Je vise la queue de la raquette. Le cactus n'a rien contre moi. L'homme en gris est juste dessous.
+*face r
+*pose fouet
+*wait 260
+*bouge raquette 300 -342 1
+*pose fouet3
+*wait 330
+*sfx fouet
+*set feu_raquette
+*bouge raquette 34 -252 380
 *sfx coup
+*geste SBI 5
+*pose
+*bouge raquette 0 0 260
 SBI: Ah ! ... Ah ! ... AAAH !
 *geste SBI 5
 N: Une figue de Barbarie n'attaque jamais la première. Elle attaque ensuite pendant trois jours.
 SBI: Wasser! Wasser!
-*vers SBI 1700 826
+*sort SBI 1290,785 vite
 *sfx splash
 Il est entré dans la mer tout habillé, avec sa feuille. L'encre ne tiendra pas. Techniquement, il n'a plus d'ordres.`); await feuPasser('figues');
 }
@@ -219,7 +243,7 @@ async function feuBagarre() {
   if (F.feu_garde) return D('Il m\'a laissé passer. On ne frappe pas un guichet qui fonctionne.');
   if (await choose(['Frapper avant d\'avoir réfléchi.', 'Réfléchir.'])) return D('J\'ai réfléchi. Je suis plus vieux que lui, et il n\'y a qu\'un escalier. Autant garder les poings pour la fin.');
   await D('*set feu_vugarde\nJe vais monter, vous savez.\nSBI: Ce n\'est pas écrit.');
-  if (await essai('bagarre', { adv: 'ab_sbire', nom: 'L\'homme à la feuille', force: 2, fond: 'bg_feu_quai', x: 1300 })) { await D('*sfx coup\nIl s\'assoit dans le figuier de Barbarie. Il se relève. Il change d\'avis sur l\'ordre des choses, et il part vers la mer.\nVOI: Bravo.\nC\'est venu d\'une fenêtre. Quand je me retourne, il n\'y a que des volets.'); return feuPasser('poings'); }
+  if (await essai('bagarre', { adv: 'ab_sbire', nom: 'L\'homme à la feuille', force: 2, fond: 'bg_feu_quai', x: 2270 })) { await D('*releve SBI\n*walk 2125 905 r\n*vers SBI 2272 850\n*sfx coup\n*tombe SBI\n*wait 250\nIl s\'assoit dans le figuier de Barbarie. Il se relève. Il change d\'avis sur l\'ordre des choses, et il part vers la mer.\n*releve SBI\n*sort SBI 1290,785 vite\n*sfx splash\n*wait 300\nVOI: Bravo.\nC\'est venu d\'une fenêtre. Quand je me retourne, il n\'y a que des volets.'); return feuPasser('poings'); }
   await D('*shake 12\nIl m\'a reposé à l\'endroit exact où j\'étais. C\'est quelqu\'un de très ordonné.\nSBI: Personne. Sauf le café.\nJ\'ai compris. Je crois.\n*set feu_cafesu');
 }
 async function feuLeilaJour() {
@@ -267,34 +291,28 @@ async function feuNote(c) {
   F.feu_seq = (F.feu_seq || '') + c; toast('Commande : ' + feuLu());
   if (!F.feu_sonne1) { F.feu_sonne1 = 1; await D(c === '.' ? 'Je me tais. On me dit toujours que je ne sais pas faire.\nAu-dessus, le plancher craque. On m\'a entendu me taire.' : '*wait 600\nAu-dessus de moi, une chaise racle. Quelqu\'un attend la suite.'); }
 }
+/* ce qui descend du plafond au bout de la ficelle : le nom de l'image, ou rien. La trappe s'ouvre avec lui */
+let feuCorb = null;
+async function feuDescend(im) { feuCorb = null; if (!presse()) await loadAll([im, 'pr_feu_corbeille', 'pr_feu_trappe']); COMMANDES.bouge('corbeille', 0, -505, 1); await wait(30); feuCorb = im; sfx('bois'); await wait(450); await COMMANDES.bouge('corbeille', 0, 0, 1300); sfx('bois'); }
+async function feuPrend(reste) { G.hero.dir = 'l'; G.hero.pose = geste1('reach'); await wait(520); feuCorb = reste; await wait(180); G.hero.pose = null; }
+async function feuRemonte() { await COMMANDES.bouge('corbeille', 0, -505, 900); feuCorb = null; sfx('bois'); }
+async function feuSert(im, avant, apres, reste) { const p = feuDescend(im); await wait(700); await D(avant); await p; if (apres) { await feuPrend(reste); await D(apres); } await feuRemonte(); }
 const FEU_CARTE = {
   '': () => D('J\'ai tapé sur la table sans rien commander. Au-dessus, on soupire. Un soupir de professionnelle.'),
-  'p': () => D(`*sfx bois
-Une trappe s'ouvre dans le plafond. Un panier descend au bout d'une ficelle. Une tasse, trois sucres.
-Je bois. C'est noir, c'est brûlant, et ça pourrait réveiller un doyen.`),
-  '.p': () => D(`*sfx bois
-La trappe, la ficelle, la tasse. Pas un grain de sucre. Un café d'homme seul.
+  'p': () => feuSert('pr_feu_corb_tasse', 'Une trappe s\'ouvre dans le plafond. Un panier descend au bout d\'une ficelle. Une tasse, trois sucres.', `Je bois. C'est noir, c'est brûlant, et ça pourrait réveiller un doyen.`, 'pr_feu_corbeille'),
+  '.p': () => feuSert('pr_feu_corb_tasse', `La trappe, la ficelle, la tasse. Pas un grain de sucre. Un café d'homme seul.
 Il manque quelque chose pour qu'il sorte d'ici.`),
-  'pp': () => D(`*sfx bois
-Du pain, des câpres, une tomate. Je n'avais rien mangé depuis hier. Je dis merci au plafond, la bouche pleine. Le plafond fait comme s'il n'avait pas entendu.`),
-  'G': () => D(`*sfx bois
-Un verre de malvoisie. Ça a le goût du raisin sec et de la fumée. Je repose le verre avec le respect qu'on doit aux armes chargées.`),
+  'pp': async () => { await feuDescend('pr_feu_corb_pain'); await feuPrend('pr_feu_corbeille'); await D('Du pain, des câpres, une tomate. Je n\'avais rien mangé depuis hier. Je dis merci au plafond, la bouche pleine. Le plafond fait comme s\'il n\'avait pas entendu.'); await feuRemonte(); },
+  'G': async () => { await feuDescend('pr_feu_corb_verre'); await feuPrend('pr_feu_corbeille'); await D('Un verre de malvoisie. Ça a le goût du raisin sec et de la fumée. Je repose le verre avec le respect qu\'on doit aux armes chargées.'); await feuPrend('pr_feu_corb_verre'); await feuRemonte(); },
   '.': async () => { gagne('feu_silence', 5); await D('*wait 1200\nJ\'ai commandé un silence, et on me l\'a servi tout de suite. Il est excellent.\nCRM: Celui-là, c\'est la maison qui l\'offre.'); },
   'G.G': () => D('CRM: Le vin ne sort pas. La dernière fois, il n\'est pas revenu, et mon mari non plus.'),
   'pp.G': () => D('CRM: Du pain dehors ? Pour les mouettes ? On ne nourrit pas les étrangers qui volent.'),
-  'p.G': async () => { if (F.feu_plaque1 || has('feu_cafe')) return D('CRM: Encore un ? On va croire que je tiens un commerce.'); await D(`*sfx bois
-CRM: Un café sucré, pour dehors. Il est pour l'homme à la barque ? Il est assis là depuis l'aube à me regarder comme un tableau.
-CRM: Vous lui direz que les clochettes ne mordent pas.
-*give feu_cafe
-*pts feu_cafe 5`); },
-  '.p.G': async () => { if (has('feu_panier') || F.feu_garde === 'cafe') return D('CRM: Il en a déjà un. Deux, il ne dormirait plus, et il fondrait la nuit. On l\'entend jusqu\'ici.'); F.feu_panier = 1; await D(`*sfx bois
-*wait 400
-CRM: ... Ça, c'est le café de Pietro.
+  'p.G': async () => { if (F.feu_plaque1 || has('feu_cafe')) return D('CRM: Encore un ? On va croire que je tiens un commerce.'); const p = feuDescend('pr_feu_corb_cafe'); await wait(500); await D(`CRM: Un café sucré, pour dehors. Il est pour l'homme à la barque ? Il est planté là depuis l'aube à me regarder comme un tableau.
+CRM: Vous lui direz que les clochettes ne mordent pas.`); await p; await feuPrend('pr_feu_corbeille'); await D('*give feu_cafe -\n*pts feu_cafe 5'); await feuRemonte(); },
+  '.p.G': async () => { if (has('feu_panier') || F.feu_garde === 'cafe') return D('CRM: Il en a déjà un. Deux, il ne dormirait plus, et il fondrait la nuit. On l\'entend jusqu\'ici.'); F.feu_panier = 1; const p = feuDescend('pr_feu_corb_panier'); await wait(900); await D(`CRM: ... Ça, c'est le café de Pietro.
 CRM: C'est mon neveu qui le monte. Depuis que l'homme en gris est à l'escalier, mon neveu a de la fièvre tous les soirs à la même heure.
 Je peux le monter.
-CRM: Vous avez sonné juste. Le silence du début, les gens l'oublient toujours.
-*give feu_panier
-CRM: S'il refroidit, il ne boit pas. S'il ne boit pas, il ne parle pas. Et s'il parle, vous ne m'avez jamais entendue.
+CRM: Vous avez sonné juste. Le silence du début, les gens l'oublient toujours.`); await p; await feuPrend('pr_feu_corb_ficelle'); await D('*give feu_panier -'); await feuRemonte(); await D(`CRM: S'il refroidit, il ne boit pas. S'il ne boit pas, il ne parle pas. Et s'il parle, vous ne m'avez jamais entendue.
 *pts feu_panier 15`); },
 };
 async function feuCommande() {
@@ -324,6 +342,8 @@ La carte. Il n'y a pas de prix. Il y a une grammaire.
 « Café : la petite. Pain : la petite, deux fois. Vin : la grande. »
 « Sans sucre : se taire d'abord. Pour emporter : se taire, puis la grande. »
 « On finit en tapant sur la table. Le silence se prend à la fenêtre. Il est offert. »`), pensee: 'Lire la carte > Relire la carte' },
+    trappe: { img: 'pr_feu_trappe', x: 1470, y: 110, h: 64, z: 1, ombre: 0, if: () => feuCorb },
+    corbeille: { get img() { return feuCorb; }, x: 1468, y: 556, h: 488, z: 2, ombre: 0, clip: [[1330, 62], [1620, 62], [1620, 700], [1330, 700]], if: () => feuCorb },
     journal: { img: 'pr_feu_journal', x: 1400, y: 560, h: 34, n: 'le journal', if: () => !connait('journal_str'), at: [1400, 805, 'b'], look: 'Le journal du matin. Le vapeur le lance à une barque, au large. Les nouvelles n\'ont pas besoin de ponton.', take: async () => { await trouve('journal_str'); await D('Je garde la page. Il y a déjà un rond de tasse sur l\'Europe centrale.'); }, pensee: 'Prendre le journal|Lire les gros titres' },
   },
   hs: {
@@ -331,7 +351,7 @@ La carte. Il n'y a pas de prix. Il y a une grammaire.
     petite: { n: 'la petite cloche', r: [1552, 288, 84, 108], at: [1640, 788, 'b'], look: 'Un son clair, presque poli. On doit l\'entendre jusqu\'à l\'étage, et pas plus loin.', use: () => feuNote('p'), geste: 'mur_haut', pensee: 'Sonner la petite cloche|Regarder la petite cloche' },
     grande: { n: 'la grande cloche', r: [1530, 138, 125, 142], at: [1640, 788, 'b'], look: 'Du bronze d\'ici, fondu épais. Autour de la lèvre, une marque : un P dans une flamme.', use: () => feuNote('G'), geste: 'mur_haut', pensee: 'Sonner la grande cloche|Regarder la grande cloche' },
     fenetre: { n: 'la fenêtre', r: [770, 155, 390, 320], at: [900, 795, 'b'], look: () => D(feuNuit() ? 'Il fait nuit. Le volcan, lui, a laissé la lumière.' : 'Le volcan, la mer, des hibiscus. Une vue pareille, on la fait payer. Ici, on la fait taire.'), use: () => feuNote('.'), geste: 0, pensee: { use: 'Me taire en regardant le volcan', look: 'Regarder par la fenêtre' } },
-    table: { n: 'la grande table', r: [612, 545, 1005, 200], at: [1500, 800, 'b'], look: 'Quatre mètres de pin, usés aux endroits où l\'on pose les coudes. Devant le coin gauche, quelqu\'un a gravé une oreille.', use: () => feuCommande(), get pensee() { return { use: F.feu_seq ? 'Taper sur la table (' + feuLu() + ')' : 'Taper sur la table', look: 'Examiner la table' }; } },
+    table: { n: 'la grande table', r: [612, 545, 1005, 200], at: [1580, 800, 'b'], look: 'Quatre mètres de pin, usés aux endroits où l\'on pose les coudes. Devant le coin gauche, quelqu\'un a gravé une oreille.', use: () => feuCommande(), get pensee() { return { use: F.feu_seq ? 'Taper sur la table (' + feuLu() + ')' : 'Taper sur la table', look: 'Examiner la table' }; } },
     cadran1: { n: 'le grand cadran', r: [1272, 160, 162, 200], look: () => D(F.feu_servi ? 'Le grand, c\'est Lui. L\'aiguille monte quand la montagne retient son souffle. En ce moment, elle monte.' : 'Un cadran sans chiffres, une seule aiguille. Ce n\'est ni une horloge ni un baromètre. Elle bouge quand le volcan gronde. Un peu avant, même.') },
     cadran2: { n: 'le petit cadran', r: [1412, 295, 120, 146], look: 'Le même, en plus petit. L\'aiguille suit les vagues. Dans cette maison, on prend le pouls de la mer entre deux cafés.' },
     niche: { n: 'la niche aux jarres', r: [505, 165, 135, 165], at: [650, 800, 'b'], look: tour('Des câpres au sel, des olives. Une jarre porte une étiquette : « Pour après ».', 'Après quoi, ce n\'est pas précisé. Tout le monde a l\'air de savoir.') },
@@ -452,13 +472,14 @@ Et Vale ?
 LEI: À l'auberge. Il dit que son genou lui fait mal. Il se tient l'autre.`);
   },
   actors: {
-    lei: { c: 'LEI', x: 1960, y: 850, flip: true, manies: [7], if: () => F.feu_soir && !F.feu_fini, talk: () => feuLeilaSoir(), look: 'Elle a tendu une antenne entre deux murs de l\'église. Il y a mille ans, on y aurait vu un miracle. Elle appelle ça « un dépannage ».', pensee: 'Parler à Leïla|Regarder son antenne', on: { feu_etain: 'LEI: Joli. Avec ça et du fil, on ferait une soudure. Ou une prière.', feu_cire: `*wait 400
+    lei: { c: 'LEI', x: 1960, y: 850, flip: true, manies: [7], if: () => !F.feu_ecoute && !F.feu_fini, talk: () => feuLeilaSoir(), look: 'Elle a tendu une antenne entre deux murs de l\'église. Il y a mille ans, on y aurait vu un miracle. Elle appelle ça « un dépannage ».', pensee: 'Parler à Leïla|Regarder son antenne', on: { feu_etain: 'LEI: Joli. Avec ça et du fil, on ferait une soudure. Ou une prière.', feu_cire: `*wait 400
 LEI: Il vous l'a donné.
 Oui.
 LEI: Ne courez pas. Ne trébuchez pas. Ne soyez pas vous, pendant dix minutes.`, '*': 'LEI: Je n\'ai que deux mains, et l\'une des deux tient l\'Allemagne.' } },
   },
   props: {
     tuyaux: { get img() { return F.feu_nuit && !F.feu_aube ? 'pr_feu_tuyaux_nuit' : 'pr_feu_tuyaux'; }, x: 1190, y: 790, h: 59, n: 'les tuyaux tombés', at: [1190, 826, 'b'], geste: 'crouch', look: () => D(F.feu_etain1 ? 'Il reste du plomb et du zinc. L\'orgue avait des voisins moins doués.' : 'Des tuyaux gris, tombés de l\'église. Un petit orgue, ou ce que l\'éruption en a laissé. Il y a plusieurs métaux là-dedans, et ils sont tous de la même couleur.'), take: () => feuTuyaux(), pensee: { take: 'Plier un tuyau près de l\'oreille', look: 'Examiner les tuyaux' } },
+    disques: { img: 'pr_feu_disques', x: 990, y: 700, h: 46, z: 860, ombre: 0, if: () => feuPorte && actorOf('SBI'), get suit() { const a = actorOf('SBI'); return a && (() => [a.x + (a.flip ? -1 : 1) * depthH(a.y) * .12, a.y - depthH(a.y) * .42]); }, set suit(v) { } },
   },
   hs: {
     olivier: { n: 'le vieil olivier', p: [[0, 180], [200, 60], [330, 60], [320, 110], [200, 180], [110, 260], [40, 480], [0, 480]], look: 'Tordu par le vent, brûlé d\'un côté. Il donne encore des olives. Je le salue, d\'un vieux à l\'autre.' },
@@ -528,6 +549,14 @@ LEI: Maintenant, il transporte la boîte.
   ]);
 }
 
+/* derrière le câprier de la nef : on ne les voit plus, le guetteur non plus. « on » faux : ils ressortent, chacun à sa place */
+let feuPorte = 0; const feuTous = () => [actorOf('LEI'), actorOf('VAL')].filter(Boolean);
+async function feuCache(on) { await D('*noir'); G.hero.hidden = !!on; for (const a of feuTous()) a.cache = on ? 1 : 0; await D(on ? '*place 1130 775 f' : '*place 1800 850 r'); await D('*jour'); }
+/* il descend de la crête et passe devant eux, sa caisse dans les bras ou non ; dit : ce qu'on entend quand il passe devant le câprier */
+async function feuPassage(avant, dit) { await feuCache(1); await D(`*entre SBI 990 800 r lacets\n${avant}\n*vers SBI 1500 800\n${dit}\n*sort SBI 2760,825`); feuPorte = 0; }
+/* s'il manque Vale (on est parti, puis revenu), il remonte du port */
+const feuVale = () => actorOf('VAL') ? null : D('*entre VAL 2230 868 l port');
+
 /* ----- verrou de la crête : la ruse ----- */
 async function feuRuse() {
   if (!F.feu_style) return D('LEI: Et pour lui dire quoi ? Je sais qu\'il répond à Kessler. Je ne sais pas comment Kessler lui parle. Faites causer cet homme, il s\'ennuie.');
@@ -544,7 +573,7 @@ VAL: Écrivez-moi le texte, Jones. Je n'ai jamais su inventer. J'ai seulement su
       { nom: 'L\'ordre', choix: ['« Descendez vos disques à la vedette. Laissez le couvercle. »', '« Rentrez chez vous, il est tard. »', '« Confiez tout au professeur Jones. »'], bon: 0, non: 'Le guetteur se méfierait. Il faut un ordre qui ressemble à du travail.' },
       { nom: 'Pour finir', choix: ['« Sinon, gare à vous ! »', '« Mille mercis. »', '« Je vous remercie d\'avance. »'], bon: 2, non: 'Il ne menace jamais. Il remercie, et c\'est pire.' }] });
   if (!ok) return D('VAL: Prenez votre temps. Lui le prend toujours.');
-  F.feu_verrou = 'ruse'; gagne('feu_verrou', 20);
+  F.feu_verrou = 'ruse'; gagne('feu_verrou', 20); await feuVale();
   await D(`*sfx declic
 LEI: Vous êtes en ligne. Ne toussez pas.
 Vale pose deux doigts sur sa gorge. Il ferme les yeux. Quand il ouvre la bouche, je recule d'un pas.
@@ -558,14 +587,9 @@ KES: Elle parlera aussi bien sans vous. Je vous remercie d'avance.
 *sfx declic
 *wait 400
 VAL: Pardon. C'est très désagréable. On a l'impression que quelqu'un vous a emprunté les dents.
-LEI: Cachez-vous. Il a déjà éteint sa lampe.
-*entre SBI 660 780 r lacets
-N: L'homme en gris descend avec une caisse de disques dans les bras. Il passe à un mètre du câprier. Le câprier retient trois respirations.
-*vers SBI 1560 800
-SBI: Trois semaines. Boum, boum, boum. Et il me remercie d'avance.
-*vers SBI 2580 810
-*sort SBI 2760,825
-LEI: Il y a cru.
+LEI: Cachez-vous. Il a déjà éteint sa lampe.`); feuPorte = 1;
+  await feuPassage('N: L\'homme en gris descend avec une caisse de disques dans les bras. Il passe à un mètre du câprier. Le câprier retient trois respirations.', 'SBI: Trois semaines. Boum, boum, boum. Et il me remercie d\'avance.'); await feuCache(0);
+  await D(`LEI: Il y a cru.
 C'était mot pour mot ce que Kessler aurait dit. Avec la voix de Kessler. J'ai mis dix minutes à l'écrire.
 LEI: Et ça vous gêne ?
 Ce qui me gêne, c'est que j'aurais pu en écrire un autre tout de suite après.
@@ -588,7 +612,7 @@ LEI: Il nous faut quatre personnes. Et un signal que tout le monde connaisse.`);
     titre: 'Quatre personnes, un volcan', aide: 'Qui fait quoi ? Cliquez une case pour changer la réponse. Chaque tâche ne sert qu\'une fois.', sujets: ['Leïla', 'Vale', 'Le passeur', 'Donna Carmela'], cases: ['donner le signal', 'faire la montagne', 'perdre la vedette', 'rendre la ligne muette'], bon: [3, 1, 2, 0],
     indices: ['Donna Carmela ne quittera pas son étage. Mais ce qu\'elle a au mur s\'entend jusqu\'à l\'église.', 'Le passeur n\'approchera pas de la montagne. La mer, il en fait son affaire.', 'Vale casse tout ce qui a des fils. En revanche, aucun bruit ne lui a jamais résisté.', 'Celui ou celle qui touche au fil ne doit pas laisser de trace.'], non: 'Quelqu\'un, dans cette liste, va faire une bêtise. Relisons ce qu\'on sait d\'eux.' });
   if (!ok) return D('LEI: Il y a un nom qui n\'est pas à sa place. Avec quatre personnes, ça fait un quart de catastrophe.');
-  F.feu_verrou = 'equipe'; gagne('feu_verrou', 20);
+  F.feu_verrou = 'equipe'; gagne('feu_verrou', 20); await feuVale();
   await D(`N: Dix heures du soir. Chacun est à son poste.
 *sfx cloche
 *wait 500
@@ -598,14 +622,9 @@ N: Sur l'île, tout le monde a compris. Il n'y a pas de table du fond.
 LEI: Je débranche.
 *sfx declic
 SBI: Allô ? ... Allô ? Monsieur Kessler ? Hier spricht... Allô ?
-VAL: Le règlement. Il va descendre.
-*entre SBI 660 780 r lacets
-Nous sommes trois derrière un câprier prévu pour un.
-*vers SBI 1560 800
-SBI: Ligne muette. Descendre. Faire rapport. À pied. C'est du matériel allemand. Ça n'arrive jamais.
-*vers SBI 2580 810
-*sort SBI 2760,825
-*wait 500
+VAL: Le règlement. Il va descendre.`);
+  await feuPassage('Nous sommes trois derrière un câprier prévu pour un.', 'SBI: Ligne muette. Descendre. Faire rapport. À pied. C\'est du matériel allemand. Ça n\'arrive jamais.'); await feuCache(0);
+  await D(`*wait 300
 PAS: Au secours ! La vedette ! Elle part toute seule !
 LEI: Il est bon.
 PAS: Ce n'est pas moi qui l'ai détachée ! Je ne sais même pas défaire ce nœud-là ! Un nœud de chaise double !
@@ -639,9 +658,10 @@ R('feu_forge', {
     await D(`*sfx metal
 FON: Vingt.
 Pardon ?
+*walk 905 884 r
 FON: La vingtième. Ratée. ${has('feu_panier') ? 'Posez le café.' : 'Vous n\'êtes pas mon café.'}`);
-    if (has('feu_panier')) await D(`*lose feu_panier
-${F.feu_garde === 'cafe' ? 'Il goûte. Il regarde le chapeau posé sur la cafetière. Il me regarde. Il me rend le chapeau.\nFON: Brûlant. C\'est la première fois depuis trois semaines. Vous êtes nouveau.' : 'Il goûte. Il ferme les yeux. Il goûte encore, pour être sûr.\nFON: Pas de sucre. Vous savez sonner. Vous pouvez parler.'}
+    if (has('feu_panier') && F.feu_garde === 'cafe') { await D('*pose chapeau\n*wait 700'); feuDecouvert(1); await D('*wait 300\n*geste FON 2\nIl goûte. Il regarde le chapeau posé sur la cafetière. Il me regarde. Il me rend le chapeau.'); feuDecouvert(0); await D('*lose feu_panier -\n*pose_la feu_panier 1000 872 30\n*pose chapeau\n*wait 700'); }
+    if (has('feu_panier') || F.feu_garde === 'cafe') await D(`${F.feu_garde === 'cafe' ? 'FON: Brûlant. C\'est la première fois depuis trois semaines. Vous êtes nouveau.' : '*lose feu_panier\nIl goûte. Il ferme les yeux. Il goûte encore, pour être sûr.\nFON: Pas de sucre. Vous savez sonner. Vous pouvez parler.'}
 *pts feu_cafepietro 5`); else await D(`Je suis passé par un autre chemin.
 FON: Alors parlez court. Sans café, je n'écoute que la moitié.`);
   },
@@ -651,8 +671,11 @@ Elle veut entendre sonner midi.
 *wait 500
 FON: Alors cette cloche-là, on n'a pas le droit de la rater. Sur la balance.`, feu_fil: 'FON: Du cuivre qui a écouté. Ça s\'entendra dans l\'alliage. Sur la balance.', feu_cafe: 'FON: Avec du sucre ? Vous voulez que je finisse sourd ?', feu_cire: () => feuCoulee(), cylindre: 'FON: Cette voix-là annonce des malheurs. Je n\'en fais pas une cloche. On a déjà des sirènes.', photo: 'FON: Vous n\'êtes pas mal, de dos.', '*': 'FON: Ça ne fond pas, ça ne chauffe pas, ça ne chante pas. Rangez.' } },
     val: { c: 'VAL', x: 700, y: 885, manies: [6], if: () => F.feu_valeici && !F.feu_fini, talk: () => feuValeForge(), look: () => D(F.feu_voixok ? 'Il a gardé la serviette sous le bras. Elle est plate, maintenant. Il ne sait pas encore comment on la porte.' : 'Il tient sa serviette à deux mains, contre la poitrine. Dedans, il y a quatre minutes de cire.'), pensee: 'Parler à Vale > Reparler à Vale|Regarder Vale', on: { feu_cire: 'VAL: Non. Ne me le rendez pas. Je le reprendrais.', '*': 'VAL: Pas maintenant, Jones.' } },
+    lei: { c: 'LEI', x: 880, y: 905, deco: 1, if: () => F.feu_ecoute && !F.feu_fini, look: 'Elle garde la main sur le phonographe, comme on tient une porte.', pensee: 'Regarder Leïla' },
   },
   props: {
+    tetenue: feuNu(),
+    phono: { img: 'pr_phonographe', x: 975, y: 880, h: 119, z: 880, if: () => F.feu_phono && !F.feu_fini },
     cloches: { img: 'pr_feu_cloches', x: 440, y: 846, h: 112, n: 'les cloches ratées', at: [440, 880, 'b'], near: 1, look: tour('Fêlée. Bossue. Trouée. Une autre a trois lèvres. Il y a là-dedans un vrai travail d\'imagination.', 'Une bonne cloche se rate de vingt façons. Il en est à vingt.'), use: () => D('*sfx metal\nClonk.\nFON: Celle-là, je l\'ai ratée un dimanche. J\'en suis assez content.'), pensee: { use: 'Faire sonner une cloche ratée', look: 'Passer les cloches en revue' } },
     moule: { img: 'pr_feu_moule', x: 1465, y: 846, h: 150, n: 'le moule', at: [1465, 884, 'b'], look: () => D(F.feu_liste ? 'Un moule d\'argile en deux moitiés, cerclé de fer. Au milieu, une place vide, ronde, de la taille d\'un cylindre de phonographe.' : 'Un moule en argile, ouvert. Il est neuf et il n\'a jamais servi. C\'est curieux, pour quelqu\'un qui vient de rater vingt cloches.'), use: () => feuCoulee(), pensee: { use: 'Commencer la coulée', look: 'Regarder dans le moule' } },
     balance: { img: 'pr_feu_balance', x: 1665, y: 872, h: 200, n: 'la balance', at: [1600, 905, 'b'], look: 'Une vieille balance, graduée en onces de Sicile. Le Royaume pèse en grammes. La balance n\'est pas au courant.', use: () => feuBalance(), on: { feu_etain: () => feuBalance(), feu_plaque: () => feuBalance(), feu_cafetiere: () => feuBalance(), feu_fil: () => feuBalance() }, pensee: { use: 'Peser le métal', look: 'Examiner la balance' } },
@@ -718,10 +741,12 @@ FON: Et une voix.
 Laquelle ?
 FON: Une que quelqu'un attend.
 *wait 600`);
-  F.feu_valeici = 1; await D(`VAL: J'en ai une.
+  F.feu_valeici = 1; ROOMS.feu_forge.actors.val.parti = 1; await D(`VAL: J'en ai une.
 *face l
+*entre VAL 330 884 r crypte
 Vale est debout au bas de l'escalier. Il fait noir comme dans un four, il y a trois tournants, et il n'a pas demandé son chemin.
-FON: Vous n'avez pas remis de chapeau.
+*vers VAL 700 885`); const v = ROOMS.feu_forge.actors.val; if (G.tmpActors._VAL) rentre('VAL', G.tmpActors._VAL, v);
+  await D(`FON: Vous n'avez pas remis de chapeau.
 VAL: Je n'ai pas retrouvé le même.
 *wait 700
 FON: La petite n'est pas avec vous.
@@ -816,20 +841,25 @@ FON: C'est l'île, monsieur. ${F.feu_souffle ? 'Il ne manque plus que la voix.' 
 
 /* ================= LA CRÊTE ================= */
 R('feu_crete', {
-  ch: 13, name: 'La crête', bg: 'bg_feu_crete', amb: 'lave', music: () => F.feu_verrou ? 'mystere' : 'danger', sc: [720, 300, 1000, 480],
+  ch: 13, bgs: ['pr_combine', 'pr_combine_doigts', 'pr_feu_guetsans'], name: 'La crête', bg: 'bg_feu_crete', amb: 'lave', music: () => F.feu_verrou ? 'mystere' : 'danger', sc: [720, 300, 1000, 480],
   walk: [[60, 738], [230, 728], [460, 708], [800, 708], [1100, 714], [1500, 702], [1720, 692], [1790, 725], [1890, 742], [1900, 800], [1765, 855], [1710, 925], [1690, 995], [1600, 1038], [435, 1045], [375, 1000], [235, 975], [190, 915], [120, 878], [60, 868]],
   obs: [pave(760, 768, 910, 790)],
   fg: [{ z: 2000, p: [[0, 885], [85, 873], [140, 920], [200, 960], [217, 1000], [300, 978], [350, 1000], [392, 1050], [470, 1060], [500, 1080], [0, 1080]] }, { z: 2000, p: [[1520, 1080], [1600, 1018], [1700, 1000], [1732, 920], [1800, 860], [1920, 808], [1920, 1080]] }],
   entry: { def: [1700, 780, 'l'], feu_sentier: [1700, 780, 'l'], feu_conduit: [330, 760, 'r'] },
   async first() {
-    await D(`Trois cratères, une pluie de pierres, une cabane. Et un homme en gris qui tourne le dos au plus beau spectacle de la Méditerranée.
+    await D(`*walk 1250 800 l
+Trois cratères, une pluie de pierres, une cabane. Et un homme en gris qui tourne le dos au plus beau spectacle de la Méditerranée.
+*gros 620 640 1.7
+*wait 300
 *sfx declic
+*eclat 462 540
 N: Il tient un appareil photo à bout de bras, l'objectif tourné vers lui. Derrière, la montagne explose. Il sourit au petit trou.`);
   },
   async enter() { F.feu_nuit = 1; if (F.feu_verrou && !F.feu_tel) { F.feu_tel = 1; await feuTelephone(); } },
-  actors: { gue: { c: 'SBI', x: 560, y: 795, flip: false, manies: [], if: () => !F.feu_verrou, talk: () => feuGuetteur(), use: () => D(voie('action') ? 'De face ? Il me verrait venir depuis le tournant. En revanche, il ne regarde jamais derrière.' : 'Il a une cabane, un téléphone et vingt ans de moins. Il faut qu\'il parte de lui-même.'), look: tour('Le guetteur. Il a posé son casque d\'écoute sur la montagne et son dos contre le paysage.', 'Il a déjà pris quarante photographies. Toutes de lui. Sur certaines, avec de la chance, on verra un volcan.'), pensee: { talk: 'Aborder le guetteur > Reparler au guetteur', use: 'Le déloger moi-même', look: 'L\'observer de loin' }, on: { fouet: 'Il est assis à côté d\'un téléphone. Au premier claquement, il décroche.', feu_cafe: 'SBI: Du café ? Ce n\'est pas prévu à cette altitude.', '*': 'SBI: Pas de cadeaux. J\'ai un inventaire.' } } },
+  actors: { gue: { c: 'SBI', x: 560, y: 795, flip: true, manies: [], pose: 2, parle: [2], if: () => !F.feu_verrou, talk: () => feuGuetteur(), use: () => D(voie('action') ? 'De face ? Il me verrait venir depuis le tournant. En revanche, il ne regarde jamais derrière.' : 'Il a une cabane, un téléphone et vingt ans de moins. Il faut qu\'il parte de lui-même.'), look: tour('Le guetteur. Il a posé son casque d\'écoute sur la montagne et son dos contre le paysage.', 'Il a déjà pris quarante photographies. Toutes de lui. Sur certaines, avec de la chance, on verra un volcan.'), pensee: { talk: 'Aborder le guetteur > Reparler au guetteur', use: 'Le déloger moi-même', look: 'L\'observer de loin' }, on: { fouet: 'Il est assis à côté d\'un téléphone. Au premier claquement, il décroche.', feu_cafe: 'SBI: Du café ? Ce n\'est pas prévu à cette altitude.', '*': 'SBI: Pas de cadeaux. J\'ai un inventaire.' } } },
   props: {
-    machine: { img: 'pr_feu_guet', x: 835, y: 788, h: 112, n: 'la machine du guetteur', at: [835, 826, 'b'], look: () => D(F.feu_verrou ? 'Le disque tourne à vide. Il a enregistré trois semaines de boum, et sans doute moi.' : 'Un graveur de disques, un micro, un téléphone de campagne. Il enregistre la montagne. À côté, un cahier : « 21 h 14 : boum. 21 h 31 : boum. »'), use: () => D(F.feu_verrou ? 'Je soulève l\'aiguille. La montagne a droit à un peu d\'intimité.' : 'SBI: Halt! C\'est du matériel de précision. Il note tout.'), pensee: { use: 'Toucher à la machine', look: 'Lire le cahier du guetteur' } },
+    appareil: { get img() { return feuMain()[2]; }, get x() { return feuMain()[0]; }, get y() { return feuMain()[1] + 13; }, h: 35, z: 796, ombre: 0, if: () => feuMain()[3] },
+    machine: { get img() { return auTel('machine') ? 'pr_feu_guetsans' : 'pr_feu_guet'; }, fil: [74, 34], x: 835, y: 788, h: 112, n: 'la machine du guetteur', at: [835, 826, 'b'], look: () => D(F.feu_verrou ? 'Le disque tourne à vide. Il a enregistré trois semaines de boum, et sans doute moi.' : 'Un graveur de disques, un micro, un téléphone de campagne. Il enregistre la montagne. À côté, un cahier : « 21 h 14 : boum. 21 h 31 : boum. »'), use: () => D(F.feu_verrou ? 'Je soulève l\'aiguille. La montagne a droit à un peu d\'intimité.' : 'SBI: Halt! C\'est du matériel de précision. Il note tout.'), pensee: { use: 'Toucher à la machine', look: 'Lire le cahier du guetteur' } },
   },
   hs: {
     porte: { n: 'la cabane', p: [[205, 640], [205, 325], [385, 350], [385, 620], [445, 655], [440, 690], [215, 712]], at: [330, 748, 'b'], look: () => D(F.feu_verrou ? 'La cabane est vide. Au fond, un couvercle de fonte, avec une poignée.' : 'Une seule pièce, sans toit au fond. Il y a un trou dans le sol et un couvercle dessus. C\'est par là que la montagne respirait.'), exit: async () => { if (!F.feu_verrou) { await D(F.feu_liste ? `SBI: C'est mon couvercle.
@@ -848,6 +878,8 @@ SBI: Vous l'avez vu.` : 'SBI: Halt. C\'est fermé.\nQu\'est-ce qu\'il y a dedans
     lacets: { n: 'le chemin de l\'église', p: [[1640, 470], [1800, 420], [1780, 480], [1860, 560], [1840, 640], [1760, 700], [1540, 690], [1780, 580]], at: [1780, 748, 'r'], exit: 'feu_sentier', pensee: 'Redescendre vers l\'église' },
   },
 });
+/* l'appareil photo du guetteur, dans sa main ouverte (pose 2), l'objectif tourné vers lui : [x, y, image, visible] */
+function feuMain() { const a = ROOMS.feu_crete.actors.gue, h = depthH(a.y, ROOMS.feu_crete) * 1.01, s = (a.fixe || Math.abs(G.hero.x - a.x) >= 520 ? a.flip : G.hero.x < a.x) ? -1 : 1, g = GESTE.SBI; return [a.x + s * .262 * h, a.y - .765 * h, s < 0 ? 'pr_feu_appareil_d' : 'pr_feu_appareil_g', vis(a) && !a.va && !a.ko && !(g && g.t > G.time)]; }
 async function feuGuetteur() {
   await tree('feu_gue', [
     { q: 'Je suis touriste.', a: 'SBI: Vous avez de la chance. Moi, je suis en poste. On a la même vue, mais je dois la remplir en trois exemplaires.' },
@@ -879,43 +911,71 @@ async function feuAction() {
 *wait 400
 Bon.`); }
   if (!await essai('course', { titre: 'Du côté où personne ne passe', theme: 'lave', fond: 'bg_course_stromboli', duree: 24, graine: 6, vitesse: 1 })) return D('*sfx eboulis\n*shake 14\nUne pierre grosse comme un piano m\'a doublé, puis elle s\'est assise devant moi. J\'ai pris ça pour un conseil.\nLe guetteur a noté : « 22 h 04 : boum. » Il ne s\'est pas retourné. Je peux recommencer.');
-  F.feu_verrou = 'action'; gagne('feu_verrou', 20);
-  await D(`*walk 640 735 l
+  const gue = ROOMS.feu_crete.actors.gue; tourne(gue, 'l');   // il se photographie : il tourne le dos au volcan, et à Indy
+  await D(`*noir
+*place 742 722 l
 *sfx eboulis
+*jour
 J'ai les semelles qui fument et un trou dans la manche. Mais je suis derrière la cabane, et lui devant.
 La fenêtre n'a pas de vitre. Elle a une poutre.
 *pose fouet
-*wait 200
+*wait 260
+*pose fouet3
+*wait 330
 *sfx fouet
-*pose balance
-N: Il existe une manière polie d'entrer par une fenêtre. Je ne l'ai jamais apprise.
-*sfx coup
+*wait 200`); await feuElan(655, 792, 560); await D(`*sfx coup
 *shake 12
 *geste SBI 5
-SBI: Halt! Vous étiez dans le cadre !
+*vers SBI 480 790
+*geste SBI 5
+N: Il existe une manière polie d'entrer par une fenêtre. Je ne l'ai jamais apprise.`); tourne(gue, null); await D(`SBI: Halt! Vous étiez dans le cadre !
 Il venait d'appuyer. Il a lâché son règlement, son crayon et son casque. Pas l'appareil. Un professionnel.
 SBI: Quarante et unième photographie. Fichue. Avec vos pieds dedans.
+*geste SBI 6
+*walk 1075 732 l
+*vers SBI 935 740
+*geste SBI 7
+*wait 250
 *sfx coup
 *shake 8
+*pose shock
+*wait 350
+*geste SBI 6
 Il frappe comme il écrit : fort, et toujours au même endroit. À la troisième fois, je ne suis plus à cet endroit.
+*walk 985 842 r
+*geste SBI 7
+*vers SBI 1150 712
 *sfx bois
+*geste SBI 5
 SBI: Oh.
-Derrière moi, il y avait la porte. Derrière la porte, il y a la pente.
-*vers SBI 1010 712
+*chute SBI 698
+*sfx eboulis
+*poussiere 1150 700
+Derrière moi, il y avait le bord. Derrière le bord, il y a la pente.
 N: Les gens d'ici l'appellent la Sciara del Fuoco. Du sable noir, de la crête à la mer. Trop raide pour marcher, trop doux pour mourir. Il descend assis.
 SBI: Das ist nicht im Reglement!
 *wait 800
 Il en a pour la nuit à remonter. Dans la cendre, on fait trois pas en avant et on en rend deux.
 *sfx declic
+*eclat 1236 652
 Tout en bas, un éclair blanc.
 *wait 400
 Il s'est photographié.
-*face l`); music('mystere'); await feuTelephone(); F.feu_tel = 1;
+*face l`); F.feu_verrou = 'action'; gagne('feu_verrou', 20); music('mystere'); await feuTelephone(); F.feu_tel = 1;
+}
+/* il se balance au bout du fouet, du rocher jusqu'au dos du guetteur */
+async function feuElan(x, y, ms) {
+  const h = G.hero, x0 = h.x, y0 = h.y, t0 = G.time; if (presse()) { h.x = x; h.y = y; return; } h.pose = 'balance2';
+  await new Promise(r => { G._abort = r; (function f() { const u = Math.min(1, (G.time - t0) * 1000 / ms), e = u * u; h.x = x0 + (x - x0) * e; h.y = y0 + (y - y0) * e; if (u < 1 && !presse()) requestAnimationFrame(f); else r(); })(); }); h.x = x; h.y = y; h.pose = null;
 }
 async function feuTelephone() {
-  F.feu_tel = 1; await D('*wait 500\n*sfx tic\n*sfx tic\nLe téléphone de campagne sonne. Dans une cabane vide, au bord d\'un volcan. C\'est forcément pour moi.');
+  F.feu_tel = 1; await D('*wait 500\n*sfx tic\n*sfx tic\nLe téléphone de campagne sonne. Devant une cabane vide, au bord d\'un volcan. C\'est forcément pour moi.');
   if (await choose(['Décrocher.', 'Laisser sonner.'])) return D('Il sonne treize fois. Puis il s\'arrête, comme quelqu\'un qui a eu sa réponse.\nEt j\'ai froid quand même.\n*set feu_silencek');
-  await D(`*sfx declic
+  await D(`*walk 1000 802 l
+*pose crouch
+*wait 450
+*sfx declic
+*decroche machine
 KES: C'est l'heure, docteur Jones.
 On m'avait prévenu que vous ne disiez jamais bonjour.
 KES: Il est treize heures.
@@ -940,17 +1000,16 @@ KES: Voilà pourquoi j'ai fait sauter le ponton, et non la barque.
 Vous avez besoin que je réussisse.
 KES: Cela doit vous changer. Je vous remercie d'avance.
 *sfx declic
-*wait 500
+*raccroche
+*wait 300
 Il a raccroché. Le guetteur avait raison sur un point. On a froid.
 *pts feu_tel 5`);
 }
 async function feuCouvercle() {
-  if (F.feu_aube) return; F.feu_aube = 1; await D(`*pose tire
-*sfx metal
+  if (F.feu_aube) return; await D('*sfx pas\n*noir'); F.feu_aube = 1; await D(`*sfx metal
 Vingt-quatre écrous. Kessler n'a pas fermé un conduit, il a scellé une tombe.
 *wait 400
 N: L'un après l'autre. Au vingt-troisième, je me suis aperçu qu'il faisait jour.
-*pose tire
 *sfx vapeur
 *shake 10
 Le couvercle bascule. Dessous, il y a un puits, des échelons de bronze, et la montagne qui prend sa première gorgée d'air depuis trois semaines.`);
@@ -1011,10 +1070,14 @@ async function feuCoulee() {
   if (!F.feu_liste) return D('FON: On ne touche pas au moule. Il attend quelqu\'un.');
   if (M.length) return D(`FON: Il manque ${M.length === 3 ? 'tout' : M.join(' et ')}. Une cloche, ça ne se coule pas à moitié. C'est comme sauter un ravin.`);
   if (!F.feu_ecoute) {
-    F.feu_ecoute = 1; music('emotion'); await D(`FON: Tout y est. Fermez la porte.
+    music('emotion'); F.feu_ecoute = 1; ROOMS.feu_forge.actors.lei.parti = 1; await D(`FON: Tout y est. Fermez la porte.
 Il n'y a pas de porte.
 FON: C'est une façon de dire : taisez-vous.
-*entre LEI 880 905 r echelons
+*entre LEI 880 905 r crypte
+*fond phono 0 1
+*set feu_phono
+*fond phono 1 300
+*sfx bois
 Leïla est descendue sans faire de bruit. Elle a apporté un petit phonographe. Personne ne le lui avait demandé.
 LEI: L'aiguille est neuve. C'est la plus fine que j'aie.
 VAL: Une fois. Pour régler le profil. J'ai les chiffres, mais les chiffres ne savent pas où elle respirait.
@@ -1031,9 +1094,11 @@ FON: Je l'ai. Réglez, monsieur. Vite, pendant que c'est chaud.`);
   }
   const ok = await essai('ondes', { titre: 'Le profil de la cloche', aide: 'La voix de Rose, en orange. La cloche, en clair. Réglez le moule jusqu\'à ce que les deux tracés se confondent.', cible: [7, 8, 3], depart: [4, 5, 6], noms: ['Épaisseur', 'Hauteur', 'Évasement'] });
   if (!ok) return D('VAL: Presque. Elle est un peu plus... Non, ne la repassez pas. Je l\'ai encore dans l\'oreille. Recommençons.');
-  F.feu_fini = 1; gagne('feu_cloche', 25); await D(`VAL: Là. Ne bougez plus rien. Là.
+  gagne('feu_cloche', 25); await D(`VAL: Là. Ne bougez plus rien. Là.
 FON: Donnez.
 *lose feu_cire
+*vers FON 1350 880
+*geste FON 6
 N: Pietro enferme le cylindre dans l'argile. Il chauffe. Par le petit canal, la cire s'en va, goutte à goutte. Vale la regarde partir jusqu'à la dernière.
 *wait 900
 Personne ne dit rien. Même le volcan saute son tour.
@@ -1052,28 +1117,40 @@ VAL: Oui. Elle montait toujours, à la fin.
 VAL: Tout de suite, ma chérie. On rentre tout de suite.
 *wait 900
 N: J'ai ôté mon chapeau. Je ne savais pas quoi faire d'autre de mes mains.`);
-  await D(`*give cloche
-FON: Elle est tiède. Vous pouvez la prendre.
+  await D(`FON: Elle est tiède. Vous pouvez la prendre.
+*give cloche
 *wait 500
 VAL: Jones. Je voudrais vous demander une chose. Je sais que ce n'est pas raisonnable.
 VAL: Laissez-la-moi une heure. Seul avec elle. Je ne la ferai pas sonner.`);
   const i = await choose(['« Prenez le temps qu\'il faut. »', '« Je suis désolé, professeur. Elle reste avec moi. »']); F.rose_veillee = i === 0 ? 1 : 0;
-  if (i === 0) await D(`*wait 500
+  if (i === 0) { await D(`*tend cloche VAL
+*lose cloche
+*wait 300
 VAL: Merci. Vous êtes un très mauvais gardien. On ne vous le dit pas assez.
 FON: Venez, vous deux. Je vais vous montrer comment on ne fait rien. J'ai trois semaines d'expérience.
+*sort FON galerie
+*sort LEI galerie
+*walk 1780 832 r
+*noir
+*sfx pas
+*wait 400`); G.hero.cache = 1; await D(`*jour
 N: Nous nous sommes assis dans la galerie. Par le conduit, on entend tout. Il lui racontait 1932. Puis 1933. Les élèves, les ennuis de voisinage, un chat.
 LEI: On devrait s'éloigner.
-N: Nous nous sommes éloignés. Il en était à 1935.`);
+N: Nous nous sommes éloignés. Il en était à 1935.
+*wait 500
+*noir`); G.hero.cache = 0; }
   else await D(`*wait 700
 VAL: Bien sûr. C'est ce que je ferais à votre place.
 VAL: C'est même ce que j'ai fait à la mienne. J'ai toujours eu une bonne raison de dire « plus tard ».
 N: Il a essuyé ses lunettes. Il les a remises. Il n'a plus regardé ma sacoche une seule fois, et j'ai fini par trouver ça plus lourd que la cloche.`);
-  await D(`*wait 500
+  await D(`*noir
+*wait 500
 N: Pietro rangeait ses outils. Leïla dormait debout. J'ai dit : une minute. Et j'ai fermé les yeux.`);
-  F.vale_parti = 1; await go('feu_quai', [1500, 930, 'l']);
+  give('cloche', 1); F.feu_fini = 1; F.vale_parti = 1; await go('feu_quai', 'feu_sentier');   // au matin, il redescend au port par l'escalier
 }
 async function feuReveil() {
   await D(`N: 14 juillet 1939. Midi moins le quart.
+*walk 2190 925 l
 LEI: Jones ! Le professeur est avec vous ?
 Je le croyais avec vous.
 *wait 700

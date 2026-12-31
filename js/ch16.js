@@ -45,13 +45,21 @@ OBJ(16, 'entrer', 'Entrer à la villa', () => 1, () => F.vil_leiin && G.s.seen['
 OBJ(16, 'masques', 'Savoir qui se cache sous quel masque', () => G.s.seen['room:vil_cuisine'], () => F.vil_masques, ['On ne fait pas attention à un serveur. Encore faut-il en avoir l\'air.', 'Le pâtissier connaît ses clients par leurs assiettes. Les clients se connaissent par ce qu\'ils disent au serveur. Il faut les deux moitiés.', 'Prends la veste, demande au pâtissier qui sont ces messieurs, dis-lui que tu es prêt et prends le plateau. Sers les cinq masques. Puis parle à Leïla. Le ministre est au bout, côté porte ; le fabricant d\'obus est à moitié sourd ; le banquier n\'est jamais son voisin.']);
 OBJ(16, 'bas', 'Découvrir qui mange au sous-sol', () => F.vil_assiettes, () => F.vil_com, ['Six assiettes descendent, six assiettes remontent. Il suffit de faire comme elles.', 'Le monte-plats est réglé pour soixante-dix kilos. J\'en fais quatre-vingts. Il ne faut pas maigrir, il faut tricher à l\'autre bout de la corde.', 'Prends le sac de farine et mets-le sur le monte-plats, puis descends. Demande aux trois comédiens ce que raconte leur pièce, et dis-leur la vérité.']);
 OBJ(16, 'demain', 'Apprendre ce que Kessler vend', () => F.vil_masques, () => F.vente, ['Il répond à toutes les questions. C\'est même le plus inquiétant.', 'Il faut savoir deux choses : pourquoi cette heure-là, et à quel endroit.', 'Demande à Kessler « Pourquoi 23 h 57 ? » et « Où cela ? », puis laisse-le reprendre sa vente. Les deux choix mènent au catalogue.']);
+OBJ(16, 'miroirs', 'Suivre Kessler', () => F.vente, () => G.s.seen['room:vil_miroirs'], ['Kessler n\'est pas resté pour les petits fours.', 'Au fond du salon, une porte n\'est plus gardée.', 'Passe la double porte du salon vert : elle mène à la galerie des miroirs.']);
 OBJ(16, 'double', 'Reprendre la clé du miroir', () => F.vente && G.s.seen['room:vil_miroirs'], () => F.vil_verrou, vilIndices('L\'autre Jones a la clé. Il a aussi un rôle, une malle, et beaucoup d\'amour-propre.', 'Fouille sa malle et lis ses six pages. Puis reparle-lui : ta façon de faire est au bout de la conversation.', () => parVoie({ ruse: 'Propose de demander aux gardes lequel est le vrai, puis joue Jones plus mal que lui. Réponds comme les six pages : un temps avant les serpents, « Je ne suis pas à vendre, monsieur », et un regard vers le public.', equipe: 'Demande à Leïla d\'éteindre. Un reflet renvoie la lumière, un comédien cligne des yeux : amène le rayon jusqu\'au masque en basculant les miroirs.', action: 'Propose-lui la scène du duel. Gagné ou perdu, il voudra saluer.' })));
 OBJ(16, 'labo', 'Retrouver Vale, puis sortir du laboratoire', () => F.vil_verrou, () => F.vil_ordre, ['La clé ouvre le grand miroir. Écoute Vale jusqu\'au bout, surtout quand il s\'en va.', '« Le jour, l\'heure, la minute. » Et la seule voix qu\'on n\'ait jamais gravée. Leïla a justement quelque chose dans un sac en papier.', 'Écoute tout ce que Vale a à dire, puis propose-lui de venir avec vous. Kessler le fait partir, et Leïla te donne son disque : pose-le sur le pupitre et copie la voix. Ouvre la porte blindée : 17 à droite, 23 à gauche, 57 à droite. Puis retourne au pupitre, et envoie tout le monde à la gare.']);
 OBJ(16, 'train', 'Faire partir un train qui ne roule pas', () => F.vil_ordre, () => F.vil_parti, ['Quarante hommes assis attendent un départ. Personne ne tient mieux en place que des gens à qui l\'on annonce un départ. Il faut des professionnels.', 'Les trois comédiens de la cave cherchent un public. Pour le labyrinthe, relis le socle du griffon. Pour le départ, l\'ordre compte : Thorne l\'a appris à Leeds.', 'Engage les comédiens à la cave. Au labyrinthe : le nain, puis là où il n\'y a rien, puis celui qui creuse. À la gare, donne la casquette rouge à Thorne, puis : l\'annonce (parle-leur), le sémaphore, le sifflet de la locomotive, et le poste d\'aiguillage.']);
+OBJ(16, 'soleil', 'Éteindre le soleil', () => F.vil_parti, () => false, ['Dans cette gare, il fait jour parce que quelqu\'un l\'a décidé.', 'Aube, midi, nuit : tout tient dans une manette.', 'Sers-toi du projecteur, à gauche du quai.']);
 
 /* ================= LA GRILLE ================= */
+/* l'antenne : un fil de cuivre, des cornes du dragon au manche du luth ; il passe derrière le bossu. Un coup de fouet, et il tombe */
+function vilFil(c) {
+  const u = !F.vil_antenne ? 0 : G.filT == null ? 1 : Math.min(1, (G.time - G.filT) / .55); if (u >= 1) return; const y = 610 * u * u, L = [];
+  for (let i = 0; i <= 40; i++) { const t = i / 40; L.push([344 * (1 - t) * (1 - t) + 1060 * t * (1 - t) + 718 * t * t + 60 * u * t, 236 * (1 - t) * (1 - t) + 2 * 326 * t * (1 - t) + 281 * t * t + y * (1 - .25 * Math.abs(t - .5))]); }
+  c.save(); c.lineCap = c.lineJoin = 'round'; for (const [l, k] of [[4.2, 'rgba(14,10,16,.85)'], [2, '#d98a4a']]) { c.lineWidth = l; c.strokeStyle = k; c.beginPath(); let v = 0; for (const [a, b] of L) { if (!u && a > 528 && a < 664) { v = 0; continue; } v++ ? c.lineTo(a, b) : c.moveTo(a, b); } c.stroke(); } c.restore();
+}
 R('vil_grille', {
-  ch: 16, get tenue() { return vilTenue(); }, name: 'La grille aux monstres', bg: 'bg_vil_grille', amb: 'nuit', music: 'villa', sc: [845, 298, 1060, 400],
+  ch: 16, get tenue() { return vilTenue(); }, name: 'La grille aux monstres', bg: 'bg_vil_grille', draw: vilFil, amb: 'nuit', music: 'villa', sc: [845, 298, 1060, 400],
   walk: [[190, 885], [520, 885], [700, 880], [980, 862], [1360, 848], [2420, 848], [2735, 862], [2725, 895], [2640, 950], [2600, 1000], [2560, 1052], [400, 1052], [380, 1015], [295, 930], [215, 900]],
   obs: [pave(1000, 850, 1120, 868)],
   fg: [
@@ -74,6 +82,7 @@ LEI: Il n'y a pas d'orchestre. C'est la radio. On n'entend personne tourner les 
     roc: { c: 'ROC', x: 2440, y: 892, flip: true, manies: [7], if: () => F.ouvriers === 'secours', talk: () => vilRocco(), look: 'Rocco, en veste du dimanche. Il écoute le mur, la main à plat. Le mur doit lui raconter des horreurs.', pensee: 'Parler à Rocco > Reparler à Rocco|Regarder Rocco', on: { '*': 'ROC: Gardez. J\'ai six hommes et une échelle, je n\'ai plus de main libre.' } },
   },
   props: {
+    fil: { img: 'pr_vil_filsol', x: 772, y: 884, h: 30, z: 780, if: () => F.vil_antenne && !(G.time - G.filT < .5) },
     journal: { img: 'pr_journal', x: 1060, y: 866, h: 27, n: 'un journal de Paris', if: () => !connait('vil_journal'), at: [1060, 895, 'b'], geste: 'crouch', look: 'Tombé de la voiture bleue. Il vient de Paris. Il a voyagé en première, et il finit par terre, comme beaucoup.', take: async () => { if (await trouve('vil_journal')) await D('Des gens payés pour orienter les nouvelles. À Paris, on les arrête. Ici, on leur avance un fauteuil.'); }, pensee: 'Ramasser le journal|Regarder ce journal' },
   },
   hs: {
@@ -114,10 +123,8 @@ LEI: Si je te le dis, quelqu'un finira par y penser.` },
 }
 async function vilAntenne() {
   if (F.vil_antenne) return D('Le fil est déjà par terre. Je ne m\'acharne pas sur un musicien.');
-  F.vil_antenne = 1; await D(`*sfx fouet
-La lanière attrape le fil entre deux cordes du luth. Je tire.
-*sfx metal
-*wait 300
+  await D('La lanière attrape le fil entre deux cordes du luth. Je tire.'); G.filT = G.time; F.vil_antenne = 1; await D(`*sfx metal
+*wait 700
 La valse s'arrête, une jambe en l'air. Là-haut, derrière les fenêtres, on a dû lâcher des tailles.
 HUI: Allô ? Allô, le salon ? Comment, plus rien ? La vente ouvre à onze heures !
 LEI: Voilà ma panne. Merci.
@@ -136,12 +143,17 @@ HUI: On ne m'a pas prévenu.
 LEI: Avec quoi ?
 *wait 700
 HUI: ... Je vous ouvre, madame.
-*sfx grille
 LEI: Onze kilos, une côte, et personne ne propose de porter. Le déguisement est bon.
-*sort LEI porte
+*vers LEI 1890 870
+*noir
 *sfx grille
+*sfx pas
+*set vil_leiin
+*wait 700
+*sfx grille
+*jour
 Elle est entrée sans mentir une seule fois. Il faudra que je lui demande comment on fait.
-*pts vil_leiin 10`); F.vil_leiin = 1;
+*pts vil_leiin 10`);
 }
 async function vilBouche() {
   if (F.vil_antenne && !F.vil_leiin) return vilLeilaEntre();
@@ -217,12 +229,13 @@ PAT: D'une carrière ! La veste est au crochet ! Ne touchez pas à la tour ! Ne 
 L'extra.
 PAT: C'est ce que disent toujours les gens ordinaires.`,
   actors: {
-    pat: { c: 'PAT', x: 885, y: 880, flip: true, manies: [6, 7], talk: () => vilPatissier(), look: tour('Un petit homme blanc, rond et furieux. Il a du sucre dans les sourcils et trois minuteries dans les poches. Aucune ne sonne à la bonne heure.', 'Il tourne autour de sa tour comme un architecte qui aurait oublié un calcul.'), pensee: 'Parler au pâtissier > Reparler au pâtissier|Observer le pâtissier', on: { ter_carton: 'PAT: Une invitation ? Vous êtes invité, ou vous travaillez ? On ne peut pas faire les deux ! J\'ai essayé !', vil_moule: 'PAT: Mon kouglof ! Non. Gardez-le. Ils n\'ont pas une tête à mériter un kouglof.', vil_farine: 'PAT: Ne la secouez pas ! Elle dort !', catalogue: 'PAT: Treize lots, et pas un dessert.', '*': 'PAT: Est-ce que ça se mange ? Non ! Alors, dehors !' } },
+    pat: { c: 'PAT', x: 885, y: 880, flip: true, talk: () => vilPatissier(), look: tour('Un petit homme blanc, rond et furieux. Il a du sucre dans les sourcils et trois minuteries dans les poches. Aucune ne sonne à la bonne heure.', 'Il tourne autour de sa tour comme un architecte qui aurait oublié un calcul.'), pensee: 'Parler au pâtissier > Reparler au pâtissier|Observer le pâtissier', on: { ter_carton: 'PAT: Une invitation ? Vous êtes invité, ou vous travaillez ? On ne peut pas faire les deux ! J\'ai essayé !', vil_moule: 'PAT: Mon kouglof ! Non. Gardez-le. Ils n\'ont pas une tête à mériter un kouglof.', vil_farine: 'PAT: Ne la secouez pas ! Elle dort !', catalogue: 'PAT: Treize lots, et pas un dessert.', '*': 'PAT: Est-ce que ça se mange ? Non ! Alors, dehors !' } },
   },
   props: {
     babel: { img: 'pr_vil_babel', x: 615, y: 862, h: 469, n: 'la tour', at: [800, 905, 'l'], near: 1, look: tour('Sept étages de choux, une rampe de caramel en spirale. Elle penche de deux degrés vers la gauche. Le modèle aussi, paraît-il.', 'Sur chaque terrasse, le mot « demain », en sucre filé, dans une langue différente. J\'en lis cinq. Le sixième, c\'est peut-être juste un accident.'), take: tour('Un seul chou. Tout en bas.\nPAT: NON ! Celui-là est porteur !', 'Celui du haut, alors ?\nPAT: C\'est le Bon Dieu ! On n\'y touche pas non plus !', 'Je croise les mains dans le dos. C\'est une position nouvelle, pour un archéologue.'), pensee: { take: 'Prendre un chou > En prendre un autre > Résister', look: 'Admirer la tour > Lire les mots en sucre' } },
     veste: { img: 'pr_vil_veste', x: 1652, y: 570, h: 215, n: 'la veste blanche', if: () => !F.vil_vetu, at: [1650, 802, 'b'], look: 'Une veste de serveur. Elle a été coupée pour quelqu\'un de plus jeune, de plus étroit et de plus optimiste.', take: () => vilEnfile(), pensee: 'Enfiler la veste|Évaluer la taille de la veste' },
     plateau: { img: 'pr_vil_plateau', x: 1005, y: 566, h: 62, n: 'le plateau', if: () => !F.vil_plateaupris, at: [1005, 802, 'b'], look: 'Cinq coupes au frais, dans le monte-plats. Sous chacune, il y a un petit carton, face contre l\'argent.', take: () => vilPrendPlateau(), pensee: 'Prendre le plateau|Regarder les cinq coupes' },
+    contrepoids: { img: 'pr_vil_farine', x: 1112, y: 742, h: 108, if: () => F.vil_contrepoids },   // les dix kilos de plus, au bout de la corde
     farine: { img: 'pr_vil_farine', x: 1178, y: 798, h: 121, n: 'le sac de farine', if: () => !F.vil_farineprise, at: [1240, 830, 'l'], geste: 'crouch', look: 'Dix kilos, fleur de farine. Il pose debout, bien droit. C\'est le seul de la maison à ne rien cacher.', take: () => D('PAT: C\'est pour quoi faire ?\nPour l\'équilibre.\nPAT: Tout est dans l\'équilibre ! Prenez !\n*set vil_farineprise\n*give vil_farine') },
   },
   hs: {
@@ -270,7 +283,7 @@ Je n'entends jamais rien. On me l'a assez reproché.
   ]);
 }
 /* serveur, de la veste enfilée jusqu'à la fin de la vente */
-const vilTenue = () => F.vil_vetu && !F.vil_rhabille ? 'serv' : null, vilTenueService = () => vilTenue() && F.vil_plateaupris ? has('vil_plateau') ? 'plat' : 'vide' : vilTenue();   // en cuisine et au salon, il porte son plateau
+const vilTenue = () => F.vil_vetu && !F.vil_rhabille ? 'serv' : null, vilTenueService = () => vilTenue() && F.vil_plateaupris && !F.vil_pose ? has('vil_plateau') ? 'plat' : 'vide' : vilTenue();   // en cuisine et au salon, il porte son plateau
 async function vilEnfile() {
   await D('Au crochet, le blouson, le chapeau et la sacoche. Le fouet reste sous la veste. Lui et moi, on ne s\'est jamais quittés longtemps.');
   await fade(1, 260); F.vil_vetu = 1; G.hero.dir = 'f'; sfx('papier'); await wait(500); await fade(0, 260);
@@ -300,17 +313,20 @@ async function vilVersSalon() {
 }
 async function vilMontePlats() {
   if (!F.vil_plateaupris) return D('Il y a un plateau dedans, et cinq coupes. Je ne descends pas à la cave avec du champagne. J\'arriverais trop bien.');
-  if (F.vil_contrepoids) { gagne('vil_descente', 5); await D(F.vil_bas ? '*sfx bois\nJe plie ce qui se plie, et je range le reste.' : `PAT: Où va-t-il, l'extra ?!
+  if (F.vil_contrepoids) { gagne('vil_descente', 5); await D(F.vil_bas ? '*noir\n*sfx bois\nJe plie ce qui se plie, et je range le reste.' : `PAT: Où va-t-il, l'extra ?!
 Chercher les assiettes.
 PAT: Enfin un professionnel !
-*pose crouch
+*noir
 *sfx bois
 ${vilTenue() ? 'Un homme, un fouet et une veste trop petite' : 'Un homme, une sacoche et un chapeau'}, dans un placard à gratin. Je plie ce qui se plie.`); F.vil_bas = 1; return go('vil_cave', 'def'); }
-  F.vil_soixante = 1; return D(`*pose crouch
+  F.vil_soixante = 1; return D(`*noir
+*sfx bois
 Je m'assois dedans, les genoux sous le menton.
 *sfx bois
-*shake 14
+*sfx coup
 Il est descendu d'un mètre, d'un coup, et il s'est coincé. Je remonte à la main, avec ce qui me reste de prestige.
+*wait 300
+*jour
 Réglé pour soixante-dix kilos. J'en fais quatre-vingts, et c'est un chiffre diplomatique. Il faudrait alourdir l'autre bout de la corde.`);
 }
 
@@ -327,14 +343,16 @@ R('vil_vente', {
   ],
   entry: { def: [1575, 866, 'l'], vil_cuisine: [330, 900, 'r'], vil_miroirs: [1575, 866, 'l'] },
   first: `Un salon vert, une table rouge, cinq animaux en habit. Personne ne parle. Ils sont venus pour savoir, et en attendant, ils se taisent.
-Derrière le meuble radio, à genoux, Leïla a une épingle à cheveux entre les dents.
+Devant le meuble radio, Leïla tient un tournevis comme on tient une fourchette. Elle ne m'a jamais vu.
 LEI: Ton plateau. Plus haut. On voit le cuir.`,
   actors: {
-    lei: { c: 'LEI', x: 395, y: 838, flip: true, manies: [7], if: () => !F.vil_vendu, talk: () => vilLeilaVente(), look: 'Elle a réparé leur poste en deux minutes. Depuis, elle le répare très lentement.', pensee: 'Parler bas à Leïla > Reparler à Leïla|Regarder travailler Leïla', on: { vil_plateau: 'LEI: Jamais pendant le service. Mais laisse-m\'en une derrière la plante.', '*': 'LEI: Pas devant eux.' } },
-    com: { c: 'COM', x: 1372, y: 838, at: [1050, 852, 'r'], reste: 1, flip: true, manies: [6], talk: () => vilCommissaire(), look: tour('Le commissaire-priseur de Drouot. Le même habit, le même marteau d\'ivoire. On ne lui a pas tout dit, et il n\'a pas osé demander.', 'Il compte les cires sur la table, il compte les masques. Je crois qu\'il regrette les baignoires.'), pensee: 'Saluer le commissaire-priseur > Lui reparler|Reconnaître le commissaire-priseur', on: { vil_plateau: 'COM: Jamais avant. Beaucoup après.', catalogue: 'COM: Je l\'ai relu trois fois. On y parle de demain au passé composé. C\'est ce qui m\'a gêné d\'abord.', '*': 'COM: Je ne prends plus rien en dépôt ce soir.' } },
-    kes: { c: 'KES', x: 1760, y: 880, at: [1050, 872, 'r'], flip: true, manies: [6, 7], if: () => F.vil_masques && !F.vil_vendu, talk: () => vilKessler(), look: tour('Grand, pâle, un manteau de cuir jusqu\'aux mollets, en plein juillet. Au bout d\'une chaîne, une montre de prix. Elle n\'a pas d\'aiguilles.', 'Il se tient les mains dans le dos, penché en avant, comme on regarde un tableau. En ce moment, le tableau, c\'est moi.'), pensee: 'Affronter Kessler > Reprendre la conversation avec Kessler|Observer Kessler', on: { vil_plateau: 'KES: Merci. Je ne bois jamais ce que je sers.', disque: 'KES: Gardez-le, docteur. Vous me l\'apporterez. Vous finissez toujours par apporter les choses là où elles doivent être.', cloche: 'KES: Pas ici. Elle prendrait la poussière. J\'ai prévu un endroit.', photo: 'KES: Lisbonne. Nous vous avions rajeuni de deux ans. C\'était une politesse.', fouet: 'KES: Quarante hommes, docteur Jones. Et un très beau tapis.', vil_moule: 'Je le tiens bien serré contre moi. Il a regardé la serviette une demi-seconde de trop.', '*': 'KES: Vous êtes très aimable. Posez cela n\'importe où.' } },
+    lei: { c: 'LEI', x: 330, y: 832, flip: true, manies: [7], if: () => !F.vil_vendu, talk: () => vilLeilaVente(), look: 'Elle a réparé leur poste en deux minutes. Depuis, elle le répare très lentement.', pensee: 'Parler bas à Leïla > Reparler à Leïla|Regarder travailler Leïla', on: { vil_plateau: 'LEI: Jamais pendant le service. Mais laisse-m\'en une derrière la plante.', '*': 'LEI: Pas devant eux.' } },
+    com: { c: 'COM', x: 1650, y: 822, at: [1500, 862, 'r'], reste: 1, flip: true, manies: [6], talk: () => vilCommissaire(), look: tour('Le commissaire-priseur de Drouot. Le même habit, le même marteau d\'ivoire. On ne lui a pas tout dit, et il n\'a pas osé demander.', 'Il compte les cires sur la table, il compte les masques. Je crois qu\'il regrette les baignoires.'), pensee: 'Saluer le commissaire-priseur > Lui reparler|Reconnaître le commissaire-priseur', on: { vil_plateau: 'COM: Jamais avant. Beaucoup après.', catalogue: 'COM: Je l\'ai relu trois fois. On y parle de demain au passé composé. C\'est ce qui m\'a gêné d\'abord.', '*': 'COM: Je ne prends plus rien en dépôt ce soir.' } },
+    kes: { c: 'KES', x: 1805, y: 846, at: [1500, 892, 'r'], flip: true, manies: [6, 7], if: () => F.vil_kesla && !F.vil_vendu, talk: () => vilKessler(), look: tour('Grand, pâle, un manteau de cuir jusqu\'aux mollets, en plein juillet. Au bout d\'une chaîne, une montre de prix. Elle n\'a pas d\'aiguilles.', 'Il se tient les mains dans le dos, penché en avant, comme on regarde un tableau. En ce moment, le tableau, c\'est moi.'), pensee: 'Affronter Kessler > Reprendre la conversation avec Kessler|Observer Kessler', on: { vil_plateau: 'KES: Merci. Je ne bois jamais ce que je sers.', disque: 'KES: Gardez-le, docteur. Vous me l\'apporterez. Vous finissez toujours par apporter les choses là où elles doivent être.', cloche: 'KES: Pas ici. Elle prendrait la poussière. J\'ai prévu un endroit.', photo: 'KES: Lisbonne. Nous vous avions rajeuni de deux ans. C\'était une politesse.', fouet: 'KES: Quarante hommes, docteur Jones. Et un très beau tapis.', vil_moule: 'Je le tiens bien serré contre moi. Il a regardé la serviette une demi-seconde de trop.', '*': 'KES: Vous êtes très aimable. Posez cela n\'importe où.' } },
   },
   props: {
+    moi: { img: 'pr_vil_masque_indy', x: 1462, y: 548, h: 222, if: () => F.vil_assis }, noue: { img: 'pr_vil_serviette', x: 1428, y: 572, h: 58, z: 790, ombre: 0, if: () => F.vil_noue },   // le fauteuil six, et ce que j'y mets en jeu
+    pose: { img: 'pr_vil_plateauvide', x: 985, y: 580, h: 58, z: 790, ombre: 0, if: () => F.vil_pose && !F.vil_vendu },
     lion: vilBete('lion', 492, 235, 'le Lion', 510, 'Le premier fauteuil. Une crinière dorée, des boutons de manchette assortis. Il a posé sa montre à côté de son verre, et il regarde les deux.', 1),
     renard: vilBete('renard', 672, 232, 'le Renard', 672, 'Le deuxième. Long, maigre, ganté. Il a testé son fauteuil avant de s\'asseoir. D\'abord d\'une main, ensuite de l\'autre.', 2),
     coq: vilBete('coq', 862, 238, 'le Coq', 862, 'Le troisième. Très large, très rouge, très content. Quand on parle, il tourne la tête de côté. Toujours du même.', 3),
@@ -404,8 +422,11 @@ J'ai lu les cartons, sous les verres. Même jour, même heure. La Bourse ferme. 
 LEI: Cinq demains.
 Pour une seule minute. Il y en aura quatre de déçus.
 *sfx bois
+*gros 900 500 1.7 700
 COM: Mesdames, messieurs, la vente est ouverte. Les onze premiers lots sont partis hier, par correspondance. Restent les deux grands. On lève la main. On ne crie pas. On ne pleure qu'après.
-*wait 600
+*set vil_kesla
+*wait 500
+*large 900
 Je n'ai pas entendu la porte. Il est là, voilà tout. Les cinq masques se sont tournés en même temps.
 KES: Bonsoir. C'est l'heure.`);
   await vilLotDouze();
@@ -531,11 +552,11 @@ COM: Vous ne me devez plus rien, monsieur. ... La vente continue. Je le regrette
   await D('Il reste un fauteuil vide. J\'ai le carton du cavaliere, et un loup de velours. J\'ai aussi cinq promesses incompatibles en mémoire. On ne peut pas jouer les deux.');
   const i = await choose(['Mettre le loup, m\'asseoir au fauteuil six, et enchérir.', 'Poser le plateau, et lire les cinq cartons à voix haute.']);
   F.vente = i === 0 ? 'enchere' : 'accuse'; gagne('vil_vente', 20); if (i === 0) await vilEnchere(); else await vilAccuse();
-  if (vilTenue()) await vilRhabille();
-  lose('ter_carton'); F.vil_vendu = 1; music('danger');
+  if (vilTenue()) await D('Leïla a décroché mes affaires en passant. Je laisse la veste blanche au fauteuil six. De toute façon, nous étions déjà décousus.');
+  await D('*noir\n*sfx foule\n*sfx pas\n*wait 700\n*sfx papier'); if (vilTenue()) { F.vil_rhabille = 1; lose('vil_veste'); } F.vil_vendu = 1; F.vil_assis = 0; G.hero.cache = 0; lose('ter_carton'); music('danger'); await D('*place 1500 838 f\n*jour\nIls sont partis comme ils étaient venus, sans se saluer.');
 }
 async function vilEnchere() {
-  const vrai = has('vil_moule'); await D(`*walk 1540 812 f
+  const vrai = has('vil_moule'), h = G.hero; await D('*walk 1540 812 f\n*noir\n*sfx pas\n*wait 400'); F.vil_assis = 1; h.cache = 1; [h.x, h.y] = [1462, 806]; await D(`*jour
 Je mets le loup. Je m'assois. Personne ne proteste : à côté d'un Bélier, un serveur masqué n'a rien d'extraordinaire.
 COM: Je rappelle l'usage de la maison. On ne paie pas en argent. Tout le monde en a. On met sur la table une chose qu'on ne devrait pas avoir.
 LION: La clé d'un coffre qui n'est pas à moi.
@@ -545,12 +566,10 @@ CHOU: Dix ans de silence. Sur l'affaire de votre choix.
 BELI: Une signature.
 *wait 300
 BELI: Pas la mienne.
-COM: On me donne une signature. Qui dit mieux ? ... Fauteuil six ?
-*pose reach
+COM: On me donne une signature. Qui dit mieux ? ... Fauteuil six ?`); if (vrai) lose('vil_moule'); F.vil_noue = 1; await D(`*sfx papier
 ${vrai ? 'Je pose sur le velours un paquet, dans une serviette blanche. De la taille d\'une petite cloche.' : 'Je pose sur le velours une serviette nouée. Dedans, il y a une orange. Mais elle est ronde, elle est lourde, et je la pose comme si elle pouvait sonner.'}
 La treizième voix. Celle qui manque au disque.
 *wait 900
-*geste KES 5
 Kessler n'a pas bougé. Il a seulement cessé de respirer. Je ne l'avais pas encore vu faire quelque chose qu'il n'avait pas prévu.
 COM: Une fois. Deux fois...
 KES: Adjugé.
@@ -558,7 +577,7 @@ KES: Adjugé.
 COM: ... C'est moi qui le dis, d'habitude.
 *sfx bois
 COM: Adjugé, au fauteuil six !
-*give catalogue
+*give catalogue -
 COM: Le catalogue vaut reçu. Et quelle phrase choisissez-vous, monsieur ?
 Aucune.
 *wait 700
@@ -568,7 +587,10 @@ LION: Mais ça ne rapporte rien !
 C'est pour ça que personne n'y avait pensé.
 *wait 700
 KES: C'est noté.
-${vrai ? '*lose vil_moule\n' : ''}Il prend le paquet. Il ne le déballe pas. Il ne déballe jamais devant les clients.
+*vers KES 1540 812
+*geste KES 2
+*wait 300`); F.vil_noue = 0; await D(`*sfx papier
+Il prend le paquet. Il ne le déballe pas. Il ne déballe jamais devant les clients.
 KES: Un client paie, docteur Jones. Il ne commande pas.
 *sfx foule
 Mon nom fait le tour de la table. Le Bélier a déjà son manteau sur le dos.
@@ -577,8 +599,12 @@ KES: La livraison se fait dans la galerie. Je vous remercie d'avance.
   F.vil_paquet = vrai ? 1 : 2;
 }
 async function vilAccuse() {
-  await D(`*sfx verre
+  await D(`*walk 990 806 b
+*pose reach
+*sfx verre
+*set vil_pose
 Je pose le plateau au milieu de la table.
+*walk 1160 826 l
 Avant de lever la main, comparez vos cartons.
 *wait 500
 Le Lion est banquier. On lui a promis que la Bourse fermerait. Le Renard assure des navires : on lui a vendu une mer calme. Le Coq fabrique des obus. Il a acheté la guerre.
@@ -596,7 +622,7 @@ Le silence est revenu d'un coup. Il n'a pas élevé la voix. Il l'a baissée.
 KES: Je vous avais promis une démonstration. La voici. Que vaut la vérité, quand on peut douter de celui qui la dit ?
 *sfx porte
 KES: Docteur Jones, je vous prie.
-*entre FJO 1580 895 l galerie
+*entre FJO 1470 905 l galerie
 FJO: Cet homme est un imposteur ! C'est moi, Indiana Jones ! Je n'ai peur de rien, sauf des...
 *wait 500
 FJO: Des...
@@ -604,7 +630,7 @@ CHOU: Des serpents ?
 FJO: Des serpents ! Merci, madame.
 *sfx applaudir
 *wait 500
-Ils applaudissent. Debout. Le Bélier s'essuie un œil sous son masque.
+Ils applaudissent. Avec leurs gants. Le Bélier s'essuie un œil sous son masque.
 KES: Vous voyez. Je n'ai pas eu à vous contredire. Il suffisait que vous soyez deux.
 *wait 900
 J'ai déjà perdu. Rarement avec un aussi bon éclairage.
@@ -620,8 +646,13 @@ KES: Reconduisez les docteurs par la galerie. Les deux. Je vous remercie d'avanc
 }
 
 /* ================= LES MIROIRS ================= */
+/* bougies soufflées : il ne reste que la lampe de poche de Leïla */
+function vilLampe(c) {
+  if (!F.vil_sombre) return; const a = actorOf('LEI'); if (!a) return; const x = a.x + 34, y = a.y - 190, X = 1190, Y = 770; c.save(); c.globalCompositeOperation = 'lighter'; let g = c.createLinearGradient(x, y, X, Y); g.addColorStop(0, 'rgba(255,232,170,.42)'); g.addColorStop(1, 'rgba(255,226,160,.10)'); c.fillStyle = g; c.beginPath(); c.moveTo(x, y - 5); c.lineTo(X, Y - 165); c.lineTo(X, Y + 125); c.lineTo(x, y + 5); c.fill();
+  g = c.createRadialGradient(X, Y, 10, X, Y, 190); g.addColorStop(0, 'rgba(255,230,170,.42)'); g.addColorStop(1, 'rgba(255,230,170,0)'); c.fillStyle = g; c.fillRect(X - 200, Y - 200, 400, 400); c.restore();
+}
 R('vil_miroirs', {
-  ch: 16, name: 'La galerie des miroirs', bg: 'bg_vil_miroirs', amb: 'salon', music: () => F.vil_verrou ? 'mystere' : 'danger', sc: [842, 246, 1052, 586],
+  ch: 16, name: 'La galerie des miroirs', bg: 'bg_vil_miroirs', get filter() { return F.vil_sombre ? 'brightness(.3) saturate(.6)' : null; }, draw: vilLampe, eteint: () => F.vil_sombre, amb: 'salon', music: () => F.vil_verrou ? 'mystere' : 'danger', sc: [842, 246, 1052, 586],
   walk: [[140, 875], [340, 852], [560, 842], [1370, 842], [1585, 852], [1790, 876], [1790, 905], [1782, 965], [1780, 1052], [140, 1052], [132, 1005], [98, 955], [98, 905]],
   obs: [pave(1390, 890, 1570, 912)],
   fg: [{ z: 2000, p: [[0, 0], [110, 0], [126, 40], [70, 100], [42, 150], [30, 230], [18, 520], [20, 780], [28, 850], [56, 885], [56, 925], [80, 958], [78, 995], [112, 1010], [124, 1035], [124, 1080], [0, 1080]] }, { z: 2000, p: [[1920, 0], [1812, 0], [1796, 40], [1850, 100], [1880, 160], [1894, 240], [1902, 520], [1898, 740], [1885, 770], [1892, 850], [1862, 890], [1862, 925], [1842, 950], [1842, 975], [1802, 995], [1796, 1080], [1920, 1080]] }],
@@ -639,10 +670,11 @@ FJO: Pouce.
 FJO: Il n'est plus là. On peut souffler. ${voie('action') ? 'Vous frappez toujours aussi vraiment, monsieur.' : 'Vous frappez vraiment, monsieur. C\'était écrit dans la notice.'}`);
   },
   actors: {
-    fjo: { c: 'FJO', x: 1180, y: 895, flip: true, manies: [6], if: () => !F.vil_verrou, talk: () => vilDouble(), look: tour('Moi, en mieux repassé. Blouson noir, chapeau gris, gants assortis : il s\'est habillé d\'après mes photos de presse. La cicatrice est du mauvais côté : on me l\'a copiée sur une photo à l\'envers. Dans la glace, en revanche, elle est parfaite. Il se regarde beaucoup dans la glace.', 'Une moustache que je n\'ai pas, une chevalière qui fait une bosse sous le gant, et une odeur de colle. Il répète quelque chose à voix basse. Je crois que ce sont mes souvenirs.'), pensee: 'Parler à l\'autre Jones > Reprendre la scène|Me regarder moi-même, de l\'extérieur', on: { photo: 'FJO: Ah ! Mon meilleur profil. Dommage pour la main. J\'ai écrit à la direction.', vil_texte: () => vilFin(), catalogue: () => vilFin(), fouet: 'FJO: Le mien est en caoutchouc. Il est plus souple. On m\'a dit que le vôtre faisait mal, c\'est vrai ?', '*': 'FJO: Un accessoire ? Je n\'en ai pas la réplique. Rangez-le.' } },
+    fjo: { c: 'FJO', x: 1180, y: 895, flip: true, manies: [6], if: () => !F.vil_verrou && !F.vil_fjosol, talk: () => vilDouble(), look: tour('Moi, en mieux repassé. Blouson noir, chapeau gris, gants assortis : il s\'est habillé d\'après mes photos de presse. La cicatrice est du mauvais côté : on me l\'a copiée sur une photo à l\'envers. Dans la glace, en revanche, elle est parfaite. Il se regarde beaucoup dans la glace.', 'Une moustache que je n\'ai pas, une chevalière qui fait une bosse sous le gant, et une odeur de colle. Il répète quelque chose à voix basse. Je crois que ce sont mes souvenirs.'), pensee: 'Parler à l\'autre Jones > Reprendre la scène|Me regarder moi-même, de l\'extérieur', on: { photo: 'FJO: Ah ! Mon meilleur profil. Dommage pour la main. J\'ai écrit à la direction.', vil_texte: () => vilFin(), catalogue: () => vilFin(), fouet: 'FJO: Le mien est en caoutchouc. Il est plus souple. On m\'a dit que le vôtre faisait mal, c\'est vrai ?', '*': 'FJO: Un accessoire ? Je n\'en ai pas la réplique. Rangez-le.' } },
     lei: { c: 'LEI', x: 560, y: 900, manies: [7], if: () => !G.s.seen['room:vil_laboratoire'], talk: () => vilLeilaMiroirs(), look: 'Il y en a dix. Une seule s\'impatiente.', pensee: 'Parler à la bonne Leïla|Compter les Leïla', on: { catalogue: 'LEI: « Demain, en treize lots. » Je le lirai quand j\'aurai les mains propres. Pas avant.', '*': 'LEI: Laquelle de moi voulais-tu ?' } },
   },
   props: {
+    assis: { img: 'pr_par_fjo_assis_m', x: 1190, y: 902, h: 204, if: () => F.vil_fjosol },   // l'autre Jones, assis par terre
     malle: { img: 'pr_vil_malle', x: 1480, y: 908, h: 242, n: 'la malle du comédien', at: [1330, 935, 'r'], look: tour('Une malle de tournée. Mon blouson de rechange, mon chapeau de rechange. Trois moustaches, épinglées sur un carton, par ordre de courage.', 'Des étiquettes de partout : Dijon, Vesoul, Romorantin. Vingt ans de sous-préfectures. Il n\'a jamais eu son nom sur l\'affiche, il a gardé les affiches quand même.'), take: () => F.vil_textepris ? D('Je pourrais prendre une moustache. J\'ai ma fierté. Elle est de l\'autre côté de la glace.') : D('*set vil_textepris\n*sfx papier\n*give vil_texte\nSix pages, cornées, tachées de café. « Jones. » C\'est court, une vie, avec un simple interligne.' + (voie('ruse') ? '\nIl y en a une septième, à part, dans du papier de soie. « De profil, dans le vent. » C\'est la mienne. Il l\'a gardée.\n*wait 500\nJe la laisse où elle est.' : '')), open: async () => { if (await trouve('vil_esclave')) await D(`Dans le tiroir à fards, enveloppé dans du coton, un petit masque de terre cuite.
 ${F.vil_verrou ? '' : 'FJO: C\'est mon porte-bonheur ! Un pêcheur de Lipari me l\'a vendu. Un faux, bien sûr.\nNon.\n*wait 500\nFJO: Non ?\nC\'est la seule chose authentique de cette galerie.\n*wait 400\nFJO: ... Gardez-le. Je n\'aurais pas su quoi en faire. '}`); else await D('Du coton, du fard, un peigne auquel il manque les mêmes dents qu\'au mien.'); }, pensee: { take: 'Prendre le texte du rôle > Fouiller encore la malle', open: 'Ouvrir le tiroir à fards', look: 'Regarder la malle > Lire les étiquettes' } },
   },
@@ -723,7 +755,7 @@ async function vilRuse() {
   if (!has('vil_texte')) return D('Ils nous poseront des questions. Les bonnes réponses, je les connais, et c\'est le problème : je veux avoir l\'air de l\'acteur. Il faudrait que j\'apprenne ses six pages. Il doit les garder dans sa malle.');
   if (!F.vil_rq) { F.vil_rq = 1; await D(`Garde !
 *sfx porte
-*entre SBI 1560 880 l jardin
+*entre SBI 1690 892 l jardin
 SBI: Zwei Jones?
 Deux. Il nous compte. Il recompte. Ses ordres n'en prévoient qu'un.
 SBI: Welcher ist der echte?
@@ -736,7 +768,7 @@ Vingt ans de tournées. Dijon, Vesoul. Regardez-moi : un blouson fatigué, un ch
 FJO: ... C'est vrai que je suis assez bon.
 *sfx papier
 L'homme en gris sort une feuille. Trois questions, rédigées par Kessler, pour reconnaître l'original. Il faut donc que je me trompe. Et pas comme un ignorant : comme un acteur.`); }
-  else await D('*entre SBI 1560 880 l jardin\nSBI: Noch einmal.\n« On recommence. » Il a retourné sa feuille.');
+  else await D('*entre SBI 1690 892 l jardin\nSBI: Noch einmal.\n« On recommence. » Il a retourné sa feuille.');
   const rate = async t => { await D(t + '\nSBI: ... Hm.\nIl a levé un sourcil vers moi. J\'ai répondu trop juste. Je bredouille quelque chose sur le trac, et je demande à reprendre.\n*sort SBI jardin'); };
   await D('SBI: Erste Frage. Wovor haben Sie Angst?\n« De quoi avez-vous peur ? »');
   const a = await choose(['Des serpents.', 'De rien. (Un temps.) Sauf des... (Un temps.) Serpents.', 'Des conseils de faculté.']);
@@ -792,7 +824,11 @@ Je me sens nu.`);
 }
 /* équipe : un reflet renvoie la lumière, un comédien cligne des yeux */
 async function vilEquipe() {
-  if (!F.vil_eq) { F.vil_eq = 1; await D(`*sfx souffle
+  if (F.vil_eq) await D('*sfx souffle\n*wait 200\n*set vil_sombre\n*wait 400');
+  else { F.vil_eq = 1; await D(`*walk 700 905 r
+*sfx souffle
+*wait 300
+*set vil_sombre
 Leïla tire sur la corde du lustre et souffle les bougies, rangée par rangée. Il ne reste que sa lampe de poche.
 FJO: Hé ! On ne coupe pas la lumière sur un premier rôle !
 La voix vient de partout. Dans le noir, il y a dix silhouettes avec un chapeau. L'une d'elles a la clé.
@@ -802,11 +838,12 @@ LEI: Alors c'est simple. Je tiens la lampe, tu fais pivoter les cadres. Et toi, 
 FJO: ... Je suis bien, là ?
 LEI: Tu es très bien.`); }
   const ok = await essai('miroirs', { titre: 'Le seul qui cligne des yeux', aide: 'Clic : basculer un miroir. Amenez le rayon de Leïla jusqu\'à l\'autre Jones.', plan: ['..#.....', './\\/#.#.', '>..\\..//', '.#/..../', '..../*.\\'], but: 'masque' });
-  if (!ok) return D('LEI: Tu m\'éclaires, moi.\nTu es dans dix miroirs.\nLEI: Ce n\'est pas une raison. On reprend.');
+  if (!ok) return D('LEI: Tu m\'éclaires, moi.\nTu es dans dix miroirs.\nLEI: Ce n\'est pas une raison. On reprend.').then(() => { F.vil_sombre = 0; });
   gagne('vil_equipe', 20); await D(`*sfx declic
 FJO: Aïe ! Par en dessous ! On n'éclaire pas quelqu'un par en dessous, on voit les raccords !
 *wait 300
-*sfx fouet
+*walk 905 895 r`); await claque(); F.vil_fjosol = 1; await D(`*sfx coup
+*shake 6
 La lanière lui prend la cheville. Il fait un tour complet, très correct, et il s'assied.
 FJO: C'est un guet-apens !
 LEI: À deux. C'est l'avantage d'avoir un partenaire.
@@ -834,7 +871,11 @@ FJO: Un contrôleur...
 FJO: Il a un passé, ce contrôleur ?
 LEI: Très lourd.
 FJO: Je le sens déjà.`));
-  await D(`*give vil_cle_miroir
+  await D(`*noir
+*sfx pas
+*sfx etincelle
+*wait 400`); F.vil_fjosol = F.vil_sombre = 0; await D(`*jour
+*give vil_cle_miroir
 Il a donné la clé en échange d'un partenaire. Je crois qu'il y gagne.
 *sort FJO jardin`);
   F.vil_double = 'engage'; vilVerrou();
@@ -849,7 +890,7 @@ LEI: Je peux m'asseoir ?
 FJO: Au premier rang, madame ! Et il y a une réplique avant chaque coup. Une page entière d'insultes, elles marchent par deux. Vous dites la première, je réponds la seconde.
 Je ne suis pas très bavard, quand je me bats.
 FJO: C'est ce que je leur ai dit. Le personnage manque de texte.`);
-  const ok = await essai('bagarre', { adv: 'ab_fauxjones', nom: 'L\'autre Jones', force: 2, fond: 'bg_vil_miroirs', x: 700, titre: 'Page quatre : le duel', renonce: 'Tomber à gauche' });
+  const ok = await essai('bagarre', { adv: 'ab_fauxjones', nom: 'L\'autre Jones', force: 2, fond: 'bg_vil_miroirs', x: 900, titre: 'Page quatre : le duel', renonce: 'Tomber à gauche' });
   gagne('vil_action', 20);
   await D(ok ? `*sfx coup
 *shake 12
@@ -875,7 +916,7 @@ FJO: Je peux vous poser une question ? Sans le personnage ?
 Il a retiré sa moustache. Il l'a rangée dans son mouchoir, bien à plat.
 FJO: Alors prenez-la, cette clé. Et méfiez-vous de la gare. La toile tourne, derrière le train. On jurerait qu'on part. On ne part pas.
 *set vil_toile`;
-  await D(vilSait(question + 'FJO: Sur le bateau, à Tunis. Ils sont descendus ? Tous ?\nTous. Avec les bagages, l\'accordéon et des réclamations.' + prenez, question + 'FJO: Ma dernière page. Vous l\'auriez jouée, vous ?\nNon.\nFJO: On m\'avait juré que vous diriez oui.' + prenez, `FJO: Prenez la clé. De toute façon, je n'ai pas de poche assez profonde pour ce rôle.
+  if (ok) await D('*releve FJO'); await D(vilSait(question + 'FJO: Sur le bateau, à Tunis. Ils sont descendus ? Tous ?\nTous. Avec les bagages, l\'accordéon et des réclamations.' + prenez, question + 'FJO: Ma dernière page. Vous l\'auriez jouée, vous ?\nNon.\nFJO: On m\'avait juré que vous diriez oui.' + prenez, `FJO: Prenez la clé. De toute façon, je n'ai pas de poche assez profonde pour ce rôle.
 *wait 300
 FJO: Et à l'aube, si vous croisez le photographe : dites-lui que j'ai la lèvre fendue. Du bon côté.`));
   await D(`*give vil_cle_miroir
@@ -889,6 +930,7 @@ async function vilMiroir() {
 }
 
 /* ================= LE LABORATOIRE ================= */
+if (typeof OUVERTES !== 'undefined') OUVERTES.vil_laboratoire = [['vil_laboratoire', () => F.vil_coffre]];   // une fois la combinaison trouvée, la porte blindée reste ouverte
 R('vil_laboratoire', {
   ch: 16, libre: 1, name: 'Le laboratoire des voix', bg: 'bg_vil_laboratoire', amb: 'laboratoire', music: () => F.vil_vale ? 'mystere' : 'emotion', sc: [700, 416, 1052, 632],
   walk: [[160, 772], [440, 742], [900, 732], [1550, 726], [1690, 700], [1850, 730], [1872, 790], [1858, 850], [1822, 910], [1785, 978], [1720, 1005], [1690, 1052], [300, 1052], [195, 1040], [140, 995], [105, 930], [62, 850]],
@@ -1006,7 +1048,7 @@ VAL: Il règle toutes ses serrures sur son rendez-vous. Le jour, l'heure, la min
 VAL: Et il ne m'a jamais laissé graver sa voix. C'est la seule dont il ait peur.
 *wait 600
 VAL: Bonne nuit.
-*sort VAL blindee
+*sort VAL retour
 *sfx porte
 *wait 700
 LEI: Il vient de nous aider, ou de nous dire adieu ?
@@ -1087,6 +1129,7 @@ async function vilBlindee() {
     if (!ok) { await D('LEI: Un homme qui n\'a qu\'une idée. Le jour, l\'heure, la minute. Il l\'a vendue à tout le monde, ce soir.'); return null; }
     F.vil_coffre = 1; gagne('vil_coffre', 15); await D(`*sfx verrou
 *sfx mecanisme
+*ouvre blindee
 Dix-sept, vingt-trois, cinquante-sept.
 LEI: Il ferme sa porte avec ce qu'il a passé la soirée à vendre.
 Il n'imagine pas que quelqu'un puisse le retenir gratuitement.
@@ -1099,12 +1142,12 @@ LEI: Les amplificateurs. Voilà, c'est branché. Partout : les salons, l'escalie
 
 /* ================= LA CAVE ================= */
 R('vil_cave', {
-  ch: 16, get tenue() { return vilTenue(); }, name: 'La cave', bg: 'bg_vil_cave', amb: 'crypte', music: 'crypte', sc: [702, 348, 1052, 720],
+  ch: 16, get tenue() { return vilTenue(); }, name: 'La cave', bg: 'bg_vil_cave', bgs: ['pr_vil_tableaux2'], amb: 'crypte', music: 'crypte', sc: [702, 348, 1052, 720],
   walk: [[75, 822], [300, 775], [545, 735], [900, 732], [1240, 742], [1540, 712], [1840, 702], [1862, 770], [1838, 850], [1815, 950], [1800, 992], [1735, 1015], [1700, 1052], [190, 1052], [155, 1000], [75, 980], [70, 860]],
   obs: [pave(560, 742, 730, 762), pave(1455, 752, 1690, 782)],
   fg: [{ z: 2000, p: [[0, 715], [18, 720], [24, 765], [18, 840], [48, 855], [60, 880], [60, 985], [130, 1000], [152, 1032], [172, 1080], [0, 1080]] }, { z: 2000, p: [[1920, 660], [1878, 670], [1880, 772], [1856, 785], [1855, 865], [1832, 880], [1820, 960], [1815, 1000], [1755, 1010], [1735, 1050], [1725, 1080], [1920, 1080]] }],
-  entry: { def: [1000, 850, 'f'], vil_cuisine: [1000, 850, 'f'], vil_laboratoire: [480, 820, 'r'], vil_jardin: [1720, 800, 'l'] },
-  first: () => D(`${F.vil_ordre ? 'LEI: Tu entends ? Il y a quelqu\'un.' : '*sfx coup\nLe placard s\'ouvre. J\'en sors par morceaux.'}
+  entry: { def: [900, 742, 'f'], vil_cuisine: [900, 742, 'f'], vil_laboratoire: [1700, 790, 'l'], vil_jardin: [1720, 800, 'l'] },
+  first: () => D(`${F.vil_ordre ? 'LEI: Tu entends ? Il y a quelqu\'un.' : '*sfx coup\nLe placard s\'ouvre dans l\'ombre, derrière le pilier. J\'en sors par morceaux.'}
 THO: « Ici l'amiral ! À tous les navires ! Ouvrez le feu ! »
 CIC: Plus vite, Barnaby. On a faim.
 THO: On ne déclare pas une guerre la bouche pleine, monsieur !
@@ -1114,7 +1157,7 @@ Trois vieilles personnes, trois brochures, et des tonneaux pour public. Voilà q
   },
   props: {
     comediens: { img: 'pr_vil_comediens', x: 1575, y: 775, h: 413, n: 'les comédiens', if: () => !F.vil_troupe, at: [1400, 845, 'r'], look: tour('Un grand Anglais en bicorne, une dame à châle, un Napolitain à moustache cirée. À eux trois, ils ont deux cent dix ans et une seule paire de lunettes.', 'Leurs brochures sont couvertes de notes. « Plus grave. » « Penser à la patrie. » « Ici, ne pas tousser. »'), talk: () => vilComediens(), on: { catalogue: 'THO: Un programme ! Nos noms y sont ?\nNon.\nODI: Ils n\'y sont jamais.', '*': 'CIC: C\'est à manger ?' }, pensee: { talk: 'Parler aux comédiens > Reparler aux comédiens', look: 'Regarder répéter les comédiens' } },
-    tableaux: { get img() { return F.vil_cadre ? 'pr_vil_tableaux2' : 'pr_vil_tableaux'; }, x: 645, y: 760, h: 241, n: 'les tableaux', at: [780, 805, 'l'], look: () => D(F.vil_cadre ? 'Le cheval est toujours là. Sans son cadre, il respire.' : tour('Des tableaux contre le mur, face au public. Le premier est un cheval, surpris par quelque chose qui se passait derrière le peintre.', 'Un trois-mâts, un château, un aqueduc, un bouquet. Ils attendent d\'être authentifiés. Quatre maîtres, et une seule main.')), take: () => D(F.vil_cadre ? 'Le cheval reste. Nous étions d\'accord.' : F.vil_ordre ? `LEI: Attends. Celui-là. Il fait combien ? Un mètre ?
+    tableaux: { get img() { return F.vil_cadre ? 'pr_vil_tableaux2' : 'pr_vil_tableaux'; }, x: 645, y: 760, h: 241, n: 'les tableaux', at: [780, 805, 'l'], look: () => run(F.vil_cadre ? 'Le cheval est toujours là. Sans son cadre, il respire.' : tour('Des tableaux contre le mur, face au public. Le premier est un cheval, surpris par quelque chose qui se passait derrière le peintre.', 'Un trois-mâts, un château, un aqueduc, un bouquet. Ils attendent d\'être authentifiés. Quatre maîtres, et une seule main.'), 'vil_tableaux'), take: () => D(F.vil_cadre ? 'Le cheval reste. Nous étions d\'accord.' : F.vil_ordre ? `LEI: Attends. Celui-là. Il fait combien ? Un mètre ?
 C'est un cheval de maître.
 LEI: Je ne prends que le tour.
 *sfx bois
@@ -1179,7 +1222,7 @@ THO: J'étais bon, Odile. C'est cela qui est terrible. J'étais bon.
   ]);
 }
 async function vilEngage() {
-  F.vil_troupe = 1; gagne('vil_troupe', 15); await D(`ODI: Combien de personnes ?
+  await D(`ODI: Combien de personnes ?
 Quarante.
 ODI: Assises ?
 Assises. Et elles n'ont pas le droit de partir.
@@ -1193,7 +1236,14 @@ Comme pour quelqu'un que vous ne connaissez pas.
 ODI: Ce sont les meilleures.
 THO: J'ai joué un chef de gare à Leeds, en 1911. Il y a un ordre. On annonce. On lève le bras du signal. On siffle. Et seulement après, on part. Dans un autre ordre, monsieur, ce n'est pas un départ, c'est un accident.
 THO: Mais pas en bicorne. On n'a jamais vu un amiral siffler un omnibus. Trouvez-moi une casquette.
-Ils sont déjà dans l'escalier. Je ne les aurais pas crus capables de courir.`);
+*noir
+*sfx pas
+*wait 500
+*set vil_troupe
+*jour
+*sfx pas
+Ils sont déjà dans l'escalier. Je ne les aurais pas crus capables de courir.
+*pts vil_troupe 15`);
 }
 
 /* ================= LE JARDIN ================= */
@@ -1253,8 +1303,24 @@ Nous revenons à l'arche.`);
 }
 
 /* ================= LA GARE DE CONTREPLAQUÉ ================= */
+/* la toile peinte : large de TOILE.w, elle passe derrière le train et recommence. Le train regarde à gauche, elle part donc vers la droite.
+   Dans la trouée, entre le wagon et le signal, on voit passer le pont, puis la petite gare, puis l'âne */
+const TOILE = { w: 3179 * 370 / 420, x: 60, v: 264 }, TOILECLIP = [[1092, 250], [1127, 270], [1122, 276], [1121, 338], [1173, 348], [1197, 357], [1227, 370], [1257, 383], [1293, 400], [1327, 415], [1360, 427], [1407, 435], [1487, 448], [1492, 453], [1507, 437], [1522, 430], [1520, 347], [1511, 337], [1513, 330], [1530, 326], [1560, 327], [1583, 337], [1584, 342], [1575, 355], [1573, 413], [1583, 411], [1620, 403], [1648, 403], [1646, 397], [1655, 392], [1700, 386], [1758, 397], [1757, 411], [1770, 413], [1785, 412], [1787, 406], [1800, 406], [1802, 417], [1823, 419], [1823, 410], [1837, 405], [1880, 403], [1949, 418], [1949, 437], [1968, 438], [1972, 433], [1985, 433], [1995, 440], [1997, 436], [2033, 435], [2060, 444], [2063, 455], [2082, 464], [2101, 480], [2113, 497], [2113, 571], [2148, 573], [2148, 520], [2158, 500], [2167, 520], [2167, 574], [2232, 578], [2355, 591], [2361, 591], [2361, 340], [2361, 303], [2371, 283], [2380, 264], [2391, 283], [2391, 295], [2405, 306], [2409, 319], [2405, 331], [2394, 339], [2401, 351], [2401, 608], [2444, 612], [2445, 404], [2419, 399], [2415, 385], [2455, 368], [2521, 339], [2582, 312], [2634, 291], [2637, 283], [2633, 268], [2638, 256], [2643, 244], [2648, 256], [2653, 268], [2650, 280], [2654, 289], [2690, 307], [2730, 326], [2760, 341], [2790, 357], [2815, 372], [2847, 384], [2858, 386], [2858, 336], [2838, 314], [2828, 292], [2808, 280], [2800, 262], [2790, 250]], ANE = 90 * 370 / 420, PONT = 2900 * 370 / 420;
+const vilToile = () => { if (!F.vil_parti) return TOILE.x + (G.toileE == null ? 0 : 130 * Math.min(1, (G.time - G.toileE) / 1.3)); const t = G.time - (G.toileT ?? -60); return TOILE.x + TOILE.v * (t < 2 ? t * t / 4 : t - 1); };   // elle démarre en deux secondes
+const vilToileEn = i => ({ img: 'pr_vil_toilegare', get x() { return ((vilToile() - 100) % TOILE.w + TOILE.w) % TOILE.w + 100 + (i ? -.5 : .5) * TOILE.w; }, y: 632, h: 370, z: 3, ombre: 0, clip: TOILECLIP });
+/* attendre que ce dessin de la toile arrive dans la trouée ; un clic, et l'on n'attend plus */
+const vilPasse = x => { if (presse()) return; const q = (((2165 - x - vilToile()) % TOILE.w) + TOILE.w) % TOILE.w; return waitSkippable(q / TOILE.v * 1000); };
+const VITRES = [[[1800, 486], [1867, 492], [1867, 600], [1800, 598]], [[1893, 494], [1948, 499], [1948, 604], [1893, 602]], [[1969, 502], [2018, 506], [2018, 605], [1969, 604]], [[2037, 509], [2085, 513], [2085, 608], [2037, 607]]];
+/* par-dessus : la fumée de la locomotive, que la toile cachait ; les rideaux du wagon ; la nuit, quand le soleil est éteint */
+function vilGareDessus(c) {
+  c.save(); c.beginPath(); c.rect(1400, 262, 320, 90); c.clip(); ZONES.fumee(c, null, G.time, 0, 1553, 338, 220, '225,220,225', 3, 10); c.restore(); c.globalAlpha = 1;
+  if (F.vil_rideaux) VITRES.forEach(([a, b, d, e], i) => { const u = Math.max(0, Math.min(1, (G.time - (G.rideauT ?? -9) - i * .45) / .5)); if (!u) return; const B = [b[0], b[1] + (d[1] - b[1]) * u], A = [a[0], a[1] + (e[1] - a[1]) * u]; c.beginPath(); for (const p of [a, b, B, A]) c.lineTo(p[0], p[1]); c.closePath(); c.fillStyle = '#c9ad78'; c.fill(); c.strokeStyle = '#2a1c14'; c.lineWidth = 2.4; c.stroke(); c.lineWidth = 1.2; c.strokeStyle = 'rgba(80,54,30,.55)'; for (let k = 1; k < 4; k++) { const x = a[0] + (b[0] - a[0]) * k / 4; c.beginPath(); c.moveTo(x, a[1] + (b[1] - a[1]) * k / 4 + 3); c.lineTo(x, A[1] + (B[1] - A[1]) * k / 4 - 3); c.stroke(); } });
+  if (F.vil_nuit) { c.save(); for (const [o, f] of [['saturation', 'rgba(128,128,128,.8)'], ['multiply', 'rgb(88,92,108)']]) { c.globalCompositeOperation = o; c.fillStyle = f; c.beginPath(); c.ellipse(523, 652, 44, 61, .1, 0, 7); c.fill(); } c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgb(82,98,150)'; c.fillRect(-60, -60, roomW() + 120, H + 120); c.restore(); }
+}
+/* le bras du signal : son image est centrée sur l'axe */
+const vilBrasEn = (deg, ms) => COMMANDES.tourne('bras', deg, ms);
 R('vil_gare', {
-  ch: 16, name: 'La gare de demain', bg: 'bg_vil_gare', amb: 'vent', music: () => F.vil_parti ? 'train' : 'gare', sc: [780, 242, 1060, 385],
+  ch: 16, name: 'La gare de demain', bg: 'bg_vil_gare', draw: vilGareDessus, enter() { if (F.vil_seq >= 2 || F.vil_parti) vilBrasEn(45, 0); }, amb: 'vent', music: () => F.vil_parti ? 'train' : 'gare', sc: [780, 242, 1060, 385],
   walk: [[165, 868], [700, 828], [1440, 795], [2350, 782], [2790, 786], [2745, 845], [2700, 885], [2695, 940], [2660, 985], [2620, 1035], [2540, 1052], [335, 1052], [330, 1005], [250, 935], [170, 905]],
   obs: [pave(480, 880, 650, 905), pave(1180, 905, 1300, 925), { si: () => F.vil_troupe, p: pave(1985, 838, 2190, 858) }],
   fg: [{ z: 2000, p: [[0, 60], [40, 90], [75, 200], [95, 420], [100, 700], [108, 800], [105, 848], [140, 856], [150, 880], [150, 945], [172, 925], [192, 905], [200, 935], [180, 960], [215, 985], [235, 945], [265, 940], [242, 975], [250, 1000], [320, 1002], [285, 1015], [318, 1048], [265, 1035], [300, 1080], [0, 1080]] }, { z: 2000, p: [[2858, 760], [2790, 780], [2795, 805], [2762, 832], [2800, 845], [2858, 850], [2810, 862], [2725, 888], [2710, 930], [2705, 985], [2672, 978], [2662, 1005], [2635, 990], [2640, 1030], [2590, 1028], [2600, 1045], [2565, 1060], [2560, 1080], [2858, 1080]] }],
@@ -1275,8 +1341,10 @@ SBI: Wann geht's los?
     lei: { c: 'LEI', x: 860, y: 905, flip: true, manies: [7], if: () => 1, talk: () => vilLeilaGare(), look: 'Elle a la moitié du visage au soleil levant et l\'autre dans la nuit. C\'est la seule personne au monde à qui j\'aie vu ça.', pensee: 'Parler à Leïla > Reparler à Leïla|Regarder Leïla dans cette lumière' },
   },
   props: {
+    ciel: { img: 'pr_vil_toilefond', x: 1330, y: 275, h: 135, z: 1, ombre: 0 }, toile1: vilToileEn(0), toile2: vilToileEn(1), bras: { img: 'pr_vil_bras', x: 2383.8, y: 446.4, h: 252, z: 5, ombre: 0 },
     projecteur: { img: 'pr_vil_projecteur', x: 565, y: 900, h: 315, n: 'le projecteur', at: [700, 925, 'l'], look: () => D('Le soleil. Dix mille bougies, une gélatine orange, et une manette : « Aube. Midi. Nuit. » J\'ai connu des religions moins bien outillées.'), use: () => vilEteint(), pensee: { use: 'Éteindre le soleil', look: 'Regarder le soleil de près' } },
     camera: { img: 'pr_vil_camera', x: 1240, y: 920, h: 235, n: 'l\'appareil photo', at: [1350, 945, 'l'], look: tour('Il vise le quai. Par terre, devant l\'objectif, une croix à la craie. C\'est ma place.', 'Dans le châssis, la légende est déjà tapée : « 17 juillet, à l\'aube. L\'archéologue Jones, arrêté en gare. Il a tout avoué. Il devait succomber dans la matinée. » L\'imparfait, surtout, m\'a fait quelque chose.'), take: () => D(F.vil_plaque ? 'Elle ne verra plus rien. Moi non plus, si je reste devant ce projecteur.' : '*set vil_plaque\n*sfx declic\nJ\'ouvre le châssis en plein soleil. Même un faux soleil voile une vraie plaque.\nDemain matin, il manquera une photo dans les journaux.\n*pts vil_plaque 5'), pensee: { take: 'Voiler la plaque', look: 'Regarder où vise l\'appareil > Lire la légende déjà écrite' } },
+    cadre: { img: 'pr_vil_cadre', get x() { const a = actorOf('LEI'); return a ? a.x + (a.flip ? 34 : -34) : -900; }, get y() { const a = actorOf('LEI'); return a ? a.y - depthH(a.y) * .36 : -900; }, get z() { const a = actorOf('LEI'); return a ? a.y - 1 : 1; }, h: 128, ombre: 0, if: () => F.vil_porte },   // rapporté de la cave, passé sur l'épaule de Leïla
     casquette: { img: 'pr_vil_casquette', x: 1060, y: 604, h: 38, n: 'la casquette rouge', if: () => !F.vil_casq, at: [1060, 838, 'b'], look: 'Une casquette de chef de gare, sur une patère. Trois galons. Dans la vraie vie, on en met deux. Au théâtre, on a peur de ne pas voir du dernier rang.', take: '*set vil_casq\n*give vil_casquette\nElle ne pèse rien. L\'autorité, c\'est surtout de la visière.' },
     troupe: { img: 'pr_vil_comediens', x: 2085, y: 852, h: 262, n: 'la troupe', if: () => F.vil_troupe, at: [1930, 880, 'r'], look: () => D(F.vil_parti ? 'Ils ont rajeuni de vingt ans, tous les trois. Odile en est à son sixième fils.' : 'Ils se sont placés tout seuls. Odile a trouvé la lumière. Ciccio a trouvé un panier. Thorne a gardé son bicorne. Il le sait, et il en souffre.'), talk: () => vilAnnonce(), on: { vil_casquette: () => D(`*lose vil_casquette
 *set vil_coiffe
@@ -1296,7 +1364,7 @@ THO: Quand vous voudrez, monsieur. Je fais l'annonce.
     vignes: { n: 'les vignes', r: [1660, 260, 560, 125], look: 'De la toile, haute comme une maison. Le vent ne la fait pas bouger de la même façon que les feuilles. Elle est tendue entre deux rouleaux.' },
     etna: { n: 'l\'Etna', p: [[1700, 240], [2080, 95], [2250, 120], [2560, 260], [2400, 300]], look: tour('Très ressemblant. Il a même de la fumée. Elle n\'a pas bougé depuis que je la regarde.', 'Ils l\'ont peint blanc jusqu\'aux épaules. Le peintre a travaillé d\'après une carte postale de janvier. Nous sommes en juillet.', 'Le vrai est derrière nous, dans le noir. Il gronde. Je crois qu\'il est vexé.') },
     semaphore: { n: 'le sémaphore', p: [[2264, 310], [2264, 280], [2400, 270], [2410, 740], [2350, 740], [2365, 330]], at: [2370, 815, 'b'], look: 'Un bras rouge, un fil, un levier. Il commande à un train qui ne l\'a jamais vu.', use: () => vilSignal(), pensee: { use: 'Lever le bras du signal', look: 'Regarder le signal' } },
-    poste: { n: 'le poste d\'aiguillage', p: [[2424, 757], [2424, 362], [2412, 345], [2636, 186], [2856, 340], [2838, 362], [2844, 757]], at: [2560, 805, 'b'], look: () => D(`Une belle cabine, avec un escalier. Dedans, un moteur et une manette. Derrière, deux rouleaux hauts comme une maison. Entre les deux, quatre cents mètres de toile peinte : des vignes, des ponts, des gares.
+    poste: { n: 'le poste d\'aiguillage', p: [[2424, 757], [2424, 362], [2412, 345], [2636, 186], [2856, 340], [2838, 362], [2844, 757]], at: [2560, 805, 'b'], look: () => D(`Une belle cabine, avec un escalier. Dedans, un moteur et une manette. Derrière, deux rouleaux hauts comme une maison. Entre les deux, quarante mètres de toile peinte : des vignes, un pont, une gare, un âne.
 *set vil_toile
 En 1900, à Paris, on faisait le Transsibérien comme ça. Trois wagons immobiles, le décor qui défile, et du thé. Des gens en revenaient avec le mal du pays.`), use: () => vilDecor(), pensee: { use: 'Mettre le paysage en marche', look: 'Regarder dans la cabine' } },
     retour: { n: 'le labyrinthe', r: [40, 860, 215, 165], at: [300, 980, 'l'], exit: 'vil_jardin', pensee: 'Revenir vers la nuit' },
@@ -1316,7 +1384,7 @@ LEI: C'est ce qui m'énerve le plus. Il aurait pu faire du théâtre.` },
 }
 const vilRegardeTrain = () => D(F.vil_parti ? `Ils regardent par la fenêtre. Les vignes passent, puis un pont, puis une petite gare. L'un d'eux a posé son front contre la vitre. Il a l'air de rentrer chez lui.` : `Quarante hommes, quarante sacs. Personne ne parle. L'un d'eux a déjà sorti son billet. Il n'y a pas de billets : il a découpé son ordre de mission.${{ arrete: '\n*wait 300\nAu milieu, entre deux gardes, il y a moi. Menottes aux poignets, menton haut. Il m\'a vu. Il me fait un tout petit signe, du bout des doigts. Il est heureux.', engage: '\n*wait 300\nUn contrôleur passe dans l\'allée. Il a gardé mon blouson, il a retourné mon chapeau. Il poinçonne tout ce qu\'on lui tend, avec un passé très lourd.', battu: '\n*wait 300\nAu dernier rang, un voyageur tient une escalope sur son œil. Il est monté par habitude : il y avait un train, et de la lumière.' }[F.vil_double] || ''}`);
 /* le départ : annonce, signal, sifflet, paysage */
-const vilFaux = async t => { F.vil_seq = 0; await D(t + '\nSBI: Das ist nicht vorschriftsmäßig!\n« Ce n\'est pas réglementaire ! » Une tête sort par la fenêtre. Puis trois. On rassure, on sourit, et on reprend tout depuis l\'annonce.'); };
+const vilFaux = async (t, bras) => { F.vil_seq = 0; if (bras) await vilBrasEn(45, 600); await D(t + '\n*wait 200'); vilBrasEn(0, 500); await D( '\nSBI: Das ist nicht vorschriftsmäßig!\n« Ce n\'est pas réglementaire ! » Une tête sort par la fenêtre. Puis trois. On rassure, on sourit, et on reprend tout depuis l\'annonce.'); };
 async function vilAnnonce() {
   if (F.vil_parti) return D('THO: Prochain arrêt, Taormine ! Dix minutes d\'arrêt, buffet !\n*wait 300\nIl me fait signe de partir. Il est en train de jouer.');
   if (!F.vil_coiffe) return D('THO: En bicorne, monsieur ? Ils vont croire qu\'ils embarquent. Je vous l\'ai dit : il me faut une casquette.\nODI: Il a refusé Hamlet, une fois, pour un problème de col.');
@@ -1332,9 +1400,9 @@ ODI: Mon petit ! Tu as pris ton tricot ?
 }
 async function vilSignal() {
   if (F.vil_parti) return D('Levé. Qu\'on ne le touche plus.');
-  if (!F.vil_seq) return vilFaux('*sfx metal\nLe bras se lève. Un signal, pour un train que personne n\'a annoncé.');
+  if (!F.vil_seq) return vilFaux('*sfx metal\nLe bras se lève. Un signal, pour un train que personne n\'a annoncé.', 1);
   if (F.vil_seq > 1) return D('Il est déjà levé.');
-  F.vil_seq = 2; await D('*sfx metal\nLe bras se lève. Dans le wagon, quarante dos se redressent. Un signal, c\'est un ordre qui n\'a pas besoin de voix. Kessler aurait dû y penser.');
+  F.vil_seq = 2; sfx('metal'); await vilBrasEn(45, 700); await D('Le bras se lève. Dans le wagon, quarante dos se redressent. Un signal, c\'est un ordre qui n\'a pas besoin de voix. Kessler aurait dû y penser.');
 }
 async function vilSiffle() {
   if (F.vil_parti) return D('Il souffle tout seul, maintenant. Il y croit.');
@@ -1346,22 +1414,20 @@ SBI: Endlich!
 « Enfin ! » Quelqu'un a applaudi, et s'est arrêté.`);
 }
 async function vilDecor() {
-  if (F.vil_parti) return D('Quatre cents mètres de toile, et ça recommence. D\'ici à l\'aube, ils feront douze fois le tour de la même vigne.');
-  if (F.vil_seq !== 3) return vilFaux('*sfx mecanisme\nLe paysage démarre tout seul, sans annonce et sans sifflet. Quarante hommes voient partir une colline.');
-  F.vil_seq = 4; F.vil_parti = 1; gagne('vil_parti', 25); music('train'); await D(`*sfx mecanisme
-*shake 5
-Je pousse la manette. Derrière le train, sans un bruit, les vignes se mettent à partir vers la gauche.
+  if (F.vil_parti) return D('Quarante mètres de toile, et ça recommence. D\'ici à l\'aube, ils feront mille fois le tour de la même vigne.');
+  if (F.vil_seq !== 3) { G.toileE = G.time; sfx('mecanisme'); setTimeout(() => { TOILE.x += 130; G.toileE = null; }, HEADLESS ? 0 : 1400); return vilFaux('Le paysage démarre tout seul, sans annonce et sans sifflet. Quarante hommes voient partir une colline.'); }
+  F.vil_seq = 4; await D('*pose reach\n*sfx mecanisme\n*shake 5'); G.toileT = G.time; F.vil_parti = 1; gagne('vil_parti', 25); music('train'); await D(`Je pousse la manette. Derrière le train, sans un bruit, les vignes se mettent à partir vers la droite.
 *wait 900
 Le wagon tremble un peu. C'est Ciccio, qui pousse du pied.
 *sfx train
-SBI: Wir fahren!
-« On roule ! » Un pont passe. Une petite gare. Un âne, très réussi.
+SBI: Wir fahren!`); await vilPasse(PONT); await D(`« On roule ! » Un pont passe. Une petite gare. Un âne, très réussi.
 *wait 500
 LEI: Ils vont où ?
 Messine, je crois. Avec arrêt partout.
 THO: Défense de descendre en marche !
 *wait 400
-LEI: Ils vont voyager toute la nuit.
+LEI: Ils vont voyager toute la nuit.`); await vilPasse(ANE); await D(`L'âne repasse. Le même. Personne n'a bronché.
+*wait 300
 C'est la première fois qu'un train de Kessler ne transporte que des gens vivants.`);
 }
 async function vilEteint() {
@@ -1369,11 +1435,12 @@ async function vilEteint() {
   music('emotion'); await D(`*pose reach
 « Aube. Midi. Nuit. »
 *sfx declic
+*set vil_nuit
 *wait 1000
 Le jour se couche en une seconde. Il reste une odeur de poussière chaude, et le bruit d'un train qui ne va nulle part.
 SBI: Tunnel?
 *wait 400
-THO: La nuit, messieurs ! La Compagnie vous souhaite un bon repos !
+THO: La nuit, messieurs ! La Compagnie vous souhaite un bon repos !`); G.rideauT = G.time; F.vil_rideaux = 1; await D(`*sfx papier
 Les rideaux se baissent, l'un après l'autre. Des gens raisonnables.
 *wait 500
 J'ai éteint le soleil. Au conseil de faculté, quelqu'un me l'avait prédit.
@@ -1385,15 +1452,23 @@ async function vilFinVilla() {
 ROC: L'échelle est contre le mur. J'ai aussi dévissé les roues des limousines. Il fallait bien occuper six hommes.
 Et votre avis sur la gare ?
 ROC: Les étais sont peints. Dans une mine, on va en prison pour ça.` : `Le mur du jardin est haut, et le vigneron d'à côté range mal son échelle. C'est la première négligence honnête de la soirée.`);
-  await D(`*entre PAT 1180 950 r retour
+  await D(`*walk 1000 925 l
+*sort LEI retour vite
+*entre PAT 1140 950 l retour
+*face r
 PAT: Elle est TOMBÉE !
 La tour ? Je suis désolé.
 PAT: Pas moi ! Ils se sont jeté mes choux à la figure, en six langues ! C'est la première fois de la soirée qu'ils se comprenaient !
 *wait 400
+*geste PAT 2
 PAT: Je rends mon tablier. Tenez. Quatre biscuits. C'est tout ce qui a survécu.
 Et vous, où allez-vous ?
 PAT: Chez ma sœur ! À Syracuse ! Elle mange, elle !
+*geste PAT -
 *sort PAT retour vite
+*face l
+*set vil_porte
+*entre LEI 860 905 r retour
 *wait 500
 ${F.vil_cadre ? 'Leïla a posé le cadre sur son épaule. Elle a coupé quarante mètres de fil en passant, et les monstres se sont tus.' : 'Leïla est redescendue à la cave chercher quelque chose. Elle en revient avec un cadre doré, sans tableau, et quarante mètres de fil.\nC\'était un cheval ?\nLEI: Le cheval est resté. Il avait l\'air soulagé.'}
 *wait 500

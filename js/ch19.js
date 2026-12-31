@@ -34,8 +34,10 @@ OBJ(19, 'nuit', 'Fermer la caisse', () => F.epi_lu && F.epi_vu, () => F.epi_nuit
 R('epi_plage', {
   ch: 19, name: 'La plage, au lever du jour', bg: 'bg_epi_plage', amb: 'plage', music: 'epilogue', sc: [730, 215, 1000, 430], fx: [['glow', 710, 465, 190, 'rgb(255,190,110)']],
   walk: [[345, 795], [640, 770], [700, 715], [1300, 700], [1900, 700], [2040, 722], [2080, 738], [2735, 742], [2700, 795], [2550, 835], [2470, 930], [2330, 955], [2260, 1000], [2195, 1045], [570, 1045], [540, 995], [470, 945], [420, 895], [330, 860]],
-  obs: [pave(110, 690, 655, 768), pave(700, 790, 860, 812)],
+  obs: [pave(110, 690, 655, 768), pave(700, 790, 860, 812), { p: pave(1330, 735, 1510, 752), si: () => F.etn_cloche }, { p: pave(1502, 786, 1630, 808), si: () => F.etn_cloche }],
   fg: [{ z: 2000, p: [[0, 770], [70, 775], [130, 805], [175, 835], [230, 805], [280, 815], [320, 860], [300, 900], [370, 915], [420, 905], [470, 955], [540, 1020], [560, 1080], [0, 1080]] }, { z: 2000, p: [[2200, 1080], [2260, 1012], [2330, 962], [2480, 952], [2520, 900], [2540, 830], [2700, 800], [2745, 745], [2745, 640], [2858, 560], [2858, 1080]] }],
+  /* le sable mouillé change de ton d'un coup vers x = 935 : on y arrive en fondu */
+  sol(c) { c.save(); c.globalCompositeOperation = 'multiply'; for (let y = 684; y < 868; y += 4) { const k = .145 * lisse(684, 712, y) * (1 - .7 * lisse(745, 782, y)) * (1 - lisse(835, 866, y)); if (k < .004) continue; const g = c.createLinearGradient(655, 0, 943, 0), v = q => Math.round(255 * (1 - k * q)); g.addColorStop(0, '#fff'); g.addColorStop(.94, `rgb(${v(1)},${v(1)},${v(.6)})`); g.addColorStop(1, '#fff'); c.fillStyle = g; c.fillRect(655, y, 288, 4); } c.restore(); },
   entry: { def: [1000, 880, 'l'] },
   first: () => epiMatin(),
   actors: {
@@ -52,7 +54,10 @@ VAL: Elle est très bien, brigadier. Elle est à vous.`), look: `Le brigadier Ca
 Un poste de pêcheur, sur une caisse à poissons. Une seule lampe, des écouteurs réparés avec du fil à filet. Deux fils pendent dans son dos.
 LEI: La pile est morte. À vingt-trois heures cinquante-sept, comme les montres.`), use: () => epiRadio(), on: { epi_mer: () => epiMetal(), epi_seau: () => D(`*set epi_poste\nLEI: Un seau vide, c'est un tambour. Avec de l'eau de mer dedans, c'est déjà la moitié d'une pile.`), epi_cuirasse: () => epiMetal(), cloche: `Je crois qu'il en a assez entendu.`, '*': `Ce n'est pas ça qui lui manque.` }, pensee: { use: () => F.epi_pile ? 'Tourner le bouton du poste' : 'Allumer le poste', look: 'Examiner le poste' } },
     seau: { img: 'pr_epi_seau', x: 1080, y: 772, h: 64, n: 'le seau', if: () => !has('epi_seau') && !has('epi_mer') && !F.epi_pile, at: [1080, 810, 'b'], geste: 'crouch', look: `Un seau de pêcheur, oublié par la marée, ou par le pêcheur. En zinc.`, take: () => { give('epi_seau'); return D(`*pose crouch\nJ'emprunte un seau. Je le note. Depuis Alexandrie, je note.`); }, pensee: { take: 'Ramasser le seau', look: 'Regarder le seau' } },
-    pile: { img: 'it_epi_mer', x: 895, y: 830, h: 74, n: 'la pile de Leïla', if: () => F.epi_pile, at: [930, 865, 'l'], look: `Du zinc, du sel, et le plastron d'un paladin. Un volt et quelque chose. L'homme qui a inventé ça l'a fait avec des pièces de monnaie et du carton mouillé. Napoléon l'a nommé comte.` },
+    fils: { img: 'pr_epi_fils', x: 855.3, y: 801.7, h: 33.7, z: 829, ombre: 0, if: () => F.epi_pile },
+    pile: { img: 'pr_epi_pile', x: 895, y: 830, h: 83.9, n: 'la pile de Leïla', if: () => F.epi_pile, at: [930, 865, 'l'], look: `Du zinc, du sel, et le plastron d'un paladin. Un volt et quelque chose. L'homme qui a inventé ça l'a fait avec des pièces de monnaie et du carton mouillé. Napoléon l'a nommé comte.` },
+    enfants: { img: 'pr_epi_enfants', x: 1420, y: 752, h: 88, n: 'les enfants', if: () => F.etn_cloche, at: [1420, 800, 'b'], look: `Trois enfants du village. Ils regardent le volcan. Ils attendent qu'il recommence.`, pensee: 'Regarder les enfants' },
+    grandmere: { img: 'pr_epi_grandmere', x: 1566, y: 808, h: 168, n: 'la grand-mère', if: () => F.etn_cloche, at: [1440, 850, 'r'], look: `La grand-mère du village. Elle tricote, et elle surveille son fauteuil.`, pensee: 'Regarder la grand-mère' },
     meubles: { img: 'pr_epi_meubles', x: 1690, y: 780, h: 215, n: 'les meubles du village', if: () => F.etn_cloche, at: [1690, 830, 'b'], look: tour(`Des matelas, une pendule, un fauteuil avec un tricot dessus. Le village a dormi sur la plage. À cause de ma cloche.
 *wait 300
 Ils ont trouvé ça très réussi. Ils pensent recommencer l'année prochaine.`, `La pendule est arrêtée à onze heures cinquante-sept. La grand-mère a dit qu'elle avait bien raison.`), take: `Une grand-mère m'a prévenu hier : la première personne qui touche au fauteuil remonte le fauteuil.`, pensee: { take: `S'asseoir dans le fauteuil`, look: 'Regarder les meubles sur le sable' } },
@@ -130,9 +135,12 @@ Non. Je vérifiais.
 LEI: ... Tu fais des progrès.` : `Je l'avais dans la poche, et je ne te l'ai pas dit. J'ai attendu le bon moment pendant six jours.
 *wait 500
 LEI: Et là, c'est le bon moment ?
+*pose assis_sol
+*wait 500
 Je ne sais pas. Je suis assis dans le sable, à côté d'une caisse à poissons.
 *wait 600
-LEI: Alors oui.`) },
+LEI: Alors oui.
+*wait 500`) },
   { q: 'Merci, Leïla.', if: () => F.epi_ecoute, a: `LEI: De quoi ?
 De tout l'été. Du pont, surtout.
 *wait 500
@@ -238,12 +246,14 @@ LEI: Un volt. Un tout petit volt.
 LEI: Pour écouter Rome, non. Pour ce que je cherche, oui.
 *wait 300
 *sfx radio
-LEI: Assieds-toi. Tourne doucement. Et ne t'arrête pas sur quelqu'un.`);
+LEI: Assieds-toi. Tourne doucement. Et ne t'arrête pas sur quelqu'un.
+*pose assis_sol
+*wait 1400`);
 }
 async function epiRadio() {
   F.epi_poste = 1; if (!F.epi_pile) return D(`*sfx declic\nRien.\nLEI: C'est le mauvais rien. Celui-là, c'est la pile.\n*wait 300\nLEI: Trouve-moi du zinc, du cuivre et de l'eau salée. Je m'occupe du reste.`);
   if (F.epi_ecoute) return D(`Je l'ai laissé où il était. On ne déplace pas ce genre de choses.`);
-  const ok = await essai('radio', { titre: 'La place vide', aide: `Faites glisser l'aiguille. Ce matin, on ne cherche personne.`, depart: 14, cible: 5, non: `LEI: Non, là, il y a quelqu'un. Laisse-le tranquille.`, bouton: `S'arrêter ici`, stations: [
+  G.hero.pose = 'assis_sol'; const ok = await essai('radio', { titre: 'La place vide', aide: `Faites glisser l'aiguille. Ce matin, on ne cherche personne.`, depart: 14, cible: 5, non: `LEI: Non, là, il y a quelqu'un. Laisse-le tranquille.`, bouton: `S'arrêter ici`, stations: [
     { f: 22, nom: 'Radio-Rome', texte: 'Un, deux, un, deux. La gymnastique du matin. Le monsieur a passé une excellente nuit.' },
     { f: 36, nom: 'Radio-Marseille', texte: 'La criée. Le rouget est en hausse. Aucun navire n\'est signalé perdu.' },
     { f: 49, nom: 'Tunis', texte: 'Quelqu\'un accorde un oud. Derrière lui, un vrai coq, qui n\'a pas été invité.' },
@@ -273,10 +283,15 @@ LEI: Mmh.
 LEI: Non.
 *wait 600
 LEI: L'été, peut-être.
-*wait 1200
+*wait 1200`);
+  await D(`*noir
 N: Elle a posé la tête contre le poste. J'ai enlevé mon chapeau, je ne sais plus pourquoi. Au loin, un pêcheur a crié quelque chose à un autre, et l'autre lui a répondu. C'étaient deux voix ordinaires. Elles venaient de deux bouches.
+*pose assis_sol
+*wait 500
+*jour
 *wait 900
-N: Nous ne nous sommes pas levés tout de suite.`);
+N: Nous ne nous sommes pas levés tout de suite.
+*wait 1200`);
   music('epilogue');
 }
 async function epiPartir() {
@@ -352,8 +367,9 @@ function epiCollection() {
       const cx = 26 + g * 104 + (k % 3) * 32, y = 54 + Math.floor(k / 3) * 44; x.fillStyle = epiLa(r.id) ? '#f1e4c2' : '#b9ad8e'; x.fillRect(cx - 9, y + 1, 18, 6); if (!epiLa(r.id)) return;
       const i = img('it_' + r.id); if (i.ok) { const h = 34, w = Math.min(34, h * i.width / i.height); x.drawImage(i, cx - w / 2, y - h, w, h); } else { cercle(x, cx, y - 15, 13, '#c49a4a', '#3a2410', 2); signe(x, EPIGROUPES[g].s, cx, y - 15, 8, '#3a2410'); }
     });
+    if (F.epi_cloche && !F.epi_reprise) { const i = img('it_cloche'); x.fillStyle = '#f1e4c2'; x.fillRect(393, 187, 18, 6); if (i.ok) x.drawImage(i, 391.6, 152, 20.8, 34); }   // la petite cloche, tout au bout
   };
-  peint(); for (const id of trouvees()) if (RELIQUES[id]) { const i = img('it_' + id); if (i.ready) i.ready.then(peint); }
+  peint(); { const i = img('it_cloche'); if (i.ready) i.ready.then(peint); } for (const id of trouvees()) if (RELIQUES[id]) { const i = img('it_' + id); if (i.ready) i.ready.then(peint); }
 }
 const epiVitrine = g0 => jeu('vitrine', {
   titre: 'La vitrine de Marcus', aide: 'Cliquez sur un objet pour lire sa notice. Quatre rayons, dans l\'ordre du voyage.', imgs: ['jeu_bois', 'jeu_papier', ...Object.keys(RELIQUES).filter(epiLa).map(i => 'it_' + i)],
@@ -371,21 +387,54 @@ const epiVitrine = g0 => jeu('vitrine', {
   },
 });
 const epiHsRayon = i => ({ n: `le rayon « ${EPIGROUPES[i].n} »`, r: [808 + i * 103, 462, 102, 186], at: [860 + i * 100, 835, 'b'], near: 1, look: () => epiRayon(i), use: async () => { F.epi_vu = 1; await epiVitrine(i); }, open: async () => { F.epi_vu = 1; await epiVitrine(i); }, on: { cloche: () => epiCloche(), disque: `Pas ici. Marcus le voudrait, et moi aussi. C'est bien pour ça.`, epi_platre: `Un faux au milieu des vrais ? Il se ferait remarquer. Il est trop propre.`, '*': `La vitrine est pleine. Presque.` }, pensee: { look: `Regarder le rayon « ${EPIGROUPES[i].n} » > Continuer avec ce rayon`, use: 'Ouvrir la vitrine et lire les notices' } });
+/* la caisse : fermée, ouverte le temps d'y ranger le disque, puis fermée avec ses deux cadenas */
+function epiCouvercle() { return F.epi_ouverte ? 'pr_epi_caisse' : F.epi_caisse ? 'pr_epi_caissec' : 'pr_epi_caissef'; }
+/* la déchirure de l'autre toile : le vrai ciel, un morceau de lune, les bords qui rebiquent. Et son rayon, très pâle, qui part de toute sa hauteur. Dessinés une fois pour toutes. */
+let epiLuneVue = null;
+function epiLune() {
+  if (epiLuneVue) return epiLuneVue; const T = toile(256, 800), t = T.x, R = toile(960, 540), r = R.x, trace = (x, P) => { x.beginPath(); P.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); };
+  t.scale(4, 4); t.translate(-1470, -196); t.lineJoin = 'round';
+  const G0 = [[1501, 211], [1499, 224], [1497, 236], [1497.6, 247], [1493.6, 259], [1492.6, 272], [1489.8, 285], [1491.4, 298], [1490.6, 311], [1494.6, 324], [1495, 338], [1498.4, 354], [1502.6, 379]], D0 = [[1504, 360], [1506.4, 346], [1506, 334], [1509.6, 319], [1508.6, 305], [1509.8, 291], [1507, 277], [1507.8, 264], [1504.4, 249], [1504.8, 235], [1502.6, 223]];
+  trace(t, [...G0, ...D0]); t.save(); t.clip(); const n = t.createLinearGradient(0, 211, 0, 377); n.addColorStop(0, '#0b1226'); n.addColorStop(1, '#141e3a'); t.fillStyle = n; t.fillRect(1470, 196, 64, 200);
+  const h = t.createRadialGradient(1500, 294, 5, 1500, 294, 40); h.addColorStop(0, 'rgba(170,190,240,.6)'); h.addColorStop(1, 'rgba(120,150,220,0)'); t.fillStyle = h; t.fillRect(1470, 196, 64, 200);
+  t.fillStyle = '#eef2fc'; t.beginPath(); t.arc(1501.4, 294, 8.2, 0, 7); t.fill(); t.fillStyle = 'rgba(176,190,224,.6)'; t.beginPath(); t.ellipse(1499.4, 291.6, 2.6, 1.8, .5, 0, 7); t.ellipse(1503.4, 297.6, 1.8, 1.3, .3, 0, 7); t.fill(); t.restore();
+  trace(t, [...G0, ...D0]); t.strokeStyle = '#0a1122'; t.lineWidth = 1.7; t.stroke();
+  /* deux pans de toile rebiquent vers la pièce : l'envers est écru, avec son ombre dessous */
+  const pan = (d, C, x0, x1, pli) => { const p = new Path2D(d); t.save(); t.translate(1.6, 2.6); t.fillStyle = 'rgba(8,14,32,.45)'; t.fill(p); t.restore(); const g = t.createLinearGradient(x0, 0, x1, 0); C.forEach((c, i) => g.addColorStop(i / (C.length - 1), c)); t.fillStyle = g; t.fill(p); t.strokeStyle = '#0a1122'; t.lineWidth = 1.6; t.stroke(p); t.strokeStyle = 'rgba(20,28,54,.55)'; t.lineWidth = .8; t.stroke(new Path2D(pli)); };
+  pan('M1497 238 C1494 248 1482 254 1477.5 272 C1476.4 279 1480.6 280 1481.4 285 C1480 291 1484.4 299 1490.8 309 L1490.2 298 L1489.6 285 L1492.4 272 L1493.4 259 Z', ['#8d8f9f', '#a7a8b4', '#5f6480'], 1477, 1496, 'M1494 252 C1489 259 1485 266 1484 278 M1489.4 270 C1487 276 1486.4 282 1487.4 290');
+  pan('M1509.6 306 C1513 312 1521.6 318 1523 329 C1521 333 1517.6 333 1516.6 337 C1513 341 1510 346 1505.8 356 L1506.4 346 L1506 334 L1509.6 319 Z', ['#565b78', '#989aa8', '#7f8294'], 1505, 1523, 'M1511 317 C1514 321 1516 325 1516.4 330');
+  t.strokeStyle = '#0a1122'; t.lineWidth = .9; t.stroke(new Path2D('M1501 212 L1500.4 204 M1502.8 378 L1504.6 388 M1497.4 247 L1493 243 M1508.8 304 L1513 300'));   // la toile file aux deux bouts
+  r.scale(.5, .5); r.filter = 'blur(5px)'; const g = r.createLinearGradient(1500, 290, 1190, 1010); g.addColorStop(0, 'rgba(176,198,250,.3)'); g.addColorStop(.35, 'rgba(160,186,246,.15)'); g.addColorStop(1, 'rgba(150,178,240,.07)');
+  r.fillStyle = g; trace(r, [[1500, 216], [1502, 372], [1300, 1000], [1090, 1000]]); r.fill(); r.fillStyle = 'rgba(160,186,246,.09)'; r.beginPath(); r.ellipse(1195, 992, 128, 20, 0, 0, 7); r.fill();
+  return epiLuneVue = { trou: T, rayon: R };
+}
+/* il décroche : le combiné est dans sa main tant qu'il garde la pose */
+const epiEnLigne = () => F.epi_ligne && G.hero.pose === 'chapeau';
+/* un genou à terre, la main à hauteur du couvercle : la descente « crouch » arrêtée à mi-chemin */
+POSES.epi_genou = POSES.crouch;
+function epiGenou(oui) { if (HEADLESS || !FILM.prof || !FILM.prof.crouch) return; if (oui) { FILM.prof.epi_genou = { ...FILM.prof.crouch, n: 2 }; planches.set('prof_epi_genou', feuille('prof_crouch')); } else delete FILM.prof.epi_genou; }
 R('epi_musee', {
-  ch: 19, tenue: 'prof', depart: 'tel', name: 'Le musée de Marcus', bg: 'bg_epi_musee', amb: 'musee', music: () => F.epi_nuit ? 'emotion' : 'epilogue', sc: [710, 320, 1000, 540], fx: [['dust', 30, '255,240,200']],
+  ch: 19, tenue: 'prof', depart: 'tel', name: 'Le musée de Marcus', bg: 'bg_epi_musee', bgs: ['pr_epi_caisse', 'pr_epi_caissec', 'pr_epi_telsans', 'pr_epi_combine', 'it_cloche'], amb: 'musee', music: () => F.epi_nuit ? 'emotion' : 'epilogue', sc: [710, 320, 1000, 540], fx: [['dust', 30, '255,240,200']],
   get filter() { return F.epi_nuit ? 'brightness(.6) saturate(.6)' : null; },
   walk: [[335, 768], [420, 748], [690, 738], [700, 792], [795, 818], [1262, 800], [1268, 735], [1345, 724], [1700, 724], [1868, 738], [1872, 850], [1790, 905], [1690, 935], [1640, 1045], [300, 1045], [260, 960], [180, 850], [180, 818], [310, 800]],
   obs: [pave(1395, 868, 1580, 900), pave(1255, 768, 1330, 784)],
   fg: [{ z: 790, img: 'epi_collection', x: 800, y: 455 }],
-  /* la nuit : un voile bleu, et la vraie lune par la fente de la toile */
-  draw(c) { if (!F.epi_nuit) return; c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#8ea4dc'; c.fillRect(0, 0, 1920, 1080); c.globalCompositeOperation = 'screen'; const g = c.createLinearGradient(1500, 210, 1080, 1000); g.addColorStop(0, 'rgba(190,212,255,.62)'); g.addColorStop(.3, 'rgba(160,190,250,.2)'); g.addColorStop(1, 'rgba(140,170,240,.05)'); c.fillStyle = g; c.beginPath(); c.moveTo(1496, 214); c.lineTo(1504, 214); c.lineTo(1510, 372); c.lineTo(1290, 1010); c.lineTo(1080, 1010); c.lineTo(1500, 372); c.fill(); c.fillStyle = 'rgba(214,226,255,.6)'; c.beginPath(); c.moveTo(1496, 214); c.lineTo(1503, 214); c.lineTo(1508, 370); c.lineTo(1502, 372); c.fill(); c.restore(); },
+  /* la nuit : un voile bleu, et la vraie lune par la déchirure de la toile */
+  draw(c) { if (!F.epi_nuit) return; if (F.epi_ligne && (G.hero.pose === 'chapeau' || G.hero.pose === 'reach')) G.hero.tpose = Math.max(G.hero.tpose || 0, G.time - 1); c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#8ea4dc'; c.fillRect(0, 0, 1920, 1080); const L = epiLune(); c.globalCompositeOperation = 'screen'; c.drawImage(L.rayon, 0, 0, 1920, 1080); c.globalCompositeOperation = 'source-over'; c.drawImage(L.trou, 1470, 196, 64, 200); c.restore(); },
   entry: { def: [620, 930, 'r'] },
   enter: () => epiCollection(), first: () => epiMarcus(),
   actors: {},
   props: {
-    caisse: { img: 'pr_epi_caisse', x: 1488, y: 902, h: 165, n: 'la caisse', at: [1360, 930, 'r'], look: () => D(`Une caisse en bois blanc, de la paille, deux anneaux pour un cadenas. Aucune inscription. ${epiPar({ preuves: `Elle attend un disque qui a dit tout ce qu'il savait, une fois.`, silence: `Elle attend un disque en plâtre.`, rose: `Elle attend un plat de bronze qui n'a plus rien à dire.` })}`), use: () => epiCaisse(), on: { disque: () => epiCaisse(), epi_platre: () => epiCaisse(), cloche: `Pas là-dedans. Elle, je veux qu'on puisse la voir. Et vérifier qu'elle se tait.` }, pensee: { use: 'Ranger le disque dans la caisse', look: 'Examiner la caisse' } },
+    horloge: { img: 'pr_epi_horloge', x: 905, y: 192, h: 54, z: 1, ombre: 0, if: () => !F.epi_nuit },
+    horlogen: { img: 'pr_epi_horlogen', x: 905, y: 192, h: 54, z: 1, ombre: 0, if: () => F.epi_nuit },
+    sandale: { img: 'it_etn_sandale', x: 108, y: 640, h: 34, z: 1, ombre: 0, if: () => F.etn_sandale === 'musee' },
+    paquet: { img: 'pr_epi_paquet', x: 1470, y: 783, h: 34.7, z: 903, ombre: 0, if: () => epiFin() === 'silence' && !F.epi_paquet && !has('epi_platre') && !F.epi_caisse },
+    caisse: { get img() { return epiCouvercle(); }, get x() { return epiCouvercle() === 'pr_epi_caisse' ? 1488 : 1470.8; }, y: 902, get h() { return epiCouvercle() === 'pr_epi_caisse' ? 165 : 147.7; }, n: 'la caisse', geste: 0, at: [1295, 912, 'r'], look: () => D(`Une caisse en bois blanc, de la paille, deux anneaux pour un cadenas. Aucune inscription. ${epiPar({ preuves: `Elle attend un disque qui a dit tout ce qu'il savait, une fois.`, silence: `Elle attend un disque en plâtre.`, rose: `Elle attend un plat de bronze qui n'a plus rien à dire.` })}`), use: () => epiCaisse(), on: { disque: () => epiCaisse(), epi_platre: () => epiCaisse(), cloche: `Pas là-dedans. Elle, je veux qu'on puisse la voir. Et vérifier qu'elle se tait.` }, pensee: { use: 'Ranger le disque dans la caisse', look: 'Examiner la caisse' } },
     courrier: { img: 'pr_epi_courrier', x: 1500, y: 640, h: 34, z: 720, n: 'le courrier', at: [1500, 790, 'b'], near: 1, look: () => D(`Une pile de lettres, tenue par une ficelle. Des timbres de sept pays. Il y en a trois en guerre. On le voit aux enveloppes : quelqu'un les a ouvertes avant moi, et recollées de travers.`), use: () => epiCourrier(), take: () => epiCourrier(), open: () => epiCourrier(), pensee: { use: 'Lire le courrier > Lire une autre lettre', take: 'Prendre la pile de lettres', open: 'Ouvrir une enveloppe', look: 'Regarder la pile de lettres' } },
-    tel: { img: 'pr_epi_tel', x: 1294, y: 782, h: 214, n: 'le téléphone', at: [1330, 835, 'l'], look: `Il est noir, il est lourd, et il a l'air de savoir quelque chose. Tous les téléphones ont cet air-là, depuis juin.`, use: () => D(F.epi_nuit ? `Je décroche. La tonalité. Un bruit honnête, qui ne prétend pas être quelqu'un.` : `Appeler qui ? Tous les gens que je connais m'ont écrit.`), pensee: { use: 'Décrocher le téléphone', look: 'Regarder le téléphone' } },
+    combine: { img: 'pr_epi_combine', x: 1280.5, y: 618, h: 178, z: 836, ombre: 0, if: () => epiEnLigne() },
+    tel: { get img() { return epiEnLigne() ? 'pr_epi_telsans' : 'pr_epi_tel'; }, get x() { return epiEnLigne() ? 1292.6 : 1294; }, y: 782, get h() { return epiEnLigne() ? 208.9 : 214; }, n: 'le téléphone', at: [1330, 835, 'l'], look: `Il est noir, il est lourd, et il a l'air de savoir quelque chose. Tous les téléphones ont cet air-là, depuis juin.`, use: () => D(F.epi_nuit ? `*set epi_ligne
+*pose chapeau
+Je décroche. La tonalité. Un bruit honnête, qui ne prétend pas être quelqu'un.` : `Appeler qui ? Tous les gens que je connais m'ont écrit.`), pensee: { use: 'Décrocher le téléphone', look: 'Regarder le téléphone' } },
   },
   hs: {
     rayon0: epiHsRayon(0), rayon1: epiHsRayon(1), rayon2: epiHsRayon(2), rayon3: epiHsRayon(3),
@@ -405,7 +454,7 @@ Les gens rient, ils lisent, puis ils s'approchent très près.` : F.etn_sandale 
 Il reste une place vide, sur la planche du bas. La notice dit : « Une sandale. Elle est chez elle. » C'est moi qui l'ai écrite. Marcus n'a pas compris, mais il l'a encadrée.` : ''}`) },
     plafond: { n: 'le plafond', p: [[0, 0], [1860, 0], [1850, 130], [1580, 130], [1100, 105], [700, 65], [60, 70], [0, 40]], look: () => D(connait('sifflet_oiseau') ? `Des poutres de châtaignier, et un merle. Il s'est installé au mois d'août. Il chante à la fermeture.` : `Des poutres de châtaignier. Une seule est vraie. Marcus ne sait plus laquelle, il n'ose rien y accrocher.`) },
     soleil: { n: 'les carreaux de lumière', p: [[330, 760], [590, 735], [720, 770], [690, 820], [430, 820]], if: () => !F.epi_nuit, at: [560, 850, 'b'], look: `Du soleil sur le carrelage, à neuf heures du soir. Il est chaud. Il vient d'un projecteur de deux mille watts, acheté à la faillite d'une opérette.` },
-    banc: { n: 'le banc', p: [[1360, 700], [1360, 545], [1630, 545], [1680, 600], [1675, 705]], at: [1590, 790, 'b'], look: `Un banc pour regarder la mer. Des gens s'y assoient une heure. Il y a un vieux monsieur qui vient le mardi avec un chapeau de paille.`, use: () => D(F.epi_nuit ? `Je m'assieds un moment. On est bien, dans un musée fermé. Tout le monde est à sa place.` : `Je m'assieds. La mer ne bouge pas. C'est ce que j'ai vu de plus reposant depuis la plage.`), pensee: { use: `S'asseoir sur le banc`, look: 'Regarder le banc' } },
+    banc: { n: 'le banc', p: [[1360, 700], [1360, 545], [1630, 545], [1680, 600], [1675, 705]], at: [1590, 790, 'b'], look: `Un banc pour regarder la mer. Des gens s'y assoient une heure. Il y a un vieux monsieur qui vient le mardi avec un chapeau de paille.`, use: () => D(F.epi_nuit ? `*walk 1500 726 r\n*pose assis\n*wait 300\nJe m'assieds un moment. On est bien, dans un musée fermé. Tout le monde est à sa place.\n*wait 700\n*pose -` : `*walk 1500 726 r\n*pose assis\n*wait 300\nJe m'assieds. La mer ne bouge pas. C'est ce que j'ai vu de plus reposant depuis la plage.\n*wait 700\n*pose -`), pensee: { use: `S'asseoir sur le banc`, look: 'Regarder le banc' } },
   },
 });
 function epiTour(k, L) { const n = G.s.c[k] || 0; G.s.c[k] = n + 1; return L[Math.min(n, L.length - 1)]; }
@@ -441,9 +490,18 @@ Vale a passé dix ans à fabriquer des voix que personne ne pouvait reconnaître
 Ce n'était pas la peine. Ça n'avait pas besoin d'être bien fait.
 *wait 900
 MAR: Ton courrier est sur le banc. Lis-le ici, il y a de la lumière.`);
-  if (epiFin() === 'silence') { give('epi_platre'); await D(`MAR: Et j'ai mis un paquet sur la caisse, pour toi ! Le monsieur qui a peint la mer s'est donné beaucoup de mal !
+  if (epiFin() === 'silence') { await D(`MAR: Et j'ai mis un paquet sur la caisse, pour toi ! Le monsieur qui a peint la mer s'est donné beaucoup de mal !
+*wait 300
+*walk 1360 930 r
+*pose reach
+*wait 350
+*sfx papier
+*set epi_paquet
+*tend epi_platre
 *wait 300
 N: J'ai défait le papier. Un disque de bronze, douze alvéoles. En plâtre.
+*give epi_platre -
+*enleve epi_platre
 Pourquoi ?
 MAR: Parce que trois personnes très polies sont déjà venues demander où il était. Tu m'as dit de répondre la vérité, qu'il est détruit. Aucune ne m'a cru. Alors autant qu'elles trouvent quelque chose.`); }
 }
@@ -483,7 +541,13 @@ MAR: Ils ont surtout plus d'excuses.`); }
 MAR: Tu as laissé quelque chose là-bas.
 J'ai laissé quelque chose partout, Marcus. C'est pour avoir une raison d'y retourner.` : `Ce rayon-là est complet. J'ai du mal à y croire. Je recompte.`);
 }
-const epiCloche = async () => { if (F.epi_cloche) return; F.epi_cloche = 1; lose('cloche'); gagne('epi_cloche', 5); await D(`*pose reach
+const epiCloche = async () => { if (F.epi_cloche) return; await D(`*walk 1190 835 b
+*pose mur
+*wait 500
+*sfx verre
+*set epi_cloche`); lose('cloche'); gagne('epi_cloche', 5); epiCollection(); await D(`*pose mur
+*wait 300
+*pose
 Je pose la cloche à côté du reste, tout au bout. J'ai noué le battant avec un lacet.
 MAR: Quel son a-t-elle ?
 *wait 600
@@ -655,12 +719,17 @@ async function epiCaisse() {
   if (!F.epi_vu) return D(`MAR: Et la vitrine ? J'y ai passé tout le mois d'août !`);
   if (!F.epi_nuit) return D(`MAR: En plein soleil ? On voit tout de la rue ! Éteins d'abord !
 Il parle du projecteur. Il a raison. On ne range pas un secret à midi.`);
-  F.epi_caisse = 1; await D(`*pose crouch
+  epiGenou(1); await D(`*walk 1295 912 r
+*pose epi_genou
+*wait 500
+*sfx bois
+*set epi_ouverte
+*wait 500
 Je soulève le couvercle. De la paille, une odeur de sapin.
 Il ne manque que l'étiquette.`);
   const i = await choose([`« Fibules. Deuxième type. »`, `« Bronze. Sans intérêt. »`, `« Ne pas ouvrir avant quatre-vingt-sept ans. »`]);
   await D([`Personne n'a jamais ouvert une caisse de fibules de son plein gré. J'ai des preuves. J'enseigne.`, `Il n'y a que deux mots pour éloigner un musée. Je les ai mis côte à côte.`, `*wait 400\nQuatre-vingt-sept ans. J'ai compté large. D'ici là, les gens auront appris à se méfier d'une voix.\n*wait 600\nOu ils l'auront désappris. Je ne sais pas pourquoi j'ai choisi ce chiffre.`][i]);
-  lose('disque', 'epi_platre'); gagne('epi_caisse', 15);
+  F.epi_caisse = 1; F.epi_ouverte = 0; lose('disque', 'epi_platre'); gagne('epi_caisse', 15);
   await art('cine_19a', `*wait 700
 N: ${epiPar({ preuves: `Je l'ai posé dans la paille. Il avait tout dit, une nuit de juillet, à la moitié d'une mer qui n'écoutait pas. Il était léger. On aurait cru qu'il était soulagé.`, silence: `J'ai posé le plâtre dans la paille. Quelque part, des hommes très sérieux allaient traverser un océan pour cette caisse, et tendre l'oreille. J'espérais qu'ils auraient la politesse d'attendre longtemps.`, rose: `Je l'ai posé dans la paille. Un plat de bronze, douze trous. Il avait donné une minute à quelqu'un, et il n'en avait gardé aucune pour lui. J'ai connu des rois qui ne pouvaient pas en dire autant.` })}
 *wait 900
@@ -669,12 +738,18 @@ N: Un cadenas. Un second, pour le principe.
 *wait 700
 N: Marcus m'a proposé un entrepôt, à Washington. Un grand. Il paraît qu'on y met les choses, et qu'on ne les retrouve plus. J'ai dit que j'y réfléchirais. C'est loin, et on finit toujours par y ranger ce qu'on n'aurait pas dû.
 *wait 900`);
-  await epiAppel();
+  epiGenou(0); await epiAppel();
 }
 async function epiAppel() {
-  music('mystere'); await D(`*wait 900
+  music('mystere'); await D(`*noir
+*place 1400 940 l
+*pose assis_sol
+*wait 900
+*jour
+*wait 500
 N: J'ai relu quelques lettres, assis par terre, à la lune. Je n'ai pas vu passer l'heure.
 *wait 700
+*pose -
 N: Je cherchais mon chapeau.
 *wait 500
 *sfx tic
@@ -705,7 +780,12 @@ N: Douze. J'ai mis mon chapeau.
 *sfx mecanisme
 *wait 900
 N: Treize.`);
-  else await D(`*sfx declic
+  else { await D(`*walk 1330 835 l
+*set epi_ligne
+*pose reach
+*wait 350
+*sfx declic
+*pose chapeau
 Musée.
 *wait 1100
 KES: Docteur Jones.
@@ -727,15 +807,36 @@ Quelle heure est-il, Kessler ?
 KES: Je vous remercie d'avance.
 *sfx declic
 *wait 1200
-N: Il avait des doubles. Quelqu'un, quelque part, les avait retrouvés, et il avait appris à s'en servir. Il n'y avait plus personne derrière la voix. Ça ne la gênait pas pour téléphoner.`);
-  music('epilogue'); await D(`*wait 1000
-${epiPar({ preuves: `N: J'ai gardé la main sur l'appareil. Puis j'ai fait un numéro, à New York. Un journaliste. Il avait vérifié les dates, en juillet, une par une. Ils étaient trois.
+N: Il avait des doubles. Quelqu'un, quelque part, les avait retrouvés, et il avait appris à s'en servir. Il n'y avait plus personne derrière la voix. Ça ne la gênait pas pour téléphoner.`); await D(`*pose reach
+*wait 350
+*sfx declic`); }
+  music('epilogue'); if (epiFin() === 'rose') { await D(`*wait 1000
+N: Dehors, il s'est mis à pleuvoir. Une vraie averse, avec du vent. La lune est restée au milieu, comme si ça ne la regardait pas.
+*wait 800
+*walk 1190 835 b
+*pose mur
+*wait 500
+*sfx verre
+*set epi_reprise`); epiCollection(); G.hero.dir = 'r'; tient('cloche'); G.hero.pose = 'donne'; }
+  await D(`${epiPar({ preuves: `*wait 1000
+*walk 1330 835 l
+*set epi_ligne
+*pose reach
+N: J'ai gardé la main sur l'appareil. Puis j'ai fait un numéro, à New York. Un journaliste. Il avait vérifié les dates, en juillet, une par une. Ils étaient trois.
 *wait 600
+*pose chapeau
 TEL: Allô ? Vous savez l'heure qu'il est ?
 *wait 600
 Oui. Prenez un crayon.
 *wait 700
-N: Je l'ai entendu chercher. C'est un très joli bruit, quelqu'un qui cherche un crayon.`, silence: `N: Je suis retourné vers la caisse. J'ai posé l'oreille contre le bois. J'ai écouté longtemps.
+N: Je l'ai entendu chercher. C'est un très joli bruit, quelqu'un qui cherche un crayon.
+*pose reach
+*wait 350
+*sfx declic
+*pose`, silence: `*wait 1000
+*walk 1385 930 r
+*pose crouch
+N: Je suis retourné vers la caisse. J'ai posé l'oreille contre le bois. J'ai écouté longtemps.
 *wait 1200
 N: Rien. Un beau rien, bien plein, comme sur la plage.
 *wait 700
@@ -743,8 +844,7 @@ N: Ils pouvaient garder leurs doubles. La première voix, celle de l'homme qui c
 *wait 600
 Dix-sept.
 *wait 500
-Dix-huit.`, rose: `N: Dehors, il s'est mis à pleuvoir. Une vraie averse, avec du vent. La lune est restée au milieu, comme si ça ne la regardait pas.
-*wait 800
+Dix-huit.`, rose: `*pose donne
 N: J'ai rouvert la vitrine. J'ai pris la petite cloche dans ma main. Je ne l'ai pas fait sonner. Je l'ai tenue une minute, montre en main, au chaud.
 *wait 900
 N: Une minute, c'est très long, quand on ne la demande pas à quelqu'un.` })}

@@ -57,13 +57,17 @@ RELIQUE('ter_drachme', 15, 'l\'aigle et le crabe', 'Une monnaie d\'argent d\'Akr
 COUPURE('ter_journal', 15, 'Le journal du 16 juillet 1939', 'Haut-Adige : les derniers touristes étrangers ont plié bagage. Rome parle de mesure provisoire. Berne proteste. Les hôteliers aussi, plus fort.\nÀ Londres, sir Oswald Mosley réunit ce soir ses partisans à Earls Court, au nom de la paix. On attend des dizaines de milliers de chaises.\nTour de France : repos à Royan. René Vietto garde le maillot jaune. Ni l\'Italie ni l\'Allemagne n\'ont envoyé d\'équipe.\nCuriosité : on peut désormais parier sur tout, y compris sur la date de la guerre. La cote change d\'heure en heure. On a remarqué que certains gros parieurs gagnent toujours, et toujours la veille.');
 
 /* ---------- objectifs et indices ---------- */
+/* Indy garde une pose pendant tout un passage, même quand il parle : 'crouch' baissé, 'sonne' par terre */
+async function terTient(pose, txt) { const joue = () => typeof txt === 'function' ? txt() : D(txt); if (HEADLESS || presse()) return joue(); let on = 1; const h = G.hero, tic = () => { if (!on) return; if (pose === 'sonne') h.sonne = G.time; else { h.pose = pose; h.tpose = G.time; } requestAnimationFrame(tic); }; tic(); try { await joue(); } finally { on = 0; h.sonne = 0; h.pose = null; } }
 const terIndices = (a, b, c) => Object.defineProperty([a, b, ''], 2, { get: c, enumerable: true });
 OBJ(15, 'ardoise', 'Comprendre le dessin de l\'ardoise', () => 1, () => F.ter_vivants, ['Quatre morts, quatre cages. Et pourtant, l\'enfant les dessine debout. Regarde ce que contiennent les cages, pas ce qu\'elles prouvent.', 'Un oiseau ne mange ni olive ni fromage. Quelqu\'un, dans ce village, reconnaîtra sa propre cuisine.', 'Fouille les cages du carreau, montre le noyau et la croûte à Agata, derrière son volet entrouvert. Puis montre-les à Rocco, quand il y aura assez de bruit pour qu\'il parle.']);
 OBJ(15, 'direction', 'Fouiller la direction', () => 1, () => F.ter_coffre, ['La porte est fermée. Le premier étage, moins. Et une femme de ménage sait toujours où est la clé.', 'La clé de la porte est derrière la seule pierre sèche de l\'abreuvoir. Celle du coffre, dans une gueule que personne n\'a envie de visiter.', 'Prends la clé derrière la pierre du bout de la fontaine (ou grimpe à l\'olivier). Dans le bureau, glisse la main dans la gueule du sanglier, puis ouvre le coffre.']);
 OBJ(15, 'air', 'Remettre l\'air dans la mine', () => G.s.seen['room:ter_carreau'], () => F.ter_ventilo, ['On n\'arrête pas le ventilateur d\'une mine vide avec autant de soin. Leïla a un avis.', 'Il manque une courroie et un peu d\'huile. L\'enfant du hangar range bien ses affaires. Agata a de l\'huile, mais il faut lui dire pour quoi faire.', 'Examine d\'abord le ventilateur avec Leïla. Puis, sur la fontaine, avec l\'ardoise : barre l\'homme en gris, puis dessine une courroie. Prends-la au seuil du hangar. Demande l\'huile à Agata. Donne les deux au ventilateur.']);
+OBJ(15, 'rocco', 'Faire parler Rocco', () => F.ter_vivants && !F.ter_rocco, () => F.ter_rocco, ['Le contremaître écoute le sol tous les quarts d\'heure. On n\'écoute pas des morts.', 'Quelqu\'un a laissé des restes au fond d\'une cage. Et Rocco ne parlera que si un bruit couvre sa voix.', 'Fouille les quatre cages du carreau, remets le ventilateur en marche, puis montre à Rocco le noyau et la croûte.']);
 OBJ(15, 'descendre', 'Descendre au puits malgré l\'homme en gris', () => F.ter_rocco, () => G.s.seen['room:ter_puits'], terIndices('Rocco ne descend personne à l\'aveugle. Il lui faut le vrai plan. Et il faut régler la question du monsieur au cadenas.', 'Le plan est dans le coffre de la direction. Pour le reste, reparle à Rocco : il a son idée sur ta façon de faire.', () => (F.ter_ruse || F.ter_equ || voie('action') ? '' : has('ter_plan_mine') ? 'Reparle à Rocco, maintenant que tu as le plan de la mine. ' : 'Prends le plan de la mine dans le coffre de la direction, et reparle à Rocco. ') + parVoie({ ruse: 'Prends le papier à en-tête sur le sous-main du directeur et écris l\'ordre avec sa plume : date du jeudi 13 juillet (il est parti le vendredi), troisième galerie (la quatrième n\'existe pas), ingénieur Mansour, constat pour l\'assurance. Donne-le à l\'homme en gris.', equipe: 'Va demander à Agata de venir au puits avec les autres. Une fois le garde parti, équilibre le contrepoids : le curé, le sac de soufre et le seau font cent cinquante kilos.', action: 'Reparle à Rocco près du treuil. Il veut une vraie bagarre, devant témoin. Gagner ou perdre revient au même : tu finiras au fond.' })));
 OBJ(15, 'galerie', 'Avancer jusqu\'aux quatre', () => G.s.seen['room:ter_puits'], () => G.s.seen['room:ter_sanctuaire'], ['De la lumière d\'abord, de l\'air ensuite, un passage enfin.', 'Une lampe à carbure veut des cailloux et de l\'eau. L\'air se perd dans les tuyaux de la galerie. L\'éboulement demande un levier.', 'Mets le carbure dans la lampe, remplis-la au filet d\'eau du puits. Dans la galerie, règle les vannes, prends la barre à mine et sers-t\'en sur l\'éboulement.']);
 OBJ(15, 'porte', 'Choisir la bonne porte', () => G.s.seen['room:ter_sanctuaire'], () => F.ter_porte, ['Ils disent eux-mêmes où ils sont. Il suffit de les écouter et de savoir lire.', 'Écoute le rail, dans la galerie, puis relis l\'ardoise. Trois debout, un couché, et deux choses qu\'ils ont autour d\'eux. Compare avec le seuil de chaque porte.', 'Du vent et un arbre : c\'est la quatrième porte, celle des racines. Frappe, puis rejoue l\'air de Nunzia.']);
+OBJ(15, 'quatre', 'Écouter les quatre', () => F.ter_porte, () => G.s.seen['room:ter_temple'], ['Quatre hommes debout, et vingt-deux jours de silence à rattraper.', 'La nuit, ils ont entendu quelqu\'un parler. Et leur oiseau, lui, a trouvé la sortie.', 'Parle aux quatre : demande-leur qui parlait, puis par où est sorti l\'oiseau. Ensuite, dis-leur qu\'on sort.']);
 OBJ(15, 'melo', 'Sortir Melo', () => G.s.seen['room:ter_temple'], () => F.ter_ouvert, ['Un tambour de colonne bloque la dalle. Trop lourd pour moi, pas pour un moteur. Mais le moteur a un propriétaire.', 'L\'homme en gris obéit aux voix, suit les bruits et craint pour ses pieds. Le géant a une oreille creuse, les colonnes ont un écho, et j\'ai un fouet.', 'Parle dans l\'oreille du géant, frappe sur une colonne, ou vise la caisse au fouet. Ensuite, prends la corde du camion, accroche-la au tambour et démarre.']);
 
 /* ================= LE VILLAGE ================= */
@@ -86,6 +90,8 @@ LEI: Tu as entendu ? Tous les loquets en même temps.
     avis: { img: 'pr_ter_avis', x: 562, y: 640, h: 74, n: 'les avis de deuil', at: [600, 822, 'b'], near: 1, look: tour(`Quatre avis bordés de noir. Vanni Cascio, trente-neuf ans. Rosario Bellomo, dit Sarino, cinquante et un. Giuseppe Vitale, dit Peppe, quarante-quatre. Carmelo Cascio, dit Melo, vingt ans.
 « Morts à la troisième galerie, le 24 juin, jour de la Saint-Jean. » Signé par la direction, avec ses regrets et son tampon.`, `L'encre a bavé sur celui du bas. Il pleuvait, ou quelqu'un l'a lu de très près.
 Il n'a pas plu ici depuis avril.`), pensee: 'Lire les avis de deuil > Relire les noms' },
+    sortie: { img: 'pr_ter_femme', x: 954, y: 570, h: 76, z: 2, ombre: 0, if: () => F.ter_sortie && !F.ter_rue }, rue1: { img: 'pr_ter_femmesg', x: 1290, y: 890, h: 288, if: () => F.ter_rue && !F.ter_femmes }, rue2: { img: 'pr_ter_femmesg', x: 780, y: 846, h: 252, if: () => F.ter_rue && !F.ter_femmes }, rue3: { img: 'pr_ter_femme', x: 1540, y: 886, h: 256, if: () => F.ter_rue && !F.ter_femmes },   // Agata frappe en face, puis la rue se remplit
+    agata: { img: 'pr_ter_agata', x: 1646, y: 586, h: 86, z: 1, ombre: 0, if: () => F.ter_assunta && !F.ter_sortie },   // sa fenêtre grande ouverte, et elle
     oiseau: { img: 'pr_ter_chardonneret', x: 1262, y: 640, h: 17, n: 'le chardonneret', if: () => !F.ter_envole, at: [1262, 822, 'b'], look: () => D(`*set ter_vuoiseau
 Un chardonneret. Il pose une fleur rose sur la pierre, il boit, il reprend sa fleur. On n'est pas plus poli.
 Une fleur de laurier-rose. Je regarde autour de moi : du soufre, de la poussière, un bougainvillier. Pas un laurier.
@@ -151,9 +157,18 @@ J'ai fait ça à douze ans, chez un voisin, pour des prunes.
 *sfx bois
 *wait 300
 La branche se plaint. Moi aussi. Nous arrivons à un accord.
+*noir
+*sfx bois
+*wait 300
 *sfx coup
 *shake 8
-Le volet était seulement poussé. Le parquet, lui, était plus bas que prévu. L'escalier aussi.`); await go('ter_bureau', 'volet');
+Le volet était seulement poussé. Le parquet, lui, était plus bas que prévu. L'escalier aussi.
+*sfx coup
+*wait 180
+*sfx coup
+*wait 180
+*sfx coup
+*wait 350`); await go('ter_bureau', 'volet');
 }
 async function terHangar() {
   if (F.ter_besoin && F.ter_rature && !F.ter_courroieprise) { F.ter_courroiela = 1; return D(`Je frappe trois coups. Puis je demande, à la pierre, si par hasard elle n'aurait pas vu une courroie.
@@ -273,7 +288,7 @@ ASSUN: C'est la bonne. Celle de ma mère. Vous direz au ventilateur qu'il a de l
 }
 async function terFromage() {
   if (F.ter_assunta) return D('ASSUN: Gardez-le. Montrez-le à Rocco. Je veux qu\'il le voie.');
-  F.ter_assunta = 1; F.ter_vivants = 1; await D(`*pose reach
+  F.ter_vivants = 1; await D(`*pose reach
 Je déplie mon mouchoir devant la fente.
 ASSUN: Un noyau. Une croûte.
 ASSUN: C'est mon pecorino. Le poivre, je le mets entier. Les autres l'écrasent.
@@ -284,6 +299,7 @@ Et alors ?
 ASSUN: Rocco n'a pas de poules.
 *wait 700
 *sfx bois
+*set ter_assunta
 Le volet s'ouvre en grand. Elle est plus jeune que sa voix. Elle porte du noir depuis vingt-deux jours, et il est déjà usé aux coudes.
 ASSUN: Dites-le. Moi, je n'ai pas le droit de me tromper.
 On ne remonte pas quatre cages d'un puits où quatre hommes sont morts écrasés. Et on ne les remplit pas de fromage pour des morts.
@@ -294,33 +310,55 @@ Derrière Agata, au-dessus, un autre volet s'ouvre. Puis un autre, en face. Pers
 *pts ter_assunta 15`);
 }
 async function terAppel() {
-  F.ter_femmes = 1; await D(`Il faudrait que vous veniez au puits. Pas seule.
+  await D(`Il faudrait que vous veniez au puits. Pas seule.
 ASSUN: Je n'ai rien entendu, la nuit.
 Je sais. Votre voisine non plus.
 *wait 700
 *sfx porte
+*noir
+*sfx porte
+*set ter_sortie
+*wait 400
+*gros 960 500 2.6 1
+*jour
 Elle sort. Elle traverse la rue. Elle frappe trois coups à la porte d'en face, et elle attend, très droite.
+*sfx bois
+*wait 260
+*sfx bois
+*wait 260
+*sfx bois
+*wait 400
 ASSUN: Concetta. Moi aussi, je les entends.
 *wait 800
 *sfx porte
+*wait 600
+*noir
+*sfx porte
+*large 1
+*set ter_rue
+*place 1720 900 l
+*jour
 Une porte s'ouvre. Puis celle d'à côté. Personne ne crie. Elles descendent la rue, et la rue se remplit derrière elles, en noir, sans un mot.
 La dernière referme sa porte, revient sur ses pas, et la laisse ouverte.
-ASSUN: Professeur, vos chaussures font un bruit de gendarme. Marchez derrière.`);
-  await go('ter_carreau', 'def'); await terFemmes();
+ASSUN: Professeur, vos chaussures font un bruit de gendarme. Marchez derrière.
+*noir`);
+  F.ter_femmes = 1; await go('ter_carreau', 'def'); await terFemmes();
 }
 
 /* ================= LE BUREAU ================= */
 R('ter_bureau', {
-  ch: 15, name: 'La direction', bg: 'bg_ter_bureau', amb: 'hotel', music: 'mystere', sc: [745, 527, 1055, 755],
+  ch: 15, bgs: ['pr_combine', 'pr_combine_doigts', 'pr_ter_telsans'], name: 'La direction', bg: 'bg_ter_bureau', amb: 'hotel', music: 'mystere', sc: [745, 527, 1055, 755],
   walk: [[235, 748], [400, 748], [440, 790], [640, 786], [1290, 786], [1420, 782], [1515, 745], [1880, 752], [1900, 1000], [1880, 1055], [60, 1055], [40, 930], [150, 800]],
   obs: [],
   fg: [{ z: 780, p: [[424, 515], [455, 504], [500, 508], [532, 556], [560, 580], [620, 580], [650, 600], [652, 700], [645, 755], [626, 755], [622, 702], [580, 705], [576, 774], [560, 774], [552, 702], [512, 700], [508, 745], [498, 745], [496, 700], [474, 700], [462, 763], [450, 763], [456, 690], [440, 560]] }],
-  entry: { def: [260, 960, 'r'], ter_village: [260, 960, 'r'], volet: [1640, 860, 'l'] },
+  entry: { def: [260, 960, 'r'], ter_village: [260, 960, 'r'], volet: [170, 950, 'r'] },   // il sort de l'escalier, côté porte
   first: `Du cuir, de l'acajou, du silence. Dehors, on respire du soufre. Ici, on a même pensé à mettre un rideau.
 Le directeur s'est réservé la seule pièce du village d'où l'on voit la mine sans la sentir.`,
   props: {
     journal: { img: 'pr_journal', x: 760, y: 545, h: 40, n: 'le journal du jour', if: () => !connait('ter_journal'), at: [760, 812, 'b'], look: 'Le journal de ce matin. Le directeur est parti vendredi, mais son abonnement continue. Personne n\'a jamais réussi à l\'arrêter.', take: async () => { if (await trouve('ter_journal')) await D('Un pays qui expulse, un meeting pour la paix, un cycliste qui se repose. Et des gens qui parient sur la date. J\'en connais un qui la vend.'); }, pensee: 'Prendre le journal du jour|Lire les titres' },
-    telephone: { img: 'pr_ter_telephone', x: 690, y: 540, h: 62, n: 'le téléphone', at: [690, 812, 'b'], look: 'Le seul téléphone de Pietrasorda. Il sert à commander des cigares et à ne pas appeler de médecin.', use: tour(`*sfx declic
+    telephone: { get img() { return auTel('telephone') ? 'pr_ter_telsans' : 'pr_ter_telephone'; }, fil: [34, 18], x: 690, y: 540, h: 62, n: 'le téléphone', at: [690, 812, 'b'], look: 'Le seul téléphone de Pietrasorda. Il sert à commander des cigares et à ne pas appeler de médecin.', use: tour(`*walk 850 812 l
+*decroche telephone
+*sfx declic
 TEL: Centrale de Caltanissetta. Encore la villa, cavaliere ?
 Hum. Oui. La villa.
 *wait 300
@@ -328,13 +366,18 @@ TEL: Allô ? Ici la cuisine ! Si c'est pour me réclamer cent choux de plus, c'e
 C'est pour quelle heure, déjà ?
 TEL: Onze heures du soir ! Et dites à vos messieurs masqués qu'on n'entre pas dans une cuisine avec une cape !
 *sfx declic
+*raccroche
 Des messieurs masqués et des choux à la crème. La journée sera longue, mais la soirée s'annonce habillée.
 *set ter_tel
-*pts ter_tel 5`, `*sfx declic
-TEL: La villa ne répond plus, cavaliere. J'entends seulement quelqu'un qui casse des œufs avec colère.`), pensee: { use: 'Décrocher le téléphone > Rappeler la villa', look: 'Regarder le téléphone' } },
+*pts ter_tel 5`, `*walk 850 812 l
+*decroche telephone
+*sfx declic
+TEL: La villa ne répond plus, cavaliere. J'entends seulement quelqu'un qui casse des œufs avec colère.
+*raccroche`), pensee: { use: 'Décrocher le téléphone > Rappeler la villa', look: 'Regarder le téléphone' } },
   },
   hs: {
-    coffre: { n: 'le coffre-fort', r: [20, 200, 335, 540], at: [300, 762, 'l'], look: () => D(F.ter_coffre ? 'Vide. Il ne reste que l\'odeur du papier neuf.' : 'Un coffre de la taille d\'un confessionnal. Le grand volant impressionne les visiteurs. C\'est la petite serrure, en dessous, qui travaille.'), open: () => terCoffre(), on: { ter_cle_coffre: () => terCoffre(), ter_cle_direction: 'Trop grosse. Les vrais secrets ont de petites serrures.', fouet: 'Le coffre pèse deux tonnes. Il ne s\'en apercevrait pas.' }, pensee: { open: 'Ouvrir le coffre > Vérifier qu\'il est bien vide', look: 'Étudier le coffre' } },
+    coffre: { n: 'le coffre-fort', if: () => HEADLESS || !(G.fadeA > .9),   /* pas pendant le noir de l'arrivée : le moteur croirait qu'Indy en sort, et le refermerait derrière lui */
+      r: [20, 200, 335, 540], at: [300, 762, 'l'], look: () => D(F.ter_coffre ? 'Vide. Il ne reste que l\'odeur du papier neuf.' : 'Un coffre de la taille d\'un confessionnal. Le grand volant impressionne les visiteurs. C\'est la petite serrure, en dessous, qui travaille.'), open: () => terCoffre(), on: { ter_cle_coffre: () => terCoffre(), ter_cle_direction: 'Trop grosse. Les vrais secrets ont de petites serrures.', fouet: 'Le coffre pèse deux tonnes. Il ne s\'en apercevrait pas.' }, pensee: { open: 'Ouvrir le coffre > Vérifier qu\'il est bien vide', look: 'Étudier le coffre' } },
     tableau: { n: 'le grand tableau', r: [400, 0, 750, 398], look: tour('Une coupe de la montagne, à l\'huile. Un filon d\'or en forme d\'arbre, et trois galeries, si petites qu\'il faut le nez dessus. Il n\'y a jamais eu d\'or à Pietrasorda. Le peintre était payé au compliment.', 'Tout en bas, un trait de crayon qui n\'est pas du peintre. Une quatrième galerie. Elle va jusqu\'à une petite croix, et la croix a été gommée.'), pensee: 'Regarder le tableau > Regarder le bas du tableau' },
     sanglier: { n: 'le sanglier', r: [1200, 50, 215, 262], at: [1390, 800, 'b'], look: tour('Un sanglier. Il a l\'air surpris, comme tous ceux qu\'on a invités au mur sans leur demander.', 'Une défense est jaune, l\'autre est polie par des doigts. Personne ne caresse un sanglier par affection.'), take: () => F.ter_gueule ? D('Il n\'a plus rien à me dire. Moi non plus. Quittons-nous bons amis.') : D(`*set ter_gueule
 *pose haut
@@ -397,7 +440,7 @@ Vale a passé huit ans à fabriquer des voix. Moi, il me suffit de dix minutes e
 
 /* ================= LE CARREAU ================= */
 R('ter_carreau', {
-  ch: 15, name: 'Le carreau de la mine', bg: 'bg_ter_carreau', amb: 'vent', music: 'mine', sc: [745, 258, 1060, 445],
+  ch: 15, name: 'Le carreau de la mine', bg: 'bg_ter_carreau', bgs: ['pr_ter_ventilateur'], amb: 'vent', music: 'mine', sc: [745, 258, 1060, 445],
   walk: [[215, 800], [440, 770], [690, 748], [1130, 725], [1500, 692], [1860, 684], [2100, 690], [2400, 674], [2560, 654], [2740, 664], [2770, 690], [2720, 735], [2690, 800], [2650, 870], [2590, 905], [2550, 1000], [2500, 1052], [410, 1056], [345, 935], [235, 915], [205, 860]],
   obs: [pave(1845, 700, 2075, 726)],
   fg: [{ z: 2000, p: [[0, 545], [60, 590], [130, 600], [200, 606], [130, 650], [225, 668], [130, 680], [175, 720], [198, 775], [150, 745], [155, 820], [110, 790], [150, 840], [205, 880], [225, 920], [300, 928], [340, 965], [365, 1040], [380, 1080], [0, 1080]] }, { z: 2000, p: [[2856, 600], [2820, 650], [2800, 700], [2765, 720], [2745, 790], [2712, 850], [2698, 878], [2640, 895], [2600, 920], [2575, 985], [2560, 1030], [2520, 1080], [2856, 1080]] }],
@@ -407,10 +450,10 @@ LEI: Pas un bruit. Même pas le ventilateur.
 ROC: C'est fermé ! La mine est fermée, le deuil est fermé, et c'est dimanche !
 Il crie fort, pour quelqu'un qui n'est qu'à dix pas. Il doit vouloir qu'on l'entende d'ailleurs.`,
   actors: {
-    roc: { c: 'ROC', x: 1690, y: 756, flip: true, manies: [6, 7], talk: () => terRocco(), look: tour('Rocco, le contremaître. Le village l\'évite, et il fait tout pour. Tous les quarts d\'heure, il s\'arrête et il écoute le sol.', 'De la terre fraîche aux genoux, un dimanche. Il jardine, ou il se couche par terre la nuit.'), pensee: 'Parler au contremaître > Insister|Observer le contremaître', on: { ter_noyau: () => terAveu(), ter_plan_mine: () => F.ter_rocco ? terVerrou() : D('ROC: Rangez ça. Tout de suite. Il a des yeux, lui.'), ter_bon: 'ROC: Moins haut, avec ce papier. C\'est moi qui ai signé le reçu.', ter_ardoise: `ROC: C'est la petite de Vanni.
+    roc: { c: 'ROC', x: 1690, y: 756, flip: true, talk: () => terRocco(), look: tour('Rocco, le contremaître. Le village l\'évite, et il fait tout pour. Tous les quarts d\'heure, il s\'arrête et il écoute le sol.', 'De la terre fraîche aux genoux, un dimanche. Il jardine, ou il se couche par terre la nuit.'), pensee: 'Parler au contremaître > Insister|Observer le contremaître', on: { ter_noyau: () => terAveu(), ter_plan_mine: () => F.ter_rocco ? terVerrou() : D('ROC: Rangez ça. Tout de suite. Il a des yeux, lui.'), ter_bon: 'ROC: Moins haut, avec ce papier. C\'est moi qui ai signé le reçu.', ter_ardoise: `ROC: C'est la petite de Vanni.
 *wait 400
 ROC: Elle dessine bien. Trop bien.`, ter_huile: 'ROC: C\'est l\'huile d\'Agata. Elle vous l\'a donnée ? À moi, elle ne donne même plus le bonjour.', '*': 'ROC: Je n\'ai rien demandé.' } },
-    sbi: { c: 'SBI', x: 1250, y: 800, manies: [6], if: () => !F.ter_sbiparti, talk: () => terGarde(), look: tour('La même vareuse que les autres, en grosse laine. Par trente-huit degrés. La discipline, c\'est de la cuisson lente.', 'Il s\'est placé exactement dans l\'ombre du chevalement. Quand l\'ombre tourne, il tourne.'), pensee: 'Tenter une conversation|Étudier l\'homme en gris', on: { ter_ordre: () => terRuse(), ter_noyau: 'SBI: Nein, danke.\nIl croit que je lui offre à manger. C\'est presque gentil.', ter_carton: 'Lui montrer qu\'on est invités chez son patron ? Gardons la surprise.', ter_bon: 'Le lui montrer, ce serait lui apprendre qu\'on sait. Je préfère qu\'il s\'ennuie.', fouet: () => D(voie('action') && F.ter_rocco ? 'Rocco secoue la tête. Il a une meilleure idée, et elle va me faire plus mal.' : 'Devant tout le monde, en plein soleil, avec trente autres à portée de téléphone ? J\'ai fait mieux. J\'ai fait pire aussi.'), '*': 'SBI: Nein.' } },
+    sbi: { c: 'SBI', x: 1250, y: 800, if: () => !F.ter_sbiparti, talk: () => terGarde(), look: tour('La même vareuse que les autres, en grosse laine. Par trente-huit degrés. La discipline, c\'est de la cuisson lente.', 'Il s\'est placé exactement dans l\'ombre du chevalement. Quand l\'ombre tourne, il tourne.'), pensee: 'Tenter une conversation|Étudier l\'homme en gris', on: { ter_ordre: () => terRuse(), ter_noyau: 'SBI: Nein, danke.\nIl croit que je lui offre à manger. C\'est presque gentil.', ter_carton: 'Lui montrer qu\'on est invités chez son patron ? Gardons la surprise.', ter_bon: 'Le lui montrer, ce serait lui apprendre qu\'on sait. Je préfère qu\'il s\'ennuie.', fouet: () => D(voie('action') && F.ter_rocco ? 'Rocco secoue la tête. Il a une meilleure idée, et elle va me faire plus mal.' : 'Devant tout le monde, en plein soleil, avec trente autres à portée de téléphone ? J\'ai fait mieux. J\'ai fait pire aussi.'), '*': 'SBI: Nein.' } },
     lei: { c: 'LEI', x: 2145, y: 770, flip: true, manies: [7], talk: () => terLeilaCarreau(), look: 'Elle tourne autour du ventilateur comme un médecin autour d\'un lit.', pensee: 'Demander à Leïla ce qu\'elle en pense|La laisser examiner la machine', on: { ter_courroie: 'LEI: Sur la machine, Indy. Pas sur moi.', ter_huile: 'LEI: Sens-moi ça. On ne devrait pas faire ça à une huile pareille. Verse-la sur le palier.', '*': 'LEI: Je n\'ai que deux mains, et elles sont noires.' } },
   },
   props: {
@@ -422,7 +465,8 @@ Pas une plume, pas une graine. Mais au fond de la cage de Vanni...
 *give ter_noyau
 Un noyau d'olive, et une croûte de fromage. Je ne suis pas spécialiste des oiseaux. Mais celui-là avait un appétit d'homme.
 *pts ter_noyau 10`), pensee: { take: 'Fouiller les cages > Refouiller les cages', look: 'Examiner les cages > Me demander qui les a remontées > Regarder l\'osier' } },
-    ventilo: { img: 'pr_ter_ventilateur', x: 1960, y: 726, h: 174, n: 'le ventilateur', at: [1960, 752, 'b'], look: () => D(F.ter_ventilo ? 'Il ronfle comme un oncle après le repas. Je n\'ai jamais entendu un aussi beau bruit.' : `*set ter_besoin
+    femmesg: { img: 'pr_ter_femmesg', x: 800, y: 772, h: 259, if: () => F.ter_femmes }, femmesd: { img: 'pr_ter_femmesd', x: 1758, y: 722, h: 234, if: () => F.ter_femmes }, tricot: { img: 'pr_ter_tricoteuse', x: 1398, y: 818, h: 194, if: () => F.ter_femmes },   // les femmes du village
+    ventilo: { get img() { return F.ter_courroie_mis ? 'pr_ter_ventilateur' : 'pr_ter_sanscourroie'; }, x: 1960, y: 726, h: 174, n: 'le ventilateur', at: [1960, 752, 'b'], look: () => D(F.ter_ventilo ? 'Il ronfle comme un oncle après le repas. Je n\'ai jamais entendu un aussi beau bruit.' : `*set ter_besoin
 Le ventilateur de la mine. L'axe est grippé, et la courroie a disparu.
 LEI: Disparu, non. On l'a retirée. Regarde, les agrafes sont intactes. Il me faut une courroie large comme la main, et de l'huile.`), use: () => D(F.ter_ventilo ? 'LEI: N\'y touche pas. Il marche, donc tu n\'y touches pas.' : '*set ter_besoin\nJe pousse la roue. Elle refuse.\nLEI: Une courroie et de l\'huile, Indy. Pas de la persuasion.'), on: { ter_courroie: () => terMachine('ter_courroie'), ter_huile: () => terMachine('ter_huile'), fouet: 'Le fouet, en guise de courroie ? J\'ai tenu onze secondes, une fois, sur un moulin à café. Je n\'ai plus jamais été invité.' }, pensee: { use: 'Faire tourner la roue à la main', look: 'Examiner le ventilateur' } },
   },
@@ -479,8 +523,16 @@ Il y fait plus frais. C'est la première phrase personnelle qu'il prononce depui
 async function terMachine(o) {
   F.ter_besoin = 1; lose(o); F[o + '_mis'] = 1; if (!(F.ter_courroie_mis && F.ter_huile_mis)) return D(o === 'ter_huile' ? '*sfx goutte\nLEI: Doucement. Là, dans le palier. Voilà. Elle tourne à la main, maintenant. Il ne manque que la courroie.' : '*sfx mecanisme\nLEI: Parfaite. Même largeur, mêmes agrafes. C\'est la sienne. Il manque encore de l\'huile, l\'axe est soudé par la rouille.');
   F.ter_ventilo = 1; await D(`LEI: Recule. Tu es dans ma lumière.
+*walk 1800 800 r
 *sfx mecanisme
+*bouge ventilo 3 0 80
+*bouge ventilo -2 0 80
 *sfx moteur
+*poussiere 1870 620
+*bouge ventilo 3 0 70
+*bouge ventilo -2 0 70
+*bouge ventilo 2 0 70
+*bouge ventilo 0 0 70
 *shake 6
 Le ventilateur tousse, crache un nid de guêpes, et se met à ronfler.
 SBI: Was machen Sie da?
@@ -627,7 +679,7 @@ Je connais un volet à qui parler.`);
 }
 async function terFemmes() {
   if (!F.ter_sbiparti) {
-    await D(`Quarante femmes en noir. Elles s'assoient sur les rails, sur les marches, sur le bord des bacs. Elles regardent l'homme en gris. Elles ne font rien d'autre.
+    await D(`Quarante femmes en noir. Elles s'installent sur les rails, devant les marches, le long des bacs. Elles regardent l'homme en gris. Elles ne font rien d'autre.
 SBI: Was wollen die?
 Elles ne veulent rien. Elles regardent.
 *wait 800
@@ -636,9 +688,11 @@ Une très vieille dame ouvre un pliant, sort une chaussette et se met à tricote
 SBI: Ist das ein Streik?
 Non. C'est un dimanche.
 *wait 900
-*geste SBI 5
+*vers SBI 1110 812
 Il change d'ombre. Elles tournent la tête, toutes ensemble. Il change encore.
+*vers SBI 1290 806
 SBI: Ich... muss telefonieren.
+*sort SBI village vite
 *set ter_sbiparti
 Il a tenu onze minutes. Il va téléphoner. Il est parti sans demander où était le téléphone, et il a laissé la clé sur le cadenas.
 ROC: Agata, je voulais te dire...
@@ -678,10 +732,12 @@ LEI: Oui. Évidemment.
 ROC: VOLEUR ! Il a touché à mon treuil !
 *geste SBI 4
 SBI: Ach. Endlich.
+*vers SBI 1385 812
 « Enfin. » Il s'installe sur une caisse. Je crois que nous sommes sa première distraction depuis vendredi.
 ROC: On va te montrer ce qu'on fait aux fouineurs, à Pietrasorda !`);
-  const ok = await essai('bagarre', { adv: 'ab_rocco', nom: 'Rocco', force: 2, fond: 'bg_ter_carreau', x: 700, titre: 'Une explication entre gens de métier', renonce: 'Tomber dignement' });
-  await D(ok ? `*sfx coup
+  const ok = await essai('bagarre', { adv: 'ab_rocco', nom: 'Rocco', force: 2, fond: 'bg_ter_carreau', x: 700, ko: 0, titre: 'Une explication entre gens de métier', renonce: 'Tomber dignement' });
+  COMMANDES.met('ROC', G.hero.x + (ok ? 84 : 150), G.hero.y - 3, 'l'); tourne(actorOf('ROC'), 'l');   // il est encore tout contre lui
+  await (ok ? D(`*sfx coup
 Il me serre contre lui, front contre front. De loin, ça doit ressembler à de la haine.
 ROC: Plus fort. Il regarde.
 Je fais ce que je peux.
@@ -690,13 +746,13 @@ ROC: Ma grand-mère frappait mieux que ça.
 *shake 10
 *wait 400
 ROC: ... Voilà. Celle-là, elle l'aurait saluée.
-Il recule de trois pas, il secoue la tête, et il m'attrape par le col pendant que je m'excuse.` : `*sfx coup
+Il recule de trois pas, il secoue la tête, et il m'attrape par le col pendant que je m'excuse.`) : terTient('sonne', `*sfx coup
 *shake 14
 Je suis par terre. Je n'ai pas eu à faire semblant.
 Rocco se penche sur moi, le poing levé, l'air épouvantable.
 ROC: Pardon. Ça va ?
 Le ciel tourne. C'est joli.
-ROC: Restez couché. Il est content.`);
+ROC: Restez couché. Il est content.`));
   await D(`*geste ROC 3
 ROC: Au fond ! Les fouineurs, je les envoie compter les pierres !
 SBI: Ja! Runter mit ihm!
@@ -705,12 +761,13 @@ SBI: Ja! Runter mit ihm!
 SBI: Und die Frau?
 ROC: Elle a touché au ventilateur !
 LEI: Je descends toute seule, merci. J'ai vu comment vous aidez les gens.
-*sfx grille
-*sfx mecanisme
-Le plateau s'enfonce. Rocco se penche au-dessus de nous. Il a une lèvre fendue et l'air plus jeune de dix ans.
 ROC: La tête ?
 Elle sonne encore.
 ROC: Bien. Je vous aime bien, professeur. J'ai visé à côté.
+*noir
+*sfx grille
+*sfx mecanisme
+Le plateau s'enfonce. Rocco se penche au-dessus de nous. Il a une lèvre fendue et l'air plus jeune de dix ans.
 *pts ter_verrou 20`);
   await terDescendre();
 }
@@ -725,7 +782,7 @@ La langue du fond. Celle qu'on tape quand les lampes sont mortes.`);
 
 /* ================= LE PUITS ================= */
 R('ter_puits', {
-  ch: 15, name: 'Le puits grec', bg: 'bg_ter_puits', amb: 'mine', music: 'crypte', sc: [825, 325, 1060, 470],
+  ch: 15, name: 'Le puits grec', bg: 'bg_ter_puits', bgs: ['pr_ter_lampes2'], amb: 'mine', music: 'crypte', sc: [825, 325, 1060, 470],
   walk: [[15, 832], [345, 836], [700, 828], [1395, 824], [1445, 812], [1700, 850], [1815, 862], [1810, 900], [1780, 972], [1690, 1035], [1640, 1056], [310, 1056], [250, 1036], [120, 1026], [15, 985]],
   obs: [],
   fg: [{ z: 2000, p: [[0, 1000], [70, 1002], [100, 1012], [115, 1028], [180, 1032], [255, 1044], [275, 1062], [290, 1080], [0, 1080]] }, { z: 2000, p: [[1920, 795], [1860, 850], [1835, 905], [1810, 955], [1770, 975], [1720, 1030], [1690, 1060], [1680, 1080], [1920, 1080]] }],
@@ -742,8 +799,7 @@ Un peu. Plus tard. Trouvons d'abord de la lumière.`);
   actors: { lei: { c: 'LEI', x: 1180, y: 900, flip: true, manies: [7], talk: () => terLeilaPuits(), look: 'Elle ferme les yeux pour mieux entendre. Moi, quand je fais ça, je m\'endors.', pensee: 'Parler à Leïla|La regarder écouter', on: { ter_lampe: 'LEI: Du carbure en bas, de l\'eau en haut. Pas l\'inverse, si tu tiens à tes sourcils.', '*': 'LEI: Plus tard. J\'écoute.' } } },
   props: {
     lampes: { get img() { return F.ter_lampeprise ? 'pr_ter_lampes2' : 'pr_ter_lampes'; }, x: 610, y: 856, h: 190, n: 'le râtelier des lampes', at: [610, 892, 'b'], look: () => D(F.ter_lampeprise ? 'Il reste deux lampes, et beaucoup de crochets.' : 'Trois lampes à carbure, laissées par la dernière équipe. Réservoirs secs, réflecteurs astiqués. On rend toujours un outil propre.'), take: () => F.ter_lampeprise ? D('Une par personne. C\'est la règle, et le loyer est de huit lires.') : D('*set ter_lampeprise\n*give ter_lampe\nLa plus cabossée. Elle a déjà survécu à quelqu\'un.') },
-    couffin: { n: 'le petit couffin', img: 'pr_ter_couffin', x: 450, y: 510, h: 66, at: [560, 852, 'b'], look: 'De l\'autre côté du vide, un couffin d\'enfant, coincé au pied d\'une colonne. Quelqu\'un l\'a mis là pour qu\'on ne le trouve pas. Ça marche depuis soixante ans.', use: 'Trop loin pour mon bras. Pas pour dix pieds de cuir.', on: { fouet: async () => { if (await trouve('ter_sifflet')) await D(`*sfx fouet
-Le couffin fait un petit saut et me tombe dans les bras.
+    couffin: { n: 'le petit couffin', img: 'pr_ter_couffin', x: 450, y: 510, h: 66, if: () => !connait('ter_sifflet'), at: [560, 852, 'b'], look: 'De l\'autre côté du vide, un couffin d\'enfant, coincé au pied d\'une colonne. Quelqu\'un l\'a mis là pour qu\'on ne le trouve pas. Ça marche depuis soixante ans.', use: 'Trop loin pour mon bras. Pas pour dix pieds de cuir.', on: { fouet: async () => { await D('*bouge couffin 40 -90 220\n*bouge couffin 110 300 380\n*sfx bois'); if (await trouve('ter_sifflet')) await D(`Le couffin fait un petit saut et me tombe dans les bras.
 Des cailloux, un bout de ficelle, et un oiseau de terre cuite. Un sifflet. Il y a un trou pour la bouche et un pour le doigt.
 *sfx sifflet
 *wait 400
@@ -878,13 +934,22 @@ async function terEboulis() {
   if (!has('ter_barre')) return D('À mains nues, j\'en ai pour trois semaines. Il me faut un levier.');
   const ok = await essai('glissiere', { titre: 'La poutre qui tient tout', aide: 'Les pièces glissent dans leur longueur. Sortez la poutre claire par la droite, et le tas descendra tout seul.', plan: ['..FFFK', '..BBBK', 'AAJI..', 'DDJI.H', 'GGGICH', '..EEC.'], son: 'bois' });
   if (!ok) return D('LEI: Doucement. Ce tas a tué quatre personnes, officiellement. N\'en ajoute pas deux.');
-  F.ter_deblaye = 1; await D(`*lose ter_barre
+  await D(`*lose ter_barre
 *pose tire
 *sfx bois
-*wait 300
+*bouge eboulis 4 0 120
+*bouge eboulis 0 0 120
+La poutre vient. Le tas réfléchit. Puis il descend. Du bon côté.
+*walk 820 850 r
 *sfx eboulis
 *shake 18
-La poutre vient. Le tas réfléchit. Puis il descend. Du bon côté.
+*poussiere 960 760
+*poussiere 1072 760
+*poussiere 1180 760
+*bouge eboulis 0 60 260
+*poussiere 1072 700
+*fond eboulis 0 420
+*set ter_deblaye
 LEI: Tu savais qu'il tomberait par là ?
 J'espérais très fort.
 Et derrière, plus un coup. Le silence. Ils ont entendu, eux aussi. Ils ne savent pas encore si c'est une bonne nouvelle.
@@ -910,8 +975,11 @@ LEI: On ne travaille pas pour Kessler avec cette voix-là dans la pièce. Sauf s
 
 /* ================= LE SANCTUAIRE ================= */
 const terPorte = (n, r, x, look, i) => ({ n, r, at: [x, i === 3 ? 800 : 802, 'b'], near: 1, look, use: () => terFrapper(i), on: { ter_ardoise: 'Je compare l\'ardoise et la porte. Des coups d\'un côté, un seuil de l\'autre. C\'est par terre qu\'il faut lire.', fouet: 'La pierre est là depuis vingt-cinq siècles. Le fouet date de 1912. Un peu de respect.' }, pensee: { use: 'Frapper à ' + n, look: 'Examiner le seuil' } });
+/* l'eau de la première porte gagne la mosaïque : son bord avance de x0 à x1 en d secondes */
+const TERRIVE = [[51, 772], [76, 786], [92, 800], [110, 814], [98, 828], [104, 842], [119, 856], [115, 870], [143, 884], [157, 898], [155, 912], [181, 926], [169, 940], [159, 954], [166, 968], [127, 982], [116, 996], [101, 1010], [51, 1024], [48, 1038], [16, 1052], [-27, 1066], [-22, 1080]], terEau = { x0: -300, x1: -300, t: 0, d: 1 };
+const terBord = () => terEau.x0 + (terEau.x1 - terEau.x0) * Math.max(0, Math.min(1, (G.time - terEau.t) / terEau.d)), terMonte = (x, d) => Object.assign(terEau, { x0: terBord(), x1: x, t: G.time, d });
 R('ter_sanctuaire', {
-  ch: 15, name: 'La salle qui chante', bg: 'bg_ter_sanctuaire', amb: 'temple', music: () => F.ter_porte ? 'emotion' : 'crypte', sc: [790, 262, 1060, 415],
+  ch: 15, name: 'La salle qui chante', bg: 'bg_ter_sanctuaire', bgs: ['pr_ter_eauhaute'], amb: 'temple', music: () => F.ter_porte ? 'emotion' : 'crypte', sc: [790, 262, 1060, 415],
   walk: [[112, 780], [620, 784], [1310, 784], [1800, 778], [1815, 795], [1780, 845], [1735, 900], [1650, 945], [1590, 1000], [1530, 1052], [225, 1052], [170, 945], [115, 925], [110, 850]],
   obs: [],
   fg: [{ z: 2000, p: [[0, 620], [30, 628], [62, 655], [70, 695], [94, 755], [90, 830], [98, 880], [100, 938], [150, 942], [178, 985], [205, 1040], [222, 1080], [0, 1080]] }, { z: 2000, p: [[1920, 700], [1875, 745], [1832, 790], [1805, 850], [1790, 865], [1755, 915], [1735, 938], [1690, 950], [1650, 990], [1620, 1030], [1580, 1080], [1920, 1080]] }],
@@ -927,8 +995,9 @@ LEI: Ça tape. Derrière une des portes.
 Laquelle ?
 LEI: Toutes. La salle fait tourner le son, on ne peut rien localiser. C'est même construit pour ça.
 Alors il faudra leur demander.`,
-  actors: { lei: { c: 'LEI', x: 700, y: 860, manies: [7], talk: () => terLeilaSalle(), look: 'Elle chuchote. Même elle. Il y a des pièces qui vous apprennent la politesse.', pensee: 'Parler tout bas à Leïla|Regarder Leïla écouter', on: { ter_ardoise: 'LEI: Trois debout, un couché, et après ? Ils ne parlent pas d\'eux, à la fin. Ils parlent de l\'endroit.', '*': 'LEI: Pas maintenant.' } } },
-  props: { quatre: { img: 'pr_ter_mineurs', x: 1710, y: 792, h: 252, n: 'les quatre', if: () => F.ter_porte, at: [1600, 850, 'r'], look: tour('Vanni, Sarino, Peppe, Melo. Trois debout, un couché. Elle les avait dessinés avec la bonne barbe.', 'Ils ont boutonné leurs chemises avant d\'ouvrir. Vingt-deux jours sous terre, et ils ont boutonné leurs chemises.'), talk: () => terQuatre(), on: { ter_ardoise: `*pose reach
+  actors: { lei: { c: 'LEI', x: 700, y: 860, manies: [7], if: () => !F.ter_seuls, talk: () => terLeilaSalle(), look: 'Elle chuchote. Même elle. Il y a des pièces qui vous apprennent la politesse.', pensee: 'Parler tout bas à Leïla|Regarder Leïla écouter', on: { ter_ardoise: 'LEI: Trois debout, un couché, et après ? Ils ne parlent pas d\'eux, à la fin. Ils parlent de l\'endroit.', '*': 'LEI: Pas maintenant.' } } },
+  props: { ouverte: { img: 'pr_ter_porteouverte', x: 1712, y: 738, h: 336, z: 1, ombre: 0, if: () => F.ter_porte || F.ter_entrouvre }, rayon: { img: 'pr_ter_rayon', x: 1650, y: 900, h: 500, z: 2, ombre: 0, if: () => F.ter_fente }, eau: { img: 'pr_ter_eaubasse', x: 960, y: 1080, h: 308, z: 3, ombre: 0, get clip() { const x = terBord(); return [[-10, 772], ...TERRIVE.map(p => [p[0] + x, p[1]]), [-10, 1080]]; }, if: () => F.ter_fente && !F.ter_noyee }, rive: { img: 'pr_ter_eaurive', get x() { return terBord() + 78; }, y: 1082, h: 312, z: 4, ombre: 0, if: () => F.ter_fente && !F.ter_noyee }, noyee: { img: 'pr_ter_eauhaute', x: 960, y: 1080, h: 520, z: 5, ombre: 0, if: () => F.ter_noyee },   // l'eau, d'abord sur la mosaïque, puis à la barbe du dieu
+    melo: { img: 'pr_ter_melo', x: 1640, y: 880, h: 191, if: () => F.ter_seuls && !F.ter_noyee }, quatre: { img: 'pr_ter_quatremineurs', x: 1716, y: 795, h: 275, n: 'les quatre', if: () => F.ter_porte && !F.ter_seuls, at: [1500, 850, 'r'], look: tour('Vanni, Sarino, Peppe, Melo. Trois debout, un couché. Elle les avait dessinés avec la bonne barbe.', 'Ils ont rentré leurs chemises avant d\'ouvrir. Vingt-deux jours sous terre, et ils ont rentré leurs chemises.'), talk: () => terQuatre(), on: { ter_ardoise: `*pose reach
 Je tends l'ardoise à Vanni. Il passe le pouce sur la craie, sans l'effacer.
 TURI: Elle m'a fait les oreilles trop grandes.
 *wait 400
@@ -974,7 +1043,7 @@ LEI: Cet air. Celui que la petite tape dans le hangar.
 Une porte qui s'ouvre avec quelques notes. Un tisserand m'avait raconté ça, autrefois. J'ai cru qu'il exagérait.`); }
   const ok = await essai('melodie', { titre: 'L\'air de Nunzia', aide: 'Sept coups. Écoutez-les, puis frappez-les dans l\'ordre. Elle ne joue jamais la dernière note.', touches: [{ n: 48, nom: 'le seau' }, { n: 55, nom: 'le bois' }, { n: 60, nom: 'le fer' }, { n: 64, nom: 'la casserole' }], suite: [0, 2, 2, 1, 2, 3, 1], inst: 'cloche', tempo: 430, montre: 1, non: 'Non. Derrière la porte, quelqu\'un a soupiré.' });
   if (!ok) return D('Pas de réponse. Je reprends mon souffle. Une chanson mal jouée, c\'est un inconnu qui frappe.');
-  F.ter_porte = 1; music('emotion'); await D(`*wait 900
+  music('emotion'); await D(`*wait 900
 Rien.
 *wait 1100
 *sfx metal
@@ -989,6 +1058,17 @@ Quelqu'un avec une casquette trop grande.
 TURI: Elle a mangé, ce matin ?
 Je ne sais pas. Elle m'a surtout corrigé un dessin.
 TURI: Alors elle va bien.
+*walk 1500 850 r
+*sfx mecanisme
+*sfx pierre
+*shake 4
+*poussiere 1712 740
+*set ter_entrouvre
+*wait 700
+*noir
+*sfx pas
+*set ter_porte
+*jour
 La porte s'ouvre. Ils sont quatre. Ils clignent des yeux devant ma lampe comme devant un soleil.
 ${F.ter_femmes ? 'Je dénoue le torchon d\'Agata. Vanni reconnaît le nœud avant le pain. Il partage en quatre, sans regarder, au gramme près.\n' : ''}SARIN: Vous êtes de la police ?
 Archéologue.
@@ -1038,32 +1118,50 @@ async function terSortir() {
   await D(`*sfx eau
 LEI: La première porte. L'eau passe par-dessus le seuil, maintenant.
 PEPPE: La pompe est arrêtée. La mine rend l'eau. Il fallait bien que ça arrive un dimanche.
+*walk 1660 800 r
+*noir
+*sfx pas
 Un boyau, des racines, des marches taillées pour des gens plus petits que moi. Et au bout, la dalle.
-*pose pousse
 *sfx pierre
 *shake 14
 Un doigt. Trois. Une main. Puis elle se coince contre quelque chose, dehors, et plus rien à faire.
+*place 1500 868 r
+*met LEI 1340 862 r
+*set ter_fente`); terMonte(575, presse() ? .01 : 11); await D(`*jour
 *wait 400
 Un trait de soleil. Sarino ferme les yeux. Peppe jure en allemand, très doucement.
 TURI: Nous, on passe. On a maigri exprès. Mais pas Melo. Pas avec cette jambe raide.
 MELO: Allez-y. Je garde la maison.
+*sfx eau
 En bas, l'eau vient de trouver la première marche.`);
   const i = await choose(['Je reste avec Melo. Leïla fait sortir les trois autres.', 'Nous sortons élargir le trou. Melo attend ici, une heure, tout seul.']);
   F.ouvriers = i === 0 ? 'blesse' : 'secours'; gagne('ter_choix', 10);
-  if (i === 0) await D(`Leïla, emmène-les. Moi, je reste.
+  if (i === 0) { await D(`Leïla, emmène-les. Moi, je reste.
 LEI: L'eau monte.
 Je sais nager. J'ai même un diplôme.
 LEI: Une heure. Après, je redescends te chercher moi-même, et tu n'aimeras pas le ton.
+*vers LEI 1600 806
+*noir
+*sfx pas
+*set ter_seuls
+*place 1530 884 r
+*wait 500`); terMonte(900, 7); await terTient('crouch', `*jour
 *wait 700
-N: Une heure passa, puis une autre. L'eau prit la mosaïque, puis la barbe du dieu. Pour qu'il ne dorme pas, je lui ai raconté Troie. Il était pour les Troyens.
+*sfx eau
 MELO: Vous avez une femme, professeur ?
 J'ai un chapeau.
 MELO: Moi, avant la mine, j'étais maçon. Deux hivers à la villa Malaspada, du côté d'Aci. Des monstres en pierre plein le mur. C'est moi qui ai refait le monte-plats.
-MELO: Il tient soixante-dix kilos. J'ai essayé avec mon cousin. On est restés coincés entre deux étages. On avait une tourte, on n'a pas crié tout de suite.
+MELO: Il tient soixante-dix kilos. J'ai essayé avec mon cousin. On est restés coincés entre deux étages. On avait une tourte, on n'a pas crié tout de suite.`); terMonte(1290, 9); await terTient('crouch', `*sfx eau
 Et pour entrer, dans cette villa ?
 MELO: Par la grille, si on est riche. Sinon, la petite porte verte, à droite. L'anneau se tourne à l'envers. Je l'ai monté un lundi.
-*wait 400
-Une attelle, son foulard rouge, un barreau d'échelle. Je le prends sur mon dos, et nous montons vers le trait de soleil. Il s'excuse à chaque marche. Il y en a quarante.`);
+*wait 900`); await D(`*noir
+*sfx eau
+N: Une heure passa, puis une autre. L'eau prit la mosaïque, puis la barbe du dieu. Pour qu'il ne dorme pas, je lui ai raconté Troie. Il était pour les Troyens.
+*set ter_noyee`); G.hero.cache = 1; await D(`*jour
+*sfx splash
+*wait 900
+Une attelle, son foulard rouge, un barreau d'échelle. Je le prends sur mon dos, et nous montons vers le trait de soleil. Il s'excuse à chaque marche. Il y en a quarante.
+*noir`); G.hero.cache = 0; }
   else await D(`On revient. Avec une corde, un brancard et de quoi pousser.
 MELO: On me l'a déjà dit, ça. Une fois.
 *wait 600
@@ -1075,43 +1173,66 @@ C'est la seule à qui je fasse confiance.
 TURI: Petit. Chante. Qu'on t'entende d'en haut.
 MELO: Je chante faux.
 SARIN: On sait. Comme ça, on sera sûrs que c'est toi.
+*vers LEI 1640 800
+*noir
+*sfx pas
 Nous rampons vers le jour. Derrière nous, dans le noir, Melo chante. C'est épouvantable. Je n'ai jamais rien entendu d'aussi rassurant.`);
   await go('ter_temple', 'def');
 }
 
 /* ================= LE TEMPLE ================= */
+const TERVEILLE = tour('Il porte ses caisses une par une, en marchant sur des œufs. Il a choisi le côté du camion qui est à l\'ombre.', 'Il a peur de sa propre cargaison. Un homme qui a peur obéit au premier bruit venu.');
+/* un personnage arrive à pied par ces points, même s'ils sont hors du sol où l'on marche */
+const terArrive = async (a, L, flip) => { [a.x, a.y] = L[presse() ? L.length - 1 : 0]; if (!presse()) await suit(a, L); [a.x, a.y] = L[L.length - 1]; a.flip = flip; };
+/* le tambour bascule de la dalle, roule devant le camion, hésite et se couche contre les rochers, au bout de la rangée : un tour tous les 503 pixels (pi fois son diamètre) */
+let terRoule = 0;
+async function terRouleTambour() {
+  const P = ROOMS.ter_temple.props, va = (x, ms) => { for (const [k, c] of [['flanc', { dx: x }], ['roue', { dx: x, rot: x * 360 / 503 }]]) { const f = P[k].fx || (P[k].fx = {}); for (const q in c) f[q] = { v0: valeurFx(f[q], q), v1: c[q], t: G.time, d: ms / 1000 }; } return new Promise(r => setTimeout(r, presse() ? 0 : ms)); };
+  P.flanc.fx = P.roue.fx = null; for (const x of [1440, 1520, 1600]) COMMANDES.poussiere(x, 846, 1.6); shake(18); sfx('eboulis'); terRoule = 1;
+  await va(930, 2700); sfx('pierre'); COMMANDES.poussiere(2490, 860); await va(872, 560); await va(906, 480);
+  terRoule = 2; for (const x of [2400, 2480, 2550]) COMMANDES.poussiere(x, 860, 1.5); shake(16); sfx('eboulis'); await new Promise(r => setTimeout(r, presse() ? 0 : 500));
+}
 R('ter_temple', {
-  ch: 15, name: 'Le vieux temple', bg: 'bg_ter_temple', amb: 'montagne', music: () => F.ter_libre ? 'temple' : 'danger', sc: [790, 292, 1050, 445],
+  ch: 15, name: 'Le vieux temple', bg: 'bg_ter_temple', bgs: ['pr_ter_camiond', 'pr_ter_tambourcorde', 'pr_ter_tambourroue', 'pr_ter_tambourflanc'], amb: 'montagne', music: () => F.ter_libre ? 'temple' : 'danger', sc: [790, 292, 1050, 445],
   walk: [[215, 805], [760, 800], [1000, 804], [1500, 800], [1900, 790], [2480, 782], [2510, 800], [2480, 890], [2450, 945], [2385, 965], [2300, 1035], [620, 1048], [480, 1035], [395, 985], [350, 940], [225, 895]],
   obs: [{ si: () => 1, p: [[1392, 766], [1634, 766], [1664, 842], [1356, 842]] }, { si: () => F.ter_camionla, p: pave(1755, 790, 2375, 824) }],
   fg: [{ z: 2000, p: [[0, 562], [85, 580], [185, 620], [197, 650], [196, 700], [178, 800], [172, 850], [155, 880], [158, 905], [260, 925], [350, 952], [365, 1000], [355, 1080], [0, 1080]] }, { z: 2000, p: [[2858, 420], [2800, 470], [2775, 520], [2700, 580], [2702, 660], [2695, 720], [2600, 725], [2570, 745], [2545, 830], [2525, 895], [2488, 915], [2485, 950], [2420, 965], [2395, 1030], [2390, 1080], [2858, 1080]] }],
   entry: { def: [1330, 870, 'r'] },
   async first() {
-    await D(`Le soleil. Il est déjà bas. Nous sommes descendus le matin, et il doit être sept heures du soir. Au fond, personne ne tient les comptes.
+    const melo = F.ouvriers === 'blesse';
+    await D(`On sort par une fente entre deux pierres, de profil, en rentrant le ventre.
+Le soleil. Il est déjà bas. Nous sommes descendus le matin, et il doit être sept heures du soir. Au fond, personne ne tient les comptes.
 Un géant couché, des colonnes par terre, des lauriers-roses en fleur, et la mer tout au bout. C'est donc ici que l'oiseau faisait ses courses.
-${F.ouvriers === 'blesse' ? `Melo est juste dessous, le dos contre la dalle. L'eau s'est arrêtée à la vingtième marche. Pour l'instant.
-LEI: Baisse-toi ! Il est arrivé juste derrière nous. On n'a jamais pu descendre au village.
-Qui ça ?` : `LEI: Sarino, Peppe, Vanni : derrière les colonnes. Vite.
-Pourquoi vite ?`}
+${melo ? `Melo est juste dessous, le dos contre la dalle. L'eau s'est arrêtée à la vingtième marche. Pour l'instant.
+LEI: Baisse-toi ! Il est arrivé juste derrière nous. On n'a jamais pu descendre au village.` : `LEI: Sarino, Peppe, Vanni : derrière les colonnes. Vite.
+Pourquoi vite ?`}`);
+    await terTient('crouch', `*vers LEI 860 830${melo ? '\nQui ça ?' : ''}
 *sfx moteur
 LEI: Lui.`);
-    F.ter_camionla = 1; await D(`Un camion gris, un homme en gris, des caisses. ${parVoie({ ruse: 'C\'est mon ami, le porteur.', equipe: 'Il a dû trouver un téléphone.', action: 'Il a l\'air de bonne humeur. C\'est la bagarre de ce matin.' })}
+    const sbi = ROOMS.ter_temple.actors.sbi; F.ter_camionla = 1; COMMANDES.dehors('sbi'); COMMANDES.bouge('camion', 1100, 0, 1);
+    await terTient('crouch', '*cam 1700\n*sfx moteur\n*bouge camion 0 0 2600\n*sfx porte'); sbi.parti = 0; await terTient('crouch', () => terArrive(sbi, [[2085, 838], [1900, 850]], true));
+    await terTient('crouch', `Un camion gris, un homme en gris, des caisses. ${parVoie({ ruse: 'C\'est mon ami, le porteur.', equipe: 'Il a dû trouver un téléphone.', action: 'Il a l\'air de bonne humeur. C\'est la bagarre de ce matin.' })}
 SBI: Dynamit. Vorsicht. Vorsicht.
 Il se parle à lui-même. Il recommande la prudence.
-LEI: Il va faire sauter le temple. Avec Melo dessous.`);
+LEI: Il va faire sauter le temple. Avec Melo dessous.
+*cam x`);
   },
   actors: {
     lei: { c: 'LEI', x: 1000, y: 850, manies: [7], talk: () => terLeilaTemple(), look: 'Elle a du soufre dans les cheveux et une racine sur l\'épaule. Je ne lui dis pas. Je dois être pire.', pensee: 'Chuchoter avec Leïla|Compter les feuilles dans ses cheveux', on: { ter_corde: 'LEI: Un bout au tambour, l\'autre au camion. Et tu passes la première, pas la marche arrière.', '*': 'LEI: Plus tard. Regarde ce qu\'il fait.' } },
-    sbi: { c: 'SBI', x: 1900, y: 850, flip: true, manies: [6], if: () => F.ter_camionla && !F.ter_libre, look: tour('Il porte ses caisses une par une, en marchant sur des œufs. Il a choisi le côté du camion qui est à l\'ombre.', 'Il a peur de sa propre cargaison. Un homme qui a peur obéit au premier bruit venu.'), talk: 'Le tutoyer de loin, avec un briquet et trente kilos de dynamite entre nous ? Non. Il faut lui trouver une occupation.', on: { fouet: () => terLibre('action'), ter_corde: 'L\'attacher, oui. Mais il faudrait d\'abord qu\'il pose sa caisse.', '*': 'Il a les mains pleines de dynamite. Ne lui donnons rien.' }, pensee: { talk: 'Aller lui parler', look: 'Observer le transporteur > Observer encore' } },
+    sbi: { c: 'SBI', x: 1900, y: 850, flip: true, if: () => F.ter_camionla && !F.ter_libre, look: TERVEILLE, talk: 'Le tutoyer de loin, avec un briquet et trente kilos de dynamite entre nous ? Non. Il faut lui trouver une occupation.', on: { fouet: () => terLibre('action'), ter_corde: 'L\'attacher, oui. Mais il faudrait d\'abord qu\'il pose sa caisse.', '*': 'Il a les mains pleines de dynamite. Ne lui donnons rien.' }, pensee: { talk: 'Aller lui parler', look: 'Observer le transporteur > Observer encore' } },
+    attache: { c: 'SBI', x: 520, y: 806, ko: { fl: true }, fixe: 1, if: () => F.ter_libre && F.ter_libremode === 'action', look: 'Il est à l\'ombre, attaché par ses bretelles. Il a l\'air de trouver ça réglementaire.', pensee: 'Vérifier les bretelles' },   // voie action : il reste attaché du côté des colonnes, loin du camion
   },
   props: {
     oiseau: { img: 'pr_ter_chardonneret', x: 1570, y: 554, z: 827, h: 19, n: 'le chardonneret', if: () => !F.ter_ouvert, look: 'Le chardonneret de Vanni. Il chante, juste au-dessus de la dalle. Tant qu\'il chante, l\'air est bon. C\'est la première chose qu\'on apprend ici.' },
-    tambour: { img: 'pr_ter_tambour', x: 1514, y: 846, h: 190.8, z: 800, ombre: 0, n: 'le tambour de colonne', if: () => !F.ter_ouvert, at: [1500, 868, 'b'], look: () => D(F.ter_attache ? 'La corde est passée deux fois autour, crochet dedans. Il ne manque que des chevaux. Ou un moteur.' : 'Un tambour de colonne. C\'est lui qui bloque la dalle. Une tonne et demie, à vue de nez, et il a pris ses habitudes.'), push: tour('*pose pousse\nIl ne me remarque même pas.', '*pose pousse\nLEI: Ton dos, Indy.\nMon dos ne me parle plus.'), on: { ter_corde: () => { if (!F.ter_libre) return D('Pas sous le nez d\'un homme qui tient de la dynamite.'); F.ter_attache = 1; return D('*lose ter_corde\n*sfx metal\nDeux tours, le crochet dans une cannelure. Le tailleur de pierre avait prévu ma visite, avec vingt-cinq siècles d\'avance.'); }, fouet: '*sfx fouet\nLe fouet tient bon. C\'est moi qui glisse.', ter_ardoise: 'Il ne sait pas lire.' }, pensee: { push: 'Pousser le tambour > Pousser encore', look: 'Évaluer le tambour' } },
+    dalle: { img: 'pr_ter_dalle', x: 1514, y: 846, h: 190.8, z: 799, ombre: 0, if: () => F.ter_attache && !F.ter_ouvert }, corde: { img: 'pr_ter_cordemolle', x: 1553, y: 889, h: 155.3, z: 802, ombre: 0, if: () => F.ter_attache && !F.ter_tire && !F.ter_ouvert }, tendue: { img: 'pr_ter_cordetendue', x: 1618, y: 741, h: 82, z: 803, ombre: 0, if: () => F.ter_tire && !F.ter_ouvert && !terRoule },
+    flanc: { img: 'pr_ter_tambourflanc', x: 1536, y: 858, h: 182, z: 866, ombre: 0, if: () => terRoule === 1 }, roue: { img: 'pr_ter_tambourroue', x: 1560, y: 858, h: 164, z: 867, ombre: 0, if: () => terRoule === 1 }, couche: { img: 'pr_ter_tambourseul', x: 2484, y: 856, h: 178, z: 852, ombre: 0, if: () => terRoule === 2 || F.ter_ouvert },   // le tambour qui roule, puis couché au bout de la rangée
+    tambour: { get img() { return F.ter_attache ? 'pr_ter_tambourcorde' : 'pr_ter_tambour'; }, x: 1514, y: 846, h: 190.8, z: 800, ombre: 0, n: 'le tambour de colonne', if: () => !F.ter_ouvert && !terRoule, at: [1500, 868, 'b'], look: () => D(F.ter_attache ? 'La corde est passée deux fois autour, crochet dedans. Il ne manque que des chevaux. Ou un moteur.' : 'Un tambour de colonne. C\'est lui qui bloque la dalle. Une tonne et demie, à vue de nez, et il a pris ses habitudes.'), push: tour('*pose pousse\nIl ne me remarque même pas.', '*pose pousse\nLEI: Ton dos, Indy.\nMon dos ne me parle plus.'), on: { ter_corde: () => { if (!F.ter_libre) return D('Pas sous le nez d\'un homme qui tient de la dynamite.'); F.ter_attache = 1; return D('*lose ter_corde\n*sfx metal\nDeux tours, le crochet dans une cannelure. Le tailleur de pierre avait prévu ma visite, avec vingt-cinq siècles d\'avance.'); }, fouet: '*sfx fouet\nLe fouet tient bon. C\'est moi qui glisse.', ter_ardoise: 'Il ne sait pas lire.' }, pensee: { push: 'Pousser le tambour > Pousser encore', look: 'Évaluer le tambour' } },
     trou: { img: 'pr_ter_trou', x: 1509, y: 846, h: 299.9, z: 800, ombre: 0, n: 'le passage', if: () => F.ter_ouvert, at: [1322, 872, 'r'], look: 'Un trou noir, des racines, et quelqu\'un qui respire. Il est temps.' },
-    camion: { img: 'pr_ter_camion', x: 2060, y: 822, h: 425, n: 'le camion gris', if: () => F.ter_camionla, at: [1690, 862, 'r'], near: 1, look: () => D(!F.ter_libre ? 'Un camion gris, sans plaque. Tant que son propriétaire est à côté, je le regarde de loin.' : F.ter_demain ? 'Le journal de demain est toujours sur le siège. Il commence à dater.' : `*set ter_demain
+    camion: { get img() { return F.ter_tire ? 'pr_ter_camiond' : 'pr_ter_camion'; }, x: 2060, y: 822, h: 425, n: 'le camion gris', if: () => F.ter_camionla, at: [1690, 862, 'r'], near: 1, look: () => D(!F.ter_libre ? 'Un camion gris, sans plaque. Tant que son propriétaire est à côté, je le regarde de loin.' : F.ter_demain ? 'Le journal de demain est toujours sur le siège. Il commence à dater.' : `*set ter_demain
 Sur le siège, un journal. Daté du 17 juillet. « Éboulement au vieux temple. Aucune victime. »
 Demain matin, tout le pays lira ça. Kessler a déjà vendu la nouvelle. Il ne restait qu'à envoyer quelqu'un la rendre vraie.
 *pts ter_demain 5`), take: () => { if (!F.ter_libre) return D('Il a les yeux partout, sauf sur ses pieds. Occupons-nous d\'abord de lui.'); if (F.ter_cordeprise) return D('Le reste, c\'est de la dynamite. J\'ai promis au doyen.'); return D('*set ter_cordeprise\n*give ter_corde\nUne corde de charretier, sous la bâche. Avec un crochet.'); }, use: () => terCamion(), pensee: { take: 'Fouiller l\'arrière du camion', use: 'Démarrer le camion', look: 'Regarder dans la cabine' } },
+    melo: { img: 'pr_ter_melo', x: 1712, y: 892, h: 212, if: () => F.ter_melodehors },   // assis au soleil, sa jambe dans son attelle
     casquette: { img: 'pr_ter_casquette', x: 556, y: 683, h: 32, n: 'la casquette', if: () => !F.ter_ouvert, at: [560, 826, 'b'], near: 1, look: 'Une casquette rapiécée, un bout de craie. Elle est arrivée avant nous. Elle a suivi l\'oiseau, elle. Personne ne lui avait dit que c\'était impossible.' },
   },
   hs: {
@@ -1195,38 +1316,70 @@ Elle est stable.
 LEI: Tu en étais sûr ?
 Maintenant, oui.
 Il saute sur un pied, il tourne, et il rencontre mon poing à mi-chemin. J'ai retenu le coup. Lui aussi, je crois : il avait surtout envie de s'asseoir.
+*walk 1822 862 r
 *sfx coup
-*sort SBI
+*tombe SBI
+*wait 700
+*noir
 Je l'attache à une colonne avec ses bretelles. Côté ombre. Je ne suis pas un monstre.`);
+  if (m === 'action') { G.hero.x = 1690; G.hero.y = 868; }
   F.ter_libre = 1; F.ter_libremode = m; gagne('ter_libre', 15); music('temple');
-  await D('Le camion est à nous, avec tout ce qu\'il y a dedans. Et le tambour nous attend.');
+  await D((m === 'action' ? '*jour\n' : '') + 'Le camion est à nous, avec tout ce qu\'il y a dedans. Et le tambour nous attend.');
 }
 async function terCamion() {
   if (!F.ter_libre) return D('Sous son nez ? Il a de la dynamite dans les bras. Je préférerais qu\'il ne sursaute pas.');
   if (!F.ter_attache) return D('Le moteur tourne rond. Mais pour l\'instant, il ne tire rien. Il faudrait l\'atteler à ce tambour.');
-  F.ter_ouvert = 1; await D(`*sfx moteur
+  const h = G.hero, tirer = (dx, ms) => Promise.all(['camion', 'tendue', 'tambour'].map(k => COMMANDES.bouge(k, dx, 0, ms)));   // le camion, la corde et le tambour avancent ensemble
+  await D('*noir\n*sfx porte\n*wait 300\n*sfx moteur\n*wait 700'); F.ter_tire = 1; h.cache = 1; [h.x, h.y] = [1760, 900]; G.camFixe = 1860;   // le camion fait demi-tour, la corde passe à l'arrière, Indy est au volant
+  await D(`*jour
+*sfx moteur
 *shake 10
-Première. La corde se tend. Le géant me regarde faire.
-*sfx eboulis
-*shake 20
-Le tambour bascule, roule, hésite, et va se coucher au bout de la rangée, contre les autres. Vingt-cinq siècles qu'elles tombent l'une après l'autre. J'ai fourni la suivante.
+Première. La corde se tend. Le géant me regarde faire.`); sfx('eboulis'); COMMANDES.poussiere(1514, 840); await tirer(16, 500); await tirer(10, 260); COMMANDES.bouge('camion', 60, 0, 900);
+  await Promise.all([terRouleTambour(), D('Le tambour bascule, roule, hésite, et va se coucher au bout de la rangée, contre les autres. Vingt-cinq siècles qu\'elles tombent l\'une après l\'autre. J\'ai fourni la suivante.')]);
+  await D('*noir'); COMMANDES.bouge('camion', -40, 0, 1); terRoule = 0; F.ter_ouvert = 1; h.cache = 0; [h.x, h.y, h.dir] = [1322, 872, 'r']; G.camFixe = null; await D(`*sfx pierre
+*wait 500
+*jour
 La corde repart, autour de la dalle cette fois. La dalle se lève comme un couvercle et s'adosse aux jambes du géant. Il n'a rien contre.
 *sfx sirene
 Trois coups de klaxon. Toute la vallée connaît ce chiffre, maintenant.
 *pts ter_ouvert 15`);
-  await D(F.ouvriers === 'blesse' ? `Je redescends quatre marches. Melo me tend les bras, comme un enfant qu'on sort du bain.
+  if (F.ouvriers === 'blesse') { await D(`*walk 1400 850 r
+*noir
+*sfx pas
+*wait 300`); h.cache = 1; await D(`*jour
+Je redescends quatre marches. Melo me tend les bras, comme un enfant qu'on sort du bain.
 MELO: Vous aviez dit cinq minutes.
 J'ai compté en minutes siciliennes.
-MELO: Je marche. Aidez-moi, mais je marche. Il y a du monde qui regarde.` : `Des pas sur le sentier. Rocco, un brancard sur l'épaule, et tout un village en noir derrière lui.
+*noir
+*sfx pas
+*wait 500
+*set ter_melodehors`); h.cache = 0; await D(`*place 1560 884 r
+*jour
+MELO: Je marche. Aidez-moi, mais je marche. Il y a du monde qui regarde.`); }
+  else { await D(`*sfx pas
+*entre ROC 1690 880 l chemin
+Des pas sur le sentier. Rocco, un brancard sur l'épaule, et tout un village en noir derrière lui.
 ROC: Poussez-vous, professeur. C'est moi qui les ai mis là.
+*vers ROC 1640 866
+*noir
+*sfx pas
+*wait 400`); const roc = actorOf('ROC'); if (roc) roc.parti = 1;   // il est sous la dalle
+    await D(`*jour
 Il descend seul. La chanson s'arrête au milieu d'une fausse note. On n'entend plus rien, pendant assez longtemps.
 MELO: Le brancard, c'est non. Je sors debout. Il y a du monde qui regarde.
+*noir
+*sfx pas
+*wait 500
+*set ter_melodehors
+*wait 100`); if (roc) roc.parti = 0; await D(`*met ROC 1860 872 l
+*jour
 MELO: Votre montre, professeur. Elle marche très bien. Il ne s'est pas passé une minute.
-Il a fait quatre pas. Au cinquième, Rocco l'a couché sur le brancard, et il a râlé jusqu'au village.`);
+Il a fait quatre pas. Au cinquième, Rocco l'a couché sur le brancard, et il a râlé jusqu'au village.`); }
   await terFin();
 }
 async function terFin() {
-  music('emotion');
+  music('emotion'); await D('*noir'); G.noir = 0; if (!HEADLESS) { G.fadeA = 1; G.plan = null; }   // du noir à l'illustration, sans revoir le temple
+  F.ter_melodehors = 1; G.hero.x = 1560; G.hero.y = 884; G.hero.dir = 'r'; COMMANDES.met('LEI', 1400, 862, 'r'); if (!actorOf('ROC')) await appear('_ROC', { c: 'ROC', x: 1860, y: 872 }); COMMANDES.met('ROC', 1860, 872, 'l'); tourne(actorOf('ROC'), 'l');
   await art('cine_15b', `N: Ils sont sortis comme on sort de l'église, sans courir, les yeux à demi fermés à cause du soleil.
 N: Tout un village montait la colline, en noir, sans parler. Puis quelqu'un a crié un prénom. Puis tout le monde.
 N: Nunzia n'a pas crié. Elle a marché jusqu'à son père, elle a levé la tête, et elle l'a examiné longtemps.

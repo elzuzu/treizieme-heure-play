@@ -49,6 +49,7 @@ COUPURE('journal_mes', 14, 'Le journal du 15 juillet 1939', 'Paris a fêté hier
 OBJ(14, 'etui', 'Récupérer l\'étui du violoncelle', () => 1, () => F.rou_nid, ['L\'étui est resté ouvert sous les arcades. Il est habité.', 'Perpétue couve tout ce qui est rond, et elle préfère toujours le plus gros. Frère Angelo la connaît bien.', 'Décroche la plus grosse orange avec le fouet, puis pose-la dans le panier de paille. Perpétue déménagera.']);
 OBJ(14, 'siffle', 'Se renseigner sur le train de Kessler', () => !F.train, () => F.rou_siffle, ['Quelqu\'un écoute le ciel depuis ce matin, sous un cyprès.', 'Leïla connaît l\'heure du train, et même sa voix.', 'Demande à Leïla : « Et le train de Kessler ? » Retiens comment il siffle, ça peut servir devant un homme qui en rêve.']);
 OBJ(14, 'barrage', 'Passer le barrage', () => F.rou_descendre || G.s.seen['room:rou_barrage'], () => F.train, ['Le carabinier laisse passer les musiciens. Encore faut-il jouer.', 'Frère Angelo a une œuvre pour violoncelle seul, faite pour ceux qui n\'ont pas de violoncelle. Ensuite, il faudra aider le carabinier à choisir entre ses deux ordres.', 'Demande sa partition à frère Angelo. Devant le carabinier, dis que tu es musicien : ne rien faire, lever un doigt, tourner la page. Puis imite le train, ou montre-lui dans le registre l\'entrée du 20 juin.']);
+OBJ(14, 'gare', 'Rejoindre la petite gare', () => F.train, () => G.s.seen['room:rou_gare'], ['Le barrage ne barre plus rien.', 'Le carabinier attend depuis des semaines de lever sa barrière pour quelqu\'un.', 'Au barrage, prends la route de la gare.']);
 OBJ(14, 'horaire', 'Comprendre comment un train se met à exister', () => voie('ruse') && G.s.seen['room:rou_gare'] && !F.rou_nuit, () => F.rou_num && F.rou_article, ['Le chef de gare regarde tous les soirs un train qui n\'est pas dans l\'horaire. Ça le rend malheureux.', 'Il répond à tout, pourvu qu\'on lui parle de trains : le prochain, celui de 23 h 57, et ce qu\'il faudrait pour l\'y inscrire.', 'Demande au chef de gare le prochain train, puis le train de 23 h 57, puis : « Et s\'il était dans l\'horaire ? »']);
 OBJ(14, 'voie2', 'Libérer la voie 2', () => G.s.seen['room:rou_gare'], () => F.rou_voie, ['Le chef ne quitte son poste que si un train est en retard. Aucun train n\'est jamais en retard.', 'La chèvre du barrage a suivi. Elle ne mange que du papier timbré. Il y en a sur mon portrait.', 'Demande au chef de gare si la voie 2 est toujours aussi chargée. Prends l\'affiche, pose-la sur la voie. La chèvre arrête le 17 h 12, le chef part à sa rencontre. Prends alors la clé et le drapeau dans son bureau, puis ouvre l\'aiguille et range les wagons.']);
 OBJ(14, 'monter_r', 'Monter dans le train, par la ruse', () => F.rou_voie && voie('ruse'), () => F.rou_tu, ['Le chef de gare est le seul homme de Sicile à qui ce train obéirait. Mais pour lui, il n\'existe pas.', 'Il entrerait dans l\'horaire avec une feuille verte. Frère Angelo a une presse, et du papier vert.', 'Demande du papier à frère Angelo, puis imprime : train 913, 23 h 57 (ou 23 h 49 si tu as imité la locomotive), voie 2, huit minutes. Donne la feuille au chef de gare, cette nuit.']);
@@ -77,7 +78,9 @@ En arrivant, j'avais laissé l'étui ouvert sous les arcades, pour l'aérer. Mai
   },
   props: {
     orange: { img: 'pr_rou_orange', x: 1192, y: 408, h: 34, z: 1, if: () => !F.rou_cueilli },
-    poule: { img: 'pr_rou_poule', x: 710, y: 884, h: 204, n: 'la poule', if: () => !F.rou_nid, at: [860, 905, 'l'], look: tour('*set rou_vupoule\nUne poule blanche, installée dans l\'étui du violoncelle. Elle couve deux œufs, une boule de pétanque et une poignée de porte.', 'Elle me regarde comme si c\'était moi qui étais dans son étui.'), take: tour('*set rou_vupoule\n*sfx coup\nAïe.', '*sfx coup\nElle frappe toujours au même endroit. C\'est une méthode.', 'J\'ai affronté des gens armés jusqu\'aux dents. Aucun n\'avait un bec.'), on: { rou_orange: 'Par terre, elle n\'en voudra pas. Il lui faut un nid à la hauteur. J\'ai vu un panier plein de paille, au pied du grand oranger.', rou_petite: 'Elle regarde l\'orange. Elle regarde sa boule de pétanque. Elle garde la boule.', fouet: 'Contre une poule ? Il y a des moines qui me regardent.' }, pensee: { take: 'Prendre la poule sous le bras > Réessayer, avec humilité > Réessayer quand même', look: 'Regarder qui dort dans l\'étui' } },
+    poule: { img: 'pr_rou_poule', x: 710, y: 884, h: 204, n: 'la poule', if: () => !F.rou_nid && !F.rou_envol, at: [860, 905, 'l'], look: tour('*set rou_vupoule\nUne poule blanche, installée dans l\'étui du violoncelle. Elle couve deux œufs, une boule de pétanque et une poignée de porte.', 'Elle me regarde comme si c\'était moi qui étais dans son étui.'), take: tour('*set rou_vupoule\n*sfx coup\nAïe.', '*sfx coup\nElle frappe toujours au même endroit. C\'est une méthode.', 'J\'ai affronté des gens armés jusqu\'aux dents. Aucun n\'avait un bec.'), on: { rou_orange: 'Par terre, elle n\'en voudra pas. Il lui faut un nid à la hauteur. J\'ai vu un panier plein de paille, au pied du grand oranger.', rou_petite: 'Elle regarde l\'orange. Elle regarde sa boule de pétanque. Elle garde la boule.', fouet: 'Contre une poule ? Il y a des moines qui me regardent.' }, pensee: { take: 'Prendre la poule sous le bras > Réessayer, avec humilité > Réessayer quand même', look: 'Regarder qui dort dans l\'étui' } },
+    etuivide: { img: 'pr_rou_etuivide', x: 710, y: 884, h: 204, if: () => F.rou_envol && !F.rou_etuipris },
+    perpetue: { img: 'pr_rou_perpetue', get x() { return rouVol(0); }, get y() { return rouVol(1); }, get h() { return rouVol(2); }, z: 885, ombre: 0, if: () => F.rou_envol && !F.rou_nid },
     nid: { img: 'pr_rou_nid', x: 1122, y: 872, h: 99, n: 'le panier de paille', if: () => !F.rou_nid, at: [1122, 910, 'b'], look: 'Un panier rond, de la paille fraîche. Un nid très convenable. Il lui manque un argument.', on: { rou_orange: () => rouNid(), rou_petite: 'Perpétue tend le cou, évalue l\'orange, et se rassoit. Elle a des critères.' } },
     nidpoule: { img: 'pr_rou_nidpoule2', x: 1122, y: 872, h: 108, n: 'Perpétue', if: () => F.rou_nid, at: [1122, 910, 'b'], look: tour('Assise sur deux livres d\'orange, les yeux mi-clos. Je n\'ai jamais été aussi satisfait de quoi que ce soit.', 'Dans trois semaines, il y aura une déception. Ou un miracle. Elle est au bon endroit.') },
   },
@@ -102,17 +105,23 @@ En arrivant, j'avais laissé l'étui ouvert sous les arcades, pour l'aérer. Mai
     route: { n: 'le chemin qui descend', p: [[2640, 800], [2770, 850], [2725, 900], [2725, 1010], [2600, 940]], at: [2660, 880, 'r'], exit: async () => { if (!has('rou_etui') && !F.rou_sansetui) { F.rou_sansetui = 1; await D('ANG: Sans l\'étui ? Un homme sans violoncelle, c\'est très suspect. Allez voir, si vous voulez. Mais ne dites pas que vous êtes musicien, on vous croirait.\nEt ensuite ?\nANG: Ensuite, on vous demanderait de jouer.'); } return 'rou_barrage'; }, pensee: 'Descendre dans les nuages' },
   },
 });
+/* Perpétue change de nid d'un coup d'aile : de l'étui au panier, à la taille qu'elle a dans chacun */
+const VOL = { t: null }, rouVol = i => { const u = VOL.t == null ? 0 : presse() ? 1 : Math.max(0, Math.min(1, (G.time - VOL.t) / .95)); return i === 0 ? 742 + (1118 - 742) * u : i === 1 ? 850 + 2 * u - Math.sin(u * Math.PI) * 150 : 109 - 37 * u; };
 async function rouNid() {
-  F.rou_nid = 1; F.rou_perpetue = 1; await D(`*lose rou_orange
+  await D(`*pose_la rou_orange 1122 812 20
+*lose rou_orange -
 Je dépose l'orange dans la paille, et je m'éloigne en sifflotant.
+*walk 1400 905 l
+*gros 700 800 2
+Dans l'étui, Perpétue se lève. Elle regarde sa boule de pétanque. Elle regarde l'orange. Quelque chose se défait en elle.`); VOL.t = null; F.rou_envol = 1; F.rou_perpetue = 1; const P = D('*gros 1000 780 1.8 800'); VOL.t = G.time; sfx('step'); await P; await D('*wait 200\n*sfx step'); F.rou_nid = 1; await D(`*enleve rou_orange
 *wait 700
-Dans l'étui, Perpétue se lève. Elle regarde sa boule de pétanque. Elle regarde l'orange. Quelque chose se défait en elle.
-*wait 500
-*sfx step
+*large
 ANG: Elle a tenu trois jours, pour la boule. C'était de l'amour.
 Ce n'en est plus ?
 ANG: C'est la chair, monsieur. Elle est faible, et l'orange est grosse.
-*give rou_etui
+*walk 880 905 l
+*set rou_etuipris
+*give rou_etui -
 Je récupère l'étui. J'y couche mon fouet et ma lampe. Reste le chapeau.
 ANG: Gardez-le. Un musicien sans chapeau, où voulez-vous qu'on mette les sous ?
 *pts rou_etui 15`);
@@ -195,6 +204,14 @@ LEI: Je sais. Je l'entends quand même.` },
 }
 
 /* ================= LE BARRAGE ================= */
+/* La chèvre va où elle veut : de point en point, au petit trot, à la taille de l'endroit. Rend la durée du trajet ; l'image suit l'horloge du jeu, les répliques se disent pendant ce temps. */
+const CHEVRE = { L: null, lieu: null };
+function rouTrotte(L, v = 250) { let t = 0; const T = [0]; for (let i = 1; i < L.length; i++) T.push(t += Math.hypot(L[i][0] - L[i - 1][0], (L[i][1] - L[i - 1][1]) * 1.6) / v); Object.assign(CHEVRE, { L, T, t: G.time, lieu: G.s.room }); return t * 1000; }
+const rouTrotFini = async () => { while (CHEVRE.L && !presse() && G.time < CHEVRE.t + CHEVRE.T[CHEVRE.T.length - 1]) await wait(120); };
+function rouChevreEn(lieu, i, base) {   // i : 0 pour x, 1 pour y, 2 pour la taille
+  if (!CHEVRE.L || CHEVRE.lieu !== lieu) return base[i]; const { L, T } = CHEVRE, t = presse() ? 1e9 : G.time - CHEVRE.t; let k = 1; while (k < L.length - 1 && t > T[k]) k++; const u = Math.max(0, Math.min(1, (t - T[k - 1]) / (T[k] - T[k - 1] || 1))), p = L[k - 1], q = L[k], y = p[1] + (q[1] - p[1]) * u, r = ROOMS[lieu], ty = y => { const s = r.sc; return Math.max(30, s[1] + (s[3] - s[1]) * (y - s[0]) / (s[2] - s[0])); }, h = base[2] * ty(y) / ty(base[1]);
+  return i === 0 ? p[0] + (q[0] - p[0]) * u : i === 2 ? h : y - (t < T[T.length - 1] ? Math.abs(Math.sin(t * 9)) * h * .06 : 0);
+}
 R('rou_barrage', {
   ch: 14, name: 'Le barrage', bg: 'bg_rou_barrage', amb: 'route', music: 'voyage', sc: [670, 285, 1000, 470],
   walk: [[290, 874], [240, 794], [420, 750], [700, 697], [900, 686], [1580, 680], [1700, 690], [1900, 696], [2260, 696], [2300, 686], [2520, 670], [2700, 670], [2790, 690], [2700, 722], [2682, 785], [2612, 850], [2608, 900], [2555, 938], [2450, 978], [2432, 1046], [440, 1046], [385, 965], [292, 922]],
@@ -207,13 +224,18 @@ CAR: Halte ! Circulez !
 Lequel des deux ?
 CAR: C'est toute la question, monsieur.`,
   actors: { car: { c: 'CAR', x: 1470, y: 790, flip: true, manies: [7], talk: () => rouCarabinier(), look: tour('Un carabinier de vingt-cinq ans. Uniforme impeccable, regard d\'un homme qui a lu deux fois le même papier sans trouver la sortie.', 'Il ouvre la bouche pour arrêter quelqu\'un, la referme pour ne pas le retarder. Il fait ça depuis des semaines.'), pensee: 'Parler au carabinier > Reparler au carabinier|Observer le carabinier', on: { rou_etui: () => F.rou_concert ? D('CAR: Non, monsieur. Une fois, ça suffit. Je ne m\'en remettrais pas.') : rouConcert(), rou_partition: () => F.rou_concert ? D('CAR: Je peux garder la page trois ?\nElle est vide.\nCAR: C\'est celle que je préfère.') : rouConcert(), registre: () => F.rou_concert && !F.train ? rouRegistre() : D('CAR: C\'est un livre de comptes. Moi, j\'ai demandé du violoncelle.'), rou_affiche: 'CAR: J\'en ai déjà une. Elle ne m\'a pas aidé.', rou_petite: 'CAR: Offrir un fruit à un agent, c\'est de la corruption.\nC\'est une orange.\nCAR: Une petite, alors. Une petite corruption. Non. Reprenez-la.', '*': 'CAR: Je n\'ai pas d\'ordre à ce sujet. Vous ne savez pas comme ça fait du bien.' } } },
-  props: { chevre: { img: 'pr_rou_chevre', x: 655, y: 806, h: 158, n: 'la chèvre', if: () => !F.train, at: [820, 830, 'l'], look: tour('Une chèvre. J\'en ai connu une, en Irlande. Elle m\'a battu trois fois, et je n\'ai jamais compris comment.', 'Elle mâche quelque chose de blanc, avec un cachet violet.'), use: 'J\'approche la main. Elle baisse la tête. Je retire la main. Nous nous sommes compris.', on: { rou_partition: 'Elle arrache la dernière page, elle la mâche, elle attend. Elle a l\'air de trouver que ça manque d\'encre.', rou_petite: 'Elle détourne la tête. Pas de timbre dessus.', rou_affiche: 'Elle regarde mon portrait, puis moi. C\'est la première à voir la différence.', '*': 'Elle renifle, et elle rend son verdict : non.' }, pensee: { use: 'Caresser la chèvre', look: 'Regarder ce que mâche la chèvre' } } },
+  props: {
+    sansbarriere: { img: 'pr_rou_sansbarriere', x: 1238, y: 664, h: 180, z: 1, ombre: 0, if: () => F.rou_bar }, poteau: { img: 'pr_rou_poteau', x: 1609, y: 540, h: 56, z: 2, ombre: 0, if: () => F.rou_bar },   // la barrière du décor effacée, puis son bras, qui tourne sur son axe
+    bras: { img: 'pr_rou_bras', x: 1612, y: 540, h: 60, z: 3, ombre: 0, if: () => F.rou_bar === 1 }, brasleve: { img: 'pr_rou_brasleve', x: 1465, y: 533, h: 702, z: 3, ombre: 0, if: () => F.rou_bar === 2 },
+    chevre: { img: 'pr_rou_chevre', get x() { return rouChevreEn('rou_barrage', 0, [655, 806, 158]); }, get y() { return rouChevreEn('rou_barrage', 1, [655, 806, 158]); }, get h() { return rouChevreEn('rou_barrage', 2, [655, 806, 158]); }, n: 'la chèvre', if: () => !F.rou_partie, at: [820, 830, 'l'], look: tour('Une chèvre. J\'en ai connu une, en Irlande. Elle m\'a battu trois fois, et je n\'ai jamais compris comment.', 'Elle mâche quelque chose de blanc, avec un cachet violet.'), use: 'J\'approche la main. Elle baisse la tête. Je retire la main. Nous nous sommes compris.', on: { rou_partition: 'Elle arrache la dernière page, elle la mâche, elle attend. Elle a l\'air de trouver que ça manque d\'encre.', rou_petite: 'Elle détourne la tête. Pas de timbre dessus.', rou_affiche: 'Elle regarde mon portrait, puis moi. C\'est la première à voir la différence.', '*': 'Elle renifle, et elle rend son verdict : non.' }, pensee: { use: 'Caresser la chèvre', look: 'Regarder ce que mâche la chèvre' } },
+  },
   hs: {
     olivier: { n: 'le vieil olivier', p: [[0, 60], [120, 0], [620, 0], [620, 40], [500, 90], [330, 130], [200, 290], [130, 420], [110, 640], [90, 820], [0, 820]], look: 'Mille ans, à vue de nez. Il a connu les Normands, les Espagnols, les Bourbons. Il n\'a jamais montré ses papiers.' },
     figuier: { n: 'les figues de Barbarie', p: [[130, 540], [110, 440], [180, 300], [290, 230], [420, 320], [600, 450], [610, 540], [500, 560], [360, 490], [250, 550]], look: () => D(F.feu_garde === 'figues' ? 'Des figues de Barbarie. Un homme en gris doit encore en rêver, à Stromboli.' : 'Mûres à point. On les cueille avec des gants, une pince et une assurance.') },
     muret: { n: 'le muret', p: [[95, 560], [200, 545], [380, 490], [500, 500], [760, 530], [760, 650], [600, 680], [250, 750], [95, 760]], at: [440, 800, 'b'], look: 'Des pierres empilées sans mortier. L\'une d\'elles est taillée. Elle vient d\'un temple, ou d\'une église, ou des deux, dans cet ordre. Quelque chose brille dans la fente.', take: async () => { if (await trouve('tari')) await D('*pose mur_bas\nUne pièce d\'or, grande comme un ongle. Une croix d\'un côté, de l\'arabe de l\'autre.\nRoger de Sicile. Il avait des ministres grecs, un géographe arabe et des moines français. Je me demande combien d\'ordres contradictoires il recevait par jour.'); else await D('Plus rien. Un lézard, très vexé.'); }, pensee: { take: 'Glisser les doigts dans la fente > Y remettre les doigts', look: 'Examiner la pierre taillée' } },
     borne: { n: 'la borne', r: [760, 448, 145, 212], look: 'Un pilier passé à la chaux. On y a gravé une distance. Pas jusqu\'où.' },
-    barriere: { n: 'la barrière', r: [890, 488, 700, 45], at: [1180, 715, 'b'], look: () => D(F.train ? 'Elle est toujours baissée, mais elle n\'y croit plus.' : 'Rouge et blanche, toute neuve. Autour, il n\'y a pas de clôture. On pourrait passer à côté. Ce serait très impoli.'), use: () => D(F.train ? 'CAR: Laissez, laissez. C\'est moi qui la lève. J\'attends ça depuis le 20 juin.' : 'CAR: Ne touchez pas ! Si elle se lève, je désobéis. Si elle reste baissée aussi.'), pensee: { use: 'Soulever la barrière', look: 'Examiner la barrière' } },
+    barriere: { n: 'la barrière', r: [890, 488, 700, 45], if: () => !F.rou_bar, at: [1180, 715, 'b'], look: () => D(F.train ? 'Elle est toujours baissée, mais elle n\'y croit plus.' : 'Rouge et blanche, toute neuve. Autour, il n\'y a pas de clôture. On pourrait passer à côté. Ce serait très impoli.'), use: () => D(F.train ? 'CAR: Laissez, laissez. C\'est moi qui la lève. J\'attends ça depuis le 20 juin.' : 'CAR: Ne touchez pas ! Si elle se lève, je désobéis. Si elle reste baissée aussi.'), pensee: { use: 'Soulever la barrière', look: 'Examiner la barrière' } },
+    barriere2: { n: 'la barrière levée', p: [[1295, 0], [1370, 0], [1640, 500], [1590, 535]], if: () => F.rou_bar, look: 'Elle est restée en l\'air. Elle doit trouver qu\'on y respire mieux.', pensee: 'Saluer la barrière levée' },
     contrepoids: { n: 'le contrepoids', r: [1588, 472, 115, 185], look: 'Un bloc de fonte, au bout du bras. Un enfant pourrait lever cette barrière. C\'est le carabinier qui pèse.' },
     guerite: { n: 'la guérite', r: [2045, 310, 125, 335], at: [2110, 720, 'b'], look: tour('Une chaise, une cruche, une photographie de sa mère. Au mur, deux feuilles, côte à côte. L\'une est entière.', 'Sous les deux ordres, il a commencé une lettre : « Mon capitaine, je me permets ». Il se permet depuis trois semaines.') },
     fenetre: { n: 'la fenêtre de la guérite', r: [1868, 310, 118, 158], look: 'Elle donne sur la route. Il a accroché un petit miroir au carreau, pour vérifier son air.' },
@@ -224,7 +246,7 @@ CAR: C'est toute la question, monsieur.`,
     ferme: { n: 'la ferme', r: [808, 325, 135, 68], look: 'Des volets fermés, cinq cyprès, un chien qui aboie en italien.' },
     etna: { n: 'l\'Etna', p: [[640, 295], [900, 250], [1090, 225], [1240, 230], [1470, 285], [1100, 310]], look: 'Trois mille trois cents mètres, et un peu de neige en juillet. Les princes de Palerme en faisaient des sorbets. Il fume, ou c\'est un nuage. Il a le temps, il ne dira rien.' },
     village: { n: 'le village perché', p: [[1520, 290], [1640, 220], [1760, 200], [1850, 175], [1880, 230], [1780, 270], [1640, 310]], look: 'Bâti là-haut à cause des pirates. Les pirates ne viennent plus. Les escaliers sont restés.' },
-    route: { n: 'la route de la gare', p: [[920, 540], [1100, 540], [1110, 470], [1200, 440], [1230, 440], [1170, 500], [1190, 540], [1560, 540], [1560, 650], [920, 650]], at: [1180, 712, 'b'], exit: async () => { if (!F.train) { await D(pick1(['CAR: Halte ! Circulez !\nJe circule.\nCAR: Halte !', 'CAR: Vous ne passerez pas. Mais prenez votre temps, je ne veux pas vous retarder.'])); return; } if (!F.rou_leve) { F.rou_leve = 1; await D('*geste CAR 6\n*sfx metal\nIl lève la barrière, à deux mains, comme on hisse un drapeau.\nCAR: Vous n\'imaginez pas ce que ça fait.'); } return 'rou_gare'; }, pensee: 'Aller à la gare' },
+    route: { n: 'la route de la gare', p: [[920, 540], [1100, 540], [1110, 470], [1200, 440], [1230, 440], [1170, 500], [1190, 540], [1560, 540], [1560, 650], [920, 650]], at: [1180, 712, 'b'], exit: async () => { if (!F.train) { await D(pick1(['CAR: Halte ! Circulez !\nJe circule.\nCAR: Halte !', 'CAR: Vous ne passerez pas. Mais prenez votre temps, je ne veux pas vous retarder.'])); return; } if (!F.rou_leve) { F.rou_leve = 1; if (!F.rou_bar) await D('*vers CAR 1535 694\n*geste CAR 4\n*set rou_bar\n*sfx metal\n*tourne bras 66 1200\nIl lève la barrière, à deux mains, comme on hisse un drapeau.'); F.rou_bar = 2; await D('CAR: Vous n\'imaginez pas ce que ça fait.'); } return 'rou_gare'; }, pensee: 'Aller à la gare' },
     retour: { n: 'le chemin du monastère', p: [[250, 800], [420, 755], [545, 730], [545, 800], [400, 870], [300, 880]], at: [350, 862, 'l'], exit: async () => { if (F.rou_voie) { await D('Deux heures de montée dans le brouillard ? Le train passe ce soir. J\'ai mieux à faire de mes genoux.'); return; } return 'rou_couvent'; }, pensee: 'Remonter au monastère' },
   },
 });
@@ -318,16 +340,22 @@ Quatre murs nus, un toit de tuiles. Là-dedans, une toux devient une locomotive.
 J'ai une chaire, à Barnett. Il faudra que je m'en souvienne après.`);
   const ok = await essai('melodie', { titre: 'Faire la locomotive', aide: 'Écoutez le train dans votre souvenir, puis refaites-le. Avec dignité, si possible.', inst: 'orgue', tempo: 480, touches: [{ n: 45, nom: 'Ouuuh' }, { n: 52, nom: 'Ou' }, { n: 40, nom: 'Tchh' }, { n: 64, nom: 'Hiii' }], suite: [0, 1, 1, 0, 2, 2, 3], non: 'La chèvre a relevé la tête. Elle connaît des trains, elle.' });
   if (!ok) { tourne(car); await D('*vers CAR 1470 790'); return D('CAR: Vous avez mal quelque part ?\nC\'est une toux.\nCAR: On aurait presque dit un train. Un train souffrant.'); }
-  F.train = 'imite'; gagne('rou_train', 15); await D(`Ouuuuh. Ou, ou. Ouuuuh. Tchh. Tchh. Hiii.
+  await D(`Ouuuuh. Ou, ou. Ouuuuh. Tchh. Tchh. Hiii.
 *wait 500
 *geste CAR 5
-CAR: Il est en avance ! IL EST EN AVANCE !`); tourne(car); await D(`*vers CAR 1470 790
-*geste CAR 6
-*sfx metal
-La barrière se lève. Le carabinier salue la route, les blés, l'horizon. La corde de la chèvre est attachée au contrepoids. Elle s'envole, reste pensive un instant, et retombe libre.
-*wait 900
+CAR: Il est en avance ! IL EST EN AVANCE !`); tourne(car); await D(`*cam 470
+*vers CAR 1535 694
+*geste CAR 4
+*set rou_bar
+*sfx metal`); COMMANDES.bouge('chevre', 0, -95, 380); await D(`*tourne bras 66 1000
+*wait 350
+*bouge chevre 0 0 240
+*sfx step
+*poussiere 655 806
+*geste CAR 7
+La barrière se lève. Le carabinier salue la route, les blés, l'horizon. La corde de la chèvre est attachée au contrepoids. Elle s'envole, reste pensive un instant, et retombe libre.`); F.rou_bar = 2; rouTrotte([[655, 806], [900, 752], [1120, 690], [1172, 600], [1130, 530], [1172, 462]]); await D(`*vers CAR 1470 790
 CAR: Il ne vient pas.
-*wait 700
+*wait 700`); await rouTrotFini(); F.rou_partie = 1; CHEVRE.L = null; await D(`*cam x
 *sfx sifflet
 Et loin derrière la colline, une vraie locomotive répond. Un long, deux courts, un long.
 CAR: ... Il vous a répondu.
@@ -335,7 +363,7 @@ Il m'a répondu.
 CAR: Quand on lui répond, c'est que la voie est libre. Il va partir plus tôt. Il aura huit minutes d'avance.
 *wait 500
 CAR: Le chef de gare va mourir.
-Je baisse les mains. Je crois que je viens de changer l'horaire d'un train fantôme avec la bouche.`);
+Je baisse les mains. Je crois que je viens de changer l'horaire d'un train fantôme avec la bouche.`); F.train = 'imite'; gagne('rou_train', 15);
 }
 async function rouRegistre() {
   await D('*sfx papier\nLe registre de Kessler. Il y note tout. C\'est le défaut des gens sûrs d\'eux. Voyons, juin.');
@@ -354,20 +382,40 @@ CAR: J'ai un capitaine.
 *wait 600
 *geste CAR 4
 CAR: C'est beaucoup plus simple !
+*vers CAR 2085 712
 *sfx papier
+*wait 400
+*vers CAR 790 822
+*geste CAR 2
 Il décroche les deux feuilles, les plie avec soin, et les offre à la chèvre. Elle commence par la signature.
 CAR: Non-lieu. Vous êtes libre, madame.
+*vers CAR 1470 790
 CAR: Et vous, maître, passez. Passez dans les deux sens, si le cœur vous en dit.
 *wait 400
 CAR: Dites... Le capitaine a aussi signé pour ce soir. « Projecteurs, gare de Fiumelento. » Si vous avez besoin de quelqu'un pour retarder du monde, je crois que j'ai pris le coup.`);
 }
 
 /* ================= LA GARE ================= */
+/* il arrive de hors de l'écran, à pied, par ces points */
+const rouArrive = async (a, L, flip) => { [a.x, a.y] = L[presse() ? L.length - 1 : 0]; if (!presse()) await suit(a, L); [a.x, a.y] = L[L.length - 1]; a.flip = flip; };
+/* les six hommes en gris du quai, la nuit : dispersés sous les projecteurs, puis en file quand le train est là */
+const ROU_QUAI = [[1012, 630], [1098, 662], [1186, 628], [1262, 696], [1398, 694], [1574, 714]];
+/* le départ du train rouge, sur la voie de droite : tout se déduit de X, le milieu de la porte du dernier wagon.
+   etat 1 : Leïla court ; 2 : elle est à sa hauteur, le poste dans les bras ; 3 : Indy prend le poste ; 4 : elle saute ; 5 : ils sont dedans ; 6 : le train s'en va */
+const WAG = { on: 0, etat: 0, X: 1500, v: 0, max: 1820, t: 0 }, rouRail = x => 640 + .235 * (x - 1515), rouM = x => depthH(rouRail(x), ROOMS.rou_gare) / 1.87, rouSeuil = (x, d = 0) => rouRail(x) + (.094 * d - 1.37) * rouM(x);   // d : à combien de mètres du milieu de la porte
+const WAGIMG = { h: 1298, rail: 1031, m: 262 };   // pr_rou_wagon : hauteur de l'image, le rail sous le milieu de la porte, points par mètre
+const rouPiece = n => HEADLESS || img(n).ok;   // le dessin est là, et chargé
+const rouPosteEn = () => { const a = ROOMS.rou_gare.actors.lei, H = a.h || depthH(a.y, ROOMS.rou_gare) * CHARS.LEI.h, m = rouM(WAG.X), s = rouSeuil(WAG.X), u = Math.min(1, (G.time - WAG.t) / .4), A = [a.x + .16 * H, a.y - .636 * H], B = [WAG.X - .62 * m, s - .02 * m], [x, y] = WAG.etat < 3 ? A : WAG.etat < 4 ? [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u] : [WAG.X, s + 2]; return { x, y, h: .2785 * (WAG.etat < 5 ? H : 1.6 * m) }; };
+const rouDevant = L => { const P = L.map(([x, y]) => [x / 2.4 + 1140, y / 2.4 + 500]), R = [[-9, -9], [-9, -8], [-8, -9]]; return { z: 656, get p() { return WAG.on ? P : R; } }; };   // un projecteur du décor, repassé devant le wagon
+const rouHomme = i => ({ img: i % 2 ? 'pj_sbire2_0' : 'pj_sbire_0', get x() { return F.rou_train ? 800 + i * 70 : ROU_QUAI[i][0]; }, get y() { return F.rou_train ? 702 : ROU_QUAI[i][1]; }, get h() { return depthH(this.y, ROOMS.rou_gare) * .97; }, ombre: 1, if: () => F.rou_nuit && !WAG.on });
 R('rou_gare', {
   ch: 14, name: 'La gare de Fiumelento', bgs: ['bg_rou_gare_nuit'], get bg() { return F.rou_nuit ? 'bg_rou_gare_nuit' : 'bg_rou_gare'; }, amb: 'gare', music: () => F.rou_nuit ? 'danger' : 'gare', sc: [710, 320, 1000, 505], get teinte() { return F.rou_nuit ? 'brightness(.62) saturate(.8) hue-rotate(-6deg)' : null; },
   walk: [[110, 808], [210, 771], [330, 761], [560, 741], [680, 718], [1600, 722], [1680, 745], [1788, 780], [1788, 850], [1692, 880], [1690, 972], [1600, 1036], [222, 1044], [217, 850]],
   obs: [pave(1512, 730, 1608, 752)],
-  fg: [{ z: 2000, p: [[0, 0], [130, 0], [90, 110], [30, 260], [22, 500], [40, 700], [75, 832], [180, 825], [202, 868], [206, 1080], [0, 1080]] }, { z: 2000, p: [[1480, 1080], [1590, 1042], [1640, 990], [1692, 985], [1780, 1000], [1700, 912], [1698, 862], [1742, 855], [1800, 920], [1812, 800], [1850, 765], [1882, 800], [1920, 765], [1920, 1080]] }],
+  fg: [{ z: 2000, p: [[0, 0], [130, 0], [90, 110], [30, 260], [22, 500], [40, 700], [75, 832], [180, 825], [202, 868], [206, 1080], [0, 1080]] }, { z: 2000, p: [[1480, 1080], [1590, 1042], [1640, 990], [1692, 985], [1780, 1000], [1700, 912], [1698, 862], [1742, 855], [1800, 920], [1812, 800], [1850, 765], [1882, 800], [1920, 765], [1920, 1080]] },
+    rouDevant([[128, 80], [150, 70], [180, 72], [185, 90], [178, 125], [168, 165], [207, 230], [110, 232], [148, 165], [142, 140], [122, 110]]), rouDevant([[250, 85], [290, 68], [325, 72], [328, 95], [315, 145], [300, 155], [298, 185], [345, 262], [343, 270], [290, 272], [225, 270], [275, 185], [272, 165], [252, 135], [243, 112]]),
+    rouDevant([[435, 85], [465, 65], [530, 62], [552, 75], [552, 110], [530, 180], [505, 192], [500, 225], [570, 320], [570, 330], [540, 330], [497, 260], [495, 335], [472, 335], [472, 262], [432, 328], [404, 330], [404, 320], [465, 232], [462, 205], [440, 170], [430, 125]]),
+    rouDevant([[745, 60], [790, 35], [850, 30], [890, 45], [893, 90], [880, 150], [858, 205], [835, 215], [828, 262], [812, 275], [815, 290], [905, 372], [905, 388], [868, 388], [865, 375], [806, 330], [805, 375], [785, 378], [782, 330], [738, 375], [736, 390], [695, 390], [693, 375], [775, 290], [772, 270], [745, 215], [728, 150], [718, 135], [718, 112], [732, 108]])],
   entry: { def: [330, 880, 'r'], rou_barrage: [330, 880, 'r'], rou_camp: [1650, 850, 'l'] },
   async first() {
     await D(`*sfx sifflet
@@ -381,18 +429,23 @@ CHE: Personne. Il était à l'heure à la seconde. C'était magnifique.
 LEI: J'ai passé le barrage. Un inspecteur m'a donné une recette de courgettes. Et vous ?
 J'ai donné un concert.`);
   },
-  async enter() { if (F.rou_nuit && !F.rou_nuit1) { F.rou_nuit1 = 1; await rouNuit(); } },
+  async enter() { F.rou_partie = 1; if (F.rou_nuit && !F.rou_nuit1) { F.rou_nuit1 = 1; await rouNuit(); } },
   actors: {
     che: { c: 'CHE', x: 1150, y: 830, flip: true, manies: [7], if: () => !F.rou_cheparti, talk: () => rouChef(), look: tour('Le chef de gare. Le ventre d\'un homme sédentaire, la casquette d\'un amiral. Il regarde sa montre comme d\'autres regardent leurs enfants.', 'Il est seul, il a deux voies, un oranger et quarante ans de service. Rien n\'est jamais arrivé en retard. Rien n\'est jamais arrivé tout court.'), pensee: 'Parler au chef de gare|Observer le chef de gare', on: { rou_supplement: () => rouRuse(), rou_affiche: 'CHE: Il a une tête à voyager sans billet.', rou_etui: 'CHE: Colis encombrant. Il lui faut un billet. Demi-tarif s\'il dort.', rou_petite: 'CHE: Une orange ? Ici ?\nIl jette un regard vers la voie 2. Il a pâli.', rou_miroirs: 'CHE: Pas de théâtre sur mon quai. C\'est l\'article 12.', '*': 'CHE: Objet trouvé ? Remplissez un formulaire. Le formulaire a été perdu en 1926.' } },
     lei: { c: 'LEI', x: 690, y: 905, manies: [], talk: () => rouLeila2(), look: () => D(F.rou_nuit ? 'Elle a noué son foulard et serré les courroies du poste. Elle respire par le nez. Moi aussi, mais avec moins de style.' : 'Leïla attend, l\'air de rien. Elle a posé son panier derrière l\'oranger. La courgette fait très bien son travail.'), pensee: 'Parler à Leïla|Regarder Leïla' },
     ang: { c: 'ANG', x: 880, y: 870, manies: [6], if: () => F.rou_nuit, talk: () => D(voie('equipe') ? 'ANG: Le trio est derrière la salle d\'attente. Deux frères et une contrebasse. Dès que le fanal est au vert, je monte en scène. Je n\'ai jamais eu de public debout.' : 'ANG: Je garde le camion, le moteur et la foi. Le moteur est le plus fragile.'), look: 'Il a mis des sandales propres. C\'est sa tenue de gala.' },
+    car: { c: 'CAR', x: 420, y: 868, manies: [7], if: () => F.rou_nuit && F.rou_carla, look: 'Il est en congé. Même ses bottes sont en congé : il ne les a cirées qu\'une fois.', pensee: 'Regarder le carabinier en congé' },
+    indyw: { c: 'G', img: 'ha_cote', get x() { return WAG.X + (WAG.etat < 4 ? -.4 : .34) * rouM(WAG.X); }, get y() { return rouSeuil(WAG.X, WAG.etat < 4 ? -.4 : .34) - (WAG.etat < 4 ? 0 : .04 * rouM(WAG.X)); }, get h() { return (WAG.etat < 4 ? 1.87 : 1.74) * rouM(WAG.X); }, z: 500, flip: true, fixe: 1, noShadow: 1, deco: 1, look: 0, pose: () => WAG.etat < 4 ? 5 : WAG.etat < 5 ? 7 : 0, if: () => WAG.on },   // Indy dans la porte du wagon : à genoux, la main tendue, puis debout
   },
   props: {
     panneau: { img: 'pr_rou_panneau', x: 979, y: 585, h: 172, z: 1, at: [979, 748, 'b'] },   // la planche qui porte l'affiche, boulonnée au poteau
+    voie2vide: { img: 'pr_rou_voie2', x: 1453, y: 586, h: 90, z: 1, ombre: 0, if: () => F.rou_voie && !F.rou_nuit }, train: { img: 'pr_rou_train', x: 1453, y: 586, h: 90, z: 1, ombre: 0, if: () => F.rou_nuit && F.rou_train && !WAG.on },   // la voie 2 une fois rangée ; la nuit, le train rouge, tous feux éteints
+    h0: rouHomme(0), h1: rouHomme(1), h2: rouHomme(2), h3: rouHomme(3), h4: rouHomme(4), h5: rouHomme(5), moines: { img: 'pr_rou_moines', x: 1405, y: 738, h: 335, if: () => F.rou_nuit && F.rou_moines && !WAG.on },
+    wagon: { img: 'pr_rou_wagon', get x() { return WAG.X; }, get h() { return WAGIMG.h * rouM(WAG.X) / WAGIMG.m; }, get y() { return rouRail(WAG.X) + (WAGIMG.h - WAGIMG.rail) * rouM(WAG.X) / WAGIMG.m; }, z: 400, ombre: 0, if: () => WAG.on }, poste: { img: 'pr_rou_poste', get x() { return rouPosteEn().x; }, get y() { return rouPosteEn().y; }, get h() { return rouPosteEn().h; }, get z() { return WAG.etat < 3 ? 665 : 502; }, ombre: 0, if: () => WAG.on && WAG.etat !== 2 },
     affiche: { img: 'pr_rou_affiche', x: 979, y: 566, h: 122, n: 'l\'affiche', if: () => !F.rou_affiche1, at: [979, 748, 'b'], look: tour('C\'est moi, paraît-il. J\'ai l\'air d\'un parapluie qui aurait pris un coup.', 'Mille lires. À l\'université, on m\'a proposé moins.', 'Un timbre, un cachet, une signature. Il n\'y a que le visage qui ne soit pas certifié.'), take: async () => { F.rou_affiche1 = 1; await D(F.rou_cheparti ? '*pose haut\n*sfx papier\nQuatre punaises. Je les laisse au poteau, c\'est du bien public.\n*give rou_affiche' : '*pose haut\n*sfx papier\nCHE: Vous décrochez l\'affiche ?\nElle est de travers.\nCHE: Ah. Alors d\'accord.\n*give rou_affiche'); }, geste: 0, pensee: { take: 'Décrocher mon portrait', look: 'Regarder l\'affiche' } },
     journal: { img: 'pr_rou_journal', x: 1300, y: 664, h: 28, n: 'le journal', if: () => !connait('journal_mes'), at: [1300, 750, 'b'], look: 'Le journal du jour, oublié sur la bordure du quai. Par un voyageur, donc par une erreur.', take: async () => { await trouve('journal_mes'); await D('Je n\'y suis qu\'en page six. Entre un veau à deux têtes et le cours du soufre.'); }, pensee: 'Ramasser le journal|Lire la une' },
-    chevre: { img: 'pr_rou_chevre', x: 800, y: 850, h: 152, n: 'la chèvre', if: () => !F.rou_chevre1, at: [900, 880, 'l'], look: tour('Elle m\'a suivi. Elle a traversé deux champs et un ruisseau pour venir se planter là, l\'air de rien.', 'Elle renifle l\'air du côté de l\'affiche. Elle a le goût des choses officielles.'), use: 'J\'essaie de la pousser. Elle a quatre pattes et des principes.', on: { rou_affiche: 'Elle goûte le coin. Elle ferme les yeux. Je le lui retire. Non, pas ici. Ça pourrait servir ailleurs.', rou_petite: 'Pas de cachet, pas d\'appétit.', '*': 'Elle attend de voir s\'il y a un timbre. Il n\'y en a pas.' }, pensee: { use: 'Pousser la chèvre', look: 'Regarder la chèvre' } },
-    chevre2: { img: 'pr_rou_chevre', x: 1470, y: 662, h: 83, n: 'la chèvre, sur la voie', if: () => F.rou_cheparti, look: 'Elle mange mon nez. Derrière, un train attend qu\'elle ait fini.' },
+    chevre: { img: 'pr_rou_chevre', get x() { return rouChevreEn('rou_gare', 0, [800, 850, 152]); }, get y() { return rouChevreEn('rou_gare', 1, [800, 850, 152]); }, get h() { return rouChevreEn('rou_gare', 2, [800, 850, 152]); }, n: 'la chèvre', if: () => !F.rou_chevre1, at: [900, 880, 'l'], look: tour('Elle m\'a suivi. Elle a traversé deux champs et un ruisseau pour venir se planter là, l\'air de rien.', 'Elle renifle l\'air du côté de l\'affiche. Elle a le goût des choses officielles.'), use: 'J\'essaie de la pousser. Elle a quatre pattes et des principes.', on: { rou_affiche: 'Elle goûte le coin. Elle ferme les yeux. Je le lui retire. Non, pas ici. Ça pourrait servir ailleurs.', rou_petite: 'Pas de cachet, pas d\'appétit.', '*': 'Elle attend de voir s\'il y a un timbre. Il n\'y en a pas.' }, pensee: { use: 'Pousser la chèvre', look: 'Regarder la chèvre' } },
+    chevre2: { img: 'pr_rou_chevre', x: 1695, y: 676, h: 111, n: 'la chèvre, sur la voie', if: () => F.rou_chevre1 && !F.rou_voie, look: 'Elle mange mon nez. Derrière, un train attend qu\'elle ait fini.' },
     levier: { img: 'pr_rou_levier', x: 1560, y: 750, h: 153, n: 'l\'aiguille de la voie 2', at: [1450, 790, 'r'], look: () => D(F.rou_voie ? 'L\'aiguille est dégagée. En haut, le fanal tourne : rouge pour la voie 1, vert pour la voie 2. Il éclaire à peine ses propres vis.' : 'Un levier de fonte, un contrepoids, un cadenas carré. L\'aiguille envoie les trains sur la voie 2, derrière le château d\'eau. Il y a déjà du monde sur la voie 2.'), use: () => rouLevier(), on: { rou_cle: () => rouLevier(), rou_miroirs: () => rouEquipe() }, pensee: { use: 'Manœuvrer l\'aiguille', look: 'Examiner l\'aiguille' } },
   },
   hs: {
@@ -477,12 +530,12 @@ LEI: ${F.rose_veillee ? 'Vous l\'avez laissé seul avec elle toute une heure. Vo
 async function rouChevre() {
   if (F.rou_chevre1) return;
   if (!F.rou_voie2) return D('Mon portrait, sur la voie ? J\'y serais au moins une fois à ma place. Mais je ne vois pas encore à quoi ça m\'avancerait.');
-  F.rou_chevre1 = 1; await D(`*lose rou_affiche
+  await D(`*pose_la rou_affiche 1752 692 46
+*lose rou_affiche -
 Je pose mon portrait entre les rails, avec un caillou sur le nez.
-*wait 600
-La chèvre lève la tête. Vingt centimes de timbre, encre grasse, cachet de la préfecture.
-Elle y va sans courir. Elle sait que personne ne le lui prendra.
-*wait 500
+*walk 1395 772 r
+*wait 300
+La chèvre lève la tête. Vingt centimes de timbre, encre grasse, cachet de la préfecture.`); rouTrotte([[800, 850], [1420, 838], [1600, 752], [1695, 676]], 215); await D('Elle y va sans courir. Elle sait que personne ne le lui prendra.'); await rouTrotFini(); F.rou_chevre1 = 1; CHEVRE.L = null; await D(`*wait 500
 *sfx sifflet
 N: 17 h 11. Le 911 entre dans la courbe. Il voit la chèvre. La chèvre le voit.
 *wait 400
@@ -496,7 +549,7 @@ CHE: 17 h 12 et dix secondes.
 CHE: 17 H 13 !
 *wait 300
 CHE: Vous, là. Ne bougez pas. Ne touchez à rien. N'existez pas. Je reviens.
-*vers CHE 1660 760`); F.rou_cheparti = 1; gagne('rou_chevre', 15); await D(`N: Il part à la rencontre du train, entre les rails, avec sa montre et son drapeau. On l'entend de loin.
+*sort CHE 1900,735`); F.rou_cheparti = 1; gagne('rou_chevre', 15); await D(`N: Il part à la rencontre du train, entre les rails, avec sa montre et son drapeau. On l'entend de loin.
 CHE: Quarante ans ! Quarante ans, et tu me fais ça à moi ?
 LEI: À qui parle-t-il ?
 À la locomotive.
@@ -520,13 +573,12 @@ async function rouLevier() {
   if (!F.rou_manoeuvre) { F.rou_manoeuvre = 1; await D('*sfx verrou\nLe cadenas cède. Quatre wagons d\'oranges, un wagon de citrons, un fourgon vide, et tout ce monde sur trois bouts de rails.\nLEI: C\'est comme ranger une valise.\nLes valises ne pèsent pas douze tonnes.\nLEI: Vous n\'avez jamais porté la mienne.'); }
   const ok = await essai('glissiere', { titre: 'La gare de triage', aide: 'Faites glisser les wagons sur leurs rails. Le fourgon vide, clair, doit sortir à droite.', plan: ['....CG', '.FFFCG', 'AA..C.', '..II..', 'D.HEEB', 'D.H..B'], noms: { A: 'fourgon', F: 'oranges', C: 'oranges', G: 'citrons', I: 'oranges', D: 'butoir', H: 'outils', E: 'oranges', B: 'sable' }, son: 'metal' });
   if (!ok) return D('*sfx metal\nDeux wagons se sont embrassés. Il en coule quelque chose d\'orange. Recommençons.');
-  F.rou_voie = 1; F.rou_cheparti = 0; gagne('rou_voie', 15); await D(`*sfx train
-*lose rou_cle
-*vers CHE 1150 830
+  await D('*noir\n*enleve rou_affiche'); F.rou_voie = 1; F.rou_cheparti = 0; const che = ROOMS.rou_gare.actors.che; [che.x, che.y] = [1960, 735]; gagne('rou_voie', 15); await D(`*sfx train
+*lose rou_cle -
 Le dernier wagon glisse au bout de la voie et s'arrête contre le butoir avec un bruit de compote.
 *wait 400
 *sfx sifflet
-CHE: Il est reparti ! À 17 h 31. Il avait honte. Je n'ai pas insisté.
+*jour`); await rouArrive(che, [[1960, 735], [1700, 765], [1150, 830]], true); await D(`CHE: Il est reparti ! À 17 h 31. Il avait honte. Je n'ai pas insisté.
 Et la chèvre ?
 CHE: Elle est montée. En première. Le contrôleur lui a demandé son billet, et elle l'a mangé.
 *wait 500
@@ -543,8 +595,9 @@ const rouPret = () => voie('ruse') ? has('rou_supplement') : voie('equipe') ? ha
 R('rou_camp', {
   ch: 14, name: 'Le camp sous les oliviers', bg: 'bg_rou_camp', amb: 'montagne', music: 'palerme', sc: [730, 270, 1000, 455],
   walk: [[40, 795], [420, 738], [600, 748], [960, 748], [1090, 752], [1360, 760], [1500, 745], [1850, 738], [1888, 800], [1858, 878], [1780, 958], [1700, 1018], [1640, 1046], [400, 1046], [330, 1000], [202, 982], [112, 900]],
-  obs: [pave(930, 782, 1092, 806), pave(1552, 778, 1772, 800)],
-  fg: [{ z: 2000, p: [[0, 860], [45, 864], [90, 900], [100, 945], [160, 965], [200, 1010], [290, 1010], [350, 1050], [386, 1080], [0, 1080]] }, { z: 2000, p: [[1650, 1080], [1700, 1030], [1762, 1020], [1800, 960], [1850, 940], [1890, 880], [1920, 830], [1920, 1080]] }],
+  obs: [pave(930, 782, 1092, 806), pave(1552, 778, 1772, 800), pave(1268, 905, 1852, 972)],
+  fg: [{ z: 2000, p: [[0, 860], [45, 864], [90, 900], [100, 945], [160, 965], [200, 1010], [290, 1010], [350, 1050], [386, 1080], [0, 1080]] }, { z: 2000, p: [[1650, 1080], [1700, 1030], [1762, 1020], [1800, 960], [1850, 940], [1890, 880], [1920, 830], [1920, 1080]] },
+    { z: 545, p: [[1430, 296], [1920, 296], [1920, 556], [1862, 556], [1862, 541], [1806, 541], [1809, 470], [1822, 440], [1800, 400], [1782, 366], [1766, 344], [1640, 337], [1530, 330], [1434, 321]] }],   // le rideau de droite et la poutre du petit théâtre : le dragon passe derrière
   entry: { def: [250, 860, 'r'], rou_gare: [250, 860, 'r'] },
   first: `Frère Angelo a garé son camion sous les oliviers. Il transporte un trio, une marmite et tout l'empire de Charlemagne.
 ANG: Ce soir, Roland contre les Sarrasins ! Entrée gratuite, sortie payante !
@@ -557,6 +610,8 @@ Les enfants du bourg sont déjà assis par terre. Le spectacle est à neuf heure
   props: {
     pupi: { img: 'pr_rou_pupi', x: 1625, y: 540, h: 172, n: 'les marionnettes', at: [1470, 800, 'r'], look: () => D(`Roland en cuirasse, Angélique en couronne, et un troisième, tout maigre, avec un chapeau de feutre et un nez comme une manivelle.
 ${F.rou_spectacle ? 'Je lui ai resserré le genou. On s\'entraide.' : 'ANG: Il nous manquait un méchant. Rome nous a envoyé le dessin.'}`), use: () => rouSpectacle(), pensee: { use: 'Donner le spectacle', look: 'Examiner les marionnettes' } },
+    enfants: { img: 'pr_rou_enfants', x: 1560, y: 965, h: 188, n: 'les enfants', at: [1235, 930, 'r'], look: 'Cinq enfants au premier rang. Il n\'y a qu\'un rang.', pensee: 'Regarder les enfants' },
+    dragon: { img: 'pr_rou_dragonlong', x: 1716, y: 540, h: 215, z: 542, ombre: 0, if: () => F.rou_dragon },
     presse: { img: 'pr_rou_presse', x: 1010, y: 804, h: 152, n: 'la petite presse', at: [1010, 842, 'b'], look: 'Une presse à bras, grande comme un tabouret. Angelo y tire les programmes, les faire-part et, une fois, une excommunication. Pour rire.', use: () => rouImprime(), pensee: { use: 'Imprimer quelque chose', look: 'Examiner la presse' } },
     rampe: { img: 'pr_rou_rampe', x: 1662, y: 798, h: 74, n: 'la rampe', if: () => !F.rou_rampe1, at: [1662, 838, 'b'], look: 'La rampe du théâtre : une lanterne et quatre réflecteurs. Avec ça, une bougie devient un soleil, si le public y met du sien.', take: () => rouRampe(), pensee: { take: 'Emprunter les réflecteurs', look: 'Examiner la rampe' } },
   },
@@ -642,17 +697,21 @@ ANG: Et prenez les réflecteurs. Ce soir, Roland mourra dans la pénombre. Ça l
 }
 async function rouSpectacle() {
   if (F.rou_spectacle) return D('ANG: Une fois par soir ! Après, ils ne dorment plus, et leurs mères viennent me voir.');
-  await D(`ANG: Tenez-le par la tige. Non, l'autre bout, c'est la tête.
+  await D(`*gros 1610 480 1.8
+*tourne pupi 3 160
+*tourne pupi 0 160
+ANG: Tenez-le par la tige. Non, l'autre bout, c'est la tête.
 On m'a confié le rôle du traître. Le mien.
 *sfx foule
 GAM: C'est Gionz !
 GAM: Il a volé le disque !
 ANG: « Halte, étranger ! Je suis Roland, neveu de Charlemagne ! Et toi, qui es-tu ? »`);
-  const a = await choose(['« Un professeur. »', '« Un homme qui a perdu son chemin. »', '« Le plus grand voleur du monde ! »']);
+  await D('*tourne pupi -3 160\n*tourne pupi 0 200'); const a = await choose(['« Un professeur. »', '« Un homme qui a perdu son chemin. »', '« Le plus grand voleur du monde ! »']);
   await D(['GAM: Ouh ! OUH !\nIls n\'ont jamais sifflé un traître aussi fort. J\'ai dû réveiller un souvenir.', 'GAM: C\'est par là !\nGAM: Non, par là !\nQuarante bras tendus dans quarante directions. C\'est exactement ce que je vis depuis juin.', 'GAM: Menteur ! T\'as même pas de sac !\nIl a raison. Il manque l\'accessoire.'][a]);
-  await D('*sfx tonnerre\nANG: « Et voici le dragon ! »\nUn très long dragon. Vert. Sans pattes. On ne m\'avait pas prévenu pour le dragon.');
+  await D('*sfx tonnerre\n*tourne pupi 4 120\n*tourne pupi -4 160\n*tourne pupi 0 160\n*set rou_dragon');
+  COMMANDES.bouge('dragon', 290, 0, 1); await D('*bouge dragon 0 0 1500\nANG: « Et voici le dragon ! »\nUn très long dragon. Vert. Sans pattes. On ne m\'avait pas prévenu pour le dragon.');
   const b = await choose(['Combattre.', 'Reculer lentement.', 'Lui parler latin.']);
-  await D(['Je donne un coup d\'épée. L\'épée reste dans le dragon. Le dragon la rend, très gentiment, à Roland.\nGAM: Il se bat pour de vrai ! Il sue !', 'GAM: Il a peur ! Gionz a peur !\nC\'est de la composition.\nLEI: Bien sûr.', 'GAM: Il lui parle ! Qu\'est-ce qu\'il dit ?\nANG: Il lui demande ses papiers.\nLe dragon n\'en a pas. Triomphe.'][b]);
+  await D('*sfx metal\n*tourne pupi -5 120\n*bouge dragon 12 0 120\n*tourne pupi 0 200\n*bouge dragon 0 0 200'); await D(['Je donne un coup d\'épée. L\'épée reste dans le dragon. Le dragon la rend, très gentiment, à Roland.\nGAM: Il se bat pour de vrai ! Il sue !', 'GAM: Il a peur ! Gionz a peur !\nC\'est de la composition.\nLEI: Bien sûr.', 'GAM: Il lui parle ! Qu\'est-ce qu\'il dit ?\nANG: Il lui demande ses papiers.\nLe dragon n\'en a pas. Triomphe.'][b]);
   await D('GAM: Et à la fin, il est gentil ou il est méchant ?\n*wait 500\nLa question vient d\'en bas. Six ans, une dent en moins. Il attend.');
   const c = await choose(['« Il essaie d\'être utile. »', '« Demande à la dame, près du feu. »', '« Il ne sait pas encore. »']);
   F.rou_spectacle = 1; gagne('rou_spectacle', 10); await D([`GAM: C'est pas pareil.
@@ -660,6 +719,8 @@ Non. C'est souvent moins bien.`, `LEI: Il est en retard. Mais il finit par venir
 *wait 400
 GAM: Comme le car.`, `GAM: Moi, je le dirai pas. Pour la fin.`][c]);
   await D(`*sfx applaudir
+*bouge dragon 290 0 1100`); F.rou_dragon = 0; await D(`*large
+*face f
 *wait 400
 GAM: Monsieur ? Tu fais aussi les voix ?
 Pas très bien.
@@ -696,8 +757,9 @@ async function rouNuit() {
 N: La voie 2, derrière le château d'eau, est noire comme l'intérieur d'une contrebasse.
 ${F.train === 'imite' ? 'CHE: Il approche ! Huit minutes d\'avance ! Un train qui n\'existe pas, et il est en avance !' : 'CHE: Je ne vois rien. Je ne vois rien, et ça approche.'}
 LEI: Six hommes sur le quai. Le reste est dedans.
-${F.train === 'registre' ? '*entre CAR 300 900 r gare\nCAR: Je suis en congé. J\'ai mis l\'uniforme pour qu\'on ne le remarque pas.\n*sort CAR gare' : ''}
-*wait 300
+`);
+  if (F.train === 'registre') { F.rou_carla = 1; await rouArrive(ROOMS.rou_gare.actors.car, [[-70, 846], [235, 852], [420, 868]], false); await D('CAR: Je suis en congé. J\'ai mis l\'uniforme pour qu\'on ne le remarque pas.'); }
+  await D(`*wait 300
 Je reprends mon fouet, et je rends l'étui à frère Angelo.
 ANG: Il est plus léger.
 Il reste une plume.
@@ -720,18 +782,30 @@ CHE: Il existe.
 CHE: Il existe, monsieur ! Depuis trois semaines, je croyais que c'était moi !
 *lose rou_supplement
 Il enfile des gants blancs. Il rectifie sa casquette. Il a grandi de deux centimètres.
+*noir
 *sfx sifflet
 *sfx train
-*shake 8
 N: Une locomotive rouge, treize wagons, pas une lumière. Elle arrive à pleine vitesse, comme tous les soirs, vers un quai où personne ne la voit.
-*geste CHE 6
+*met CHE 1712 694 r
+*met LEI 1500 852 l
+*met ANG 560 886 r
+${rouCar() ? '*met CAR 735 790 r\n' : ''}*place 1395 846 r`); geste('CHE', 6, 60); await D(`*jour
+*shake 8
 *sfx vapeur
 N: Ce soir, il y a un homme au milieu de la voie, avec un drapeau.
 VOI: Ce train ne s'arrête pas !
 CHE: Il s'arrête. C'est écrit.
 VOI: Qui êtes-vous ?
 CHE: Je suis le chef de gare. Et vous êtes le 913. Voie 2, s'il vous plaît. Vous avez huit minutes.
-*wait 400
+*geste CHE -
+*noir
+*sfx train
+*sfx vapeur
+*set rou_train
+*met CHE 1265 792 l
+*wait 900
+*face l
+*jour
 CHE: Billets.
 *wait 700
 VOI: Quels billets ?
@@ -753,82 +827,115 @@ Un miroir sur la marquise, un sur la cheminée, un sur le wagon de citrons...
 LEI: Et un dans les mains de frère Bonifacio, qui tremble. Il faudra en tenir compte.`); }
   const ok = await essai('miroirs', { titre: 'Un feu vert dans la courbe', aide: 'Clic : basculer un miroir. Portez la lumière du fanal, à gauche, jusqu\'à l\'œil du mécanicien.', but: 'oeil', plan: ['.#....\\.\\', '..#..\\..\\', '>..\\\\\\...', '.........', '...\\\\#...', '.....#.#*'] });
   if (!ok) return D('*sfx oiseaux\nJ\'ai éclairé une chouette. Elle a très bien vu le feu vert. Elle est partie.');
-  F.rou_vertmir = 1; await D(`*lose rou_miroirs
+  F.rou_vertmir = 1; await D(`*lose rou_miroirs -
 *sfx declic
 N: Très loin, dans la courbe, un petit point vert se pose sur un hublot.
+*noir
 *sfx sifflet
 *sfx train
-*shake 8
+*set rou_train
+*set rou_moines
+*met ANG 1252 780 l
+*met CHE 640 884 r
+*met LEI 1455 846 l
+*place 1588 842 l
+${rouCar() ? '*met CAR 720 790 r\n' : ''}*wait 900
 N: La locomotive ralentit, hésite, et prend la voie 2. Sur le quai, quatre projecteurs éclairent un endroit où il n'y a pas de train.
+*face l
+*jour
 VOI: Was ist los? Où est-il ? Où est ce train ?
-ANG: Messieurs ! Pour vous faire patienter !
-*geste ANG 6
-N: Frère Angelo est monté sur le quai, en pleine lumière. Deux moines derrière lui. Ils jouent quelque chose de vif. C'est très mauvais. Les hommes en gris descendent du train pour voir qui souffre.
+ANG: Messieurs ! Pour vous faire patienter !`); geste('ANG', 6, 60); await D(`N: Frère Angelo est monté sur le quai, en pleine lumière. Deux moines derrière lui. Ils jouent quelque chose de vif. C'est très mauvais. Les hommes en gris descendent du train pour voir qui souffre.
 VOI: Aufhören! Silence !
 *wait 500
-ANG: Le monsieur demande « Silence ». C'est de moi. C'est la première fois qu'on me le demande.
-*wait 900
+ANG: Le monsieur demande « Silence ». C'est de moi. C'est la première fois qu'on me le demande.`); geste('ANG', 1, 90); await D(`*wait 900
 N: Il a baissé son archet. Il a fermé les yeux.
 *wait 1600
 N: Trente-huit hommes en gris, au garde-à-vous sous les projecteurs, devant trois moines qui ne jouent rien. L'un d'eux a voulu tousser. Son voisin l'a regardé.
 ${rouCar() ? 'CAR: Chut ! C\'est le deuxième mouvement.\n' : ''}LEI: Le dernier wagon. Et sur la pointe des pieds. Il y a une oreille par mètre carré.
+*walk 1690 800 b
 N: J'ai marché sur du gravier toute ma vie. Je ne savais pas que ça faisait autant de bruit.
 *sfx papier
 N: Il tourne la page. Nous avons fait dix pas pendant la page.
 *wait 900
+*noir
+*sfx papier
 N: Il tourne la page. Ma main est sur la porte du wagon.`);
   await rouMonter('equipe');
 }
+/* il grimpe pour de bon : ses pieds montent de y0 à y1 en s secondes, puis il s'y tient jusqu'au noir */
+async function rouEchelle(x, y0, y1, s) { const h = G.hero, t0 = G.time; h.x = x; while (!presse() && G.time < t0 + s) { h.pose = 'echelle1'; h.y = y0 + (y1 - y0) * (G.time - t0) / s; h.x = x + (h.y - y0) * .1; await new Promise(r => setTimeout(r, 16)); } h.y = y1; rouPendu(); }
+/* il s'y tient jusqu'au prochain noir, même si l'on commence dans le noir */
+async function rouPendu() { const h = G.hero, r = ROOMS.rou_gare; if (HEADLESS) return; r.noShadow = 1; for (let vu = 0; G.room === r && !(vu && G.noir); vu = vu || !G.noir) { h.pose = 'mur'; h.tpose = G.time; await new Promise(q => setTimeout(q, 16)); } h.pose = null; }
 async function rouAction() {
   if (!F.rou_nuit) return D(F.rou_voie ? 'Cette nuit, peut-être. En plein jour, je n\'aurais l\'air que d\'un homme sur un réservoir.' : 'J\'ai le vertige des endroits où je n\'ai rien à faire.');
   if (!voie('action')) return D(voie('ruse') ? 'Sauter sur un train en marche ? J\'ai une feuille verte. Pour une fois, je vais prendre le guichet.' : 'Sauter ? J\'ai trois moines, quatre miroirs et une ingénieure. Ce serait vexant pour eux.');
-  await D(`*walk 1745 795 b
+  await D(`*walk 1770 792 r
+*noir
 *sfx metal
-Vingt-deux barreaux. Au vingtième, le vent. Au vingt et unième, le bon sens. Je continue.
-N: D'ici, on voit tout. Les projecteurs, les six hommes, le chef de gare qui regarde ailleurs. Et une ombre, près de l'aiguille, avec onze kilos sur le dos.
+*met LEI 1470 792 r
+*place 1838 590 b
+*pose echelle1`); const haut = rouEchelle(1838, 590, 438, 7); await D(`*jour
+Vingt-deux barreaux. Au vingtième, le vent. Au vingt et unième, le bon sens. Je continue.`); await haut; await D(`N: D'ici, on voit tout. Les projecteurs, les six hommes, le chef de gare qui regarde ailleurs. Et une ombre, près de l'aiguille, avec onze kilos sur le dos.
 *sfx sifflet
 *sfx train
 *shake 8
 N: Une locomotive rouge, treize wagons, tous feux éteints. Leïla bascule le levier.
+*geste LEI 2
 *sfx verrou
+*wait 500
+*noir
 *sfx vapeur
+*set rou_train
+*wait 600`); const tient = rouPendu(); await D(`*jour
 N: Le train prend la voie 2. Il ne s'y attendait pas. Il freine, il jure par toutes ses soupapes. Quinze à l'heure.
 VOI: Halt! Falsches Gleis! Voie 1 ! VOIE 1 !
-*sfx fouet
+*noir`); await tient; await D(`*sfx fouet
 N: La lanière s'enroule autour du bras de cuivre. Je compte les wagons qui passent sous mes bottes. Un. Deux. Trois. J'ai toujours été meilleur en histoire.
 N: Je lâche au quatrième.`);
   const ok = await essai('course', { titre: 'Treize wagons', theme: 'train', fond: 'bg_course_sicile', duree: 26, graine: 9, vitesse: 1 });
   await D(ok ? `*sfx coup
 N: Neuf toits. Un aqueduc très bas, un homme en gris très surpris, une cheminée que je n'avais pas demandée. Et le dernier wagon, enfin, avec sa porte à gauche.` : `*sfx coup
 *shake 16
-N: Au sixième wagon, le toit s'arrête avant moi. Je tombe dans le suivant. Il est ouvert, et plein de disques. J'ai interrompu une centaine de personnes d'un coup.
-N: Je finis le reste à quatre pattes, d'un wagon à l'autre, avec un éclat de baryton dans la manche.`);
-  await D(`${rouCar() ? 'CAR: Halte ! Au nom de la loi ! Circulez !\nN: Derrière nous, le carabinier retarde six hommes à lui tout seul. Ils remontent en marche, et de très mauvaise humeur.\n' : ''}*sfx bois
-N: J'ouvre la porte. Le train a fini de s'excuser. Il reprend de la vitesse.`);
-  await rouMonter('action');
+N: Au sixième wagon, le toit s'arrête avant moi. Je tombe dans le suivant. Il est ouvert, et plein de disques. J'ai interrompu une centaine de personnes d'un coup.`);
+  await rouMonter('action', `${ok ? '' : 'N: Je finis le reste à quatre pattes, d\'un wagon à l\'autre, avec un éclat de baryton dans la manche.\n'}${rouCar() ? 'CAR: Halte ! Au nom de la loi ! Circulez !\nN: Derrière nous, le carabinier retarde six hommes à lui tout seul. Ils remontent en marche, et de très mauvaise humeur.\n' : ''}N: J'ouvre la porte. Le train a fini de s'excuser. Il reprend de la vitesse.`);
 }
-async function rouMonter(v) {
-  F.rou_tu = 1; gagne('rou_monter', 20);
-  await D(`${v === 'action' ? '' : `*sfx vapeur
-N: Je me hisse sur le dernier wagon. Et le train repart. ${v === 'ruse' ? 'Huit minutes. Ni sept ni neuf. Quarante hommes remontent en courant, leur amende à la main.' : 'Sur le quai, quelqu\'un a crié « Bravo », en allemand. Les autres ont suivi, puis ils sont remontés, un peu changés.'}\nN: Je me retourne. Je suis seul. Elle est repartie chercher sa radio.\n`}LEI: Jones !
-N: Elle court le long du wagon, le poste dans les bras. Le quai s'arrête dans dix mètres.
-Lâchez la radio !
+/* le départ, à la vue de tous : elle court, il tend la main, elle monte. Sans le dessin du wagon, tout se passe dans le noir */
+async function rouDepart(court, prend, dedans, avant) {
+  const [arrive, dispute] = court.split('@@'), a = ROOMS.rou_gare.actors.lei, h = G.hero;
+  if (!rouPiece('pr_rou_wagon')) return D(avant + '\n' + arrive + dispute + '\n' + prend + '\n*sfx coup\n*wait 700\n' + dedans);
+  const xy = [a.x, a.y, h.x, h.y], V = () => (WAG.X + a.x) / 2; Object.assign(WAG, { on: 1, etat: 1, X: 1500, v: 9, max: 1820 }); Object.assign(a, { x: -60, y: 870, flip: false, fixe: 1 }); h.cache = 1; geste('ANG', '-');
+  (async () => {   // le wagon roule, et tout le reste avec lui
+    for (let t = G.time; WAG.on; await new Promise(r => setTimeout(r, 16))) {
+      const dt = Math.min(.05, G.time - t), m = rouM(WAG.X), s = rouSeuil(WAG.X); t = G.time; if (WAG.etat === 6) WAG.v += 90 * dt; WAG.X += WAG.v * dt * (WAG.etat < 5 ? Math.max(.12, Math.min(1, (WAG.max - WAG.X) / 70)) : 1); h.x = WAG.X; h.y = s; h.dir = 'l';
+      if (WAG.etat === 2 || WAG.etat === 3) { a.x = WAG.X - 1.5 * m; a.y = 664 - Math.abs(Math.sin(G.time * 8.2)) * 7; } if (WAG.etat === 4) { const u = Math.min(1, (G.time - WAG.t) / .9), [A, B, w] = u < .5 ? [WAG.de, [WAG.X - .3 * m, rouRail(WAG.X) - .55 * m], u * 2] : [[WAG.X - .3 * m, rouRail(WAG.X) - .55 * m], [WAG.X - .34 * m, rouSeuil(WAG.X, -.34)], u * 2 - 1]; a.x = A[0] + (B[0] - A[0]) * w; a.y = A[1] + (B[1] - A[1]) * w - Math.sin(w * Math.PI) * (u < .5 ? 34 : 8); } if (WAG.etat > 4) { a.x = WAG.X - .34 * m; a.y = rouSeuil(WAG.X, -.34); a.h = 1.6 * m; }
+      if (SCENE.zoom && SCENE.zoom.b) SCENE.zoom.b.x = cadreGros(V(), 375, SCENE.zoom.b.k).x;
+    }
+  })();
+  await D('*jour\n*wait 300\n' + avant); const C = presse() ? null : (async () => { await suit(a, [[-60, 870], [300, 838], [700, 742], [890, 702], [910, 664], [1332, 664]], { vite: 1 }); })(); await D((presse() ? '' : '*wait 500\n') + arrive); await C;
+  WAG.etat = 2; WAG.X = Math.max(WAG.X, 1332 + 1.5 * rouM(1565)); WAG.v = 24; a.z = 664; a.h = depthH(664, ROOMS.rou_gare) * CHARS.LEI.h; geste('LEI', 6, 600); if (!presse()) await cadreVers(cadreGros(V(), 375, 2.3), 600);
+  await D(dispute); Object.assign(WAG, { etat: 3, t: G.time }); geste('LEI', 2, 600); await D(prend);
+  Object.assign(WAG, { etat: 4, t: G.time, de: [a.x, a.y] }); a.z = 501; geste('LEI', 4, 600); if (!presse()) await wait(950); sfx('coup'); Object.assign(WAG, { etat: 5, v: 5 }); geste('LEI', '-'); await D('*wait 500\n' + dedans + '\n*sfx vapeur');
+  if (!presse()) { Object.assign(WAG, { etat: 6, v: 30 }); cadreVers(null, 900); await wait(2200); } await D('*noir');
+  WAG.on = WAG.etat = 0; delete a.z; delete a.h; delete a.fixe; h.cache = 0; [a.x, a.y, h.x, h.y] = xy;
+}
+async function rouMonter(v, avant = 'N: Je me retourne. Je suis seul. Elle est repartie chercher sa radio.') {
+  F.rou_tu = 1; gagne('rou_monter', 20); await D(v === 'ruse' ? '*vers LEI 1560 800\n*walk 1690 800 b\n*noir' : '*noir'); delete ROOMS.rou_gare.noShadow;
+  if (v !== 'action') await D(`*sfx vapeur
+N: Je me hisse sur le dernier wagon. Et le train repart. ${v === 'ruse' ? 'Huit minutes. Ni sept ni neuf. Quarante hommes remontent en courant, leur amende à la main.' : 'Sur le quai, quelqu\'un a crié « Bravo », en allemand. Les autres ont suivi, puis ils sont remontés, un peu changés.'}`);
+  await rouDepart(`N: Elle court le long du wagon, le poste dans les bras. Le quai s'arrête dans dix mètres.
+@@Lâchez la radio !
 LEI: Jamais de la vie !
 *sfx sifflet
 Leïla ! Donne-moi la main !
 LEI: Prends d'abord le poste !
 Ta main !
 LEI: LE POSTE !
-*wait 400
-N: J'ai pris le poste. Puis la main. Il restait un mètre de quai.
-*sfx coup
-*wait 700
-LEI: Tu saignes.
+*wait 400`, `N: J'ai pris le poste. Puis la main. Il restait un mètre de quai.`, `LEI: Tu saignes.
 Toi aussi.
-LEI: C'est de la confiture.
-*wait 400
+LEI: C'est de la confiture.`, avant + '\nLEI: Jones !');
+  await D(`*wait 400
 N: L'odeur est montée jusqu'à nous. Les oranges de janvier. Elle avait longé les quatre wagons en courant, et pas toujours à côté.`);
-  lose('rou_etui', 'rou_partition', 'rou_petite', 'rou_affiche'); music('train');
+  lose('rou_etui', 'rou_partition', 'rou_petite', 'rou_affiche'); music('train'); G.noir = 0; if (!HEADLESS) { G.fadeA = 1; G.plan = null; }   // du noir à l'illustration, sans revoir la gare
   await art('cine_14b', `N: Le dernier wagon était chargé de citrons. C'était pour les curieux. Dans les douze autres, on ne s'était pas donné cette peine.
 *wait 500
 N: Des wagons à charbon. Il n'y avait pas de charbon dedans.
@@ -852,17 +959,18 @@ R('vil_train', {
     await D(`N: Nous avons roulé toute la nuit sur les citrons, en attendant que les hommes en gris s'endorment. Puis nous avons remonté douze wagons. À quatre pattes, au-dessus de gens qui murmuraient.
 N: À l'aube, nous sommes sur la plate-forme de tête, juste derrière la locomotive.
 LEI: Baisse-toi.
+*walk 712 950 r
 *pose crouch
-LEI: Il y a un garde. Un seul. Il regarde la mer.
+LEI: Il y a un garde. Un seul. Il regarde les laves.
 *wait 400
 Il fredonne.
 LEI: S'il siffle, il y en a trente-neuf autres derrière. Il faut qu'il n'ait pas envie de siffler.
 Tu as une idée ?
-LEI: Non. Et tu es assis sur ma main.
+LEI: Non. Et tu es sur mon pied.
 Pardon.`);
   },
   actors: {
-    gar: { c: 'SBI', x: 1255, y: 882, pose: () => F.rou_weiss ? 0 : null, manies: [], talk: () => rouGarde(), look: () => D(F.rou_weiss ? 'Il a mis le casque du phonographe et il ne bouge plus. On dirait qu\'il a posé un sac très lourd, et qu\'il regarde ses mains.' : 'Vingt ans, des cernes, un sifflet autour du cou. Il fredonne une berceuse. Il s\'arrête toujours au même endroit, et il recommence. Il ne connaît pas la fin.'), pensee: { talk: 'Aborder le garde > Parler au garde', look: 'Observer le garde' }, on: { rou_disque: () => rouWeiss(), rou_drapeau: 'Un drapeau rouge, devant un homme qui a un sifflet ? Non.', fouet: 'LEI: Non. Regarde-le. Il a l\'âge de tes étudiants.', '*': 'LEI: Pas ça. Il lui faut une raison, pas un cadeau.' } },
+    gar: { c: 'SBI', x: 1255, y: 882, get at() { return F.rou_weiss ? null : [968, 915, 'r']; }, get geste() { return F.rou_weiss ? undefined : 0; }, pose: () => F.rou_weiss ? 0 : null, manies: [], talk: () => rouGarde(), look: () => D(F.rou_weiss ? 'Il a mis le casque du phonographe et il ne bouge plus. On dirait qu\'il a posé un sac très lourd, et qu\'il regarde ses mains.' : 'Vingt ans, des cernes, un sifflet autour du cou. Il fredonne une berceuse. Il s\'arrête toujours au même endroit, et il recommence. Il ne connaît pas la fin.'), pensee: { talk: 'Aborder le garde > Parler au garde', look: 'Observer le garde' }, on: { rou_disque: () => rouWeiss(), rou_drapeau: 'Un drapeau rouge, devant un homme qui a un sifflet ? Non.', fouet: 'LEI: Non. Regarde-le. Il a l\'âge de tes étudiants.', '*': 'LEI: Pas ça. Il lui faut une raison, pas un cadeau.' } },
     lei: { c: 'LEI', x: 835, y: 935, manies: [], talk: () => rouLeila3(), look: 'Elle a du citron dans les cheveux, de l\'orange sur la manche et une écorchure au coude. Elle lit les étiquettes, une par une, à mi-voix. On dirait qu\'elle fait l\'appel.', pensee: 'Parler à Leïla|Regarder Leïla lire les étiquettes', on: { rou_disque: 'LEI: Colmar... Donne-le-lui. Vas-y doucement.', rou_drapeau: 'LEI: Garde-le au chaud. On en aura besoin pour descendre.', cloche: 'LEI: Pas ici. Ils sont trois mille, à écouter.' } },
   },
   props: {
@@ -875,7 +983,9 @@ LEI: Ils n'ont pris que mon rire. Je ne sais même pas quand.`), `À la lettre V
 C'est son écriture. L'encre des autres est sèche depuis des semaines. Le rouge tache encore les doigts.`, 'Des bouchers, des évêques, une chanteuse, un enfant qui récite. Ils ont pris tout le monde, et ils ont trouvé à chacun une utilité.'), use: () => rouCherche(), pensee: { use: 'Chercher un nom dans les caisses', look: 'Lire les étiquettes > Lire encore > Aller jusqu\'à la lettre V > Lire au hasard' } },
     phono: { img: 'pr_rou_phono', x: 590, y: 826, h: 142, n: 'le phonographe', at: [590, 864, 'b'], look: 'Un phonographe de voyage, sur une caisse retournée. Le garde doit tester les disques, un sur cent. On lui a donné ce travail-là pour qu\'il ne s\'ennuie pas.', use: () => rouEcoute(), pensee: { use: 'Écouter un disque', look: 'Examiner le phonographe' } },
     manteau: { img: 'pr_rou_manteau', x: 1590, y: 778, h: 207, n: 'le manteau', at: [1530, 928, 'b'], look: async () => { F.rou_nom = 1; await D('Un manteau gris, plié sur la rambarde. Dans le col, une étiquette cousue à la main, au point de croix : « K. WEISS, COLMAR ».\n*wait 400\nCe ne sont pas les ateliers militaires qui font ce point-là. C\'est une mère, avant un départ.'); }, pensee: 'Regarder dans le col du manteau' },
-    petite: { img: 'pr_rou_petitecaisse', x: 330, y: 896, h: 86, n: 'la petite caisse', if: () => F.rou_weiss, at: [440, 925, 'l'], look: () => D(`Une caisse à part. Quatre disques seulement. ${F.train === 'registre' ? 'Dans le registre du train, pendu au couvercle' : 'Sur le couvercle'} : « Soufrière de Pietrasorda. Quatre voix. Usage : derniers mots, pour les familles éloignées. »`), use: () => rouMineurs(), pensee: { use: 'Écouter les quatre disques', look: 'Lire le couvercle' } },
+    disque: { img: 'it_rou_disque', x: 1012, y: 936, w: 78, h: 30, ombre: 0, if: () => F.rou_sol === 1 }, disquemain: { img: 'it_rou_disque', x: 1112, y: 562, h: 70, z: 884, ombre: 0, if: () => F.rou_sol === 2 },   // le disque d'Anna Weiss, par terre, puis dans la main de son fils
+    drapeau: { img: 'pr_rou_drapeau', x: 1064, y: 566, h: 150, z: 772, ombre: 0, if: () => F.rou_dra },
+    petite: { img: 'pr_rou_petitecaisse', x: 330, y: 896, h: 86, n: 'la petite caisse', at: [440, 925, 'l'], look: () => D(`Une caisse à part. Quatre disques seulement. ${F.train === 'registre' ? 'Dans le registre du train, pendu au couvercle' : 'Sur le couvercle'} : « Soufrière de Pietrasorda. Quatre voix. Usage : derniers mots, pour les familles éloignées. »`), use: () => rouMineurs(), pensee: { use: 'Écouter les quatre disques', look: 'Lire le couvercle' } },
   },
   hs: {
     auvent: { n: 'l\'auvent', p: [[80, 30], [380, 0], [460, 20], [440, 100], [240, 120], [100, 130]], look: 'Des rivets, de la suie, un nid d\'hirondelle. Elle fait la ligne tous les jours, elle aussi. Sans billet.' },
@@ -930,12 +1040,15 @@ LEI: C'est écrit quoi, en dessous ?
 « Usage : faire signer les fils. »`);
 }
 async function rouWeiss() {
-  F.rou_weiss = 1; gagne('rou_weiss', 20); music('emotion'); await D(`*lose rou_disque
+  const gar = ROOMS.vil_train.actors.gar; F.rou_sol = 0; tourne(gar, 'r'); music('emotion'); await D(`*walk 968 915 r
+*pose crouch
+*wait 450`); lose('rou_disque'); F.rou_sol = 1; await D(`*sfx bois
+*wait 300
 Je ne m'approche pas. Je pose le disque par terre, et je le pousse du pied, jusqu'à lui.
-*wait 500
+*pose
 *sfx papier
-Il se retourne. Il voit le disque avant de me voir. Sa main est déjà sur le sifflet.
-*wait 900
+*bouge disque 172 -10 750`); tourne(gar, 'l'); geste('SBI', 5, 60); await D(`Il se retourne. Il voit le disque avant de me voir. Sa main est déjà sur le sifflet.
+*wait 700`); F.rou_sol = 2; COMMANDES.bouge('disquemain', 80, 350, 1); geste('SBI', 2, 90); await D(`*bouge disquemain 0 0 420
 Il lit l'étiquette. Il la relit. La main redescend.
 SBI: C'est ma mère.
 *wait 600
@@ -944,15 +1057,19 @@ Elle est à Colmar ?
 SBI: Au cimetière. Depuis mars.
 *wait 1100
 SBI: J'avais signé avant d'y penser. Et après, j'ai cru que j'étais fou. Alors je n'en ai parlé à personne.
+*wait 500
+*vers LEI 1072 946`); geste('LEI', 2, 1.4); await wait(500); F.rou_sol = 3; geste('SBI', '-'); await D(`*sfx papier
+*vers LEI 664 868
+*geste LEI 2
 *wait 700
-N: Leïla a remonté le phonographe. Elle a posé l'aiguille, et elle est venue se remettre à côté de moi.
+*vers LEI 835 935`); tourne(actorOf('LEI')); await D(`N: Leïla a remonté le phonographe. Elle a posé l'aiguille, et elle est venue se remettre à côté de moi.
 *sfx declic
 N: Une femme chante, en alsacien, en faisant autre chose. On entend une pelle, la porte d'un four. Elle ne sait pas qu'on l'enregistre. Elle va jusqu'au bout de la berceuse.
 *wait 1300
 N: Il ne fredonnait plus.
 *wait 700
 SBI: Ils sont trente-neuf, derrière. Ils dorment jusqu'à la soufrière.
-SBI: Moi, je n'ai vu personne. J'écoute.`);
+SBI: Moi, je n'ai vu personne. J'écoute.`); tourne(gar); F.rou_weiss = 1; gagne('rou_weiss', 20);
 }
 async function rouEcoute() {
   if (!F.rou_weiss) return D('LEI: Tu veux mettre de la musique ? À deux mètres du garde ?');
@@ -968,6 +1085,7 @@ Il est meilleur que moi.
 LEI: Non. Il ne tousse pas quand il ment.`);
 }
 async function rouMineurs() {
+  if (!F.rou_weiss) return D('LEI: Pas sous son nez, Jones. Lui d\'abord.');
   if (F.rou_mineurs) return D('Quatre hommes, une seule toux. Je n\'ai pas besoin de les réécouter.');
   F.rou_mineurs = 1; gagne('rou_mineurs', 15); await D(`*sfx declic
 VOI: « C'est Vanni. La galerie est tombée. C'est fini. Ne venez pas. Ne creusez pas. »
@@ -1036,7 +1154,11 @@ async function rouFin() {
   if (!F.rou_weiss) return D('LEI: Maintenant ? Avec le garde à dix pas ? Il a un sifflet, Jones, et de très bons poumons.');
   if (!F.rou_mineurs) return D('Arrêter le train, oui. Mais où ? Je ne connais pas l\'endroit où il faut descendre. Il reste une petite caisse que je n\'ai pas écoutée.');
   if (!F.rou_etiquettes) return D('LEI: Attends. Je ne laisse pas ces trois mille disques dans cet état. Ils sont beaucoup trop bien rangés.');
-  F.rou_fin = 1; music('train'); await D(`*pose haut
+  F.rou_fin = 1; music('train'); await D(`*walk 972 800 r
+*pose haut
+*wait 300
+*set rou_dra
+*sfx papier
 Je déplie le drapeau rouge, et je le plaque contre la vitre.
 *wait 500
 *sfx vapeur
@@ -1059,6 +1181,7 @@ MEC: Je ne peux pas m'arrêter. Ils me fusilleraient. Mais sur un viaduc, un mé
 LEI: Un doute de combien ?
 MEC: Quatre à l'heure. Pendant deux cents mètres.
 *wait 400
+*noir
 N: Il a eu un très beau doute. Nous sommes descendus au milieu, le poste d'abord. Karl Weiss regardait la montagne. Il a levé la main, à peine, sans se retourner.
 *sfx train
 N: Et le train a fait le tour par la vallée, puis il est reparti vers la montagne, avec ses trois mille voix, dont deux cents dans le désordre.`);

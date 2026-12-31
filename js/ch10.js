@@ -4,6 +4,7 @@
 const ROSE_AIR = [79, 76, 79, 76, 72, 74, 76, 77, 74, 67, 69, 71], ROSE_FIN = 72;
 function roseJoue(fin) { ROSE_AIR.concat(fin ? [ROSE_FIN] : []).forEach((n, i) => note(n - 12, 1, 'boite', i * .4 + (i > 3 ? .2 : 0) + (i > 7 ? .2 : 0) + (i > 10 ? .3 : 0))); return wait(fin ? 6800 : 6000); }
 /* trois indices dont les deux derniers dependent de la voie */
+C('SBR', 'L\'homme en gris', '#c0b8b0', 'pj_sbire2', { h: 1, manies: [] }); C('SBT', 'L\'homme en gris', '#c0b8b0', 'pj_sbire', { h: .99, manies: [] });   // deux autres hommes en gris, sans réplique : sur le pont, il faut les distinguer
 const mozIndices = (a, b, c) => { const L = [a, '', '']; [b, c].forEach((o, i) => Object.defineProperty(L, i + 1, { enumerable: true, get: () => typeof o === 'string' ? o : parVoie(o) })); return L; };
 
 CH[10] = {
@@ -29,7 +30,7 @@ I('moz_suif', 'le pot de suif', { look: () => D(`Du suif de mouton, jaune, épai
 I('moz_pot', 'le pot vide', 'Vide, essuyé, presque élégant. Il cherche une seconde vie.');
 I('moz_casque', 'le casque de plongée', { look: tour('Un casque de cuivre sans fond. On le pose sur les épaules, et l\'air qu\'on y pompe empêche l\'eau de monter. Tout repose sur la personne qui tourne le volant.', 'Il sent le basilic. J\'ai connu des fins moins parfumées.') });
 I('moz_cuir', 'la rondelle de cuir', 'Du cuir de bœuf, gras de quarante vendanges. Exactement une soucoupe.');
-I('moz_notes', 'le carnet de Whitaker', { look: tour('« Mozia, 1912. Ces gens avaient un alphabet, ils l\'ont même donné à tout le monde. Alors pourquoi ces images, au bord de l\'eau ? Pour ceux qui ne lisaient pas. Les rameurs, les plongeurs, les enfants. »', '« La colonne veut dire : la pierre. C\'était si simple que j\'ai perdu deux ans à chercher mieux. »\n« La main fermée tient quelque chose. Elle garde. »', '« Le masque à bouche ouverte n\'est pas un dieu. On le trouve partout où il est question de parler. C\'est la voix. »', '« Le poisson. J\'avais trois théories. Mes ouvriers ont ri : Professore, un poisson, ça se tait. Ils ont raison. Le silence. »', '« L\'amphore, tantôt pleine, tantôt versée. Donner ? Prendre ? Je ne tranche pas. Il faudrait la voir à l\'œuvre. »'), pensee: 'Lire le carnet de Whitaker > Tourner la page > Tourner encore la page > Lire la page suivante > Lire la dernière page' });
+I('moz_notes', 'le carnet de Whitaker', { look: tour('« Mozia, 1912. Ces gens avaient un alphabet, ils l\'ont même donné à tout le monde. Alors pourquoi ces images, au bord de l\'eau ? Pour ceux qui ne lisaient pas. Les rameurs, les plongeurs, les enfants. »', '« La colonne veut dire : la pierre. C\'était si simple que j\'ai perdu deux ans à chercher mieux. »\n« La main levée, paume devant : personne ne passe. Elle garde. »', '« Le masque à bouche ouverte n\'est pas un dieu. On le trouve partout où il est question de parler. C\'est la voix. »', '« Le poisson. J\'avais trois théories. Mes ouvriers ont ri : Professore, un poisson, ça se tait. Ils ont raison. Le silence. »', '« L\'amphore, tantôt pleine, tantôt versée. Donner ? Prendre ? Je ne tranche pas. Il faudrait la voir à l\'œuvre. »'), pensee: 'Lire le carnet de Whitaker > Tourner la page > Tourner encore la page > Lire la page suivante > Lire la dernière page' });
 I('moz_poisson', 'le poisson de bronze', { look: () => D(`Un poisson de bronze, long comme la main, bouche cousue. Sous le ventre, un petit tenon carré. ${has('moz_notes') ? '« Un poisson, ça se tait », disaient les ouvriers de Whitaker.' : 'Il se branche quelque part.'}`) });
 I('moz_plan', 'le plan au crayon rouge', { look: tour('Un cornet à double paroi, tracé à l\'encre par quelqu\'un qui ne tremble jamais. Dans la marge, une correction au crayon rouge : « Excellent. K. en veut douze. »', 'Le crayon rouge, c\'est Vale. Je connais ses r. L\'encre, dans le coin, ce sont deux initiales. L. M.') });
 I('moz_dessin', 'le dessin d\'enfant', { look: tour('Une tour ronde avec un chapeau pointu. De l\'eau. Un grand monsieur à cheveux blancs tient la main d\'une petite. Ils sourient tous les deux, la tour aussi.', 'La tour de Galata. Au dos, une écriture d\'adulte : « Jones, Istanbul, 2 juillet, quai de Galata. J\'apporte le café. »') });
@@ -46,6 +47,7 @@ OBJ(10, 'pompe', 'Rendre son souffle à la pompe', () => G.s.seen['moz_lei:0'] |
 OBJ(10, 'casque', 'Trouver de quoi respirer sous l\'eau', () => 1, () => has('moz_casque') || G.s.seen['room:eau_barque'], ['Un plongeur est passé avant nous, le passeur l\'a connu. Il a laissé son casque, et quelqu\'un lui a trouvé un usage plus gai.', 'Le basilic, sur le banc de la taverne, pousse dans du cuivre. On ne peut pas le laisser sans pot.', 'Vide le pot de suif (les rails, puis la vis du pressoir). Mets le basilic dans le pot vide : le casque est à toi.']);
 OBJ(10, 'endroit', 'Trouver l\'endroit exact', () => G.s.seen['room:eau_barque'], () => G.s.seen['room:eau_fond'], ['Dans cette lagune, les sons se voient.', 'Compte les ronds qui sortent des flotteurs. Puis fais du bruit, toi aussi, et regarde où ton rond se casse.', 'Regarde les ronds dans l\'eau : deux, puis quatre. Fais claquer le fouet au-dessus, ou frappe le bastingage avec la barre. Ensuite, l\'échelle.']);
 OBJ(10, 'porte', 'Ouvrir le temple penché', () => G.s.seen['room:eau_fond'], () => F.moz_porte, ['La porte n\'a pas de serrure. Elle a une oreille.', 'Elle est usée par une phrase qu\'elle entend depuis huit ans. Il faut la lui dire avec quelque chose qui sonne.', 'Examine la dalle ronde, à l\'entrée du temple, et décroche le tuyau d\'air de la chaîne. Puis frappe l\'ancre avec la barre : deux coups serrés, puis quatre plus lents.']);
+OBJ(10, 'boyau', 'Entrer dans le temple penché', () => F.moz_porte, () => G.s.seen['room:eau_grotte'], ['La pierre a roulé. Derrière, un boyau monte.', 'Un scaphandrier ne va jamais plus loin que son tuyau.', 'Dégage le tuyau d\'air de la chaîne de l\'ancre, à l\'autre bout de la rue, puis passe l\'entrée du temple.']);
 OBJ(10, 'poisson', 'Attraper ce qui brille dans le sable', () => G.s.seen['room:eau_fond'], () => F.moz_poissonpris, ['Ça brille au milieu de la rue noyée. Mais un casque sans fond n\'aime pas qu\'on se penche.', 'Il faut l\'attraper en restant droit. J\'ai des choses longues dans la sacoche et à la ceinture.', 'Dans la ville noyée, sers-toi de la barre de fer ou du fouet sur ce qui brille dans le sable.']);
 OBJ(10, 'monter', 'Monter chez la déesse', () => G.s.seen['room:eau_grotte'], () => F.moz_monte, ['En haut de l\'escalier, une dalle descend dès que mes bottes sonnent.', 'Elle a l\'oreille fine. Ce n\'est pas la vitesse qui la gêne, c\'est le bruit.', 'Prends l\'escalier du temple. La dalle réagit : reprends-le, et retire tes bottes.']);
 OBJ(10, 'frise', 'Lire la frise de la grotte', () => G.s.seen['room:eau_grotte'], () => F.moz_lu, ['Un marchand de vin a passé sa vie à traduire ces images.', 'Son carnet donne la pierre, la voix, la main et le silence. L\'amphore, elle, se trouve sur la stèle, au fond de la mer : on lui rend ce qu\'on lui a donné.', 'La pierre écoute la mer. La mer garde la voix. Le silence rend la voix.']);
@@ -54,17 +56,22 @@ OBJ(10, 'remonter', 'Remonter malgré les hommes en gris', () => F.moz_alerte, (
 OBJ(10, 'rentrer', 'Rentrer à terre', () => F.moz_sorti, () => false, ['Deux personnes, sur ce pont, attendent quelque chose de moi.', 'Leïla doit savoir ce qu\'il y avait d\'autre dans le coffre. Le passeur, lui, a vu que les ronds s\'étaient arrêtés.', 'Parle à Leïla du plan trouvé dans le coffre. Dis au passeur qu\'elle s\'est arrêtée, puis demande-lui de vous ramener.']);
 
 /* ================= LE PORT ================= */
+/* la barre de fer dans sa main : un accessoire (« tenue ») replacé à chaque image. mozTient(main x, main y, angle, taille d'Indy, part) : part > 0, le crochet devant ; part < 0, la pince devant */
+/* un dessin animé posé à sa profondeur : le moteur efface « suit » quand on quitte la salle, on le met donc dans le prototype */
+const mozDessin = (z, f, si) => Object.assign(Object.create({ suit: () => { f(cx); return [-900, -900]; } }), { img: 'pr_moz_sansflot', x: 382, y: 500, h: 1, z, ombre: 0, if: si || (() => true) });
+const MOZB = { on: 0, x: 0, y: 0, h: 0, lx: 1925, ly: 646, large: 0, nappe: 0, mer: 0 }, MOZMER = { x: 1478, y: 486, k: 1, c: 1424 };
+const mozTenue = { img: 'pr_moz_barre', get x() { return MOZB.x; }, get y() { return MOZB.y; }, get h() { return MOZB.h; }, get z() { return G.hero.y + .4; }, ombre: 0, if: () => MOZB.on };
 R('eau_port', {
   ch: 10, depart: 'santa', name: 'Le port de la lagune', bg: 'bg_eau_port', amb: 'lagune', music: 'lagune', sc: [800, 385, 1000, 535],
   walk: [[185, 870], [560, 838], [620, 812], [850, 806], [870, 782], [1700, 780], [2720, 780], [2765, 812], [2850, 880], [2790, 950], [2680, 1035], [350, 1035], [190, 960]],
   obs: [pave(2478, 792, 2602, 806)],
-  fg: [{ z: 2000, p: [[0, 780], [70, 790], [140, 806], [150, 860], [166, 985], [120, 1008], [200, 1020], [262, 1044], [335, 1080], [0, 1080]] }, { z: 2000, p: [[2866, 948], [2790, 985], [2740, 1030], [2698, 1052], [2682, 1080], [2866, 1080]] }, { z: 2000, p: [[0, 0], [250, 0], [175, 105], [150, 200], [70, 300], [60, 420], [100, 520], [95, 620], [60, 700], [70, 790], [0, 780]] }],
+  fg: [{ z: 2000, p: [[0, 780], [70, 790], [140, 806], [150, 860], [166, 985], [120, 1008], [200, 1020], [262, 1044], [335, 1080], [0, 1080]] }, { z: 2000, p: [[2866, 948], [2790, 985], [2740, 1030], [2698, 1052], [2682, 1080], [2866, 1080]] }, { z: 13, get p() { return MOZB.large ? [[2079, 657], [2080, 617], [2115, 615], [2115, 598], [2166, 598], [2176, 596], [2176, 402], [2166, 398], [2300, 330], [2500, 330], [2500, 700], [2300, 700]] : [[0, 0], [1, 0], [0, 1]]; } }, { z: 2000, p: [[0, 0], [250, 0], [175, 105], [150, 200], [70, 300], [60, 420], [100, 520], [95, 620], [60, 700], [70, 790], [0, 780]] }],
   entry: { def: [300, 935, 'r'] },
   first: `La lagune commence derrière la jetée. Pas une vague. Même les mouettes ont l'air de marcher sur la pointe des pieds.
 LEI: Dix-neuf heures. Il fait encore trente-quatre degrés. Le journal dit que c'est exceptionnel, comme l'an dernier.
 La grande barque noire est sur cale. Le passeur est debout à côté, et il raccommode un filet qui n'a pas de trou.`,
   actors: {
-    lei: { c: 'LEI', x: 1330, y: 868, flip: true, talk: () => mozLeila(), look: () => D(F.moz_pompe ? 'Elle a remonté la pompe en onze minutes. Elle s\'essuie les mains avec l\'air de quelqu\'un qui en aurait mis neuf sans moi.' : 'Elle a déjà un bras dans la pompe. Je ne l\'ai pas vue monter à bord. Personne ne la voit jamais monter à bord.'), pensee: 'Parler à Leïla|Regarder Leïla travailler', on: {
+    lei: { c: 'LEI', x: 1330, y: 868, flip: true, talk: () => mozLeila(), look: () => D(F.moz_pompe ? 'Elle a remonté la pompe en onze minutes. Elle s\'essuie les mains avec l\'air de quelqu\'un qui en aurait mis neuf sans moi.' : 'Du cambouis jusqu\'au coude. La pompe est sur le pont, sous sa bâche. Elle l\'a déjà ouverte, et refermée, vexée.'), pensee: 'Parler à Leïla|Regarder Leïla travailler', on: {
       moz_cuir: () => D(`*pose reach
 *lose moz_cuir
 LEI: Où l'avez-vous trouvé ?
@@ -76,12 +83,18 @@ LEI: Votre vie tient à une rondelle qui a pressé du vin doux. Je trouve ça tr
 *set moz_pompe
 *pts moz_pompe 10`),
       moz_casque: 'LEI: Du cuivre rouge, deux vis neuves, et une odeur de tomate-mozzarelle. Il est étanche. J\'ai vérifié pendant que vous parliez au basilic.', moz_notes: 'LEI: L\'écriture de Whitaker ! La même que sur la planche des guêpiers. Il dessinait mieux les oiseaux.', moz_suif: 'LEI: Sur la pompe ? Non. Sur les rails. La pompe mérite mieux.', moz_barre: 'LEI: Ma méthode préférée. Mais seulement quand la première a échoué.', '*': 'LEI: Gardez ça. J\'ai les mains pleines, et pas de la même chose que vous.' } },
-    pas: { c: 'PAS', x: 1010, y: 838, manies: [7], pose: () => F.moz_accord ? null : 7, talk: () => mozPasseur(), look: tour('Soixante ans de sel dans les rides. Il a la patience de ceux qui savent que la mer ne va nulle part.', 'Le trou dans son filet, il vient de le faire lui-même. Attendre sans rien faire, ce serait un aveu.'), pensee: 'Parler au passeur > Reparler au passeur|Observer le passeur', on: { moz_pot: 'PAS: Le basilic d\'abord. Le casque après. Ma sœur compte les feuilles.', moz_suif: 'PAS: Sur les rails, professeur. Pas sur moi.', moz_casque: 'PAS: Rapportez-le sec. C\'est mauvais pour les racines.', moz_barre: 'PAS: Pour la cale, oui. Quand elle sera prête. Elle n\'attend personne, une fois partie.', '*': 'PAS: J\'ai déjà un couteau, un filet et une sœur. Il ne me manque rien.' } },
+    pas: { c: 'PAS', x: 1010, y: 838, if: () => !F.moz_parti, pose: 7, parle: [7], talk: () => mozPasseur(), look: tour('Soixante ans de sel dans les rides. Il a la patience de ceux qui savent que la mer ne va nulle part.', 'Le trou dans son filet, il vient de le faire lui-même. Attendre sans rien faire, ce serait un aveu.'), pensee: 'Parler au passeur > Reparler au passeur|Observer le passeur', on: { moz_pot: 'PAS: Le basilic d\'abord. Le casque après. Ma sœur compte les feuilles.', moz_suif: 'PAS: Sur les rails, professeur. Pas sur moi.', moz_casque: 'PAS: Rapportez-le sec. C\'est mauvais pour les racines.', moz_barre: 'PAS: Pour la cale, oui. Quand elle sera prête. Elle n\'attend personne, une fois partie.', '*': 'PAS: J\'ai déjà un couteau, un filet et une sœur. Il ne me manque rien.' } },
     sbi: { c: 'SBI', x: 1930, y: 806, manies: [], talk: () => mozPecheur(), look: () => D('*set moz_sbivu\nUn touriste en veste grise, par trente-quatre degrés. Il pêche.\nIl a une canne, un pliant, un seau. Il n\'a pas de fil.'), pensee: 'Aborder le pêcheur en gris > Reparler au pêcheur sans fil|Regarder ce pêcheur de plus près', on: { moz_suif: 'Il recule sa veste. C\'est donc qu\'il y tient.', fouet: 'Il serait vexé, et moi, repéré. Pour l\'instant, il me croit bête. C\'est un avantage, je ne vais pas le gâcher.', '*': 'SBI: Nein, danke. Ich... fische.' } },
   },
   props: {
-    peche: { img: 'pr_moz_peche', x: 2062, y: 814, h: 236 },   // le pliant, le seau vide et la canne sans fil du « touriste »
-    basilic: { img: 'pr_moz_basilic', x: 705, y: 702, h: 98, n: 'le basilic', if: () => !F.moz_casquepris, at: [720, 836, 'b'], look: tour('Un basilic magnifique, sur le banc de la taverne. Il pousse dans un casque de scaphandrier.', 'Quelqu\'un a plongé avec ce pot sur la tête. La plante ne lui en veut pas.'), take: () => D(F.moz_basilicdit ? 'Je ne peux pas laisser un basilic à la rue. Il lui faut un autre pot, et de la même taille.' : 'Le casque du plongeur ! Avec un basilic dedans. J\'imagine que quelqu\'un y tient. Au basilic, pas au casque.'), on: {
+    /* la Santa Pazienza détachée du décor, le temps de son départ (art/tools/barque_santa.py) : le mur, Leïla à bord, la coque, les tréteaux, et le coin de la maison par-dessus */
+    santa_mur: { img: 'pr_moz_murvide', x: 990, y: 705, h: 555, z: 1, ombre: 0, if: () => F.moz_glisse }, santa_glisse: { img: 'pr_moz_santa', x: 990, y: 705, h: 555, z: 2, ombre: 0, if: () => F.moz_glisse },
+    santa_tret: { img: 'pr_moz_treteaux', x: 990, y: 705, h: 555, z: 3, ombre: 0, if: () => F.moz_glisse }, santa_maison: { img: 'pr_moz_maison', x: 990, y: 705, h: 555, z: 693, ombre: 0, if: () => F.moz_glisse },
+    /* la même, entière, sur l'eau (art/tools/accessoires_ch10.py) : la coque, puis le bord devant les jambes */
+    large: { img: 'pr_moz_large', get x() { return MOZB.lx; }, get y() { return MOZB.ly + 29; }, h: 259, z: 10, ombre: 0, if: () => MOZB.large }, largeav: { img: 'pr_moz_largeav', get x() { return MOZB.lx; }, get y() { return MOZB.ly + 29; }, h: 259, z: 12, ombre: 0, if: () => MOZB.large },
+    tenue: mozTenue,
+    peche: { img: 'pr_moz_peche', x: 2062, y: 814, h: 236, if: () => !F.moz_plie },   // le pliant, le seau vide et la canne sans fil du « touriste »
+    basilic: { get img() { return F.moz_casquepris ? 'pr_moz_basilic2' : 'pr_moz_basilic'; }, x: 705, y: 702, get h() { return F.moz_casquepris ? 88 : 98; }, n: 'le basilic', at: [720, 836, 'b'], look: () => F.moz_casquepris ? D('Il a gagné un seau et perdu une vitre. Il n\'a rien remarqué.') : run(mozBasilic, 'moz_basilic'), take: () => D(F.moz_casquepris ? 'Il vient de déménager. Laissons-le respirer.' : F.moz_basilicdit ? 'Je ne peux pas laisser un basilic à la rue. Il lui faut un autre pot, et de la même taille.' : 'Le casque du plongeur ! Avec un basilic dedans. J\'imagine que quelqu\'un y tient. Au basilic, pas au casque.'), on: {
       moz_pot: () => D(`*pose reach
 *lose moz_pot
 *sfx zip
@@ -90,7 +103,7 @@ PAS: Tournez-le vers le soir. Il préfère.
 *set moz_casquepris
 *give moz_casque
 Le basilic a un seau, la sœur a son basilic, et j'ai un casque avec de la terre dedans. C'est ce que les banquiers appellent un marché équilibré.
-*pts moz_casque 10`), moz_suif: 'Il y a encore du suif au fond. Le basilic au mouton, même les Anglais n\'y ont pas pensé.', '*': 'Le basilic n\'en veut pas. Il lui faut un pot.' }, pensee: { take: 'Emprunter ce casque > Insister auprès du basilic', look: 'Regarder dans quoi pousse ce basilic' } },
+*pts moz_casque 10`), moz_suif: () => D(F.moz_casquepris ? 'Il vient de déménager. Laissons-le respirer.' : 'Il y a encore du suif au fond. Le basilic au mouton, même les Anglais n\'y ont pas pensé.'), '*': () => D(F.moz_casquepris ? 'Il a tout ce qu\'il lui faut. Un seau, et ma considération.' : 'Le basilic n\'en veut pas. Il lui faut un pot.') }, pensee: { take: 'Emprunter ce casque > Insister auprès du basilic', look: 'Regarder dans quoi pousse ce basilic' } },
     journal: { img: 'pr_journal', x: 812, y: 694, h: 34, n: 'le journal sur le banc', if: () => !connait('journal_mozia'), at: [820, 836, 'b'], look: 'Le journal de Palerme, édition du matin. On l\'a lu avec des doigts gras. C\'est bon signe pour la taverne.', take: async () => { await trouve('journal_mozia'); await D('Je garde la page. Le reste emballe déjà des sardines.'); }, pensee: 'Prendre le journal du jour|Lire les titres' },
     suif: { img: 'pr_moz_suif', x: 2400, y: 806, h: 84, n: 'le pot de suif', if: () => !F.moz_suifpris, at: [2330, 828, 'r'], look: 'Du suif de mouton. On en graisse les rails, les vis, et la conversation des mécaniciens.', take: () => D('*set moz_suifpris\n*give moz_suif\nPlein aux deux tiers. L\'odeur, elle, déborde.'), pensee: 'Prendre le pot de suif|Regarder ce que contient ce pot' },
     barre: { img: 'pr_moz_barre', x: 1560, y: 812, h: 26, n: 'la barre de fer', if: () => !F.moz_barreprise, at: [1540, 838, 'b'], geste: 'crouch', look: 'Une barre à mine, oubliée le long des rails. Personne n\'oublie ça par distraction. On l\'a jetée en courant.', take: () => D('*set moz_barreprise\n*give moz_barre\nDix kilos de fer et un crochet au bout. Je me sens tout de suite plus persuasif.'), pensee: 'Ramasser la barre de fer|Regarder ce bout de fer' },
@@ -125,6 +138,11 @@ Dessous, la rondelle de cuir. Grasse, souple, large comme une soucoupe.`), moz_b
     figuier: { n: 'le vieux figuier', p: [[0, 0], [240, 0], [150, 200], [60, 420], [100, 560], [60, 780], [0, 780]], look: 'Un figuier tordu. Les Phéniciens en ont planté partout où ils comptaient revenir.' },
   },
 });
+const mozBasilic = tour('Un basilic magnifique, sur le banc de la taverne. Il pousse dans un casque de scaphandrier.', 'Quelqu\'un a plongé avec ce pot sur la tête. La plante ne lui en veut pas.');
+const mozTient = (mx, my, rot, H, part) => { const L = .56 * H, a = rot * Math.PI / 180, p = G.room.props.tenue; MOZB.on = 1; MOZB.h = L / 5.13; MOZB.x = mx + Math.cos(a) * L * part; MOZB.y = my + Math.sin(a) * L * part + MOZB.h / 2; p.fx = { rot: { v0: rot, v1: rot, t: 0, d: .001 } }; };
+const mozPorteBarre = () => { const h = G.hero, H = depthH(h.y), s = h.dir === 'l' ? -1 : 1; mozTient(h.x + (h.dir === 'b' ? -.17 : s * .1) * H, h.y - .45 * H, -90 + s * 24, H, .06); };   // le long du corps, en marchant
+function mozBoucle(f) { let on = !presse(); (function q() { if (!on) return; f(); requestAnimationFrame(q); })(); return () => { on = 0; MOZB.on = 0; }; }
+const mozJoue = (ms, f) => new Promise(r => { const t0 = G.time; (function q() { const u = presse() ? 1 : Math.min(1, (G.time - t0) / ms * 1000); f(u); if (u < 1) requestAnimationFrame(q); else r(); })(); });
 const mozSuif = async (f, txt) => {
   if (F[f]) return D('C\'est déjà graissé. Au-delà, ce serait de la cuisine.');
   F[f] = 1; await D(txt); gagne(f, 5);
@@ -250,27 +268,31 @@ La vérité est ce qu'on a trouvé de mieux pour ne pas être cru.
     { q: 'Bonne pêche.', end: 1 },
   ]);
 }
+/* la Santa Pazienza sur l'eau, entre les deux quais : elle s'en va vers la droite, avec nous trois debout derrière le bord ; la fonction rendue remet tout le monde à sa place */
+function mozVogue() {
+  if (presse()) return () => {}; const h = G.hero, { lei, pas } = G.room.actors, A = [lei, pas], S = A.map(a => ({ ...a })), h0 = [h.x, h.y, h.dir], g = G.tmpActors._bord = { c: 'G', img: 'ha_cote', id: '_bord', deco: 1 }, x0 = G.time;
+  h.cache = 1; MOZB.large = 1; A.push(g); A.forEach((a, i) => Object.assign(a, { z: 11, h: [115, 118, 126][i], fixe: 1, noShadow: 1, manies: [], flip: !i }));
+  const fin = mozBoucle(() => { const t = G.time - x0, x = MOZB.lx = 1925 + Math.min(230, t * 19), y = MOZB.ly = 646 + Math.sin(t * 1.5) * 1.3; A.forEach((a, i) => { a.x = x + [-4, -70, 34][i]; a.y = y - 32; }); h.x = x; h.y = 700; });
+  return () => { fin(); MOZB.large = 0; delete G.tmpActors._bord; [lei, pas].forEach((a, i) => { for (const k of ['h', 'z', 'fixe', 'noShadow', 'manies', 'flip']) delete a[k]; Object.assign(a, S[i]); }); lei.parti = 1; h.cache = 0;[h.x, h.y, h.dir] = h0; };
+}
 async function mozLancer() {
   if (!F.moz_accord) return D('Cette barque a un propriétaire. Il est à trois mètres, et il fait très bien semblant de ne pas me voir. C\'est à lui qu\'il faut parler.');
   const M = []; if (!F.moz_rails) M.push('les rails sont secs'); if (!F.moz_pompe) M.push('la pompe fuit'); if (!has('moz_casque')) M.push('je n\'ai rien à me mettre sur la tête'); if (!has('moz_barre')) M.push('il me faut un levier pour la cale');
   if (M.length) return D(`Pas encore. ${Maj(M.join(', '))}.`);
-  await D(`LEI: Je suis à bord ! La pompe aussi !
-*walk 1190 822 b
-*pose pousse
-La barre sous la cale. Un...
-PAS: Deux...
-*sfx bois
-*shake 12
-Elle n'attend pas trois. La Santa Pazienza réfléchit, craque, et part d'un bloc.
-PAS: Sautez ! Sautez, sautez, sautez !
-*sfx zip
-*sfx splash
-*shake 18
-*wait 300
-*geste SBI 5
-Derrière nous, le touriste replie sa canne et court vers le téléphone de la taverne.
-LEI: Il court bien, pour un pêcheur.
-*pts moz_lance 10`);
+  /* Leïla passe derrière la maison et monte par l'arrière ; Indy pèse de profil sur la barre, le bout plat sous la cale ; la barque part avec elle */
+  const h = G.hero, vu = !presse(), lei = G.room.actors.lei, la = { ...lei }, coque = G.room.props.santa_glisse; let leve = 0, rot = -59; if (vu) { feuille('hero_touche'); F.moz_glisse = 1; }
+  const arret = mozBoucle(() => { const f = coque.fx || {}; if (lei.z === 1.5) { lei.x = 1040 + valeurFx(f.dx, 'dx'); if (f.dy) lei.y = 526 + valeurFx(f.dy, 'dy'); } if (!leve || h.walk) return mozPorteBarre(); h.dir = 'l'; h.pose = 'touche'; h.x = 1290 + (rot + 59) * 2; mozTient(1166, 690, rot, depthH(h.y), .5); });
+  const pese = async () => { if (!vu) return; sfx('bois'); shake(7); await mozJoue(260, u => { rot = -59 + 8 * doux(u); }); await wait(140); await mozJoue(300, u => { rot = -51 - 8 * doux(u); }); };
+  if (vu) cadreVers(cadreGros(1130, 610, 1.4), 900); await Promise.all([walkTo(1290, 790, 'l', true), wait(1300).then(() => vers('PAS', 893, 812)).then(() => { const p = G.room.actors.pas; if (vu) { p.fixe = 1; p.flip = false; } }), vu && suit(lei, [...route(lei, 905, 800), [872, 690], [782, 686]], { vite: 1 }).then(async () => {
+    lei.cache = 1; await wait(350); Object.assign(lei, { x: 1040, y: 640, h: 234, z: 1.5, fixe: 1, flip: false, noShadow: 1, cache: 0 }); await mozJoue(380, u => { lei.y = 640 - 114 * doux(u); }); })]);
+  await D('LEI: Je suis à bord ! La pompe aussi !'); leve = 1;
+  await D('La barre sous la cale. Un...'); await pese(); await D('PAS: Deux...'); await pese();
+  await Promise.all([D('Elle n\'attend pas trois. La Santa Pazienza réfléchit, craque, et part d\'un bloc.'), vu && (async () => {
+    await wait(2600); sfx('bois'); shake(10); mozJoue(300, u => { rot = -59 + 9 * doux(u); }); await anime('santa_glisse', { dx: 22, dy: 8 }, 350); await wait(900);
+    sfx('bois'); shake(16); poussiere(1166, 694); leve = 0; h.pose = null; const recul = walkTo(1392, 806, 'l', true); await wait(150); poussiere(975, 692); await anime('santa_glisse', { dx: 100, dy: 35 }, 900); await recul; await wait(250); })()]);
+  await D('*noir'); arret(); F.moz_glisse = 0; delete coque.fx; for (const k of ['h', 'z', 'fixe', 'noShadow']) delete lei[k]; Object.assign(lei, la, { cache: 0, parti: 0 });
+  await D('PAS: Sautez ! Sautez, sautez, sautez !\n*sfx zip\n*sfx splash\n*wait 300'); if (vu) await loadAll(['pr_moz_large', 'pr_moz_largeav']); const vogue = mozVogue(); if (vu) cadreVers(cadreGros(1980, 640, 1.6), 1);
+  await D('*jour\n*wait 500\n*geste SBI 5\n*wait 500\n*set moz_plie\n*sfx step'); await Promise.all([D('*sort SBI taverne vite'), D('Derrière nous, le touriste replie sa canne et court vers le téléphone de la taverne.')]); await D('LEI: Il court bien, pour un pêcheur.\n*wait 300\n*noir\n*pts moz_lance 10'); vogue(); F.moz_parti = 1;
   lose('moz_suif', 'moz_pot'); await go('eau_barque', 'def');
 }
 
@@ -279,16 +301,28 @@ LEI: Il court bien, pour un pêcheur.
 const MOZ_RYTHME = [0, .32, 1.15, 1.7, 2.25, 2.95];
 function mozRonds(c) {
   const h = G.hero, hh = depthH(h.y), rond1 = (x, y, a, m) => { if (a < 0 || a > 2.8) return; const u = a / 2.8, r = 10 + m * u; c.globalAlpha = .75 * (1 - u) * Math.min(1, a * 6); c.beginPath(); c.ellipse(x, y, r, r * .15, 0, 0, 7); c.stroke(); };
+  const ici = F.moz_place ? [540, 500, 470] : [360, 420, 215];   // une fois au-dessus, les ronds sortent de sous la barque
   c.save(); c.beginPath(); c.rect(96, 316, 674, 176); c.rect(h.x - hh * .17, h.y - hh * 1.02, hh * .34, hh * 1.02); c.clip('evenodd'); c.strokeStyle = '#ffe9c4'; c.lineWidth = 3;
-  if (G.talk) { const a = G.time - G.talk.t0; for (let i = 0; i < 9; i++) rond1(690, 446, a - i * .4, 84); } else if (!F.moz_disque && !G.busy) { const u = G.time % 8.6; for (const d of MOZ_RYTHME) rond1(360, 420, u - d, 215); }
+  if (G.talk) { const a = G.time - G.talk.t0; for (let i = 0; i < 9; i++) rond1(690, 446, a - i * .4, 84); } else if (!F.moz_disque && !G.busy) { const u = G.time % 8.6; for (const d of MOZ_RYTHME) rond1(ici[0], ici[1], u - d, ici[2]); }
+  if (mozOnde && !F.moz_place) mozGrandRond(c, G.time - mozOnde); if (mozTrou) mozSpirale(c, G.time - mozTrou);
   c.restore(); c.globalAlpha = 1;
 }
+/* le bruit franc : un rond immense, qui se casse sur un mur qu'on ne voit pas. Puis la lagune qui se creuse, au retour */
+let mozOnde = 0, mozTrou = 0, mozTete = 0;
+const MOZ_MUR = [[214, 438], [214, 424], [262, 424], [262, 408], [342, 408], [342, 416], [402, 416], [402, 402], [474, 402], [474, 426], [508, 426], [508, 440]];
+function mozGrandRond(c, a) {
+  if (a > 9) return; c.lineWidth = 4;
+  for (const [d, k] of [[0, 1], [.35, .6], [.8, .35]]) { const u = a - d; if (u < 0 || u > 3.4) continue; const r = 20 + 250 * u; c.save(); c.beginPath(); c.rect(0, 0, 1920, 1080); c.rect(196, 388, 330, 66); c.clip('evenodd'); c.globalAlpha = .9 * k * (1 - u / 3.4); c.beginPath(); c.ellipse(690, 446, r, r * .15, 0, 0, 7); c.stroke(); c.restore(); }
+  const v = Math.min(1, Math.max(0, (a - .9) / 1.1)), w = Math.min(1, Math.max(0, (9 - a) / 1.5)); if (!v) return; const n = MOZ_MUR.length - 1, m = Math.max(1, Math.ceil(n * v));
+  for (const [dy, al] of [[0, .95], [9, .45], [17, .2]]) { c.globalAlpha = al * w * (.8 + .2 * Math.sin(a * 5 + dy)); c.beginPath(); for (let i = 0; i <= m; i++) { const [x, y] = MOZ_MUR[n - i]; i ? c.lineTo(x, y + dy) : c.moveTo(x, y + dy); } c.stroke(); }
+}
+function mozSpirale(c, a) { if (a > 5) return; const f = Math.min(1, a / .8) * Math.min(1, (5 - a) / 1.2); c.lineWidth = 4; for (let i = 0; i < 6; i++) { const u = 1 - ((a * .55 + i / 6) % 1), r = 24 + 210 * u; c.globalAlpha = f * .85 * (1 - u) * Math.min(1, u * 5); c.beginPath(); c.ellipse(430, 462 + 10 * (1 - u), r, r * .17, 0, a * 2 + i, a * 2 + i + 5.2); c.stroke(); } }
 R('eau_barque', {
   ch: 10, depart: 'echelle', name: 'Le pont de la Santa Pazienza', bg: 'bg_eau_barque', amb: 'lagune', music: 'lagune', sc: [770, 470, 1000, 640],
   walk: [[135, 790], [690, 780], [700, 796], [1195, 796], [1210, 780], [1860, 780], [1890, 860], [1890, 1035], [140, 1035], [128, 900]],
   obs: [pave(700, 740, 1192, 784)],
   fg: [{ z: 2000, p: [[0, 0], [560, 0], [400, 22], [108, 282], [92, 505], [80, 582], [110, 598], [106, 650], [92, 690], [90, 898], [112, 932], [112, 1080], [0, 1080]], t: [[[162, 62], [294, 38], [116, 178]]] }, { z: 2000, p: [[1745, 0], [1920, 0], [1920, 762], [1895, 720], [1885, 600], [1862, 440], [1836, 300], [1798, 225], [1757, 130], [1788, 45]] }],
-  entry: { def: [1180, 880, 'l'], eau_fond: [1650, 830, 'l'] }, draw: c => mozRonds(c),
+  entry: { def: [1180, 880, 'l'], eau_fond: [1650, 830, 'l'] }, draw: c => { if (mozTete) mozCasque(c, 1); },
   async first() {
     await D(`*wait 500
 PAS: À partir d'ici, on parle bas.
@@ -309,6 +343,7 @@ Oui.
 LEI: Alors qui parle ?`);
   },
   async enter() {
+    mozTete = 0; mozOnde = 0; mozTrou = 0; const A = G.room.actors; A.lei.x = F.moz_pont === 3 ? 1470 : 1360; [A.pas.x, A.pas.y, A.pas.flip] = F.moz_pont === 3 ? [480, 850, false] : F.moz_pont === 1 ? [770, 862, true] : [640, 850, false];   // il y a cinq hommes assis entre eux, ou un homme sur le tuyau
     if (F.moz_sorti && !F.moz_retour) return mozRetour();
     if (G.s.last === 'eau_fond' && !F.moz_remonte) { F.moz_remonte = 1; await D(`LEI: Alors ?
 Une ville. Entière. Avec des rues.
@@ -318,9 +353,17 @@ Je n'aime pas visiter seul.`); }
   },
   actors: {
     lei: { c: 'LEI', x: 1360, y: 850, flip: true, manies: [7], talk: () => mozLeila2(), look: () => D(F.moz_sorti ? 'Elle a les mains à vif d\'avoir tourné ce volant. Si je lui en parle, elle dira que c\'est la rouille.' : 'Un casque sur une oreille, l\'autre au vent. Elle a descendu un micro dans la lagune, à l\'intérieur d\'un pot de confiture.'), pensee: 'Parler à Leïla, tout bas|Regarder Leïla écouter', on: { moz_barre: 'LEI: Pas sur la pompe.', moz_casque: 'LEI: Mettez-le près de l\'échelle. Et votre chapeau, vous le laissez ici.\nNon.\nLEI: Il va dans le casque ?\nIl a ses habitudes.', moz_dessin: 'LEI: La tour de Galata. J\'y suis montée avec mon père. La petite l\'a dessinée avec un sourire. C\'est exactement ça.', moz_plan: () => mozPlan(), disque: 'LEI: Éloignez-le de la pompe. S\'il garde tout, il n\'a pas besoin de mes jurons.', boite: 'LEI: Sainte-Croix, modèle à douze lames. Il en manque une treizième, ou alors le graveur ne savait pas finir.', '*': 'LEI: Plus tard. J\'écoute.' } },
-    pas: { c: 'PAS', x: 640, y: 850, manies: [6], pose: () => F.moz_sorti ? null : 6, talk: () => mozPasseur2(), look: 'Il pousse la barque avec une rame, sans une éclaboussure. Quarante ans qu\'il s\'excuse auprès de cette lagune.', pensee: 'Parler au passeur, tout bas|Regarder le passeur', on: { disque: 'PAS: Non. Ne me le montrez pas. C\'était la troisième condition.', boite: 'PAS: Elle l\'avait dans sa poche, tout l\'été. Elle disait que c\'était pour les poissons.', '*': 'PAS: Posez ça doucement.' } },
+    pas: { c: 'PAS', x: 640, y: 850, manies: [], pose: () => F.moz_sorti ? null : 6, get parle() { return F.moz_sorti ? undefined : [6]; }, talk: () => mozPasseur2(), look: 'Il pousse la barque avec une rame, sans une éclaboussure. Quarante ans qu\'il s\'excuse auprès de cette lagune.', pensee: 'Parler au passeur, tout bas|Regarder le passeur', on: { disque: 'PAS: Non. Ne me le montrez pas. C\'était la troisième condition.', boite: 'PAS: Elle l\'avait dans sa poche, tout l\'été. Elle disait que c\'était pour les poissons.', '*': 'PAS: Posez ça doucement.' } },
+    s1: { c: 'SBI', x: 1190, y: 900, deco: 1, look: 0, if: () => F.moz_pont === 1 }, s2: { c: 'SBR', x: 990, y: 945, deco: 1, look: 0, if: () => F.moz_pont === 1 }, s3: { c: 'SBT', x: 470, y: 884, deco: 1, look: 0, if: () => F.moz_pont === 1 },   // les trois hommes restés sur le pont, si on a cassé la vitre
   },
-  props: { bocal: { img: 'pr_moz_bocal', x: 1455, y: 512, h: 74, n: 'le pot de confiture', if: () => !F.moz_sorti, at: [1470, 812, 'b'], look: 'Confiture de figues, Tunis. Un micro à la place des figues, et de la cire partout. Je ne connais personne d\'autre qui voyage avec ça.', use: () => D(`*pose pense
+  props: {
+    ondes: mozDessin(-1, c => mozRonds(c)),   // les ronds se dessinent sur l'eau, derrière les gens et le bastingage
+    remous: mozDessin(-.5, c => mozRemous(c), () => MOZB.mer), casquemer: { img: 'pr_moz_tete', get x() { return (MOZB.mer || MOZMER).c; }, get y() { const m = MOZB.mer || MOZMER; return m.y + 50 - 34 * m.k + Math.sin(G.time * 2 + 1) * 3; }, h: 42, z: -2, ombre: 0, clip: [[1200, 300], [1534, 300], [1534, 487], [1200, 487]], if: () => MOZB.mer },
+    sansflot: { img: 'pr_moz_sansflot', x: 382, y: 500, h: 156, z: -3, ombre: 0, if: () => F.moz_place },   // on a avancé jusqu'au milieu : les flotteurs sont autour de nous, plus devant
+    vedette: { img: 'pr_sel_vedette', x: 430, y: 462, h: 105, z: -2, ombre: 0, clip: [[96, 300], [770, 300], [770, 462], [96, 462]], if: () => F.moz_pont === 1 && !F.moz_coule },
+    epave: { img: 'pr_moz_epave', x: 430, y: 468, h: 36, z: -2, ombre: 0, clip: [[96, 300], [770, 300], [770, 468], [96, 468]], if: () => F.moz_pont === 1 && F.moz_coule || F.moz_pont >= 2 },
+    captifs: { img: 'pr_moz_captifs', x: 990, y: 935, h: 400, ombre: 0, if: () => F.moz_pont === 3, n: 'les cinq hommes en gris', at: [1400, 905, 'l'], look: 'Cinq hommes, un filet et une flaque. Ils sont assis par ordre de taille. Je ne sais pas qui le leur a demandé.', pensee: 'Compter la pêche du jour' },
+    bocal: { img: 'pr_moz_bocal', x: 1455, y: 512, h: 74, n: 'le pot de confiture', if: () => !F.moz_sorti, at: [1470, 812, 'b'], look: 'Confiture de figues, Tunis. Un micro à la place des figues, et de la cire partout. Je ne connais personne d\'autre qui voyage avec ça.', use: () => D(`*pose pense
 LEI: Tenez. Une oreille chacun.
 *sfx souffle
 *wait 900
@@ -331,7 +374,7 @@ LEI: Moi non plus. J'ai reconnu la question. Ça monte, à la fin.
 *set moz_question`), pensee: { use: 'Écouter la lagune avec Leïla > Écouter encore', look: 'Regarder ce drôle de bocal' } } },
   hs: {
     ronds: { n: 'les ronds dans l\'eau', p: [[140, 384], [440, 380], [600, 396], [560, 432], [360, 452], [140, 458]], pri: .5, look: () => mozCompte(), at: [420, 822, 'b'], on: { fouet: () => mozSonde(1), moz_barre: () => mozSonde(0) }, pensee: 'Compter les ronds > Recompter les ronds' },
-    flotteurs: { n: 'les flotteurs de liège', p: [[100, 368], [420, 370], [620, 388], [632, 410], [560, 436], [300, 470], [100, 482], [100, 455], [300, 448], [560, 420], [590, 400], [400, 380], [100, 382]], look: 'Des flotteurs neufs, posés en rond. Les hommes en gris ont entouré l\'endroit, comme un professeur entoure une faute.' },
+    flotteurs: { n: 'les flotteurs de liège', if: () => !F.moz_place, p: [[100, 368], [420, 370], [620, 388], [632, 410], [560, 436], [300, 470], [100, 482], [100, 455], [300, 448], [560, 420], [590, 400], [400, 380], [100, 382]], look: 'Des flotteurs neufs, posés en rond. Les hommes en gris ont entouré l\'endroit, comme un professeur entoure une faute.' },
     soleil: { n: 'le soleil', r: [415, 280, 62, 32], look: () => D(F.moz_sorti ? 'Il n\'a pas bougé. Je le regarde, il me regarde. L\'un de nous deux ment.' : 'Il touche l\'eau. Dans dix minutes, il sera couché, et nous serons trois personnes dans le noir au-dessus de quelque chose qui parle.') },
     ile: { n: 'l\'île de Mozia', r: [1205, 208, 640, 100], look: tour('Mozia. Des vignes, la maison de Whitaker, et dessous, une ville entière. Il y avait des immeubles de six étages, d\'après Diodore. On s\'est battu dans les escaliers.', 'Les survivants ont fondé Marsala. Les autres sont encore là.') },
     large: { n: 'les îlots', r: [165, 286, 585, 24], look: 'Des cailloux avec un phare. Le gardien doit trouver que la lagune est mal fréquentée, ce soir.' },
@@ -362,18 +405,24 @@ LEI: Comme quelqu'un qui a déjà posé la question hier.
 }
 async function mozSonde(fouet) {
   if (F.moz_place) return D('Je sais où descendre. Inutile de réveiller le reste.');
-  F.moz_place = 1; await D(`${fouet ? 'PAS: Qu\'est-ce que vous... Non !' : '*sfx metal\nPAS: Vous avez promis !'}
+  await D(`${fouet ? 'PAS: Qu\'est-ce que vous... Non !' : '*sfx metal\nPAS: Vous avez promis !'}
 Un seul bruit. Un gros.
-*wait 700
+*walk 800 902 l`); mozOnde = G.time; await D(`*wait 900
 Un rond immense, parfait. Il s'élargit, il passe sous la barque, il file vers l'île.
+*gros 400 420 1.8 700
 Sauf là. Entre les flotteurs, il se casse. Il contourne quelque chose, avec des angles droits.
 LEI: Il y a un mur sous l'eau.
+*large
 PAS: Il y a un mètre de fond, partout.
 LEI: Et là ?
 *wait 400
 PAS: Là, mon grand-père a descendu une corde, une fois. Il a remonté la corde, et il n'a jamais dit combien.
+*noir
 *sfx eau
+*wait 500
 *sfx splash
+*set moz_place
+*jour
 PAS: Voilà. Nous sommes dessus. Dépêchez-vous.
 *pts moz_place 10`);
 }
@@ -447,31 +496,34 @@ PAS: Parce qu'après, elle attend.
     { q: 'Je n\'ai plus de questions.', end: 1 },
   ]);
 }
+async function mozCoiffe() { await D('*walk 1610 818 l\n*pose haut\n*wait 300\n*sfx metal'); mozTete = 1; G.hero.pose = null; }   // le casque se met sur le pont, devant tout le monde
 async function mozPlonger() {
   if (F.moz_sorti) return D('J\'y ai déjà laissé une heure. Je ne sais toujours pas laquelle.');
   if (!F.moz_compte) return D(`LEI: Attendez. Avant de descendre, regardez ces ronds. Comptez-les.
 Pourquoi ?
 LEI: J'aime savoir à qui je parle avant d'entrer chez lui.`);
   if (!F.moz_place) return D('Descendre, oui. Mais où ? Il y a deux mille hectares, et ils se ressemblent. Leur rond dit qu\'il y a quelque chose. Le mien pourrait me dire quoi. Il faudrait un bruit franc, au-dessus des flotteurs.');
-  if (G.s.seen['room:eau_fond']) { await D('LEI: Le casque. Bien droit. Un coup, tout va bien. Je n\'ai pas changé le code.\n*sfx soufflet\n*sfx splash'); return go('eau_fond', 'def'); }
-  await D(`LEI: Le casque. Bien droit. Il n'a pas de fond : c'est l'air qui retient l'eau. Si vous vous penchez, vous buvez.
+  if (G.s.seen['room:eau_fond']) { await mozCoiffe(); await D('LEI: Le casque. Bien droit. Un coup, tout va bien. Je n\'ai pas changé le code.\n*sfx soufflet\n*noir\n*sfx splash'); return go('eau_fond', 'def'); }
+  lose('moz_casque'); await mozCoiffe(); await D(`LEI: Le casque. Bien droit. Il n'a pas de fond : c'est l'air qui retient l'eau. Si vous vous penchez, vous buvez.
 Et si je tombe ?
 LEI: Vous buvez davantage.
 ${F.moz_signaux ? '' : 'LEI: Un coup sur le tuyau : tout va bien. Trois : je vous remonte. Ne plaisantez pas avec le trois.\n'}J'ai connu un pirate qui retenait sa respiration dix minutes. Moi, j'ai Leïla.
 ${F.moz_conseil ? '' : 'PAS: Professeur. Si elle vous parle, ne répondez pas.\nPourquoi ?\nPAS: Parce qu\'après, elle attend.\n'}*wait 500
-*lose moz_casque
 *sfx soufflet
+*noir
 *sfx splash
 *pts moz_plonge 5`);
   await go('eau_fond', 'def');
 }
 
 /* ================= LE FOND ================= */
+const MOZ_ROND = [[2479, 528], [2475, 545], [2468, 561], [2458, 575], [2447, 588], [2435, 596], [2362, 602], [2355, 612], [2342, 611], [2327, 604], [2314, 595], [2302, 583], [2293, 570], [2285, 555], [2280, 539], [2277, 522], [2277, 505], [2279, 488], [2283, 471], [2290, 455], [2300, 441], [2311, 428], [2324, 418], [2338, 409], [2353, 403], [2369, 399], [2385, 399], [2401, 400], [2416, 405], [2431, 412], [2444, 421], [2456, 433], [2465, 446], [2473, 461], [2478, 477], [2481, 494], [2481, 511]];
 /* le casque se dessine par-dessus la tete d'Indy, avec son tuyau et ses bulles */
-function mozCasque(c) {
+function mozCasque(c, pont) {
   const h = G.hero; if (h.hidden) return; const hh = depthH(h.y), k = h.dir === 'l' ? -1 : 1, x = h.x + k * hh * .01, y = h.y - hh * .785, H1 = hh * .25, t = G.time, im = img('pr_moz_tete');
-  c.save(); c.lineCap = 'round'; const X0 = h.x * .55 + 260, sw = Math.sin(t * .7) * 26; for (const [l, q] of [[hh * .042, '#120d0a'], [hh * .026, '#3b332c'], [hh * .008, 'rgba(200,220,210,.5)']]) { c.lineWidth = l; c.strokeStyle = q; c.beginPath(); c.moveTo(x - k * hh * .05, y - H1 * .86); c.bezierCurveTo(x - k * hh * .3, y - hh * .75, X0 + 160 + sw, 330, X0 + sw * .4, -20); c.stroke(); }
-  c.strokeStyle = 'rgba(225,255,248,.8)'; for (let i = 0; i < 12; i++) { const u = (t * (.22 + hz(i) * .16) + hz(i, 2)) % 1, r = hh * (.008 + .016 * hz(i, 4)) * (1 + u); c.globalAlpha = (1 - u) * .85; c.lineWidth = 2; c.beginPath(); c.arc(x + (hz(i, 1) - .5) * hh * .24 + Math.sin(t * 3 + i) * 7, y - u * hh * 1.35, r, 0, 7); c.stroke(); } c.globalAlpha = 1;
+  c.save(); c.lineCap = 'round'; const X0 = h.x * .55 + 260, sw = Math.sin(t * .7) * 26, pris = !pont && !F.moz_tuyau; for (const [l, q] of [[hh * .042, '#120d0a'], [hh * .026, '#3b332c'], [hh * .008, 'rgba(200,220,210,.5)']]) { c.lineWidth = l; c.strokeStyle = q; c.beginPath(); c.moveTo(x - k * hh * .05, y - H1 * .86); if (pont) c.bezierCurveTo(x - k * hh * .5, y - hh * .2, x - 60, h.y + 34, 1290, h.y + 40), c.bezierCurveTo(1010, h.y + 60, 760, 880, 676, 736); else if (pris) c.bezierCurveTo(x - k * hh * .3, y - hh * .5, 520 + sw, 420, 262, 246), c.bezierCurveTo(214, 214, 250, 150, 300 + sw * .5, 120), c.bezierCurveTo(360, 80, 380, 40, 372, -20); else c.bezierCurveTo(x - k * hh * .3, y - hh * .75, X0 + 160 + sw, 330, X0 + sw * .4, -20); c.stroke(); }
+  if (!pont) {
+  c.strokeStyle = 'rgba(225,255,248,.8)'; for (let i = 0; i < 12; i++) { const u = (t * (.22 + hz(i) * .16) + hz(i, 2)) % 1, r = hh * (.008 + .016 * hz(i, 4)) * (1 + u); c.globalAlpha = (1 - u) * .85; c.lineWidth = 2; c.beginPath(); c.arc(x + (hz(i, 1) - .5) * hh * .24 + Math.sin(t * 3 + i) * 7, y - u * hh * 1.35, r, 0, 7); c.stroke(); } c.globalAlpha = 1; }
   c.translate(x, y); c.scale(k, 1); if (im.ok) { const w = H1 * im.width / im.height; c.drawImage(im, -w / 2, -H1, w, H1); } else {
     const r = H1 * .46, g = c.createRadialGradient(-r * .3, -H1 * .75, r * .1, 0, -H1 * .5, r * 1.3); g.addColorStop(0, '#f3c890'); g.addColorStop(.5, '#b8713a'); g.addColorStop(1, '#5a2c14'); c.lineJoin = 'round'; c.lineWidth = hh * .012; c.strokeStyle = '#1a0d06'; c.fillStyle = g; c.beginPath(); c.moveTo(-r * 1.05, 0); c.lineTo(-r * .82, -H1 * .3); c.arc(0, -H1 * .54, r * .95, Math.PI * .8, Math.PI * .2); c.lineTo(r * 1.05, 0); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#d9a452'; c.beginPath(); c.ellipse(r * .42, -H1 * .54, r * .42, r * .5, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = 'rgba(28,60,62,.92)'; c.beginPath(); c.ellipse(r * .44, -H1 * .54, r * .28, r * .36, 0, 0, 7); c.fill(); c.stroke(); c.strokeStyle = 'rgba(210,250,245,.8)'; c.beginPath(); c.arc(r * .42, -H1 * .54, r * .22, 3.6, 4.7); c.stroke();
@@ -492,6 +544,8 @@ Une ville. Whitaker l'a cherchée toute sa vie sous ses pieds. Elle avait gliss�
 *sfx metal
 Un coup sur le tuyau. Tout va bien. Je réponds un coup. C'est vrai pour l'instant.`,
   props: {
+    boyau: { img: 'pr_moz_boyau', x: 2380, y: 625, h: 240, ombre: 0, if: () => F.moz_porte },
+    dalle: { img: 'pr_moz_dalle', x: 2380, y: 625, h: 240, z: 626, ombre: 0, if: () => F.moz_porte && !F.moz_roulee, clip: MOZ_ROND },   // elle roule dans l'épaisseur du mur : on ne la voit que dans le rond
     stele: { img: 'pr_moz_stele', x: 1486, y: 764, h: 176, n: 'la petite stèle', at: [1486, 808, 'b'], near: 1, look: () => D(`Deux images. À gauche, un homme verse son amphore dans les vagues.
 À droite, le même homme. Il tend l'amphore, et ce sont les vagues qui versent.
 On donne à la mer, et la mer rend. ${has('moz_notes') ? 'Voilà l\'amphore « à l\'œuvre », monsieur Whitaker. Elle veut dire : rendre.' : 'L\'amphore, ici, veut dire : rendre.'}
@@ -551,12 +605,15 @@ Je tiens une cloche. Il me manque quelqu'un à appeler.`);
   if (i === 0) return D('*sfx cloche\n*wait 400\n*sfx cloche\n*wait 400\n*sfx cloche\nTrois coups. La dalle ne bouge pas. Mais là-haut, Leïla commence à me remonter.\n*sfx metal\nUn coup ! Un seul ! Tout va bien !');
   if (i === 2) return D('*sfx cloche\n*wait 200\n*sfx cloche\n*wait 200\n*sfx cloche\nÀ sept, un mérou sort de l\'arche pour voir. À treize, il rentre chez lui. La porte, elle, n\'aime pas les superstitieux.');
   for (const d of [330, 900, 560, 560, 700, 200]) { sfx('cloche'); await wait(d); }
-  await D(`*wait 900
+  await D(`*gros 2384 520 1.5 1100
+*wait 300
+*set moz_porte
 *sfx pierre
-*shake 8
+*shake 8`); if (!presse()) anime('dalle', { rot: 122 }, 1500); await D(`*bouge dalle 226 0 1500
+*set moz_roulee
 La dalle roule dans le mur, sans un grain de sable.
 Huit ans qu'elle entend cette phrase. Elle a fini par croire que c'était la clé.
-*set moz_porte
+*large 700
 *pts moz_porte 15
 *wait 500
 Je viens de répondre. Le passeur m'avait dit de ne pas répondre.`);
@@ -576,6 +633,7 @@ Un coup sur le tuyau. Tout va bien, Leïla. Je suis sous l'île, dans une grotte
 *wait 400
 Quelqu'un a taillé ces marches, et quelqu'un d'autre les a usées.`,
   props: {
+    couperet: { img: 'pr_moz_couperet', x: 317, y: 170, h: 214, z: 10, ombre: 0, clip: [[286, 134], [295, 128], [311, 131], [328, 145], [342, 165], [348, 195], [348, 232], [345, 351], [341, 368], [286, 359]] },   // la dalle suspendue : on ne la voit que dans l'arcade
     casque: { img: 'pr_moz_casque', x: 1010, y: 854, h: 108, n: 'le casque et le tuyau', at: [900, 850, 'r'], look: 'Mon casque, et trente mètres de Leïla enroulés à côté.', use: () => D('*pose reach\n*sfx metal\nUn coup.\n*wait 700\n*sfx metal\nUn coup. Elle est là.'), pensee: { use: 'Donner un coup sur le tuyau > Vérifier que Leïla répond', look: 'Regarder le casque' } },
     craie: { img: 'pr_moz_craie', x: 640, y: 600, h: 84, n: 'le dessin à la craie', at: [520, 772, 'b'], near: 1, look: tour(`Douze petits ronds en cercle, et un plus gros au milieu. De la craie bleue, de la craie d'école.
 *wait 400
@@ -597,7 +655,7 @@ C'est à un mètre dix du sol. Aucun archéologue n'a cette taille.`, 'Elle est 
 });
 async function mozFrise() {
   if (F.moz_lu) return D('« La pierre écoute la mer. La mer garde la voix. Le silence rend la voix. » Je la connais par cœur. C\'est bien le problème, avec elle.');
-  if (!has('moz_notes')) return D('Neuf signes, sept différents. Whitaker a passé vingt ans à les comprendre, et son carnet est dans une caisse. Je dois me débrouiller avec ce que j\'ai sous les yeux.').then(() => mozFrise2());
+  if (!has('moz_notes')) return D('Des signes, dont deux reviennent. Whitaker a passé vingt ans à les comprendre, et son carnet est dans une caisse. Je dois me débrouiller avec ce que j\'ai sous les yeux.').then(() => mozFrise2());
   return mozFrise2();
 }
 async function mozFrise2() {
@@ -611,24 +669,35 @@ Kessler vend un disque qui annonce l'avenir. Ces gens-là n'ont jamais écrit le
 C'est beaucoup moins cher à prouver, et beaucoup plus gênant.
 *pts moz_lu 15`);
 }
+/* l'escalier : il monte pour de vrai, et il rapetisse jusqu'à l'arcade */
+async function mozGravit(court) { bornesH.set(G.room, { w: G.room.walk, a: -.42, z: 1.45 }); await walkTo(268, 652, 'b', true); await walkTo(398, 512, 'r', true); await walkTo(334, court ? 398 : 372, 'b', true); }
 async function mozMarches() {
   if (F.moz_monte) return 'eau_temple';
-  if (!F.moz_lu && !F.moz_dalle) { F.moz_dalle = 1; await D(`*sfx step
+  if (!F.moz_lu && !F.moz_dalle) { F.moz_dalle = 1; await D(`*gros 360 420 1.6
+*walk 268 652 b
+*sfx step
 *wait 300
 *sfx pierre
+*bouge couperet 0 184 900
 Mes bottes sonnent sur la première marche. En haut, la dalle descend devant l'arcade.
-*wait 500
+*wait 300
 *sfx pierre
+*bouge couperet 0 0 700
+*sfx step
+*bouge couperet 0 120 450
 Je m'arrête. Elle remonte. Je repars. Elle redescend. Elle a l'oreille fine.
+*sfx pierre
+*bouge couperet 0 0 700
+*large
 La frise explique peut-être ce qu'elle attend des visiteurs.`); return null; }
   const i = await choose(['Monter en courant.', 'Crier pour l\'intimider.', 'Retirer mes bottes.']);
-  if (i === 0) { await D('*sfx step\n*sfx pierre\n*shake 10\nElle descend deux fois plus vite. J\'ai le nez contre la pierre. Elle sent la pierre.'); return null; }
-  if (i === 1) { await D('OUVREZ !\n*sfx pierre\n*wait 500\nMon cri fait le tour de la grotte et revient trois fois, de plus en plus vexant. La dalle, elle, a tout de suite compris qu\'elle n\'aimait pas ma voix.'); return null; }
+  if (i === 0) { await D('*gros 360 420 1.6'); await mozGravit(1); await D('*sfx pierre\n*bouge couperet 0 184 220\n*shake 10\nElle descend deux fois plus vite. J\'ai le nez contre la pierre. Elle sent la pierre.\n*walk 300 690 f\n*sfx pierre\n*bouge couperet 0 0 700\n*large'); return null; }
+  if (i === 1) { await D('*gros 360 420 1.6\nOUVREZ !\n*sfx pierre\n*bouge couperet 0 184 500\n*wait 300\nMon cri fait le tour de la grotte et revient trois fois, de plus en plus vexant. La dalle, elle, a tout de suite compris qu\'elle n\'aimait pas ma voix.\n*sfx pierre\n*bouge couperet 0 0 700\n*large'); return null; }
   await D(`*pose crouch
 *wait 400
 Le silence, donc. Je continue en chaussettes. Il y a un trou à la gauche. Personne n'en saura rien.
-*wait 900
-Une marche. Deux. Vingt.
+*gros 360 420 1.6
+*wait 300`); await mozGravit(); await D(`Une marche. Deux. Vingt.
 *wait 700
 La dalle n'a pas bougé. Je passe dessous sans respirer. Marcus m'offre des chaussettes tous les Noëls. J'aurais dû être plus poli.
 *set moz_monte
@@ -649,7 +718,16 @@ Elle pleure depuis deux mille quatre cents ans, et on avait prévu les bassins.
 Au musée de Lisbonne, il y avait un socle vide. « Celle qui écoute. » On attendait la statue depuis un siècle. Il aurait fallu agrandir la salle.
 Trois chutes d'eau, deux jets, et l'écho par-dessus. On ne s'entend pas penser. Je me demande si c'est fait exprès.`,
   enter() { if (F.moz_silence) ambiance(null); },
-  props: { coffre: { get img() { return F.moz_disque ? 'pr_moz_coffre2' : 'pr_moz_coffre'; }, x: 985, y: 738, get h() { return F.moz_disque ? 138 : 122; }, n: 'le coffre noir', if: () => F.moz_silence, at: [990, 912, 'b'], look: () => D(F.moz_disque ? 'Du feutre vert, un creux rond au milieu, et la place d\'un jouet.' : `Du bois noir, du bronze, et sur le couvercle quatre anneaux gravés. Une ligne tourne autour, en grec cette fois : « Du plus lourd au plus léger. »
+  draw: c => mozEmbruns(c),
+  props: {
+    sanslarmes: { img: 'pr_moz_sanslarmes', x: 1017, y: 452, h: 372, z: -3, ombre: 0, if: () => F.moz_sec && !F.moz_sorti },
+    jet: { img: 'pr_moz_jet', x: 985, y: 64, h: 130, z: -2, ombre: 0, if: () => F.moz_sec && !F.moz_sorti },
+    etoile: { get img() { return F.moz_fele2 ? 'pr_moz_etoile2' : 'pr_moz_etoile1'; }, x: 448, y: 456, h: 256, z: -3, ombre: 0, if: () => F.moz_fele && !F.moz_verre },
+    nappe: mozDessin(1, c => mozNappe(c), () => MOZB.nappe),   // l'eau gagne le dallage, sous ses pieds
+    deluge: { img: 'pr_moz_deluge', x: 690, y: 930, h: 740, z: 890, ombre: 0, if: () => F.moz_verre && !F.moz_sorti },
+    tenue: mozTenue,
+    sourdine: { img: 'it_moz_poisson', x: 985, y: 589, h: 37, z: -1, ombre: 0, if: () => F.moz_poissonmis },   // le poisson de bronze, à sa place
+    coffre: { clip: [[700, 0], [1270, 0], [1270, 741], [700, 741]], get img() { return F.moz_disque ? 'pr_moz_coffre2' : 'pr_moz_coffre'; }, x: 985, y: 738, get h() { return F.moz_disque ? 138 : 122; }, n: 'le coffre noir', if: () => F.moz_silence, at: [990, 912, 'b'], look: () => D(F.moz_disque ? 'Du feutre vert, un creux rond au milieu, et la place d\'un jouet.' : `Du bois noir, du bronze, et sur le couvercle quatre anneaux gravés. Une ligne tourne autour, en grec cette fois : « Du plus lourd au plus léger. »
 ${F.moz_lu ? 'Du plus lourd au plus léger. Comme dans la frise : ce qui écoute, ce qui garde, ce qu\'on garde, et ce qui le rend.' : 'Les anneaux portent les mêmes images que la frise de la grotte. Un coffre qui renvoie à une autre page. J\'ai connu des thèses comme ça.'}`), use: () => mozCoffre(), pensee: { use: 'Ouvrir le coffre noir', look: 'Examiner les anneaux du coffre' } } },
   hs: {
     visage: { n: 'le visage de la déesse', p: [[935, 70], [1050, 60], [1060, 160], [1000, 195], [935, 160]], look: tour('Tanit, Astarté, ou quelqu\'un de plus ancien. Elle a la tête levée, les yeux fermés. Je la croyais triste. Elle est attentive.', 'Si je reste ici encore longtemps, je vais finir par lui parler.', 'Bon. Bonsoir, madame.') },
@@ -669,9 +747,10 @@ ${F.moz_lu ? 'Du plus lourd au plus léger. Comme dans la frise : ce qui écoute
   },
 });
 async function mozSilence() {
-  F.moz_silence = 1; await D(`*pose reach
+  await D(`*pose reach
 *lose moz_poisson
 *sfx declic
+*set moz_poissonmis
 Le tenon entre dans l'encoche. Un quart de tour, un cran.
 *music
 *wait 900`); ambiance(null);
@@ -681,6 +760,11 @@ Elle ne fait plus aucun bruit.
 *wait 1100
 Je claque des doigts. Rien. J'entends seulement mon cœur, et il va un peu vite pour un homme qui n'a peur de rien.
 *wait 700
+*walk 700 905 r
+*gros 985 640 1.7 900
+*bouge coffre 0 140 1
+*set moz_silence
+*bouge coffre 0 0 1800
 Au milieu du bassin, l'eau s'écarte. Un coffre remonte, sans un clapotis.
 *pts moz_silence 15`);
 }
@@ -801,6 +885,13 @@ Tout va bien.
 *pts moz_voie 20`);
   await mozRemonter();
 }
+/* l'éternuement : ce que le puits du front ne prend pas retombe en gouttes sur la statue */
+let mozEternue = 0;
+function mozEmbruns(c) {
+  if (!mozEternue || !F.moz_sec || F.moz_sorti) return; const a = G.time - mozEternue; if (a > 14) return; c.save(); c.lineCap = 'round';
+  for (let i = 0; i < 90; i++) { const T = 1.1 + hz(i, 3) * .7, u = a - hz(i, 5) * 1.2, t = ((u % T) + T) % T; if (u < 0) continue; const vx = (hz(i) - .5) * 620, vy = -260 - hz(i, 2) * 220, x = 985 + vx * t, y = 30 + vy * t + 980 * t * t, s = 2 + hz(i, 4) * 4, q = 1 - t / T; c.globalAlpha = Math.min(1, q * 2.2); c.strokeStyle = i % 3 ? '#e6fbfa' : '#8fd2d6'; c.lineWidth = s; c.beginPath(); c.moveTo(x, y); c.lineTo(x - vx * .018, y - (vy + 1960 * t) * .018); c.stroke(); }
+  c.restore(); c.globalAlpha = 1;
+}
 /* --- voie de l'equipe : la berceuse de Leila --- */
 async function mozConduits() {
   if (!F.moz_alerte) return D('Des bouchons de bronze ferment les conduits. Ils tournent. Je préfère savoir ce que j\'inonde avant d\'inonder.');
@@ -834,10 +925,12 @@ LEI: « ... et l'âne attendit, attendit... »
 Deux coups.
 *pose tire
 *sfx verrou
+*gros 985 240 1.7 500
+*set moz_sec
 *shake 30
-*sfx splash
-La déesse ne pleure plus. Elle éternue.
+*sfx splash`); mozEternue = G.time; await D(`La déesse ne pleure plus. Elle éternue.
 *wait 700
+*large
 VOI: Was ist... Was IST DAS?
 PAS: La marée.
 LEI: Il n'y a pas de marée en Méditerranée.
@@ -867,49 +960,106 @@ async function mozVerre() {
   if (!voie('action')) return D(`Un coup de barre, et la lagune entre. Je serais dehors en dix secondes, avec la moitié du temple. ${voie('ruse') ? 'On peut faire peur à six hommes sans rien casser. J\'ai déjà la voix qu\'il faut.' : 'Et Leïla recevrait le tout sur la tête. Elle est en train de chanter, là-haut. Elle ne chante jamais pour rien. Il y a des conduits, derrière les vagues sculptées.'}`);
   await D('Du verre phénicien. Il a tenu contre Denys de Syracuse, contre les tremblements de terre et contre la mer.\nIl n\'a pas été prévu contre moi.');
   if (await choose(['Frapper. Et courir.', 'Chercher autre chose.']) === 1) return D('Je lui laisse encore une minute. À Leïla aussi, et ça m\'ennuie davantage.');
-  await D(`*pose pousse
-*sfx verre
-*wait 500
-Une étoile, au milieu de la vitre. Elle pousse une branche. Puis deux.
-Pardon, monsieur Whitaker.
-*wait 400
-*sfx splash
+  /* il monte les trois marches, sous la vitre, de dos ; deux coups de barre, une fêlure par coup */
+  const h = G.hero, vu = !presse(); let leve = 0, rot = -90; if (vu) for (const n of ['hero_mur_haut', 'hero_cc_g']) feuille(n);
+  const arret = mozBoucle(() => { if (!leve || h.walk) return mozPorteBarre(); h.dir = 'b'; h.pose = 'mur_haut'; h.tpose = G.time; const H = depthH(h.y); mozTient(h.x - .155 * H, h.y - 1.06 * H, rot, H, .3); });
+  const coup = async f => { leve = 1; if (vu) { await mozJoue(430, u => { rot = -90 + 44 * doux(u); }); await wait(120); await mozJoue(110, u => { rot = -46 - 50 * u * u; }); } F[f] = 1; sfx('verre'); shake(6); if (vu) { eclat(448, 326); await mozJoue(240, u => { rot = -96 + 10 * u; }); } };
+  await walkTo(502, 879, 'b', true); if (vu) cadreVers(cadreGros(470, 510, 1.6), 700); await walkTo(496, 797, 'b', true);
+  await coup('moz_fele'); await D('Une étoile, au milieu de la vitre. Elle pousse une branche. Puis deux.'); await coup('moz_fele2'); await D('Pardon, monsieur Whitaker.\n*wait 300');
+  if (vu) await cadreVers(null, 450);
+  leve = 0; h.pose = null; const file = (x, y) => { const p = walkTo(x, y, 'l', true); h.run = true; return p; }, fuite = file(236, 903).then(() => file(-130, 905)); if (vu) await wait(330);   // il se retourne et il détale vers le couloir : l'eau tombe derrière lui, puis couvre le sol
+  await D(`*sfx splash
 *sfx eboulis
-*shake 34
+*fond deluge 0 1
 *set moz_verre
-La lagune entre. Toute la lagune, par une fenêtre. Je n'ai plus le temps de m'excuser.`);
+*shake 34
+*fond deluge 1 160`); if (vu) MOZB.nappe = G.time; await Promise.all([fuite, D(`La lagune entre. Toute la lagune, par une fenêtre. Je n'ai plus le temps de m'excuser.`)]); arret(); h.cache = 1; await D('*noir'); MOZB.nappe = 0;
   const ok = await essai('course', { titre: 'La lagune sur les talons', theme: 'galerie', fond: 'bg_course_grotte', duree: 24, vitesse: 1, graine: 7 });
-  if (ok) await D('*sfx splash\nL\'escalier, la grotte, le bassin. Le casque passe à côté de moi, avec mes bottes dedans. Il flotte, lui. Je l\'attrape, et la mer nous recrache tous les deux.\n*pts moz_course 5');
-  else await D('*sfx splash\n*shake 20\nUne marche manque, ou c\'est moi. Je ne cours plus : on me porte. Je traverse la grotte sur le dos, je salue le pilier, je bois la moitié de la lagune, et l\'autre moitié me jette dehors, avec mes bottes.\n*set moz_bu');
-  F.moz_sorti = 1; gagne('moz_voie', 20); await go('eau_barque', 'def');
+  await D(ok ? '*pts moz_course 5' : '*set moz_bu'); F.moz_sorti = 1; F.moz_pont = 1; gagne('moz_voie', 20); await go('eau_barque', 'eau_fond');   // la suite se passe dehors : mozRecrache
 }
-async function mozRemonter() { await D('*wait 300\nJe remets le poisson debout, le couvercle sur le coffre, mes bottes sur mes chaussettes. On laisse un temple comme on aimerait le trouver.\n*sfx splash'); await go('eau_barque', 'def'); }
+/* l'eau sur le dallage : elle part du pied de la chute, gagne les murs, puis monte sur les marches */
+function mozNappe(c) {
+  if (!MOZB.nappe) return; const im = img('pr_moz_nappe'), t = G.time - MOZB.nappe, rx = 60 + 560 * t + 260 * t * t, ry = rx * .24, Y = 848 - 52 * doux(Math.min(1, Math.max(0, (t - 1.1) / 3))); if (!im.ok) return;
+  const bord = (k = 0) => { c.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * 2 * Math.PI, w = 1 + .035 * Math.sin(a * 9 + t * 5) + .025 * Math.sin(a * 17 - t * 7); c[i ? 'lineTo' : 'moveTo'](690 + Math.cos(a) * (rx * w + k), 932 + Math.sin(a) * (ry * w + k * .3)); } };
+  c.save(); c.beginPath(); c.rect(0, Y, 1920, 1080 - Y); c.clip(); c.save(); bord(); c.clip(); c.drawImage(im, 0, 0, im.width, im.height, Math.sin(t * 2.2) * 14 - 20, Y - 2, 1960, 1090 - Y); c.restore();
+  c.lineJoin = 'round'; for (const [k, l, s] of [[0, 9, 'rgba(226,246,246,.9)'], [-16, 4, 'rgba(176,222,226,.75)'], [-38, 2.5, 'rgba(150,206,214,.5)']]) { bord(k); c.lineWidth = l; c.strokeStyle = s; c.stroke(); }
+  if (rx > 900) { c.lineWidth = 5; c.strokeStyle = 'rgba(214,240,242,.8)'; c.beginPath(); for (let x = 0; x <= 1920; x += 24) c[x ? 'lineTo' : 'moveTo'](x, Y + 3 + Math.sin(x * .05 + t * 6) * 1.6); c.stroke(); } c.restore();
+}
+/* la mer le rend à côté de la barque, le casque et les bottes avec lui ; il remonte par l'échelle, derrière la lisse */
+async function mozRecrache() {
+  const h = G.hero, dit = F.moz_bu ? 'Une marche manque, ou c\'est moi. Je ne cours plus : on me porte. Je traverse la grotte sur le dos, je salue le pilier, je bois la moitié de la lagune, et l\'autre moitié me jette dehors, avec mes bottes.' : 'L\'escalier, la grotte, le bassin. Le casque passe à côté de moi, avec mes bottes dedans. Il flotte, lui. Je l\'attrape, et la mer nous recrache tous les deux.', monte = 'Un barreau. Deux. Trois. J\'ai de l\'eau dans les oreilles, et pas de phrase toute prête.';
+  if (presse()) { h.cache = 0; await D(dit); return D(monte); }
+  h.cache = 1; await loadAll([...sheetNames('ha_face'), 'pr_moz_tete']); const M = MOZB.mer = { ...MOZMER, k: 0 }, g = { c: 'G', img: 'ha_face', id: '_eau', x: M.x, y: 640, h: 138, z: -1, masque: M.y, pose: 5, fixe: 1, noShadow: 1, deco: 1, manies: [], parle: [5] };
+  await cadreVers(cadreGros(1500, 500, 2.2), 600); sfx('splash'); M.jet = G.time; G.tmpActors._eau = g; let sort = 0; const fin = mozBoucle(() => { if (sort) return; M.k += (1 - M.k) * .12; const b = Math.sin(G.time * 2.4) * 3; g.y = M.y + 138 - 62 * M.k + b; h.x = M.x; h.y = 640; });
+  await Promise.all([D(dit), wait(F.moz_bu ? 5200 : 4600).then(() => { g.pose = 0; return mozJoue(900, u => { M.c = 1424 + 22 * doux(u); }); })]);
+  sort = 1; h.x = 1372; h.y = 826; sfx('splash'); M.jet = G.time; cadreVers(cadreGros(1500, 470, 1.35), 700); await mozJoue(420, u => { g.y = M.y + 76 + 70 * u; }); MOZB.mer = 0; await wait(500);
+  const H1 = depthH(800); Object.assign(g, { x: 1650, y: 508 + H1, h: H1, masque: 508, pose: 0 }); const bas = 508 + H1;
+  await Promise.all([D(monte), (async () => { for (let i = 0; i < 3; i++) { sfx('bois'); await mozJoue(420, u => { g.y = bas - H1 * .24 * (i + doux(u)); }); await wait(260); } })()]);
+  delete g.masque; await saute('G', 1650, 826); sfx('goutte'); fin(); delete G.tmpActors._eau; Object.assign(h, { x: 1650, y: 826, dir: 'l', cache: 0 }); await D('*large 400');
+}
+/* autour de lui, la mer bouge : des ronds, et la gerbe quand il sort */
+function mozRemous(c) {
+  const M = MOZB.mer; if (!M) return; c.save(); c.lineWidth = 2; for (const [x, r] of [[M.x, 40], [M.c, 26]]) for (let i = 0; i < 3; i++) { const u = (G.time * .5 + i / 3) % 1; c.globalAlpha = (1 - u) * .8 * M.k; c.strokeStyle = '#dff1f0'; c.beginPath(); c.ellipse(x, M.y, r * (.5 + u * 1.3), r * (.5 + u * 1.3) * .16, 0, 0, 7); c.stroke(); }
+  const t = G.time - (M.jet || -9); if (t < .9) for (let i = 0; i < 34; i++) { const a = -Math.PI / 2 + (hz(i, 3) - .5) * 1.7, v = 130 + 150 * hz(i, 5), x = M.x + Math.cos(a) * v * t, y = M.y + Math.sin(a) * v * t + 330 * t * t; if (y > M.y) continue; c.globalAlpha = 1 - t; c.fillStyle = i % 3 ? '#cfe9ec' : '#ffffff'; c.beginPath(); c.ellipse(x, y, 2 + 3 * hz(i, 7), 3 + 4 * hz(i, 8), 0, 0, 7); c.fill(); } c.restore();
+}
+async function mozRemonter() { await D('*noir\n*wait 300\nJe remets le poisson debout, le couvercle sur le coffre, mes bottes sur mes chaussettes. On laisse un temple comme on aimerait le trouver.\n*sfx splash'); F.moz_pont = voie('equipe') ? 3 : 0; await go('eau_barque', 'eau_fond'); }
 /* --- retour sur le pont --- */
 async function mozRetour() {
   F.moz_retour = 1; lose('moz_barre');
   if (voie('action')) {
-    await appear('s1', { c: 'SBI', x: 900, y: 860, manies: [6] }); await appear('s2', { c: 'SBI', img: 'pj_sbire2', x: 1130, y: 940, flip: true, manies: [6] });
-    await D(`*walk 1640 860 l
-*sfx splash
-Un barreau. Deux. Trois. J'ai de l'eau dans les oreilles, et pas de phrase toute prête.
-SBI: Da ist er! Da!
+    await mozRecrache();
+    await D(`SBI: Da ist er! Da!`); await Promise.all([vers('LEI', 1300, 850), vers('SBI', 1525, 888), vers('SBR', 1415, 936)]); await D(`*pose fouet
 *sfx fouet
+*corde 1525 872
+*wait 260
+*shake 8
+*tombe SBI
+*tombe SBR
+*corde -
 Un fouet mouillé pèse le double. Il prend le premier à la cheville, et le deuxième avec le premier.
+*releve SBI
+LEI: Baissez-vous !
+*pose crouch
+*geste LEI 1
+*sfx mecanisme
+*wait 250
 *sfx coup
 *shake 12
-LEI: Baissez-vous !
-*sfx mecanisme
-*sfx coup
-La manivelle de la pompe. Elle l'a lâchée d'un tour complet, à hauteur de menton. Elle me dira que c'était calculé.`); vanish('s1');
-    await D(`PAS: Celui-là est à moi.
+*tombe SBI
+La manivelle de la pompe. Elle l'a lâchée d'un tour complet, à hauteur de menton. Elle me dira que c'était calculé.
+PAS: Celui-là est à moi.
+*geste PAS 1
 *sfx bois
-PAS: Il marchait sur le tuyau.
+*saute SBT 450 507
+*chute SBT 503
 *sfx splash
+*eclat 450 490
+PAS: Il marchait sur le tuyau.
 *wait 400
 Les trois derniers étaient sur la vedette. La vedette était au-dessus du temple. Et le temple vient de boire d'un coup.
-*sfx eboulis
+*gros 470 440 1.7
+*sfx eboulis`); mozTrou = G.time; if (!presse()) anime('vedette', { rot: 24 }, 1300); await D(`*bouge vedette 0 112 1500
 *sfx splash
-L'eau se creuse, la vedette descend au milieu, comme un bouchon dans un évier. Puis elle remonte, à l'envers. Ils nagent très bien vers l'île.`); vanish('s2'); await D(`*wait 400
+*bouge epave 0 40 1
+*set moz_coule
+*wait 500
+*bouge epave 0 0 700
+L'eau se creuse, la vedette descend au milieu, comme un bouchon dans un évier. Puis elle remonte, à l'envers. Ils nagent très bien vers l'île.
+*large 600
+*releve SBR
+*geste SBR 5
+*releve SBI
+*wait 450`);   // les deux derniers se retrouvent seuls à bord : ils partent d'eux-mêmes, par le même chemin que le troisième
+    const { s1, s2 } = G.room.actors, file = (a, x, y) => presse() ? (a.x = x, a.y = y, 0) : suit(a, route(a, x, y), { vite: 1 }); await Promise.all([file(s2, 560, 800), wait(420).then(() => file(s1, 385, 806))]); await D(`*saute SBR 560 505
+*chute SBR 501
+*sfx splash
+*eclat 560 488
+*saute SBI 385 509
+*chute SBI 506
+*sfx splash
+*eclat 385 492
+*wait 500`); F.moz_pont = 2; await D(`*vers PAS 640 850
+*wait 300
 LEI: Vous avez cassé quelque chose.
 Une fenêtre.
 LEI: C'était quoi, comme fenêtre ?

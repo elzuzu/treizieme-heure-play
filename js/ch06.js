@@ -57,6 +57,7 @@ RELIQUE('carte_sibylle', 6, 'la carte de la Sibylle', '« Vous cherchez loin ce 
 COUPURE('journal_pal_matin', 6, 'Le journal d\'aujourd\'hui, 25 juin 1939', 'En France, un décret signé hier interdit les exécutions en public. À la dernière, il y avait trop de monde aux fenêtres, et trop d\'appareils photographiques.\nOn court cet après-midi le Grand Prix de Belgique, à Spa. On annonce de la pluie.\nCuriosité : une maison de Londres accepte les paris sur la date des démissions, des guerres et des mariages princiers. « Nous n\'influençons rien », dit le directeur, qui gagne beaucoup.');
 
 /* ---------- objectifs ---------- */
+OBJ(6, 'journal', 'Lire le journal de demain', () => 1, () => F.hot_article, ['On a glissé un journal sous ma porte. Il est en avance d\'un jour.', 'Il est dans ma sacoche.', 'Ouvre la sacoche et lis le journal de demain.']);
 OBJ(6, 'photo', 'Trouver ce qui cloche dans la photographie', () => F.hot_article, () => F.hot_decor || F.hot_messe, ['Le journal montre le vol de ce soir. Il a bien fallu que quelqu\'un pose, et quelque part.', 'Derrière le voleur, il y a une fenêtre, un cyprès, un lac. Au Grand Hôtel, toutes les vues ne donnent pas dehors.', 'Étudie la photographie dans la sacoche, puis va dans la salle à manger et examine la grande fenêtre avec le journal.']);
 OBJ(6, 'neuf', 'Savoir où j\'étais hier soir à neuf heures', () => F.hot_article, () => F.hot_temoins, ['Cinq personnes m\'ont vu à la même heure. Je dormais. Il faut leur demander ce qu\'elles ont vu, pas qui.', 'Le concierge, le monsieur au journal et Leïla sont dans le hall. La baronne est à table. Le cinquième travaille la nuit, sur le quai.', 'Interroge les cinq témoins, puis retourne voir le concierge. Le café plein : un mannequin. La moustache : le sosie. La sacoche du mauvais côté : son reflet. Celui qui ronfle : moi. La plaque de verre : une photographie.']);
 OBJ(6, 'blanc', 'Lire une lettre qui ne dit rien', () => has('hot_lettre'), () => F.hot_lu, ['Une page blanche qui sent le citron n\'est pas tout à fait blanche.', 'Le jus de citron brunit à la chaleur. Quelqu\'un, ici, fait du feu en plein mois de juin.', 'Donne la lettre à la cheminée de la salle à manger.']);
@@ -81,6 +82,7 @@ Je n'ai rien volé hier. J'étais couché à neuf heures. Je suis à peu près s
 *sfx pick
 Un pied gauche. Il est lourd, pour un pied.
 *pts hot_soulier 5`), pensee: { take: 'Ramasser ce soulier', look: 'Me demander à qui est ce soulier' } },
+    echelle: { img: 'pr_hot_echelle', x: 542, y: 698, h: 560, z: 1, ombre: 0 },
     lettre: { img: 'it_hot_lettre', x: 178, y: 592, h: 46, z: 2, n: 'la lettre', if: () => !F.hot_lettre, at: [330, 880, 'b'], near: 1, look: 'Une feuille pliée, posée sous un demi-citron. Je n\'ai pas commandé de thé.', take: () => D(`*pose reach
 *set hot_lettre
 *give hot_lettre
@@ -114,7 +116,7 @@ R('pal_hotel', {
   walk: [[245, 1005], [500, 925], [775, 842], [800, 795], [930, 800], [1060, 782], [1660, 778], [1700, 842], [2265, 842], [2300, 800], [2610, 800], [2640, 860], [2590, 1040], [245, 1040]],
   obs: [pave(1080, 878, 1290, 908), pave(1365, 866, 1575, 896)],
   fg: [{ z: 884, p: [[0, 590], [640, 592], [640, 850], [205, 965], [0, 965]] }, { z: 800, p: [[638, 592], [752, 592], [752, 640], [742, 818], [638, 850]] }, { z: 2000, p: [[0, 0], [285, 0], [285, 130], [215, 90], [150, 190], [75, 330], [60, 470], [105, 505], [60, 545], [0, 560]] }, { z: 2000, p: [[0, 640], [80, 650], [150, 770], [150, 870], [205, 890], [190, 1080], [0, 1080]] }, { z: 2000, p: [[2856, 0], [2640, 0], [2560, 95], [2690, 110], [2720, 190], [2856, 90]] }, { z: 2000, p: [[2856, 700], [2770, 740], [2700, 790], [2615, 860], [2660, 900], [2612, 935], [2650, 1080], [2856, 1080]] }],
-  entry: { def: [2500, 850, 'l'], pal_chambre: [2520, 850, 'l'], pal_toits: [2500, 840, 'l'], pal_suite: [2500, 840, 'l'], pal_diner: [1120, 815, 'f'], pal_port: [2300, 845, 'l'] },
+  entry: { def: [2500, 850, 'l'], pal_chambre: [2520, 850, 'l'], pal_toits: [2500, 840, 'l'], pal_suite: [2500, 840, 'l'], pal_palier: [2500, 840, 'l'], pal_diner: [1120, 815, 'f'], pal_port: [2300, 845, 'l'] },
   first: `*sfx eau
 Le Grand Hôtel. Un jet d'eau, des palmiers, une voyante en cuivre. Et un concierge qui me regarde descendre avec beaucoup de respect.
 CON: Monsieur est matinal. J'espère que monsieur a passé une bonne soirée.
@@ -179,27 +181,88 @@ async function hotSibylle() {
   if (!connait('carte_sibylle')) { await D('Plus rien. Elle réfléchit. Je l\'aide un peu, du bout de la botte.\n*sfx coup\n*sfx mecanisme\nHSI: Vous cherchez loin ce que...\n*sfx tic\nUne carte tombe, jaune comme une dent. Elle devait être coincée depuis longtemps.'); return trouve('carte_sibylle'); }
   return D('*sfx tic\nHSI: Un voyage vous attend.\nElle a fait le tour de la question.');
 }
+/* ================= LE PALIER DU DEUXIÈME ================= */
+/* échelle prise sur le gabarit (œil à 1,75 m, horizon à y 493) : 254 px par mètre à y 937, 300 à y 1017 */
+R('pal_palier', {
+  ch: 6, libre: 1, name: 'Le palier du deuxième étage', bg: 'bg_pal_palier', amb: 'hotel', music: 'mystere', sc: [870, 402, 1040, 584],
+  walk: [[60, 898], [1870, 898], [1890, 930], [1890, 1040], [40, 1040]],
+  obs: [], fg: [],
+  battants: { porte: { r: [775, 405, 329, 482], c: 'gd', part: .3, fond: '#120a08' }, service: { r: [107, 425, 173, 458], c: 'g', part: .3, fond: '#120a08' } },
+  entry: { def: [1706, 900, 'l'], pal_suite: [940, 902, 'f'] },
+  actors: {
+    sbi: { c: 'SBI', x: 700, y: 905, manies: [], if: () => !F.hot_dedans, at: [900, 925, 'l'], talk: () => hotGarde(), look: tour('Il a une chaise, et il reste debout. C\'est un homme qui se méfie du confort.', 'Il compte les fleurs du papier peint. Il arrive toujours au même nombre, et ça le rassure.'), pensee: 'Parler à l\'homme en gris > Insister auprès de l\'homme en gris|Regarder l\'homme en gris', on: { hot_soulier: 'SBI: Les chaussures, c\'est devant les portes. Pas devant moi.', '*': 'SBI: Complet. Votre affaire aussi.' } },
+    lei: { c: 'LEI', x: 1640, y: 905, flip: true, fixe: 1, if: () => F.hot_chariot && !F.hot_dedans, look: 'Elle pousse des draps. Personne ne regarde quelqu\'un qui pousse des draps.', pensee: 'Regarder Leïla' },
+  },
+  props: {
+    chaise: { img: 'pr_par_chaise', x: 580, y: 902, h: 228, n: 'la chaise du garde', at: [600, 930, 'b'], look: 'Du velours, des pieds dorés. Elle a pris la forme de quelqu\'un qui ne bouge pas beaucoup.', use: 'SBI: Elle est prise.\nIl n\'est pas dessus.\nSBI: Elle est prise debout.', pensee: { use: 'M\'asseoir à la place du garde', look: 'Regarder la chaise du garde' } },
+    chariot: { img: 'pr_hot_chariot', get x() { return hotLinge()[0]; }, get y() { return hotLinge()[1]; }, h: 225, if: () => F.hot_chariot && !F.hot_dedans },
+    norma: { img: 'pr_hot_norma', get x() { return hotLinge()[0] - 12; }, get y() { return hotLinge()[1] - 191; }, h: 66, get z() { return hotLinge()[1] + 1; }, ombre: 0, if: () => F.hot_norma },
+    caisse: { img: 'pr_hot_caisse', get x() { const a = hotPorteur(); return a ? a.x + (a.va ? a.va.x < a.x : a.fixe && a.flip) * -68 + 34 : 947; }, get y() { const a = hotPorteur(); return a ? a.y - depthH(a.y, ROOMS.pal_palier) * .3 : 800; }, h: 124, get z() { const a = hotPorteur(); return a ? a.y + 2 : 900; }, ombre: 0, if: () => F.hot_caisse && !!hotPorteur() },
+  },
+  hs: {
+    porte: { n: 'la suite 23', r: [775, 405, 329, 482], at: [940, 900, 'b'], exit: () => hotPorte23(), son: 'porte', look: tour('De l\'acajou verni, deux battants, deux boutons de cuivre. C\'est une porte prévue pour un seul Jones.', 'J\'écoute. De l\'autre côté, quelqu\'un bâille avec application.'), pensee: 'Entrer dans la suite 23|Écouter à la porte de la suite 23' },
+    numero: { n: 'le numéro', r: [905, 352, 67, 28], at: [940, 904, 'b'], look: 'Une plaque de laiton, sans numéro dessus. Les gens qui dorment ici savent où ils sont. Moi, c\'est ce que je leur envie.', pensee: 'Lire la plaque de la porte' },
+    ascenseur: { n: 'l\'ascenseur', r: [1591, 375, 224, 508], at: [1706, 900, 'b'], exit: 'pal_hotel', son: 'grille', look: 'Il attend, grille ouverte, lampe allumée. C\'est le seul à cet étage qui ait envie que je parte avec élégance.', pensee: 'Redescendre dans le hall|Regarder l\'ascenseur' },
+    grille: { n: 'la grille', r: [1538, 370, 53, 516], at: [1570, 902, 'b'], look: 'Une grille dorée, repliée sur le côté. Elle chante chaque fois qu\'on la tire. L\'homme en gris connaît la chanson.', use: 'SBI: On ne joue pas avec la grille.', pensee: { use: 'Faire chanter la grille', look: 'Regarder la grille dorée' } },
+    service: { n: 'l\'escalier de service', r: [107, 425, 173, 458], at: [192, 902, 'b'], look: 'Une porte plus étroite que l\'autre. Derrière, un escalier. Le personnel y monte, et tout ce que l\'hôtel préfère ne pas voir passer.', open: 'SBI: Pas par là.\nEt par où ?\nSBI: Pas non plus.', pensee: { open: 'Prendre l\'escalier de service', look: 'Regarder la petite porte' } },
+    console: { n: 'la console', p: [[1208, 697], [1456, 697], [1436, 896], [1228, 896]], at: [1335, 915, 'b'], look: 'Du marbre sur des pieds dorés, trop étroit pour servir à quelque chose. Elle est là pour porter le vase.', pensee: 'Regarder la console' },
+    vase: { n: 'les iris', p: [[1235, 502], [1435, 502], [1435, 585], [1356, 698], [1306, 698], [1235, 585]], at: [1335, 915, 'b'], look: 'Des iris de ce matin. Il y en a dans le vase, sur le mur et dans la ferronnerie. Le décorateur n\'avait qu\'une idée, mais il y tenait.', pensee: 'Respirer les iris' },
+    fresque: { n: 'le papier peint', p: [[205, 190], [440, 190], [495, 420], [545, 500], [400, 660], [360, 660], [330, 360], [205, 340]], at: [450, 910, 'b'], look: 'Des fleurs plus grandes que moi. À force de garder cet étage, on doit se prendre pour une abeille.', pensee: 'Mesurer les fleurs du mur' },
+    applique: { n: 'l\'applique', r: [577, 381, 57, 100], at: [602, 915, 'b'], look: 'La même lumière à midi et à minuit. Quand on fabrique des nouvelles, c\'est commode : il est toujours l\'heure qu\'on veut.', pensee: 'Regarder l\'heure à la lampe' },
+    tapis: { n: 'le tapis rouge', r: [300, 928, 1560, 132], look: 'Un tapis épais. On n\'entend venir personne. C\'est sans doute pour ça qu\'ils ont pris cet étage.', pensee: 'Tâter le tapis de la botte' },
+  },
+});
+/* le chariot roule devant Leïla */
+const hotLinge = () => { const a = G.room && G.room.id === 'pal_palier' && actorOf('LEI') || ROOMS.pal_palier.actors.lei; return [a.x - 160, a.y + 3]; };
+/* l'homme en gris qui sort avec la caisse : elle se voit en même temps que lui */
+const hotPorteur = () => { const a = G.tmpActors && G.tmpActors._SBI; return a && (HEADLESS || G.time - (a.t0 || 0) > .22) ? a : null; };
+const hotGarde = () => D(!F.hot_garde ? `*set hot_garde
+SBI: Complet.
+Je voulais seulement dire bonjour.
+SBI: Complet aussi.` : `Vous êtes là depuis longtemps ?
+SBI: Je ne suis pas là. L'étage est vide.
+Alors je peux passer.
+SBI: Non. Il est vide, et il est complet.`);
+/* il se redresse derrière le chariot, puis il en fait le tour */
+const hotIndyPret = async () => { if (!HEADLESS) { await loadAll(HEROIMGS.flatMap(sheetNames)); await tenuePrete(G.room); } };   // caché depuis longtemps, ses planches ont pu être rendues
+async function hotLeve() {
+  await hotIndyPret(); const h = G.hero, [x, y] = hotLinge(); h.cache = 0; if (presse()) { [h.x, h.y] = [1080, 925]; return; } [h.x, h.y, h.dir, h.pose] = [x - 12, y - 5, 'l', 'crouch']; await wait(450); h.pose = null; await wait(300); await walkTo(1080, 925, 'l');
+}
+async function hotPorte23() {
+  if (G.hero.cache) hotIndyPret();
+  await D(`*vers SBI 780 905
+SBI: Complet.
+Il se met devant la porte. Il fait la même largeur qu'elle.
+*vers SBI 700 905`); return null;
+}
 async function hotAscenseur() {
   const i = await choose(['Deuxième étage : suite 23.', 'Tout en haut : les toits.', 'Rester ici.']);
   if (i === 1) { await D('*sfx grille\n*sfx mecanisme'); return 'pal_toits'; }
   if (i === 2) return null;
-  await D('*sfx grille\n*sfx mecanisme'); return hotEtage();
+  if (F.hot_dedans) { await D('*sfx grille\n*sfx mecanisme'); return 'pal_suite'; }
+  await D('*sfx grille\n*sfx mecanisme'); hotPalier(); await go('pal_palier', 'def'); return hotEtage();
 }
+/* chacun à sa place sur le palier avant que les portes s'ouvrent */
+function hotPalier() { const A = ROOMS.pal_palier.actors; Object.assign(A.sbi, { x: 700, y: 905, flip: false }); Object.assign(A.lei, { x: 1640, y: 905, flip: true }); F.hot_caisse = 0; F.hot_norma = 0; }
 async function hotEtage() {
   if (F.hot_dedans) return 'pal_suite';
-  if (!F.hot_temoins) { await D(`Deuxième étage. Un tapis rouge, une double porte, et devant la porte, un homme en gris.
+  if (!F.hot_temoins) { await D(`*walk 1300 920 l
+Deuxième étage. Un tapis rouge, une double porte, et devant la porte, un homme en gris.
 SBI: Complet.
 C'est un couloir.
 SBI: Complet quand même.
-*sfx mecanisme
-Je redescends. Il vaudrait mieux que je sache d'abord ce que le professeur Jones a fait hier soir.`); return null; }
-  if (!hotPret()) { await D(`SBI: Complet.
-Derrière cette porte, il y a un autre moi. ${!has('hot_soulier') ? 'Avant d\'aller le voir, j\'aimerais lui apporter quelque chose. Il doit bien lui manquer un soulier.' : 'Avant d\'aller le voir, j\'aimerais savoir qui lui écrit au citron, et pourquoi.'}
-*sfx mecanisme`); return null; }
+*walk 1706 900 l
+*sfx grille
+Je redescends. Il vaudrait mieux que je sache d'abord ce que le professeur Jones a fait hier soir.
+*sfx mecanisme`); return 'pal_hotel'; }
+  if (!hotPret()) { await D(`*walk 1300 920 l
+SBI: Complet.
+Derrière cette porte, il y a un autre moi. ${!has('hot_soulier') ? 'Avant d\'aller le voir, j\'aimerais lui apporter quelque chose. Il doit bien lui manquer un soulier.' : 'Avant d\'aller le voir, j\'aimerais savoir qui lui écrit au citron, et pourquoi.'}`); return null; }
   if (voie('ruse') && has('hot_ordre')) { await hotRuse(); return 'pal_suite'; }
-  await D(`SBI: Complet.
-${parVoie({ ruse: 'Il ne me laissera passer qu\'avec un papier. Le concierge en a plein ses tiroirs.', equipe: 'Il a l\'oreille collée à la cage. Il compte les grincements. Il me faudrait un plan, et quelqu\'un pour en rire. Leïla est en bas.', action: 'Par la porte, ils m\'attendent. Par le balcon, on attend rarement les gens. Voyons ça d\'en haut.' })}
-*sfx mecanisme`); return null;
+  await D(`*walk 1300 920 l
+SBI: Complet.
+${voie('equipe') ? '*vers SBI 1500 905\n' : ''}${parVoie({ ruse: 'Il ne me laissera passer qu\'avec un papier. Le concierge en a plein ses tiroirs.', equipe: 'Il a l\'oreille collée à la cage. Il compte les grincements. Il me faudrait un plan, et quelqu\'un pour en rire. Leïla est en bas.', action: 'Par la porte, ils m\'attendent. Par le balcon, on attend rarement les gens. Voyons ça d\'en haut.' })}
+*vers SBI 700 905`); return null;
 }
 async function hotConcierge() {
   await tree('hot_con', [
@@ -382,7 +445,13 @@ CON: Le personnel est très pieux, monsieur.
 }
 async function hotRuse() {
   await D(`*sfx grille
+*geste SBI 5 1
+*sfx bois
+*bouge chaise 34 -26 130
+*bouge chaise 58 0 130
+*walk 1330 920 l
 Le deuxième. Un tapis rouge, une double porte. L'homme en gris se lève si vite que sa chaise l'accompagne.
+*vers SBI 1010 915
 SBI: Monsieur Jones ! Vous étiez sorti ?
 J'ai pris l'air.
 SBI: Vous n'avez pas le droit de prendre l'air avant dix heures ce soir.
@@ -391,16 +460,20 @@ SBI: Et votre moustache ?`);
   for (; ;) {
     const i = await choose(['Elle est chez le cireur.', 'Quelle moustache ?', 'Le vrai Jones n\'en porte pas. Je progresse.']); if (i === 2) break;
     await D(i ? `SBI: Celle de sous votre nez. Elle était là hier. J'ai l'œil.
+*vers SBI 1160 915
 Il se penche. Il a surtout l'haleine. Il faut lui expliquer mon nez.` : `SBI: Avec le soulier ?
 Il réfléchit. C'est long, et ça lui fait plisser les oreilles.
 SBI: Non. On cire le cuir. Pas les poils.
 C'est un homme de principes. Donnons-lui une raison professionnelle.`);
   }
   await D(`SBI: ... C'est vrai. Chez le vrai, il n'y a rien.
+*vers SBI 985 915
 Il recule d'un pas, il ferme un œil.
 SBI: C'est très ressemblant. Avant, on voyait bien que vous étiez quelqu'un d'autre.
 Merci. J'ai travaillé le regard.
 SBI: Oui. On dirait qu'il vous est arrivé des malheurs.
+*vers SBI 1150 915
+*pose reach
 *sfx papier
 SBI: « Désire descendre au 17, avec ses bagages. » Au 17 ? Ça porte malheur.
 Raison de plus pour y mettre les bagages en premier.
@@ -410,13 +483,27 @@ Toutes. Celle du fond est lourde. Pliez les genoux.
 SBI: Il faut que je téléphone.
 Un dimanche. À cinq heures vingt. Pour demander si vous avez le droit de porter une caisse.
 *wait 600
+*sort SBI porte
+*wait 300
 *sfx coup
+*wait 300
+*set hot_caisse
+*entre SBI 1240 920 r porte
+*walk 1500 905 r
 Il porte la caisse. Je lui tiens la grille.
+*vers SBI 1712 866
+*met SBI 1712 866 l
 SBI: Le 17, c'est bien au premier ?
 Au bout du couloir. Vous ne pouvez pas rater la porte.
+*sfx grille
+*noir
 *sfx mecanisme
-${F.hot_porte17 ? 'Elle est peinte comme le mur, avec des orangers. Une fois entré, il lui faudra bien une demi-heure pour la retrouver.' : 'Hier soir, j\'ai mis dix minutes à la retrouver. Elle est peinte comme le mur, avec des orangers.'}
+${F.hot_porte17 ? 'Elle est peinte comme le mur, avec des orangers. Une fois entré, il lui faudra bien une demi-heure pour la retrouver.' : 'Hier soir, j\'ai mis dix minutes à la retrouver. Elle est peinte comme le mur, avec des orangers.'}`); vanish('_SBI'); F.hot_caisse = 0;
+  await D(`*jour
+*walk 940 895 b
+*pose mur
 *sfx verrou
+*ouvre porte
 La clé tourne. Je suis chez moi.
 *lose hot_ordre
 *set hot_dedans
@@ -430,8 +517,8 @@ Norma.
 LEI: Vous la tenez à bout de bras.
 Elle est longue.
 LEI: Le sac, Jones. Vous tenez le sac à bout de bras.
-*vers LEI 1560 880
-Elle a un tablier blanc, un bonnet, et l'air fatigué de quelqu'un qu'on ne regarde jamais. Elle a mis quatre secondes.
+*vers LEI 1535 866
+Elle a pris l'air fatigué de quelqu'un qu'on ne regarde jamais. Elle a mis quatre secondes.
 LEI: J'ai traversé trois ministères avec une pile de draps. Personne ne demande où va une pile de draps.
 Et moi ?
 *wait 400
@@ -443,12 +530,13 @@ LEI: Il n'y a qu'un chariot.`); }
 CON: Mais il a un contrepoids. À deux cents kilos, juste, il ne fait aucun bruit. À deux cent un, il réveille le marquis.`);
   const ok = await essai('balance', { titre: 'Deux cents kilos de silence', aide: 'Deux cents kilos juste. Leïla, le chariot, Norma et moi, nous montons forcément.', objet: 'le contrepoids', cible: 200, poids: [{ nom: 'Indy', p: 83 }, { nom: 'Leïla', p: 55 }, { nom: 'le chariot', p: 37 }, { nom: 'Norma', p: 1 }, { nom: 'les draps', p: 15 }, { nom: 'les serviettes', p: 9 }, { nom: 'la cuvette', p: 11 }, { nom: 'le plumeau', p: 2 }] });
   if (!ok) return D('*sfx grille\nL\'ascenseur pousse un cri de mouette. Là-haut, une chaise bouge. On décharge, et on recommence.');
-  F.hot_chariot = 1; lose('hot_sac'); await D(`Je me couche en chien de fusil sous les draps. Le sac est contre mon genou. Le cordon est serré.
+  await D('*walk 1715 900 l\n*pose crouch\n*wait 300\n*noir'); F.hot_chariot = 1; lose('hot_sac'); await D(`Je me couche en chien de fusil sous les draps. Le sac est contre mon genou. Le cordon est serré.
 *wait 400
 Le cordon était serré.
 *sfx mecanisme
-Deuxième étage. Pas un grincement. Quelque chose de frais remonte le long de ma manche, sans se presser.
-*wait 300
+Deuxième étage. Pas un grincement. Quelque chose de frais remonte le long de ma manche, sans se presser.`);
+  hotPalier(); G.hero.cache = 1; await go('pal_palier', [1480, 905, 'l']); await D(`*sfx grille
+*vers LEI 1500 905
 Je n'ai pas le droit de crier. Je n'ai pas le droit de bouger. Il faut qu'elle s'endorme.`);
   for (; ;) {
     const i = await choose(['Réciter les dynasties égyptiennes.', 'Fredonner « Casta diva », tout bas.', 'Retenir ma respiration.']); if (i === 1) break;
@@ -457,7 +545,9 @@ La baronne m'a dit comment elle la calme.` : `« Narmer, Aha, Djer... » Au roi 
 La baronne m'a parlé d'une autre berceuse.`);
   }
   await D(`Mmm mmm, mmm mmm. Elle ralentit. Elle pose la tête sur mon col. Je ne chante pas si mal.
+*vers LEI 1420 905
 SBI: Halte. C'est quoi, ce bruit ?
+*vers SBI 1010 915
 LEI: La roue.
 SBI: Elle chante.
 LEI: Elle grince en fa. Ouvrez, je suis en retard.
@@ -465,24 +555,30 @@ SBI: Les draps, c'est le mardi.
 LEI: Alors gardez les sales. Le monsieur a eu un accident dans son lit. Vous préférez vous en occuper ?
 *wait 500
 *sfx porte
+*ouvre porte
 SBI: ... Passez.
+*gros 1230 800 1.5 500
+*vers SBI 1115 915
+*geste SBI 2 3
+*set hot_norma
 Une main soulève le drap du dessus. Une main grise, avec une bague. Elle tombe sur Norma.
 *wait 500
 SBI: Il y a...
-LEI: Oui. Elle est comprise dans le service.
+LEI: Oui. Elle est comprise dans le service.`); hotIndyPret(); await D(`*large
+*geste SBI 5 1
 *sfx coup
 *shake 8
 *music poursuite
 FJO: C'EST QUOI ? C'est quoi ? Ce n'est pas un vrai ? Dites-moi que c'est un accessoire !
-Je sors des draps. Mon double est debout sur l'armoire, avec une chaussure. L'homme en gris est déjà dans l'escalier. J'entends les marches, puis moins de marches, puis le dernier palier d'un seul coup.
+*sort SBI service vite`); await hotLeve(); await D(`Je sors des draps. Mon double est debout sur l'armoire, avec une chaussure. L'homme en gris est déjà dans l'escalier. J'entends les marches, puis moins de marches, puis le dernier palier d'un seul coup.
 FJO: Vous n'avez pas peur ?
 *wait 300
 Si. Descendez, qu'on ait peur ensemble.
-*music mystere
-LEI: Je ramène cette dame à sa table. Et je m'assieds en bas de l'escalier avec le plumeau, au cas où quelqu'un remonterait.
+*music mystere`); const part = hx(HEADLESS ? 0 : 900).then(() => vers('LEI', 1780, 905)); await D(`LEI: Je ramène cette dame à sa table. Et je m'assieds en bas de l'escalier avec le plumeau, au cas où quelqu'un remonterait.
+*walk 940 900 b`); await part; await D(`*noir
 *set hot_dedans
 *set hot_eqfait
-*pts hot_suite 20`);
+*pts hot_suite 20`); F.hot_norma = 0; G.hero.cache = 0;
   await go('pal_suite', 'def');
 }
 
@@ -492,8 +588,9 @@ R('pal_diner', {
   walk: [[120, 815], [560, 752], [625, 766], [1310, 766], [1430, 752], [1890, 752], [1890, 1040], [120, 1040]],
   obs: [pave(1380, 862, 1650, 900)],
   fg: [{ z: 2000, p: [[0, 0], [90, 0], [80, 300], [40, 420], [70, 720], [0, 735]] }],
-  entry: { def: [250, 880, 'r'], pal_hotel: [250, 880, 'r'] },
+  entry: { def: [150, 910, 'r'], pal_hotel: [150, 910, 'r'] },
   first: `*sfx feu
+J'écarte un rideau de velours. La porte se referme derrière moi.
 Il est neuf heures du soir. Dans le couloir, il était cinq heures et quart.
 HBA: La porte, jeune homme. Vous faites entrer le matin.`,
   props: {
@@ -605,6 +702,9 @@ HBA: Rapportez-la avant la glace.${F.hot_norma ? '' : ' Si elle s\'agite, fredon
 }
 
 /* ================= LES TOITS ================= */
+/* le monsieur au carnet : 0 il attend, 1 il parle, 2 il lit ou il écrit, 3 il touche son chapeau. HOTMO : largeur et hauteur de chaque dessin */
+const HOTMO = [[125, 470], [175, 471], [144, 466], [151, 468]];
+const hotCarnet = () => { const t = G.talk ? G.talk.text || '' : ''; return /soulève son chapeau/.test(t) ? 3 : /note|sujet|Je lis|igne quarante|carnet et me|enroule le film/.test(t) ? 2 : G.talk && G.talk.code === 'HMO' ? 1 : 0; };
 R('pal_toits', {
   ch: 6, name: 'Les toits', bg: 'bg_pal_toits', amb: 'toits', music: 'palerme', sc: [830, 330, 1040, 520],
   walk: [[640, 905], [700, 858], [1230, 842], [1690, 842], [2330, 845], [2400, 875], [2730, 880], [2730, 1040], [330, 1040], [260, 960]],
@@ -615,8 +715,13 @@ R('pal_toits', {
 Palerme, vue d'en haut. Des coupoles rouges, des clochers, du linge. Les Arabes ont bâti, les Normands ont mis une croix dessus, et tout le monde fait sécher ses tomates.
 Le soleil sort de la mer. C'est la première vue de la journée que je ne peux pas gratter avec l'ongle.`,
   enter: async () => { if (F.hot_messe && !F.hot_bobine) await hotFin(); },
-  actors: { nin: { c: 'NIN', x: 1360, y: 888, if: () => F.hot_messe, manies: [7], talk: () => F.hot_bobine ? 0 : hotFin(), look: 'Nino.', pensee: 'Parler à Nino|Regarder Nino' } },
+  actors: { nin: { c: 'NIN', x: 1360, y: 888, if: () => F.hot_messe, manies: [7], pose: () => F.hot_ganelon ? 6 : null, talk: () => F.hot_bobine ? 0 : hotFin(), look: 'Nino.', pensee: 'Parler à Nino|Regarder Nino' } },
   props: {
+    trous: { img: 'pr_hot_trous', x: 916, y: 376, h: 12, z: 2, ombre: 0, if: () => !F.hot_drap },
+    drapfond: { img: 'pr_hot_drapfond', x: 938, y: 526, h: 256, z: 1.2, ombre: 0, if: () => F.hot_drap },
+    monsieur: { get img() { return 'pj_monsieur_' + hotCarnet(); }, get x() { return 906 + HOTMO[hotCarnet()][0] * .28; }, y: 611, get h() { return HOTMO[hotCarnet()][1] * .56; }, z: 1.4, ombre: 0, clip: [[870, 280], [1120, 280], [1120, 521.5], [870, 521.5]], if: () => F.hot_drap === 1 },
+    draptire: { img: 'pr_hot_draptire', x: 892, y: 517, h: 211, z: 1.6, ombre: 0, if: () => F.hot_drap },
+    monsieur2: { get img() { return 'pj_monsieur_' + hotCarnet(); }, get x() { return 795 + HOTMO[hotCarnet()][0] * .5 * depthH(936, ROOMS.pal_toits) * .97 / 471; }, y: 936, get h() { return HOTMO[hotCarnet()][1] * depthH(936, ROOMS.pal_toits) * .97 / 471; }, ombre: 1, if: () => F.hot_drap === 2 },
     pantin: { img: 'pr_hot_pantin', x: 1192, y: 906, h: 220, n: 'le paladin démonté', at: [1400, 930, 'l'], look: tour('Un paladin de théâtre, couché sur une caisse, un bras en moins et le casque de travers. Des tournevis d\'horloger, une loupe sur un pied. Quelqu\'un répare Roland.', 'Les outils sont encore tièdes. Celui qui travaille ici va revenir.'), take: 'Je ne vole rien. Pas avant dix heures ce soir.', on: { hot_soulier: () => D(F.hot_lu ? 'Les outils sont là, la loupe aussi. Mais le rendez-vous est à la première messe, et je veux voir la tête du paladin.' : 'De petits tournevis. De petites vis sous le talon. Ce serait poli de demander d\'abord. Ce serait aussi plus instructif.'), hot_lettre2: '« Un paladin. » J\'en ai un en morceaux sous les yeux. Il doit avoir un remplaçant.', '*': 'Il lui manque un bras pour le prendre, et c\'était le bon.' }, pensee: { take: 'Emprunter un tournevis', look: 'Examiner le chevalier en morceaux' } },
   },
   hs: {
@@ -673,10 +778,14 @@ Ils sont retournés à leurs pliants. On peut recommencer.`);
 Trois cheminées, une corde à linge, un curé qui répétait son sermon au milieu des pigeons. Les deux hommes en gris ont pris la corde à linge.
 *wait 300
 « Il s'est enfui par les toits. » Dix-sept heures trop tôt. Je déteste donner raison à la presse.
+*walk 1510 862 b
 *pose fouet
-*sfx fouet
+*wait 250
 La rambarde, encore. Cette fois je ne fais pas de nœud. Un tour de cuir, un pas dans le vide.
-*wait 400
+*sfx fouet
+*pose fouet3
+*wait 450
+*noir
 *sfx vent
 Deux étages de linge me regardent passer. Il y a un pantalon de carabinier, au troisième.
 Le balcon arrive. Le volcan aussi. Quelqu'un l'a tendu un peu trop près.
@@ -704,6 +813,7 @@ R('pal_suite', {
     malle: { img: 'pr_hot_malle', x: 448, y: 778, h: 262, n: 'la grande malle', at: [570, 830, 'l'], look: 'Une malle debout, coins de laiton, des étiquettes de partout. Aucune ne porte de nom. Un fil électrique en sort par le bas. Chez les gens normaux, c\'est une manche de chemise.', open: () => D(!F.hot_parti ? 'FJO: N\'y touchez pas ! C\'est lui !\nDans la malle, sur un petit coussin, un téléphone. Ils l\'emportent avec eux, comme d\'autres un chien.' : '*sfx declic\nLe téléphone. Je décroche. Personne. Mais quelqu\'un écoute, on l\'entend ne rien dire.\nJe raccroche. À ce jeu-là, il est très fort.'), pensee: { open: 'Ouvrir la malle', look: 'Regarder la malle' } },
     photos: { img: 'pr_hot_photos', x: 915, y: 503, h: 118, z: 700, n: 'les photographies', at: [880, 800, 'b'], look: () => D(has('hot_cliche') || F.hot_messe ? 'Il en reste quatre, un peu floues. J\'ai pris la nette.' : `Cinq tirages, pendus à un fil. Un homme, une caisse. Sur le premier, il la traîne. Sur le troisième, il s'arrête derrière elle et il regarde l'objectif, au cas où. Sur le cinquième, il s'en va.
 *set hot_vuphotos`), take: () => hotPrendCliche(), pensee: { take: 'Prendre un tirage', look: 'Regarder les photographies' } },
+    toile: { img: 'pr_hot_toile', x: 1775, y: 384, h: 244, z: 2, ombre: 0, if: () => F.hot_dechire },
     mannequin: { img: 'pr_hot_mannequin', x: 1412, y: 338, h: 185, n: 'le mannequin', at: [1330, 840, 'b'], look: tour('Un buste de tailleur, un blouson neuf, un chapeau posé sur rien. De loin, à contre-jour, c\'est moi. Hier soir, il a passé une heure avec le concierge. Il paraît qu\'il a beaucoup de tenue.', 'Il lui manque un peu de crin, sur le côté. Il a la même taille que moi. Il ne se tient pas voûté.'), use: () => D(`Je lui mets une tape sur l'épaule. Il me la rend, au retour du balancier.
 *sfx bois
 Nous n'avons rien à nous dire. Il a tout raconté au concierge.`), pensee: { use: 'Me donner une tape sur l\'épaule', look: 'Regarder mon troisième exemplaire' } },
@@ -735,9 +845,10 @@ FJO: ... Vous êtes entré par le volcan.
 La porte était gardée.
 FJO: Il est à deux cents lires, ce volcan ! C'est moi qu'on va accuser !
 C'est un peu l'idée générale.`);
-  else await D(`Au milieu de la pièce, un homme à chapeau bâille. Il s'arrête. Il rebâille, avec un bras de plus.
+  else await D(`La double porte donne dans le dos d'une armoire. J'écarte des manteaux.
+Au milieu de la pièce, un homme à chapeau bâille. Il s'arrête. Il rebâille, avec un bras de plus.
 FJO: « Jones se réveille. » Non. « Jones se réveille, mais il n'a pas dormi. » Voilà. Voilà, c'est ça !
-Je laisse retomber la porte.
+Je laisse retomber les manteaux.
 *geste FJO 5
 FJO: Vous... On m'avait dit que la porte était gardée !
 Elle l'est. Il vous cherche au 17.`);
@@ -793,7 +904,10 @@ FJO: Je n'ai rien dit ! C'est mon pied qui a parlé.
 Un téléphone. Il sonne dans la malle.
 *geste FJO 5
 FJO: C'est lui. Il veut m'entendre dire : « Prêt. » Je n'y arrive plus, monsieur. J'ai la bouche en carton.
-J'ouvre la malle. Je décroche.
+*walk 560 822 l
+*pose crouch
+*sfx verrou
+J'entrouvre la malle, je passe le bras, je décroche.
 *wait 500
 TEL: Vous avez relu la scène ?
 Oui.
@@ -803,7 +917,8 @@ TEL: Ensuite, vous n'aurez plus besoin de texte.
 *wait 900
 TEL: Vous vous taisez mieux que d'habitude.
 *sfx declic
-*wait 500
+*walk 930 905 l
+*wait 300
 FJO: Qu'est-ce qu'il a dit ?
 Il aime beaucoup ma façon de me taire.
 *wait 300
@@ -816,8 +931,8 @@ C'est exactement ce que je dirais de moi.` : `FJO: Sans saluer ?
 Sans saluer.
 *wait 500
 FJO: C'est la chose la plus dure qu'on m'ait demandée de toute ma carrière.`);
-  await D(`Il ôte sa moustache. Il la plie dans un mouchoir. Il ouvre l'armoire, il écarte les manteaux.
-FJO: Il y a un couloir, au fond. C'est par là qu'on me range.
+  await D(`Il ôte sa moustache. Il la plie dans un mouchoir.
+FJO: Dans l'armoire, il y a un couloir, au fond. C'est par là qu'on me range.
 FJO: La bonne photographie, c'est la troisième sur le fil. Les autres ont trop de points. Et le soulier... gardez-le. Si on ne retrouve qu'un chapeau, vous saurez pourquoi.
 Où irez-vous ?
 FJO: À Catane. C'est mon seul autre engagement. Je sais, c'est chez eux. Mais là-bas, au moins, j'ai une réplique jusqu'au bout.
@@ -826,7 +941,9 @@ FJO: Monsieur. Pour les serpents. Comment faites-vous ?
 Je crie.
 FJO: C'est tout ?
 C'est beaucoup plus difficile à jouer que ça n'en a l'air.
+Il ouvre l'armoire, il écarte les manteaux.
 *sfx bois
+*sort FJO armoire
 *set hot_parti
 *pts hot_sosie 15`);
   await D('Il est parti sur la pointe d\'un soulier et d\'une pantoufle. De dos, il me ressemblait vraiment.');
@@ -856,6 +973,7 @@ R('pal_port', {
   first: `*sfx mecanisme
 Le quai. Un paquebot blanc, des citrons, une charrette plus décorée qu'un général. Et derrière un store rayé, un bruit de machine.
 Il est cinq heures et demie, un dimanche, et quelqu'un imprime.`,
+  props: { typo: { img: 'pr_hot_typographe', x: 1392, y: 712, h: 213, z: 712, if: () => F.hot_typo } },
   hs: {
     paquebot: { n: 'le paquebot', p: [[95, 160], [420, 40], [640, 200], [800, 440], [740, 660], [430, 560], [100, 720]], look: tour('Le bateau de Naples. Blanc, propre, et pressé. Il part à sept heures. Avec une heure d\'avance sur ses passagers, s\'ils ont lu le journal.', 'Un steward me fait signe de monter. Sur sa liste, j\'ai une couchette pour ce soir, onze heures. Aller simple. Ils avaient même prévu ma fuite.') },
     passerelle: { n: 'la passerelle', p: [[245, 465], [290, 465], [680, 700], [690, 755], [560, 755], [245, 550]], at: [660, 830, 'l'], look: 'Au pied de la passerelle, le guichet d\'une agence. « Pour le grand voyage, demandez le rapide numéro neuf. Sinon, comptez quatre ans, à pied. » L\'employé porte un costume bleu nuit. Il est maigre comme une radiographie.', use: 'Je pourrais monter, et laisser demain se débrouiller. Je reste. J\'ai déjà payé la chambre.', pensee: { use: 'Monter à bord', look: 'Lire l\'annonce de l\'agence' } },
@@ -863,7 +981,7 @@ Il est cinq heures et demie, un dimanche, et quelqu'un imprime.`,
     grossebitte: { n: 'la grosse bitte d\'amarrage', p: [[62, 825], [325, 825], [300, 1000], [440, 1080], [60, 1080]], look: 'De la fonte, polie par cent ans de cordages. Un pêcheur s\'y est assis si longtemps qu\'on devine encore lequel.' },
     caisses: { n: 'les caisses', p: [[850, 640], [950, 525], [1100, 525], [1230, 610], [1265, 725], [850, 725]], at: [1060, 810, 'b'], look: 'Du papier journal, en rames. « Édition de mardi. » Blanches, pour l\'instant. Ils attendent les nouvelles.\n*set hot_mardi', open: 'Des feuilles vierges. J\'ai tenu mardi prochain entre mes mains, et il n\'y avait rien dessus. C\'est la première bonne nouvelle de la journée.', pensee: { open: 'Regarder dans une caisse', look: 'Lire les étiquettes des caisses' } },
     store: { n: 'le store rayé', p: [[1160, 440], [1230, 300], [1680, 300], [1640, 420]], look: 'Vert et blanc. Une enseigne est peinte dessous, à moitié cachée : « La Gazzetta dell\'Isola. Depuis 1909. Toujours première. » Le « toujours » est plus récent que le reste.' },
-    atelier: { n: 'l\'atelier', p: [[1315, 440], [1570, 430], [1570, 710], [1315, 700]], at: [1440, 800, 'b'], talk: () => hotTypo(), look: 'Il fait noir là-dedans. On entend une presse, on sent l\'encre, et de temps en temps, une manche passe dans la lumière. Elle est tachée jusqu\'au coude.', on: { hot_journal: 'HTY: « Un lecteur satisfait revient à l\'atelier. »\nPas vraiment.\nHTY: « Un lecteur. »', hot_cliche: () => hotDementi(), hot_soulier: 'HTY: « Mystérieux soulier sur le quai. » Trop court. Trois lignes.', hot_sac: 'HTY: « Terreur à l\'imprimerie. » Remportez ça.', '*': 'HTY: « Objet trouvé. » Voyez les petites annonces, lundi.' }, pensee: { talk: 'Appeler dans l\'atelier > Reparler au typographe', look: 'Regarder dans l\'atelier' } },
+    atelier: { n: 'l\'atelier', p: [[1315, 440], [1570, 430], [1570, 710], [1315, 700]], at: [1505, 800, 'b'], talk: () => hotTypo(), look: 'Il fait noir là-dedans. On entend une presse, on sent l\'encre, et de temps en temps, une manche passe dans la lumière. Elle est tachée jusqu\'au coude.', on: { hot_journal: 'HTY: « Un lecteur satisfait revient à l\'atelier. »\nPas vraiment.\nHTY: « Un lecteur. »', hot_cliche: () => hotDementi(), hot_soulier: 'HTY: « Mystérieux soulier sur le quai. » Trop court. Trois lignes.', hot_sac: 'HTY: « Terreur à l\'imprimerie. » Remportez ça.', '*': 'HTY: « Objet trouvé. » Voyez les petites annonces, lundi.' }, pensee: { talk: 'Appeler dans l\'atelier > Reparler au typographe', look: 'Regarder dans l\'atelier' } },
     vitre: { n: 'la fenêtre de l\'atelier', r: [1700, 400, 95, 170], at: [1720, 815, 'b'], look: 'Des casses pleines de lettres. Le tiroir des points d\'interrogation est neuf. Celui des points d\'exclamation a été réparé trois fois.\nSur le mur, un seul cadre : « Aucun démenti depuis 1909. »\n*set hot_cadre', pensee: 'Regarder par la fenêtre de l\'atelier' },
     citrons: { n: 'les citrons', p: [[1545, 600], [1740, 580], [1945, 590], [1945, 650], [1545, 640]], at: [1740, 815, 'b'], look: tour('Deux charrettes de citrons, pour Naples. Ils sentent si fort qu\'on n\'entend plus le goudron.', 'Il en manque un, au sommet. Quelqu\'un en a fait une lettre.'), take: 'J\'en ai déjà eu un ce matin. Il m\'a donné un rendez-vous.', pensee: { take: 'Prendre un citron', look: 'Regarder les citrons' } },
     charrette: { n: 'la charrette peinte', p: [[1975, 500], [2330, 490], [2320, 620], [2450, 690], [2440, 730], [2230, 670], [2110, 770], [2010, 740]], at: [2180, 850, 'b'], look: tour('Chaque planche raconte une bataille. Roland, Renaud, des Sarrasins, un cheval rose. La roue est peinte jusqu\'au moyeu. Pour porter des oignons.', 'Sur le panneau arrière, un paladin tend un soulier à une dame. C\'est sans doute un gant. Je commence à voir des souliers partout.') },
@@ -927,6 +1045,8 @@ Le chapeau, tout le monde peut l'acheter. Il faut regarder derrière.`);
   }
   await D(`HTY: Un lac.
 *wait 500
+*set hot_typo
+*wait 400
 Pour la première fois, il sort de l'ombre. Je vois un nez, des lunettes, un béret de papier. Il regarde à gauche. Il regarde à droite. Il regarde la mer.
 HTY: « Palerme. Mer : une. Fleuve : petit. Lac : néant. »
 *wait 400
@@ -960,9 +1080,10 @@ Celle-là, c'est une vraie cloche. La première messe. On m'attend sur les toits
 async function hotFin() {
   const ami = F.cale !== 'cylindres', N = ami ? 'NIN' : 'HGA';
   music('emotion');
-  await D(`*sfx cloche
+  await D(`*met NIN 1360 888 l
+*sfx cloche
 *sfx oiseaux
-Six heures. Un garçon est penché sur la caisse, une casquette sur les yeux. Il visse un bras à Roland.
+Six heures. Un garçon est debout devant la caisse, une casquette sur les yeux. Il compte les bras de Roland.
 *walk 1530 930 l
 Je pose le soulier gauche à côté du café.`);
   if (ami) await D(`*geste NIN 5
@@ -976,6 +1097,7 @@ NIN: Hier, il répétait ici, sur le toit. Il répète tout à voix haute. Le te
   else await D(`*geste NIN 5
 *wait 400
 Nino.
+*set hot_ganelon
 Il ne répond pas. Il sort de la caisse un second chevalier, il le met debout, et il le tourne vers moi. Un casque cabossé, une moustache noire, un air de travers.
 HGA: Il ne vous parle pas.
 *wait 400
@@ -1013,14 +1135,18 @@ ${N}: « 25 juin, au soir. Théâtre... » Après, c'est flou. Il a tremblé.`);
 ${ami ? 'NIN: Peppe a quatorze ans. Il a dit ce qu\'on lui a demandé de dire. Il a acheté une glace et une cravate.' : 'HGA: Il dit que Peppe a quatorze ans. Il a dit ce qu\'on lui demandait. Il a acheté une glace et une cravate.'}
 HMO: Le sujet consulte un document.
 *wait 300
-Le drap du milieu a parlé. Il se soulève. Derrière, il y a un chapeau clair, un carnet, et le monsieur du hall, debout dans les tomates.
+Le drap du milieu a parlé.
+*sfx papier
+*set hot_drap
+Il se soulève. Derrière, il y a un chapeau clair, un carnet, et le monsieur du hall, debout dans les tomates.
 *walk 1000 938 l
 HMO: C'est moi qui n'existe pas. Donnez-moi cette bobine. Avec ça, je peux envoyer un rapport. Un vrai. On sera bien obligé de le lire.
 HMO: Et les noms du bord, on les convoquera. C'est l'usage.
 ${ami ? '*geste NIN 5\nNIN: Dottore. Dans ce pays, quand on convoque Peppe, il ne revient pas avec une cravate.' : 'Le pantin baisse la tête. Derrière lui, le garçon me regarde pour la première fois.'}
-Une main descend du drap. Il a l'air honnête. C'est bien ce qui m'ennuie. Derrière moi, sur la caisse, la tête de Roland est à moitié dévissée. Elle sonne creux.`);
+Une main sort du drap. Il a l'air honnête. C'est bien ce qui m'ennuie. Derrière moi, sur la caisse, la tête de Roland est à moitié dévissée. Elle sonne creux.`);
   const i = await choose(['Donner la bobine au monsieur. Il faut bien que quelqu\'un lise ces comptes.', 'Glisser la bobine dans la tête de Roland.']); F.bobine = i === 0 ? 'monsieur' : 'paladin'; F.hot_bobine = 1; gagne('hot_bobine', 15);
-  if (i === 0) await D(`HMO: Merci. Je lis. « Un naufrage »... « un chapeau »...
+  if (i === 0) { await D('*noir'); F.hot_drap = 2; await D(`*jour
+HMO: Merci. Je lis. « Un naufrage »... « un chapeau »...
 *wait 700
 HMO: Ligne quarante.
 Qu'est-ce qu'il y a, ligne quarante ?
@@ -1032,18 +1158,20 @@ HMO: Cette bobine n'existe pas. Moi non plus. Nous allons bien nous entendre.
 Il arrache une page de son carnet et me la glisse dans la poche.
 HMO: Ceci non plus.
 « 21 h. Chambre 17. Dort. Ronfle. » C'est l'alibi le plus solide de ma vie. Je ne pourrai jamais le montrer.
-*sfx papier
+*noir
+*sfx papier`); F.hot_drap = 0; F.hot_ganelon = 0; await D(`*jour
 Le drap retombe.
 *wait 500
 NIN: Et Peppe, dottore ?
 *wait 700
-${ami ? 'Je n\'ai rien à lui répondre. Il revisse le bras de Roland.' : 'C\'est la première fois qu\'il me parle depuis Tunis. J\'aurais préféré le pantin.'}`);
-  else await D(`*sfx metal
+${ami ? 'Je n\'ai rien à lui répondre. Il revisse le bras de Roland.' : 'C\'est la première fois qu\'il me parle depuis Tunis. J\'aurais préféré le pantin.'}`); }
+  else { await D(`*sfx metal
 *sfx tic
 J'ai les mains dans le dos. Nino comprend vite. Il revisse la tête, trois tours, sans se presser. Roland a l'air de réfléchir davantage.
 HMO: Le sujet a les mains vides.
 J'admirais la mécanique.
 HMO: Je suis obligé de vous fouiller. C'est écrit : « discrètement ».
+*noir`); F.hot_drap = 2; await D(`*jour
 Il me fouille discrètement. Il trouve un fouet, une plume de pigeon et un savon de l'hôtel. Il remet tout, sauf le savon.
 *wait 400
 HMO: Rien. Je note : rien.
@@ -1051,7 +1179,9 @@ Il se tourne vers Roland. Il le regarde longtemps, dans les yeux.
 HMO: Il a une tête de fonctionnaire. On ne saura jamais ce qu'il y a dedans.
 *wait 300
 Il soulève son chapeau, à peine, et il rentre dans son drap. Il y a de la tomate sur ses souliers blancs.
-${ami ? 'NIN: Il a compris ?\nIl a tout noté. Il a noté : rien.' : 'HGA: ... Il dit que ce n\'était pas mal.\nPas mal comment ?\nHGA: Il dit : ne poussez pas.'}`);
+*noir
+*sfx papier`); F.hot_drap = 0; await D(`*jour
+${ami ? 'NIN: Il a compris ?\nIl a tout noté. Il a noté : rien.' : 'HGA: ... Il dit que ce n\'était pas mal.\nPas mal comment ?\nHGA: Il dit : ne poussez pas.'}`); }
   await hotErratum(ami, N);
 }
 async function hotErratum(ami, N) {
@@ -1063,11 +1193,9 @@ Entre deux taches d'huile, il y a une ligne toute neuve.
 « La Gazzetta dell'Isola. Édition de lundi, corrigée. »
 « ${['La caponata : révélations sur les câpres.', 'Soulier gauche cherche soulier droit.', 'Dimanche : rien.'][F.hot_trou || 0]} » Et juste en dessous, en italique, dans un petit cadre :
 « Erratum. À propos du vol de dimanche soir, au lieu de : à dix heures, dans la suite 23, lire : à sept heures et demie, au théâtre. Le voleur est inchangé. »
-*wait 700
-Ils ont corrigé demain.
-*sfx porte`);
-  await appear('lei2', { c: 'LEI', x: 1900, y: 935, flip: true, talk: () => 0, look: 'Leïla.' });
-  await D(`*vers LEI 1640 935
+*wait 700`); if (!HEADLESS) { filmCharge('pj_leila'); await loadAll(sheetNames('pj_leila')); }
+  await D(`Ils ont corrigé demain.
+*entre LEI 1660 935 l escalier
 LEI: Le concierge vous a signalé à la police. Il m'a chargée de vous dire que c'était sans conviction.
 Lisez ça.
 *wait 400

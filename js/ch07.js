@@ -40,7 +40,9 @@ RELIQUE('moustache_roland', 7, 'la moustache de Roland', 'Crin de cheval, 1874. 
 COUPURE('journal_pal25', 7, 'Le journal du 25 juin 1939', 'Le Siam change de nom : il faudra dire Thaïlande. Les fabricants de globes demandent un peu de calme.\nÀ Londres, quatre bombes ont explosé samedi dans le quartier des théâtres. Une vingtaine de blessés.\nParis cède le Hatay à la Turquie et échange avec Ankara une promesse d\'assistance.\nCuriosité : un studio présente une jeune première qui n\'existe pas. On l\'a composée avec les photographies de plusieurs actrices. Elle ne réclame aucun cachet. Les autres, si.');
 
 /* ---------- objectifs ---------- */
+OBJ(7, 'guichet', 'Retrouver la caisse numéro 19', () => 1, () => F.opr_caisse, ['Une caisse a quitté le théâtre pour le port. Au port, tout passe par la douane.', 'L\'inspecteur aime tamponner. Quelqu\'un l\'en empêche, et ça le ronge.', 'Parle à l\'inspecteur, à la douane, et dis-lui qu\'une caisse est arrivée du Teatro Massimo.']);
 OBJ(7, 'caisse', 'Savoir ce que contient la caisse numéro 19', () => F.opr_caisse, () => F.opr_bloc, ['L\'inspecteur a tout écrit lui-même. Puis on lui a pris la feuille.', 'Il appuie très fort quand il est vexé. La feuille du dessous s\'en souvient.', 'Prends du paprika à l\'étal d\'épices, au marché, et répands-le sur le bloc du comptoir de la douane.']);
+OBJ(7, 'theatre', 'Trouver le théâtre des pupi', () => F.opr_caisse, () => G.s.seen['room:pal_theatre'], ['Des accessoires d\'opéra, ça finit dans un théâtre.', 'Il y en a un derrière le marché.', 'Sors de la douane vers le port, traverse le marché et passe l\'arche, à droite.']);
 OBJ(7, 'garde', 'Entrer dans les coulisses', () => G.s.seen['room:pal_theatre'], () => G.s.seen['room:pal_coulisses'], ['L\'homme en gris ne bougera pas pour moi. Pour la machine, peut-être.', 'Au fond de la salle, il y a un piano à cylindre. Il donnerait le signal du concert, s\'il avait sa manivelle.', 'Prends la manivelle du phonographe à l\'étal du brocanteur et mets-la sur le piano à cylindre. Si Nino t\'a à la bonne, il peut aussi s\'occuper du garde.']);
 OBJ(7, 'voix', 'Trouver par où sort la voix', () => G.s.seen['room:pal_theatre'], () => F.opr_coquille, ['Quand la voix chante, tout le monde regarde le ténor. Il vaut mieux regarder ce qui bouge.', 'Une voix, c\'est de l\'air. Cinq flammes bordent la scène.', 'Mets la manivelle du phonographe, qui est chez le brocanteur, sur le piano à cylindre : la voix démarre. Regarde les lampes de la rampe, puis démonte la coquille dorée, devant celle du milieu.']);
 OBJ(7, 'bianca', 'Faire parler Bianca', () => F.opr_vue, () => F.opr_tano || F.opr_cle, ['Elle sait tout et elle fait payer.', 'Son premier prix pousse sur un étal du marché. Le plus laid sera le bon.', 'Prends le citron cabossé à l\'étal de citrons et apporte-le à Bianca, au théâtre.']);
@@ -69,7 +71,7 @@ INS: Alors ça ira vite. Suivant !`,
     rouget: () => { if (F.opr_poisson) return D('INS: Il est en règle, docteur. Ne le montrez plus, il va s\'abîmer.'); return D('INS: Poisson. Frais. Non déclaré.\n*sfx tampon\n*set opr_poisson\nINS: Voilà. Il est en règle.\nVous avez tamponné un rouget.\nINS: J\'ai fait plus vivant.\n*pts opr_poisson 3'); },
     citron_amer: 'INS: Produit agricole, un. Trop laid pour être de la contrebande. Passez.', paprika_pal: 'INS: J\'ai déjà déjeuné.', manivelle_pal: 'INS: Une manivelle seule ? Alors c\'est une pièce détachée. Détachée de quoi, je ne veux pas le savoir.', '*': 'INS: Rien à déclarer, rien à tamponner. Rangez-moi ça.' } } },
   props: {
-    bloc: { img: 'pr_bloc_douane', x: 742, y: 549, h: 38, z: 765, n: 'le bloc de bordereaux', at: [742, 800, 'b'], near: 1, look: () => D(F.opr_bloc ? 'En blanc sur rouge : une lune de cuivre, une trompe, neuf mètres de tuyau. Et trente-huit kilos.' : 'La première feuille est blanche, mais creusée. Celui qui a écrit sur la précédente avait un compte à régler.'), use: () => D(F.opr_bloc ? 'Il a dit tout ce qu\'il savait.' : 'Les creux gardent les mots. Il faudrait une poudre fine, bien colorée, qui s\'y dépose.'), on: { paprika_pal: () => oprBloc(), citron_amer: 'Du jus de citron sur un bloc officiel ? On accuserait un espion.', '*': 'Ça ne révélera rien. Il faut une poudre, et qui se voie.' }, pensee: { use: 'Chercher ce que le bloc a retenu', look: 'Examiner la feuille creusée' } },
+    bloc: { get img() { return F.opr_bloc ? 'pr_opr_bloc' : 'pr_bloc_douane'; }, x: 742, y: 549, h: 38, z: 765, n: 'le bloc de bordereaux', at: [742, 800, 'b'], near: 1, look: () => D(F.opr_bloc ? 'En blanc sur rouge : une lune de cuivre, une trompe, neuf mètres de tuyau. Et trente-huit kilos.' : 'La première feuille est blanche, mais creusée. Celui qui a écrit sur la précédente avait un compte à régler.'), use: () => D(F.opr_bloc ? 'Il a dit tout ce qu\'il savait.' : 'Les creux gardent les mots. Il faudrait une poudre fine, bien colorée, qui s\'y dépose.'), on: { paprika_pal: () => oprBloc(), citron_amer: 'Du jus de citron sur un bloc officiel ? On accuserait un espion.', '*': 'Ça ne révélera rien. Il faut une poudre, et qui se voie.' }, pensee: { use: 'Chercher ce que le bloc a retenu', look: 'Examiner la feuille creusée' } },
     tampons: { img: 'pr_tampons_douane', x: 1225, y: 549, h: 82, z: 765, n: 'le manège à tampons', at: [1225, 800, 'b'], look: 'Entré, sorti, saisi, relâché, payé, perdu. La vie entière tient sur un manège.', use: tour('INS: Reposez ça. C\'est chargé.', 'INS: Docteur. On commence par un petit tampon, et on finit ministre.'), pensee: { use: 'Emprunter un tampon', look: 'Lire les tampons' } },
     malle: { img: 'pr_malle', x: 552, y: 818, h: 153, n: 'la vieille malle', if: () => !F.opr_malle, at: [715, 850, 'l'], near: 1, look: tour('Une malle de théâtre. Étiquettes de Naples, de Malte, de Tripoli. Un plomb de douane sur le fermoir, et deux ans de poussière.\n*set opr_vumalle', 'Deux lettres peintes sur le couvercle : G. M. Quelqu\'un a dessiné une petite lyre entre les deux.'), open: 'INS: Le destinataire ouvre. Le destinataire seul. Écartez-vous du destinataire.', push: 'Lourde. Des vêtements, des livres, et le poids de l\'administration.', pensee: { open: 'Faire sauter ce plomb', look: 'Lire les étiquettes de la malle' } },
   },
@@ -136,11 +138,16 @@ INS: Vous assaisonnez mes archives ?
 C'est une méthode scientifique.
 INS: Dans ma famille, on met aussi de l'ail.
 *wait 400
+*sfx vent
+*poussiere 742 540
+*set opr_bloc
+*walk 640 800 r
+*gros 742 540 2.4 700
 Je souffle. Le rouge reste dans les creux, et les mots remontent.
 « Une lune de cuivre, un mètre dix, trente-huit kilos. Une trompe. Neuf mètres de tuyau de plomb. Livrer au théâtre des pupi. Retour au quai à minuit. Bureau K. »
+*large
 Trente-huit kilos. C'est lourd pour un accessoire. Et c'est bien précis pour une lune.
 INS: Je n'ai rien vu. J'étais en train d'éternuer.
-*set opr_bloc
 *lose paprika_pal
 *pts opr_bloc 10`);
 }
@@ -158,7 +165,11 @@ Il écrit très lisiblement.
 *sfx tampon
 INS: C'est une belle qualité, chez un absent.
 INS: Je fais porter la malle au théâtre. Vous transmettrez à la signora mes félicitations. Et mes condoléances. Dans l'ordre qu'elle préfère.
+*noir
 *set opr_malle
+*sfx step
+Deux porteurs, quatre tampons. La malle est partie.
+*jour
 *pts opr_malle 10`);
 }
 async function oprInviter() {
@@ -263,7 +274,7 @@ LEI: Comme une table. Pour quatre.`,
     lei: { c: 'LEI', x: 1420, y: 925, if: () => !(voie('equipe') && F.opr_prep) && !F.opr_soir, talk: () => oprLeila(), look: tour('Un casque autour du cou, une tomate à la main, un tournevis dans la poche. Elle écoute le marché comme d\'autres lisent le journal.', 'Le marchand d\'épices lui a demandé si elle réparait les postes. Il y a déjà trois personnes qui attendent.'), pensee: 'Consulter Leïla > En reparler avec Leïla|Regarder travailler Leïla', on: { rouget: 'LEI: C\'est une piste ?\nC\'est un rouget.\nLEI: Alors rangez-le avant qu\'il ne devienne une certitude.', cornet_pal: 'LEI: Bon pavillon. Sous la scène, contre le tuyau, il ferait merveille.', manivelle_pal: 'LEI: Un carré de huit. Ça va sur les phonographes, les moulins et la moitié des pianos mécaniques.', '*': 'LEI: Je n\'ai que deux mains, et l\'une tient déjà une tomate.' } },
     nin: { c: 'NIN', x: 2080, y: 878, if: () => !F.opr_soir, manies: [7], talk: () => oprNino(), look: () => D(F.cale === 'nino' ? 'Nino. La casquette de travers, le sourire aussi. Il garde l\'étal de son oncle comme on garde un secret : en le racontant à tout le monde.' : 'Nino. Il m\'a vu de loin. Il a rangé la monnaie.'), pensee: 'Saluer Nino > Reparler à Nino|Observer Nino', on: { rouget: 'NIN: Dottore, celui-là, je le connais. Il fait l\'étal depuis jeudi.', citron_amer: 'NIN: Ma grand-mère en mettait dans le café. Elle a enterré trois maris.', cle_souffleur: 'NIN: La clé de Turi ! La trappe est au fond, devant le petit océan. Attention à la troisième marche. Il n\'y en a que deux.', '*': 'NIN: Je peux vous en donner un prix. Ça ne veut pas dire que je vais le payer.' } },
   },
-  props: { globe2: { img: 'pr_opr_globe', x: 2372, y: 701, h: 129, z: 1, if: () => !F.opr_vendu } },
+  props: { globe2: { img: 'pr_opr_globe', x: 2372, y: 701, h: 129, z: 1, if: () => !F.opr_vendu }, cornet: { img: 'pr_opr_cornet', x: 2178, y: 657, h: 152, z: 1, ombre: 0, if: () => F.opr_cornet } },
   hs: {
     ruelle: { n: 'la ruelle du port', r: [262, 330, 225, 480], at: [350, 855, 'b'], exit: 'pal_douane', look: 'Elle descend tout droit vers la douane. Les fraudeurs n\'ont même pas à chercher.', pensee: 'Descendre à la douane|Regarder la ruelle' },
     dome: { n: 'la coupole', r: [320, 80, 120, 220], look: 'Une coupole de pierre blonde. Les autres sont vertes, rouges ou bleues. Les Palermitains en ont tant qu\'ils se donnent rendez-vous par couleur.' },
@@ -303,10 +314,11 @@ NIN: Vous me la rendez ?
   const i = await choose(['La prendre quand il regarde ailleurs.', 'Lui parler d\'abord.']); if (i === 1) return oprNino();
   F.opr_manivelle = 1; return D('*sfx metal\n*give manivelle_pal\nNIN: Je vous ai vu, dottore.\nJe sais.\nNIN: Je vous laisse faire. Comme ça, vous me devrez deux choses.');
 }
-async function oprCornet() { F.opr_cornet = 1; await D(`NIN: Le pavillon aussi ? Il restera quoi, à mon oncle ?
+async function oprCornet() { await D(`NIN: Le pavillon aussi ? Il restera quoi, à mon oncle ?
 Une belle boîte en chêne.
 NIN: Je dirai que c'est un tabouret de musicien.
 *sfx metal
+*set opr_cornet
 *give cornet_pal`); }
 async function oprNino() {
   if (!F.opr_nino) { F.opr_nino = 1; await D(F.cale === 'nino' ? `NIN: Dottore ! Regardez. Deux chevilles, et les deux sont à moi !
@@ -355,12 +367,17 @@ NIN: Lequel des deux ?` },
   ]);
 }
 async function oprVendre() {
-  F.opr_vendu = 1; await D(`NIN: Large comment ?
+  await D(`NIN: Large comment ?
 Comme la porte.
 NIN: Donnez-moi cinq minutes et le globe.
-*wait 900
+*vers NIN 2360 838
+*sfx bois
+*set opr_vendu
+*sort NIN arche
+*wait 700
 *sfx foule
-*wait 500
+*wait 900
+*entre NIN 2080 878 l arche
 NIN: C'est fait. Il a acheté la Terre, dottore. Vingt lires. Il est parti la montrer à ses collègues.
 Il a abandonné son poste pour un globe ?
 NIN: Je lui ai dit que quelqu'un d'autre en voulait la moitié.
@@ -389,11 +406,32 @@ LEI: Vous m'avez bien dit neuf mètres de plomb ?${voie('equipe') ? '\nLEI: Trou
 }
 
 /* ================= LE THÉÂTRE DES PUPI ================= */
+/* le sol de la salle, et celui de la petite scène quand on y joue (F.opr_scene) : on s'y bat sans traverser le public */
+const OPRSALLE = { sc: [770, 376, 1000, 555], walk: [[62, 808], [330, 792], [905, 792], [965, 765], [985, 705], [1066, 705], [1085, 765], [1145, 792], [1738, 792], [1762, 722], [1812, 715], [1832, 790], [1826, 900], [1815, 1040], [70, 1040], [58, 900]], scene: [[690, 503], [1330, 503], [1330, 530], [690, 530]] };
+/* ils sont déjà là quand la lumière revient : posés sous le noir, avant l'image. L : [[nom, personnage], …] */
+// personne en double : celui du lieu qui porte le même code s'efface jusqu'au prochain changement de lieu
+function oprSeuls(lieu, L) { const A = ROOMS[lieu].actors || {}; for (const k in A) if (L.some(([id, a]) => id !== k && a.c === A[k].c) && vis(A[k])) A[k].parti = 1; }
+async function oprArrive(lieu, e, L) {
+  const met = () => (oprSeuls(lieu, L), L).map(([id, a]) => { const p = appear(id, a); a.t0 = -9; return p; }); if (HEADLESS) { await go(lieu, e); return met(); }
+  L.forEach(([, a]) => filmCharge(aimg(a))); await loadAll(L.flatMap(([, a]) => sheetNames(aimg(a)))); const av = G.tmpActors, p = go(lieu, e);
+  await new Promise(r => (function f() { if (G.tmpActors !== av && G.s.room === lieu) { met(); r(); } else requestAnimationFrame(f); })()); await p;
+}
+/* la panique : phase 1, on court dans le noir vers la seule sortie ; phase 2, on fait la queue devant l'inspecteur. n : tampons donnés. noir : la lumière tombée ; souffle : les flammes couchées jusqu'à cette heure-là */
+const OPRF = { phase: 0, t: 0, n: 0, noir: 0, voile: 0, vu: 0, souffle: 0, P: [] }, OPRGENS = [['pr_opr_fuite_1', 424, 800, 0], ['pr_opr_fuite_0', 454, 1180, .7], ['pr_cir_deuil_1', 370, 1470, 1.1], ['pr_opr_fuite_3', 456, 1290, 2.2], ['pr_opr_fuite_2', 424, 1640, 2.6]];
+function oprGens(k) {
+  const s = OPRF.P[k], t = G.time || 0; if (!OPRF.phase || !s || !F.opr_debout) return [0, 0, 0, 0]; const dt = Math.min(.1, t - s.t); if (dt <= 0) return [s.x, s.y, s.a, s.r]; s.t = t; if (t < OPRF.t + OPRGENS[k][3]) return [s.x, s.y, 0, 0];
+  const rang = k - OPRF.n, but = rang < 0 ? -320 : 455 + rang * 158, v = rang < 0 ? 330 : OPRF.phase === 1 ? 440 : 230, loin = Math.abs(s.x - but), pas = Math.min(loin, v * dt), yb = rang < 0 ? 925 : 884 + (k % 2) * 9; s.x += Math.sign(but - s.x) * pas; s.y += Math.max(-260 * dt, Math.min(260 * dt, yb - s.y));
+  s.a = 1; s.d += pas; s.r = loin > 2 ? Math.sin(s.d / 24) * (v > 300 ? 2.6 : 1.2) : OPRF.phase === 1 ? Math.sin(t * 17 + k * 2) * 1.8 : 0; return [s.x, s.y - (loin > 2 ? Math.abs(Math.sin(s.d / 24)) * (v > 300 ? 13 : 5) : 0), s.a, s.r];
+}
+/* la lumière tombe et revient sans changer d'écran */
+function oprOmbre(c) {
+  const t = G.time || 0, d = Math.min(.1, Math.max(0, t - OPRF.vu)); OPRF.vu = t; if (OPRF.phase === 1 && OPRF.noir === 1 && OPRF.voile > .985) { OPRF.t = t; OPRF.P.forEach(s => { s.t = t; }); F.opr_debout = 1; OPRF.noir = .7; } OPRF.voile += Math.max(-d * .9, Math.min(d * 2.6, OPRF.noir - OPRF.voile)); if (OPRF.voile < .01) return; c.save(); c.fillStyle = `rgba(9,6,18,${OPRF.voile})`; c.fillRect(0, 0, roomW(), H);
+  const g = c.createLinearGradient(90, 200, 620, 900); g.addColorStop(0, 'rgba(255,190,110,.16)'); g.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(110, 90); c.lineTo(290, 90); c.lineTo(760, 940); c.lineTo(60, 900); c.closePath(); c.fill(); c.restore();   // le jour de la fenêtre
+}
 R('pal_theatre', {
-  ch: 7, name: 'Le théâtre des pupi', bg: 'bg_pal_theatre', amb: 'theatre', music: () => F.opr_soir ? 'opera' : 'palerme', sc: [770, 376, 1000, 555],
-  walk: [[62, 808], [330, 792], [905, 792], [965, 765], [985, 705], [1066, 705], [1085, 765], [1145, 792], [1738, 792], [1762, 722], [1812, 715], [1832, 790], [1826, 900], [1815, 1040], [70, 1040], [58, 900]],
+  ch: 7, name: 'Le théâtre des pupi', bg: 'bg_pal_theatre', draw: c => oprOmbre(c), amb: 'theatre', music: () => F.opr_soir ? 'opera' : 'palerme', get sc() { return F.opr_scene ? [512, 322, 866, 451] : OPRSALLE.sc; }, get walk() { return F.opr_scene ? OPRSALLE.scene : OPRSALLE.walk; },
   obs: [{ si: () => F.opr_malle && !F.opr_emporte, p: pave(320, 836, 520, 858) }],
-  fg: [{ z: 780, p: [[293, 606], [890, 606], [890, 655], [908, 662], [905, 690], [880, 694], [878, 768], [852, 768], [848, 692], [596, 692], [594, 768], [569, 768], [566, 692], [342, 692], [340, 768], [312, 768], [313, 642], [293, 612]] }, { z: 780, p: [[1158, 605], [1732, 605], [1732, 640], [1714, 645], [1714, 768], [1686, 768], [1684, 692], [1467, 692], [1466, 768], [1442, 768], [1440, 692], [1197, 692], [1195, 768], [1171, 768], [1170, 692], [1134, 690], [1134, 662], [1170, 656], [1158, 640]] }, { z: 2000, p: [[0, 0], [196, 0], [150, 120], [100, 245], [42, 345], [8, 380], [5, 480], [30, 640], [52, 840], [48, 885], [10, 920], [36, 1000], [40, 1080], [0, 1080]] }, { z: 2000, p: [[1702, 0], [1920, 0], [1920, 1080], [1828, 1080], [1862, 900], [1841, 850], [1850, 700], [1896, 500], [1842, 400], [1850, 262], [1780, 180]] }],
+  fg: [{ z: 600, p: [[500, 0], [1480, 0], [1480, 205], [500, 205]] }, { z: 600, p: [[560, 204], [769, 204], [766, 232], [757, 250], [740, 300], [716, 342], [716, 505], [704, 506], [704, 519], [560, 519]] }, { z: 780, p: [[293, 606], [890, 606], [890, 655], [908, 662], [905, 690], [880, 694], [878, 768], [852, 768], [848, 692], [596, 692], [594, 768], [569, 768], [566, 692], [342, 692], [340, 768], [312, 768], [313, 642], [293, 612]] }, { z: 780, p: [[1158, 605], [1732, 605], [1732, 640], [1714, 645], [1714, 768], [1686, 768], [1684, 692], [1467, 692], [1466, 768], [1442, 768], [1440, 692], [1197, 692], [1195, 768], [1171, 768], [1170, 692], [1134, 690], [1134, 662], [1170, 656], [1158, 640]] }, { z: 2000, p: [[0, 0], [196, 0], [150, 120], [100, 245], [42, 345], [8, 380], [5, 480], [30, 640], [52, 840], [48, 885], [10, 920], [36, 1000], [40, 1080], [0, 1080]] }, { z: 2000, p: [[1702, 0], [1920, 0], [1920, 1080], [1828, 1080], [1862, 900], [1841, 850], [1850, 700], [1896, 500], [1842, 400], [1850, 262], [1780, 180]] }],
   entry: { def: [200, 850, 'r'], pal_marche: [200, 850, 'r'], pal_coulisses: [1700, 830, 'l'], soir: [980, 850, 'b'] },
   first: `Je cherchais un opéra. J'ai trouvé l'Opra. En sicilien, c'est le même mot, et ça désigne des marionnettes.
 Des bancs, cinq lampes, une scène à la taille d'un chevalier d'un mètre vingt.
@@ -407,11 +445,17 @@ Et au milieu, le plus grand ténor d'Italie. Il rentre la tête dans les épaule
     ins: { c: 'INS', x: 300, y: 866, if: () => F.opr_soir && F.opr_invite && !F.opr_fini, talk: () => oprInspecteurSoir(), look: 'L\'inspecteur, debout à l\'entrée. Il a apporté le manège à tampons. Il l\'a ciré.', pensee: 'Saluer l\'inspecteur|Admirer sa tenue' },
   },
   props: {
-    ten: { img: 'pr_tenor', x: 1075, y: 511, h: 300, n: 'Fausto Bellarosa', if: () => !F.opr_fini && !F.opr_parti, at: [1030, 730, 'b'], talk: () => oprTenor(), look: tour('Beau. Très beau. On ne voit que son menton. Il l\'a peut-être eu avant le reste.', 'Il tient une ardoise d\'écolier. Il a de la craie sur les manchettes.'), on: { citron_amer: 'Il écrit : « Un admirateur ! » Puis il efface, et il écrit : « Non merci. Contrat, article 5 : rien d\'acide. »', rouget: 'Il écrit : « Allergique. » Puis, plus petit : « Il est beau, quand même. »', carte_tano: 'Il lit le nom sur la carte. Il devient tout blanc sous le fard.', '*': 'Il écrit : « Non, merci. » Avec une très belle écriture.' }, pensee: 'Parler au ténor > Reparler au ténor|Admirer le menton' },
-    malle: { img: 'pr_malle2', x: 420, y: 858, h: 150, n: 'la malle de Tano', if: () => F.opr_malle && !F.opr_emporte, at: [520, 895, 'l'], open: () => oprOuvrirMalle(), look: 'Naples, Malte, Tripoli. Le plomb de la douane est coupé.', pensee: { open: 'Ouvrir la malle avec Bianca', look: 'Regarder la malle' } },
+    ten: { get img() { return ['pr_tenor', 'pr_tenor2', 'pr_tenor3', 'pr_tenor4'][F.opr_tenpose || 0]; }, get x() { return F.opr_tenpose === 3 ? 1035 : 1075; }, y: 511, get h() { return F.opr_tenpose === 3 ? 290 : 300; }, n: 'Fausto Bellarosa', if: () => !F.opr_fini && !F.opr_parti, at: [1030, 730, 'b'], talk: () => oprTenor(), look: tour('Beau. Très beau. On ne voit que son menton. Il l\'a peut-être eu avant le reste.', 'Il tient une ardoise d\'écolier. Il a de la craie sur les manchettes.'), on: { citron_amer: 'Il écrit : « Un admirateur ! » Puis il efface, et il écrit : « Non merci. Contrat, article 5 : rien d\'acide. »', rouget: 'Il écrit : « Allergique. » Puis, plus petit : « Il est beau, quand même. »', carte_tano: 'Il lit le nom sur la carte. Il devient tout blanc sous le fard.', '*': 'Il écrit : « Non, merci. » Avec une très belle écriture.' }, pensee: 'Parler au ténor > Reparler au ténor|Admirer le menton' },
+    malle: { img: 'pr_malle2', x: 420, y: 858, h: 150, n: 'la malle de Tano', if: () => F.opr_malle && !F.opr_emporte, at: [520, 895, 'l'], open: () => F.opr_cle ? D('Fausto la garde. Il n\'en parle à personne.') : oprOuvrirMalle(), look: 'Naples, Malte, Tripoli. Le plomb de la douane est coupé.', pensee: { open: 'Ouvrir la malle avec Bianca', look: 'Regarder la malle' } },
+    lune: { img: 'pr_lune', x: 1190, y: 396, h: 215, z: 400, ombre: 0, if: () => F.opr_soir && F.opr_levee && !F.opr_fini },
+    orage: { img: 'pr_opr_orage', x: 1075, y: 522, h: 430, z: 516, ombre: 0, if: () => F.opr_nuage && !F.opr_fini },
+    lampe: { img: 'pr_opr_flamme', x: 1008, y: 525, h: 100, z: 1, ombre: 0, if: () => F.opr_demo && !F.opr_coquille && !F.opr_soir && Math.sin((G.time || 0) * 1.8) < .45 || (G.time || 0) < OPRF.souffle },
+    ...Object.fromEntries([762, 881, 1128, 1250].map((x, i) => ['lampe' + i, { img: 'pr_opr_flamme', x, y: 525, h: 100, z: 1, ombre: 0, if: () => (G.time || 0) < OPRF.souffle }])),
+    ...Object.fromEntries(OPRGENS.map(([n, H], k) => ['gens' + k, { img: n, get x() { return oprGens(k)[0]; }, get y() { return oprGens(k)[1]; }, get h() { return depthH(oprGens(k)[1], ROOMS.pal_theatre) * H / 480; }, ombre: 1, if: () => OPRF.phase > 0 && oprGens(k)[2] > 0 }])),
+    caisse19: { img: 'pr_epi_caisse', x: 800, y: 862, h: 135, if: () => F.opr_soir && F.opr_vide && !F.opr_fini },
     journal: { img: 'pr_journal', x: 440, y: 664, h: 40, z: 785, n: 'le journal du jour', if: () => !connait('journal_pal25') && !F.opr_soir, at: [440, 815, 'b'], look: 'Le journal d\'aujourd\'hui. On finit par y tenir, à force de recevoir celui de demain.', take: async () => { await trouve('journal_pal25'); await D('Des bombes dans le quartier des théâtres, à Londres. Je choisis bien mes soirées.'); }, pensee: 'Ramasser le journal|Lire la date, d\'abord' },
-    pubg: { img: 'pr_public_g', x: 600, y: 770, h: 305, z: 785, n: 'les invités du préfet', if: () => F.opr_soir && !F.opr_vide, at: [700, 820, 'b'], look: tour('Le préfet est au premier rang, les genoux aux oreilles. Ces bancs ont été faits pour des enfants.', 'Une dame au chapeau à plumes demande où sont les loges. On lui montre une fenêtre.', 'Deux dames parient sur le contre-ut. Un monsieur chauve parie qu\'il y aura un incident à sept heures et demie. Il a l\'air bien informé.') },
-    pubd: { img: 'pr_public_d', x: 1420, y: 770, h: 243, z: 785, n: 'les invités de Berlin', if: () => F.opr_soir && !F.opr_vide, at: [1300, 820, 'b'], look: tour('Des civils. Tellement civils qu\'ils ont tous acheté le même costume.', 'Presque au bout du banc, une vieille dame minuscule, avec un chignon gris et l\'accent du quartier. Personne ne sait qui l\'a invitée. Personne n\'ose le lui demander.') },
+    pubg: { img: 'pr_public_g', x: 600, y: 770, h: 305, z: 785, n: 'les invités du préfet', if: () => F.opr_soir && !F.opr_vide && !F.opr_debout, at: [700, 820, 'b'], look: tour('Le préfet est au premier rang, les genoux aux oreilles. Ces bancs ont été faits pour des enfants.', 'Une dame au chapeau à plumes demande où sont les loges. On lui montre une fenêtre.', 'Deux dames parient sur le contre-ut. Un monsieur chauve parie qu\'il y aura un incident à sept heures et demie. Il a l\'air bien informé.') },
+    pubd: { img: 'pr_public_d', x: 1420, y: 770, h: 243, z: 785, n: 'les invités de Berlin', if: () => F.opr_soir && !F.opr_vide && !F.opr_debout, at: [1300, 820, 'b'], look: tour('Des civils. Tellement civils qu\'ils ont tous acheté le même costume.', 'Presque au bout du banc, une vieille dame minuscule, avec un chignon gris et l\'accent du quartier. Personne ne sait qui l\'a invitée. Personne n\'ose le lui demander.') },
   },
   hs: {
     piano: { n: 'le piano à cylindre', r: [62, 392, 285, 355], at: [240, 822, 'b'], look: tour(() => D(F.opr_demo ? 'Il connaît neuf airs. Le ténor en connaît zéro. C\'est donc lui, le musicien.' : 'Un piano de rue, monté sur roues. Un cylindre de bois, des milliers de clous. On tourne, il joue. Sur le côté, un trou carré : il manque la manivelle.'), 'Turi l\'a acheté à un Napolitain ruiné. Il joue la Gioconda, le Barbier, et une valse que personne n\'a jamais réclamée.'), use: () => F.opr_demo ? D('Une fausse alerte par jour, ça suffit.') : D('Rien ne tourne sans manivelle. Celle-ci a disparu en même temps que Turi.'), on: { manivelle_pal: () => oprPiano(), cle_souffleur: 'Le trou est carré, la clé est ronde. J\'ai des étudiants qui essaieraient quand même.' }, pensee: { use: 'Faire jouer ce piano', look: 'Étudier le piano de rue' } },
@@ -445,9 +489,12 @@ Le piano attaque la Gioconda.
 VOI: Cieeelo... e maaaar...
 La voix part aussitôt. Quelqu'un, là-haut, a cru que c'était l'heure.
 Sur la scène, le ténor mangeait une olive. Il l'avale, il pose la main sur son cœur, et il attend que ça passe.`);
-  if (!F.opr_vendu) await D('SBI: Nein, nein! Zu früh!\n*sfx step\nLe garde plonge dans les coulisses, renverse quelque chose, et ressort par la cour en criant après un électricien.');
+  if (!F.opr_vendu) await D('SBI: Nein, nein! Zu früh!\n*sort SBI porte vite\n*sfx bois\nLe garde plonge dans les coulisses, renverse quelque chose, et ressort par la cour en criant après un électricien.');
   F.opr_demo = 1; await D(`La voix remplit la salle. Impossible de dire d'où elle sort.
+*gros 1008 470 1.9 700
 Quand on cherche un courant d'air, on regarde une flamme.
+*wait 900
+*large
 *pts opr_demo 10`);
 }
 async function oprCoquille() {
@@ -560,7 +607,7 @@ BIA: Bianca Mirabella. Je l'ai écrit des centaines de fois, pour voir. Jamais s
 *pts opr_signe 10`);
 }
 async function oprOuvrirMalle() {
-  if (F.opr_cle) return;
+  if (F.opr_cle) return; const garde = !F.opr_demo && !F.opr_vendu;
   await D(`*sfx verrou
 BIA: Attendez.
 *wait 900
@@ -574,9 +621,11 @@ BIA: Vous avez payé, docteur. Deuxième réponse. La machine est là-haut, au-d
 *give cle_souffleur
 BIA: Et ceci était dans sa poche. Deux fauteuils à vie. J'aimerais qu'on s'en serve, une fois. Pour quelqu'un d'honnête.
 *give carte_tano
-BIA: Je vous attends dans les coulisses. Fausto me gardera la malle. Il n'en parlera à personne.
+BIA: Je vous attends dans les coulisses. Fausto me gardera la malle. Il n'en parlera à personne.${garde ? `
+BIA: Et vous, mon ami, ma loge est au bout de la cour. Allez voir si elle y est.
+*sort SBI sortie vite` : ''}
+*sort BIA porte
 *set opr_cle
-*set opr_emporte
 *set opr_vendu
 *pts opr_cle 10`);
 }
@@ -599,20 +648,25 @@ C'est ce qu'il y a de plus vexant.` },
 /* ================= LES COULISSES ================= */
 const oprBarreaux = () => { const L = [], G0 = y => [1580 - (y - 176) * .236, 1644 - (y - 172) * .172]; for (const y of [238, 268, 302, 345, 389, 434, 480, 524, 570, 620, 670, 722]) { const [a, b] = G0(y); L.push([[a, y - 7], [b, y - 7], [b, y + 8], [a, y + 8]]); } return L; };
 R('pal_coulisses', {
-  ch: 7, name: 'Les coulisses', bg: 'bg_pal_coulisses', amb: 'theatre', music: () => F.opr_soir ? 'opera' : 'mystere', sc: [706, 353, 1040, 679],
+  ch: 7, name: 'Les coulisses', bg: 'bg_pal_coulisses', amb: 'theatre', music: () => F.opr_soir ? 'opera' : 'mystere', get sc() { return F.opr_haut ? [240, 155, 440, 160] : [706, 353, 1040, 679]; }, get noShadow() { return F.opr_haut; },
   walk: [[112, 838], [400, 822], [600, 782], [760, 742], [1000, 712], [1430, 706], [1440, 768], [1580, 786], [1660, 818], [1750, 850], [1850, 905], [1850, 960], [1812, 1040], [100, 1040], [84, 900]],
-  obs: [pave(1448, 742, 1552, 760)],
-  fg: [{ z: 762, p: [[1574, 175], [1588, 178], [1464, 754], [1442, 750]] }, { z: 762, p: [[1638, 170], [1652, 173], [1556, 759], [1531, 756]] }, ...oprBarreaux().map(p => ({ z: 762, p })), { z: 2000, p: [[0, 0], [196, 0], [140, 125], [62, 235], [0, 335]] }, { z: 2000, p: [[0, 335], [40, 340], [66, 500], [96, 735], [62, 785], [76, 868], [0, 950]] }, { z: 2000, p: [[1764, 0], [1920, 0], [1920, 295], [1840, 175]] }, { z: 2000, p: [[1920, 862], [1896, 905], [1862, 1000], [1834, 1080], [1920, 1080]] }],
+  obs: [pave(1448, 742, 1552, 760), { si: () => F.opr_trappe, p: pave(1112, 704, 1436, 784) }],
+  fg: [...[[[713, 187], [1553, 144], [1553, 152], [713, 196]], [[725, 231], [1540, 192], [1540, 198], [725, 238]], [[713, 266], [1560, 228], [1560, 262], [713, 290]], ...[[858, 187, 279], [1002, 180, 270], [1049, 178, 267], [1171, 170, 262], [1346, 160, 253], [1538, 152, 246]].map(([x, a, b]) => [[x, a], [x + 12, a], [x + 12, b], [x, b]])].map(p => ({ z: 300, p })),   // la passerelle : garde-corps et plancher, devant ceux qui y marchent
+    { z: 762, p: [[1574, 175], [1588, 178], [1464, 754], [1442, 750]] }, { z: 762, p: [[1638, 170], [1652, 173], [1556, 759], [1531, 756]] }, ...oprBarreaux().map(p => ({ z: 762, p })), { z: 2000, p: [[0, 0], [196, 0], [140, 125], [62, 235], [0, 335]] }, { z: 2000, p: [[0, 335], [40, 340], [66, 500], [96, 735], [62, 785], [76, 868], [0, 950]] }, { z: 2000, p: [[1764, 0], [1920, 0], [1920, 295], [1840, 175]] }, { z: 2000, p: [[1920, 862], [1896, 905], [1862, 1000], [1834, 1080], [1920, 1080]] }],
   entry: { def: [220, 900, 'r'], pal_theatre: [220, 900, 'r'], fin: [840, 880, 'r'] },
   first: `L'envers du décor. Quinze chevaliers pendus par la tête, quatre paysages roulés, un océan de deux mètres de large.
 On se sent tout de suite chez soi, quand on fait mon métier.`,
   enter: async () => { if (F.opr_soir && !F.opr_fini) await oprLever(); },
   actors: {
     bia: { c: 'BIA', x: 1010, y: 835, if: () => F.opr_cle && !F.opr_soir, talk: () => oprPlan(), look: 'Bianca écoute la salle vide. Elle a retouché son rouge. Pour qui, je ne demande pas.', pensee: 'Mettre au point la soirée > Reparler de la soirée|Regarder Bianca se préparer', on: { rouget: 'BIA: Vous l\'avez encore ? C\'est de la fidélité ou de l\'obstination ?', carte_tano: 'BIA: À quelqu\'un d\'honnête, docteur. Il doit bien en rester un, en ville. Cherchez du côté du port.', '*': 'BIA: Plus tard. Je suis en train de me taire, c\'est mon échauffement.' } },
-    lei: { c: 'LEI', x: 1475, y: 838, flip: true, if: () => voie('equipe') && F.opr_prep && !F.opr_soir, talk: 'LEI: L\'amplificateur chauffe. Le pavillon est contre le tuyau. Il ne manque plus qu\'un ténor à faire taire.', look: 'Leïla surveille la trappe, un fil entre les dents. Je ne l\'ai jamais vue aussi heureuse.' },
+    lei: { c: 'LEI', x: 1475, y: 838, flip: true, if: () => voie('equipe') && F.opr_prep && !F.opr_fini, talk: 'LEI: L\'amplificateur chauffe. Le pavillon est contre le tuyau. Il ne manque plus qu\'un ténor à faire taire.', look: 'Leïla surveille la trappe, un fil entre les dents. Je ne l\'ai jamais vue aussi heureuse.' },
   },
   props: {
-    lune: { img: 'pr_lune', x: 1232, y: 290, h: 290, z: 700, n: () => F.opr_lune ? 'la lune de cuivre' : 'la lune', if: () => !F.opr_vide, at: [1232, 735, 'b'], look: () => oprLune(), take: () => D('Juste au-dessus de ma tête, mais trop haut pour mes bras. Trente-huit kilos, et un homme en gris assis juste derrière. Pas maintenant. Pas comme ça.'), on: { fouet: 'En plein jour, avec le machiniste qui digère à côté ? À sept heures, il aura autre chose à regarder.' }, pensee: { take: 'Attraper la lune', look: 'Regarder cette lune de plus près > Regarder tourner la lune' } },
+    lune: { img: 'pr_lune', x: 1232, y: 290, h: 290, z: 700, n: () => F.opr_lune ? 'la lune de cuivre' : 'la lune', if: () => !F.opr_vide, at: [1232, 804, 'b'], look: () => oprLune(), take: () => D('Juste au-dessus de ma tête, mais trop haut pour mes bras. Trente-huit kilos, et un homme en gris assis juste derrière. Pas maintenant. Pas comme ça.'), on: { fouet: 'En plein jour, avec le machiniste qui digère à côté ? À sept heures, il aura autre chose à regarder.' }, pensee: { take: 'Attraper la lune', look: 'Regarder cette lune de plus près > Regarder tourner la lune' } },
+    trappe2: { img: 'pr_opr_trappe', x: 1275, y: 792, h: 236, z: 701, ombre: 0, if: () => F.opr_trappe },
+    orage: { img: 'pr_opr_orage', x: 940, y: 440, h: 430, z: 690, ombre: 0, if: () => voie('action') && F.opr_prep && !F.opr_nuage && !F.opr_fini },
+    parti: { img: 'pr_opr_passerelle', x: 799.5, y: 263, h: 141, z: 1, ombre: 0, if: () => F.opr_haut || F.opr_fini },   // l'homme assis du décor s'est levé : c'est lui qui bouge, sa place est vide
+    cornichon: { img: 'pr_opr_cornichon', get x() { return 779 + Math.sin((G.time || 0) * 4.6) * 5; }, get y() { return 134 - Math.abs(Math.cos((G.time || 0) * 4.6)) * 7; }, h: 24, z: 262.5, ombre: 0, if: () => F.opr_haut === 1 },
     lunesol: { img: 'pr_lune2', x: 985, y: 850, h: 345, if: () => F.opr_fini },
     conduite: { img: 'pr_conduite', x: 1735, y: 594, h: 78, n: 'la feuille de conduite', at: [1660, 880, 'r'], near: 1, look: () => D('Un tableau tapé à la machine, à l\'usage de l\'homme de là-haut.\n« Lampe blanche : jouer. Rouge : couper. Verte : plus fort. Bleue : air suivant. »\nEt en bas, souligné : « Ne pas réfléchir. »\n*set opr_conduite'), pensee: 'Lire la feuille de conduite > Relire la conduite' },
   },
@@ -645,8 +699,12 @@ ${F.opr_mere ? 'La mère, dirait Leïla. Celle qui sert à fabriquer tous les au
 }
 async function oprTrappe() {
   if (!has('cle_souffleur')) return D('Fermée. La serrure est en forme de coquille. Le souffleur a dû emporter la clé, avec ses secrets.');
-  if (!F.opr_trappe) { F.opr_trappe = 1; await D(`*sfx verrou
+  if (!F.opr_trappe) { await D(`*pose crouch
+*sfx verrou
+*wait 400
 *sfx bois
+*set opr_trappe
+*poussiere 1275 780
 La clé tourne comme si elle attendait ça.
 *wait 300
 Sous la scène : le tuyau de plomb, quatre fils de couleur, un treuil rouillé et la paillasse du souffleur. Tout ce qu'on ne met pas sur l'affiche.
@@ -671,7 +729,9 @@ async function oprBrancher() {
 *sfx metal
 *lose cornet_pal
 Je cale le pavillon contre le tuyau de plomb. J'envoie un gamin chercher Leïla. Elle arrive avant lui.
+*dehors lei
 *set opr_prep
+*entre LEI 1475 838 l sortie
 LEI: Poussez-vous. Pas là. Pas là non plus. Voilà, là.
 LEI: Un micro pour l'écouter venir, un amplificateur pour lui répondre. À sept heures, nous lui enverrons sa propre voix, à l'envers.
 Et ça suffira ?
@@ -682,10 +742,12 @@ async function oprTreuil() {
   if (!voie('action')) return D('Un treuil, pour faire descendre Jupiter. Je n\'ai pas besoin de Jupiter, ce soir.'); if (!F.opr_trappe) return D('Il n\'y a rien à tourner sur cette trappe. Le reste est dessous.'); if (F.opr_prep) return D('Le treuil est armé.');
   await D(`*pose tire
 *sfx mecanisme${F.opr_demo ? '\n*lose manivelle_pal' : ''}
+*bouge orage 0 -330 1
+*set opr_prep
+*bouge orage 0 0 1800
 Quarante tours. Là-haut, l'orage se déplie sans bruit et se range contre la passerelle.
 C'est solide. On y asseyait Jupiter, deux anges et parfois le directeur.
 Je bloque le cran avec un éclat de bois. S'il saute, l'orage descend sur la scène. Tout doucement, j'espère.${F.opr_demo ? '' : '\nLa manivelle, je la garde. Il y a un piano, dans la salle, à qui elle manque.'}
-*set opr_prep
 *pts opr_prep 15`);
 }
 const oprManque = () => !F.opr_lune ? 'BIA: Vous ne m\'avez même pas demandé ce que nous volons. Levez les yeux, docteur.' : !F.opr_coquille ? 'BIA: Vous savez par où elle sort, la voix ? Alors écoutez-la sortir. Le piano de la salle la réveille.' : !F.opr_invite ? 'BIA: Il nous faut un témoin que ces messieurs ne puissent pas acheter. J\'ai donné deux fauteuils pour ça.' : !F.opr_prep ? parVoie({ ruse: 'BIA: Et la machine obéit toujours à Fausto. Allez voir ses fils, sous la trappe.', equipe: 'BIA: Et sous la trappe, rien n\'est branché. Votre ingénieure attend son pavillon.', action: 'BIA: Et l\'orage n\'est pas monté. Le treuil est sous la trappe.' }) : null;
@@ -716,11 +778,15 @@ BIA: Ils l'ont enlevé. Ils ont nettoyé sa respiration.` },
 
 /* ================= LA SOIRÉE ================= */
 async function oprSoir() {
-  F.opr_soir = 1; await go('pal_theatre', 'soir'); await D(`N: Sept heures.
+  if (!HEADLESS) { loadAll(sheetNames('ab_sbire')); filmCharge('ab_sbire'); for (let i = 2; i < 5; i++) img('pr_tenor' + i); }   // l'homme assommé et les poses du ténor sont prêts avant qu'on en ait besoin
+  oprFuite(0); F.opr_soir = F.opr_emporte = 1; await go('pal_theatre', 'soir'); await D(`N: Sept heures.
 *sfx foule
 Quarante personnes en habit, sur des bancs faits pour des enfants. Le préfet, sa femme, la femme d'un autre préfet. Et des invités de Berlin, très en civil.
 *sfx tampon
 INS: Billet. Suivant. Billet. Suivant.
+*bouge lune 0 -230 1
+*set opr_levee
+*bouge lune 0 0 1800
 *sfx applaudir
 La lune se lève au-dessus de la scène. On l'applaudit.
 Fausto me voit. Il avale sa salive. C'est tout ce que son contrat l'autorise à avaler.
@@ -732,34 +798,47 @@ async function oprLever() {
   await oprPanique();
 }
 /* sur la petite scène, devant tout le monde */
-async function oprEnScene(x) { await go('pal_theatre', 'soir'); G.hero.x = x; G.hero.y = 512; G.hero.dir = 'f'; }
+async function oprEnScene(x, y = 512, L = []) {
+  if (!HEADLESS && L.length) await loadAll(L.flatMap(([, a]) => sheetNames(aimg(a))));
+  F.opr_scene = 1; const h = G.hero, la = () => { [h.x, h.y, h.dir] = [x, y, 'f']; }, met = () => { la(); for (const [id, a] of L) { appear(id, a); a.t0 = -9; } }, p = go('pal_theatre', 'soir');
+  if (!HEADLESS) (function f() { if (G.s.room === 'pal_theatre') met(); else requestAnimationFrame(f); })(); await p; HEADLESS ? met() : la();   // on ne le voit pas passer par l'allée
+}
+/* l'orage descend des cintres, avec ses deux passagers */
+async function oprDescend() {
+  const h = G.hero, a = actorOf('SBI'), p = ROOMS.pal_theatre.props.orage, met = y => { h.y = y; if (a) a.y = y; };
+  if (!presse()) await new Promise(r => { G._abort = r; const t0 = G.time; (function f() { const u = Math.min(1, (G.time - t0) / 3); met(170 + 342 * (1 - (1 - u) * (1 - u))); if (u < 1 && !presse()) requestAnimationFrame(f); else r(); })(); });
+  met(512); p.suit = null; p.x = 1075; p.y = 522;
+}
 async function oprRuse() {
-  await oprEnScene(1230);
+  F.opr_tenpose = 1; await oprEnScene(1285);
   await D(`Du bord du rideau, je vois tout.
 *wait 500
 Il a ouvert les bras. Rien ne sort.
 *sfx foule
 Il les ouvre un peu plus. Le silence aussi.
-FOU: Il se concentre.
-Fausto prend son verre d'eau, pour se donner une contenance. Il boit.
+FOU: Il se concentre.`);
+  F.opr_tenpose = 2; await D(`Fausto prend son verre d'eau, pour se donner une contenance. Il boit.
 *shake 4
 VOI: CIEEEELO... E MAAAAR !
 Un contre-ut parfait, sorti d'un homme qui avale.
 FOU: Bravo !
 FOU: Mais comment fait-il ?
-FOU: Par le nez, madame. C'est l'école de Milan.
-Il pose le verre. Il salue, pour que ça s'arrête.
-*shake 14
-VOI: E MAAAAAAAAR !!
-Les cinq lampes se couchent. Le préfet aussi.
-Fausto attrape la main de Bianca comme une bouée, et il l'embrasse.
+FOU: Par le nez, madame. C'est l'école de Milan.`);
+  F.opr_tenpose = 0; await D(`Il pose le verre. Il salue, pour que ça s'arrête.
+*shake 14`); OPRF.souffle = (G.time || 0) + 4.5;
+  await D(`VOI: E MAAAAAAAAR !!
+Les cinq lampes se couchent. Le préfet aussi.`);
+  F.opr_tenpose = 3; await D(`Fausto attrape la main de Bianca comme une bouée, et il l'embrasse.
 VOI: La donna è mobile...
 BIA: Monsieur ! Vous changez d'air en plein baiser !
-*sfx foule
-Fausto regarde ses pieds. Il me regarde. Il regarde la fenêtre. La fenêtre gagne.
+*sfx foule`);
+  F.opr_tenpose = 0; await D(`Fausto regarde ses pieds. Il me regarde. Il regarde la fenêtre. La fenêtre gagne.
+*noir
 TEN: Je vais ouvrir un SALON !
 *set opr_parti
 *sfx bois
+*wait 500
+*jour
 C'est la première fois que Palerme entend sa voix. On applaudit, par politesse.
 *wait 600
 La scène est vide. Quarante personnes attendent. Bianca se tourne vers moi.
@@ -781,14 +860,16 @@ VOI: Cieeelo... e maaaar...
 La bouche fermée, les bras le long du corps, je suis magnifique.`); return true;
 }
 async function oprEquipe() {
-  await D(`Sous la trappe, Leïla a un casque sur les oreilles, trois boutons devant elle, et le calme d'un chirurgien.
+  await D(`*walk 1330 822 r
+*geste LEI 7 60
+Au bord de la trappe, Leïla a un casque sur les oreilles, trois boutons devant elle, et le calme d'un chirurgien.
 LEI: Il chante, je lui réponds la même chose à l'envers. Vous tournez, j'écoute.
 Et si on se trompe ?
 LEI: On aura deux ténors. Personne ne mérite ça.
 VOI: Cieeelo... e maaaar...`);
   const ok = await essai('ondes', { titre: 'Faire taire un tuyau', mode: 'annule', cible: [7, 4, 6], aide: 'La voix arrive par le plomb. Réglez la force, la hauteur et le décalage jusqu\'à ce que la ligne claire devienne plate.' });
   if (!ok) { await D('LEI: Non. Là, ils sont trois.\nLa voix monte encore plus fort. Le préfet bat la mesure.'); return false; }
-  await D('*wait 500\nLEI: ... Voilà.\nElle a dit ça tout bas. Il n\'y a plus rien à couvrir.'); await oprEnScene(1250);
+  await D('*wait 500\nLEI: ... Voilà.\nElle a dit ça tout bas. Il n\'y a plus rien à couvrir.'); F.opr_tenpose = 1; await oprEnScene(1250);
   await D(`Fausto a la bouche grande ouverte. Il n'en sort rien. Il l'ouvre davantage, au cas où ce serait coincé.
 *wait 700
 On entend une mouche. Puis l'estomac du préfet.
@@ -796,8 +877,8 @@ FOU: C'est moderne.
 FOU: C'est du silence !
 FOU: Oui, mais très bien tenu.
 *wait 900
-*music emotion
-Alors Bianca commence. Sans piano, sans rien.
+*music emotion`);
+  F.opr_tenpose = 0; await D(`Alors Bianca commence. Sans piano, sans rien.
 Après l'air vient un duo. Elle chante sa moitié, et elle laisse la place de l'autre.
 *wait 900
 Personne ne tousse. L'inspecteur a oublié son tampon en l'air.
@@ -811,28 +892,57 @@ Tano répond à Bianca. Il a deux ans de retard, et il est juste à l'heure.
 *wait 900
 Elle pleure. Ça ne s'entend pas du tout.`); return true;
 }
+/* là-haut : lui à droite, l'homme en gris à gauche, la lune et le nuage pendus devant la passerelle */
+async function oprHaut() {
+  F.opr_haut = 1; stopWalk(); Object.assign(G.hero, { x: 1475, y: 238, dir: 'l', pose: null }); await appear('sbj', { c: 'SBI', x: 806, y: 262, flip: true, fixe: 1, pose: 3, noShadow: 1, manies: [] }); if (!HEADLESS) SCENE.zoom = { a: cadreGros(1130, 240, 1.85), b: cadreGros(1130, 240, 1.85), t: G.time, d: .1 };
+}
+/* la lanière s'enroule à la poutre, il passe derrière la lune et se pose sur le nuage */
+async function oprVole() {
+  const h = G.hero; if (presse()) { [h.x, h.y] = [1015, 352]; sfx('fouet'); return; }
+  h.dir = 'l'; h.pose = 'fouet'; await wait(200); h.pose = 'fouet3'; await wait(260); sfx('fouet'); SCENE.corde = { x: 1245, y: 14, t: G.time, fixe: 1, tend: 1, crochet: 0 }; eclat(1245, 14); await wait(420); h.pose = 'balance'; const t0 = G.time;
+  await new Promise(r => { G._abort = r; (function f() { const u = Math.min(1, (G.time - t0) / 1.05), e = u * u * (3 - 2 * u); h.x = 1475 + (1015 - 1475) * e; h.y = 238 + 114 * e + Math.sin(e * Math.PI) * 64; if (u < 1 && !presse()) requestAnimationFrame(f); else r(); })(); });
+  SCENE.corde = null; [h.x, h.y, h.pose, h.dir] = [1015, 352, null, 'l']; sfx('bois'); shake(6); const p = ROOMS.pal_coulisses.props.orage; anime('orage', { dy: 9 }, 160).then(() => anime('orage', { dy: 0 }, 260));
+}
+/* le cran a lâché : le nuage part vers le bas avec eux deux */
+async function oprLache() {
+  const h = G.hero, a = actorOf('SBI'), y0 = h.y, t0 = G.time; if (presse()) return; anime('orage', { dy: 260 }, 900);
+  await new Promise(r => { G._abort = r; (function f() { const u = Math.min(1, (G.time - t0) / .9), e = u * u * (3 - 2 * u); h.y = y0 + 260 * e; if (a) a.y = y0 + 260 * e; if (u < 1 && !presse()) requestAnimationFrame(f); else r(); })(); });
+}
+/* la scène n'est pas un sol où l'on marche : Bianca passe derrière le rideau de gauche avant le premier coup, et revient saluer après (1) */
+function oprBiaSort(r) { const b = actorOf('BIA'); if (!b) return; const x = r ? 778 : 652; if (presse()) { b.x = x; return; } return suit(b, [[b.x, 512], [x, 512]], { vite: !r }).then(() => { b.flip = false; }); }
 async function oprAction() {
   await D(`VOI: Cieeelo... e maaaar...
 *walk 1585 800 l
 *pose echelle1
 *wait 300
 *pose echelle2
+*wait 300
+*noir`); await oprHaut();
+  await D(`*jour
 L'échelle, la passerelle. L'homme en gris a le dos tourné. Il bat la mesure avec un cornichon.
 Entre la lune et moi, quatre mètres de vide et un orage en toile peinte.
 Deux gestes. Le fouet sur la poutre, puis moi sur le nuage.`);
   const ok = await essai('lance', { titre: 'Au-dessus de l\'orage', aide: 'Cliquez (ou espace) quand l\'aiguille passe dans la zone claire : d\'abord la poutre, puis le nuage.', n: 2, cible: .66, large: .15, non: 'La lanière siffle dans le vide. Le cornichon s\'arrête. Il repart.' });
-  if (!ok) { await D('*pose chute\n*sfx bois\n*shake 12\nJe tombe sur douze Sarrasins. Ils amortissent bien, pour des gens qu\'on n\'a pas prévenus.'); return false; }
-  await D(`*sfx fouet
-La poutre tient. L'orage tient. Moi, je tiens à l'orage.
-SBI: Halt! Wer ist da?
+  if (!ok) { await D('*noir'); F.opr_haut = 0; vanish('sbj'); SCENE.zoom = null; await D('*place 420 900 r\n*jour\n*pose chute\n*sfx bois\n*shake 12\nJe tombe sur douze Sarrasins. Ils amortissent bien, pour des gens qu\'on n\'a pas prévenus.'); return false; }
+  await oprVole(); const S = actorOf('SBI');
+  await D(`La poutre tient. L'orage tient. Moi, je tiens à l'orage.`); F.opr_haut = 2; if (S) { S.flip = false; S.pose = 5; }
+  await D('SBI: Halt! Wer ist da?'); if (S) S.pose = null;
+  await D(`*saute SBI 868 352
 *sfx coup
+*shake 8
 Il saute sur le nuage aussi. Turi l'avait prévu pour Jupiter tout seul.
 *sfx bois
 Le cran lâche.
 *sfx mecanisme`);
-  await oprEnScene(960); await appear('sbj', { c: 'SBI', x: 1190, y: 514, flip: true, fixe: 1 });
-  await D(`Nous descendons du ciel, assis sur un orage, devant le préfet de Palerme.
-*wait 500
+  await oprLache(); await D('*noir'); F.opr_haut = 0; F.opr_parti = F.opr_nuage = 1; const O = ROOMS.pal_theatre.props.orage; O.suit = () => [1075, G.hero.y + 10];
+  await oprEnScene(985, 170, [['sbj', { c: 'SBI', x: 1165, y: 170, flip: true, fixe: 1 }]]); O.suit = () => [1075, G.hero.y + 10];
+  await Promise.all([oprDescend(), D(`*sfx mecanisme
+Nous descendons du ciel, assis sur un orage, devant le préfet de Palerme.`)]);
+  await D(`*sfx bois
+*shake 8
+*place 965 524 r
+*met SBI 1190 524 l
+*poussiere 1075 528`); oprBiaSort(); await D(`*wait 500
 FOU: Ah ! Enfin les pupi !
 FOU: C'est Roland ! Et le gris, c'est Ganelon !
 FOU: Traître !
@@ -846,20 +956,28 @@ FOU: Dans les dents, Roland !
 *sfx applaudir
 Il recule, il trébuche sur une lampe, il s'assied dans la coquille du souffleur. Il la remplit très bien.` : `*sfx coup
 *shake 10
+*vers SBI 1085 524
 Je vois cinq lampes. Puis dix.
 FOU: Relève-toi, Roland !
 *sfx metal
 *shake 14
 Quelque chose tombe des cintres. Huit kilos de fer et une moustache neuve. Pile sur le casque qu'il n'a pas.
+*tombe SBI
 NIN: Pardon ! Il m'a échappé !
 ${F.cale === 'nino' ? 'NIN: Roland n\'a jamais abandonné personne, dottore !' : 'NIN: Ça, c\'était pour le bateau, dottore. On est quittes.'}
 L'homme en gris s'assied dans la coquille du souffleur, et il y reste.`);
-  vanish('sbj'); await D(`Là-dessous, la voix chante toujours. Étouffée, bien ronde. On jurerait qu'elle sort de son ventre.
+  oprBiaSort(1);
+  await D(`Là-dessous, la voix chante toujours. Étouffée, bien ronde. On jurerait qu'elle sort de son ventre.
 FOU: Ganelon chante !
 Fausto, lui, s'est caché derrière une ruine en carton. La bouche fermée. Tout le monde l'a vu.`); return true;
 }
+/* 1 : le noir et la course ; 2 : la queue ; 0 : la salle est vide, la lumière est revenue */
+function oprFuite(p) {
+  const t = G.time || 0; if (p === 1) { const v = k => i => ({ get v0() { return oprGens(k)[i]; }, get v1() { return oprGens(k)[i]; }, t: 0, d: 1 }); OPRF.t = t; OPRF.n = 0; OPRF.P = OPRGENS.map(([, , x]) => ({ x, y: 806, a: 0, r: 0, d: 0, t })); OPRGENS.forEach((_, k) => { ROOMS.pal_theatre.props['gens' + k].fx = { a: v(k)(2), rot: v(k)(3) }; }); }
+  OPRF.phase = p; OPRF.noir = [0, 1, .34][p]; if (!p) F.opr_debout = 0; OPRF.souffle = p === 1 ? t + 9999 : p ? OPRF.souffle : 0; if (!p) OPRF.voile = 0;
+}
 async function oprPanique() {
-  F.opr_parti = 1; await D(`*wait 500
+  await D(`*wait 500
 FOU: Attendez. Cette voix...
 La petite dame au chignon s'est levée.
 FOU: C'est Tano Mirabella !
@@ -867,28 +985,33 @@ FOU: Impossible, il est mort en trente-sept !
 *wait 500
 FOU: Alors il chante mieux qu'avant !
 *sfx foule
-*shake 12
-Un cri. Puis quarante. Le préfet passe sous le banc. Sa femme y était déjà.
+*shake 12`); const saute_ = async (p, n) => { for (let i = 0; i < n && !presse(); i++) { await anime(p, { dy: i % 2 ? 0 : 20, dx: (i % 3 - 1) * 7 }, 95); } };
+  await Promise.all([saute_('pubg', 16), saute_('pubd', 15), D('Un cri. Puis quarante. Le préfet passe sous le banc. Sa femme y était déjà.')]);
+  oprFuite(1);
+  await D(`Les lampes se couchent. Je ne vois plus que des ombres, et elles courent.
 FOU: Un revenant ! Santa Rosalia, un revenant !
 FOU: Tano ! Mes deux cents lires ! Tu me dois deux cents lires !
 SBI: Ist das im Programm?
 Quarante personnes, une seule sortie, un rideau. Et devant le rideau, un homme.
-*sfx tampon
-INS: PERSONNE NE SORT SANS TAMPON !
+*sfx tampon`); oprFuite(2); await D(`INS: PERSONNE NE SORT SANS TAMPON !
 *wait 700
 Alors je vois une chose que je n'aurais pas crue. Quarante Siciliens en pleine panique s'arrêtent net. Et ils font la queue.
 INS: Motif de la sortie ?
 FOU: Un fantôme !
 INS: Fantôme, un.
-*sfx tampon
-INS: Suivant.
+*geste INS 4 1
+*sfx tampon`); OPRF.n = 1; await D(`INS: Suivant.
+*wait 300
 FOU: Je suis avec la dame.
 INS: Lien de parenté ?
 FOU: La peur !
-*sfx tampon
-INS: Suivant. Ne poussez pas. Le fantôme n'a pas de billet, il passera en dernier.
+*geste INS 4 1
+*sfx tampon`); OPRF.n = 2; await D(`INS: Suivant. Ne poussez pas. Le fantôme n'a pas de billet, il passera en dernier.
+*noir
 *set opr_vide
-*wait 600
+*wait 600`); oprFuite(0);
+  vanish('sbj'); await appear('gris1', { c: 'SBI', x: 500, y: 872, flip: true, fixe: 1 }); await appear('gris2', { c: 'GRB', x: 655, y: 858, flip: true, fixe: 1 });
+  await D(`*jour
 Restent deux messieurs en gris, avec une caisse vide et l'air pressé.
 SBI: Diplomatengepäck!
 INS: Contenu ?
@@ -903,6 +1026,7 @@ INS: SAISI.
 *geste INS 4
 Je n'ai jamais vu un homme aussi heureux.
 *sfx mecanisme
+*bouge lune 0 -260 1500
 Un grincement, là-haut. La lune remonte. Un troisième homme en gris l'emporte par les toits, pendant qu'on tamponne en bas.
 *pts opr_panique 15`);
   if (F.opr_combat) gagne('opr_combat', 5); F.opr_fini = 1; music('poursuite');
@@ -914,7 +1038,7 @@ N: Le journal s'était trompé de deux minutes.`);
   await oprFinale();
 }
 async function oprFinale() {
-  await go('pal_coulisses', 'fin'); music('emotion'); await appear('_BIA', { c: 'BIA', x: 1190, y: 880, flip: true }); await appear('_LEI', { c: 'LEI', x: 640, y: 880 });
+  await oprArrive('pal_coulisses', 'fin', [['_BIA', { c: 'BIA', x: 1190, y: 880, flip: true }], ['_LEI', { c: 'LEI', x: 640, y: 880 }]]); F.opr_scene = 0; music('emotion');
   await D(`*sfx metal
 La lune est par terre. Trente-huit kilos. Heureusement, ça roule.
 LEI: C'est bien la mère. Tout est parti d'elle. Tournez-la, je voudrais voir son dos.

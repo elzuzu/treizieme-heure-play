@@ -47,7 +47,7 @@ OBJ(3, 'p3_toit', 'Lui reprendre la valise', () => F.p3_fuite, () => F.p3_fin, [
 R('par_gare', {
   ch: 3, name: 'La gare de Lyon', bg: 'bg_par_gare', amb: 'gare', music: 'gare', sc: [760, 288, 1000, 470],
   walk: [[105, 912], [170, 886], [560, 822], [680, 806], [790, 742], [890, 698], [1100, 692], [1228, 692], [1240, 708], [1478, 708], [1484, 752], [1560, 776], [1812, 776], [1918, 758], [1934, 706], [2200, 698], [2540, 702], [2566, 728], [2790, 730], [2800, 800], [2780, 930], [2765, 1035], [115, 1035], [100, 960]],
-  obs: [[[1114, 703], [1226, 703], [1230, 724], [1110, 724]]],
+  obs: [[[1114, 703], [1226, 703], [1230, 724], [1110, 724]], [[2150, 700], [2300, 700], [2300, 722], [2150, 722]]],
   fg: [{ z: 713, p: [[1124, 222], [1213, 222], [1200, 255], [1196, 590], [1212, 602], [1216, 650], [1222, 712], [1118, 712], [1126, 640], [1132, 600], [1150, 590], [1151, 256]] },
     { z: 2000, p: [[0, 0], [255, 0], [180, 90], [120, 190], [82, 330], [88, 382], [56, 440], [55, 770], [66, 860], [90, 930], [95, 1080], [0, 1080]] }, { z: 2000, p: [[2866, 0], [2690, 0], [2760, 80], [2800, 200], [2838, 290], [2824, 389], [2848, 430], [2843, 812], [2830, 868], [2800, 923], [2786, 1080], [2866, 1080]] }],
   entry: { def: [1420, 900, 'f'] },
@@ -56,6 +56,9 @@ EMP: Les voyageurs pour Marseille, voie C ! Ou voie A ! Les voyageurs pour Marse
 LEI: Deux trains, un seul employé, et une horloge à laquelle il manque un morceau.
 Et une valise qui fait tic-tac.
 LEI: Il faut l'ouvrir avant de monter. S'il y a une bombe, je préfère être en gare. Le sol est plus propre.`),
+  props: {
+    pancarte: { img: 'pr_par_pancarte', x: 2225, y: 716, h: 200, z: 716 }, marchande: { img: 'pr_par_marchande', x: 1706, y: 616, h: 184, z: 1, ombre: 0 },
+  },
   actors: {
     emp: { c: 'EMP', x: 1010, y: 838, talk: () => p3Cheminot(), look: 'Une casquette, une lanterne, trois carnets et la sueur de six hommes. Il court même quand il est debout.', manies: [7], pensee: 'Parler au cheminot|Regarder courir le cheminot', on: { gl_reveils: () => p3DonnerHeure(), gl_valise: 'EMP: Les objets trouvés, c\'est moi. Mais je ferme à dix-huit heures, et je rouvre quand je peux.', photo: 'EMP: C\'est vous, de dos ? Je vois surtout les gens de dos. Ils partent.', gl_moustache: 'EMP: Je n\'ai même pas le temps de me la laisser pousser.', fouet: 'EMP: Si c\'est pour faire avancer les voyageurs, on a essayé, c\'est interdit.', '*': 'EMP: Mettez-le aux bagages. Les bagages, c\'est moi.' } },
     lei: { c: 'LEI', x: 1965, y: 860, flip: true, talk: () => p3LeilaGare(), look: 'Un bleu de travail propre et une petite valise de lampes. Elle voyage avec ce qui casse, pour être sûre d\'y faire attention.', on: { gl_valise: 'LEI: Quatre chiffres. Demandez-vous quel nombre ils aiment.', gl_reveils: () => D('LEI: Trois réveils, trois témoins. On leur dit : quand ça sonne, vous avez tout vu.\nLEI: Quelqu\'un, sur ce quai, attend son réveil.'), gl_moustache: () => D((F.voie || 'ruse') === 'ruse' ? 'LEI: Pas ici. Il y a des enfants.' : 'LEI: Non.'), gl_role: 'LEI: « Bourru, chapeau. » C\'est un peu court. J\'aurais mis « en retard ».', '*': 'LEI: Plus tard. Je surveille un train.' } },
@@ -173,32 +176,63 @@ KIO: Tenez. C'est de l'air de Paris, en ampoule. Mon neveu en souffle pour les A
 async function p3TrainC() {
   if (F.p3_fauxtrain) { await D('J\'ai déjà visité. Les fauteuils sont peints.'); return null; }
   if (!F.p3_ouverte) { await D('LEI: Pas avant d\'avoir ouvert cette valise. Je ne voyage pas avec un bruit que je ne connais pas.'); return null; }
-  F.p3_fauxtrain = 1; await D(`« Marseille. » C'est écrit dessus.
-*sfx vapeur
-*sfx porte
-Je m'assieds. Le fauteuil est peint sur la cloison. Je me relève.
-Mon voisin lit son journal. Je lui demande l'heure. Il est en carton.
+  F.p3_fauxtrain = 1; await D('« Marseille. » C\'est écrit dessus.\n*noir\n*sfx vapeur\n*sfx porte'); await p3Plan('wagon', 1);
+  await D('Je m\'assieds. Le fauteuil est peint sur la cloison. Je me relève.'); await p3Plan('wagon', 2); await D(`Mon voisin lit son journal. Je lui demande l'heure. Il est en carton.
 *sfx train
-*wait 400
-Le train démarre. Il roule trente mètres. Il s'arrête.
+*shake 6
+*wait 400`); await p3Plan('wagon', 3); await D(`Le train démarre. Il roule trente mètres. Il s'arrête.
+*shake 9
 VOI: Dépôt ! Tout le monde descend !
 Il n'y a que moi.
 VOI: Alors, descendez bien !
 *wait 300
+*face l
+*jour
 LEI: C'était comment ?
 Le paysage n'est pas mal. Il a un clou au milieu.
 LEI: Ils ont construit un train pour vous faire rater l'autre. Je commence à être flattée pour vous.
 *pts p3_fauxtrain 5`); return null;
 }
+/* deux plans dessinés : le train de la voie C, où tout est peint, et le compartiment 4, la nuit. n : ce qu'on y voit */
+const p3P = { q: null, n: 0, t: 0 };
+async function p3Plan(q, n) { Object.assign(p3P, { q, n, t: G.time }); if (G.noir) G.noir = 2; if (HEADLESS || !G.noir) return; await loadAll([q === 'wagon' ? 'pr_par_fauxwagon' : 'pr_par_compart4', 'pr_gl_valise', 'pr_par_fauxtire', ...['ha_cote', 'ha_face', 'ha_dos', 'hi_assis', 'ha_bagarre', 'pj_fauxjones'].flatMap(sheetNames)]); if (G.noir) G.plan = c => { (q === 'wagon' ? p3Wagon : p3Compartiment)(c); drawTalk(); }; }
+function p3Fond(c, nom) { const i = img(nom); c.fillStyle = '#0b0604'; c.fillRect(0, 0, W, H); if (i.ok) c.drawImage(i, 0, 0, W, H); }
+/* chacun une main sur la poignée, les pieds plantés : c'est le corps qui tire, d'un côté puis de l'autre. La valise passe devant les jambes, les deux poings passent devant la poignée */
+function p3Lutte(c, Y, T, valise) {
+  const m = frames('pj_fauxjones'), f = m && m[5], im = img('pr_par_fauxtire'); if (!f || !im.ok) return; const s = Math.sin(G.time * 3.4), r = .03 * Math.sign(s) * Math.abs(s) ** .6, k = T / m[0].h, mid = 950, d = 522 * r;
+  const fx = mid - 31 - (214 - f.ax) * k, fy = Y - 6, fh = fy - (f.h - 183) * k, ix = mid + 92, iy = Y + 4, ih = iy - T * .627;
+  const lui = () => { c.save(); c.translate(fx, fy); c.rotate(r); c.drawImage(im, -f.ax * k, -f.h * k, f.w * k, f.h * k); c.restore(); }, moi = () => { c.save(); c.translate(ix, iy); c.rotate(r); c.scale(-1, 1); if (filmPret('hero', 'touche')) case_('hero', 'touche', 1, T); c.restore(); };
+  const devant = (P, g) => { c.save(); c.beginPath(); P.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x + d, y)); c.clip(); g(); c.restore(); };
+  lui(); moi(); const a = Math.atan2(ih - fh, 62) + r * 1.5; c.save(); c.translate(mid + d, (ih + fh) / 2); c.rotate(a); valise(-8, 205, 215); c.restore();
+  devant([[mid - 110, fh - 70], [mid - 6, fh - 70], [mid - 6, fh + 34], [mid - 110, fh + 34]], lui); devant([[ix - 100, ih - 46], [ix + 24, ih - 46], [ix + 24, ih + 38], [ix - 18, ih + 38], [ix - 26, ih + 16], [ix - 44, ih + 31], [ix - 100, ih + 31]], moi);
+}
+const p3Dit = (q, L, r) => G.talk && G.talk.code === q ? L[Math.floor((G.time - G.talk.t0) / .95) % L.length] : r;
+function p3Wagon(c) {
+  const t = G.time - p3P.t; c.save(); p3Fond(c, 'pr_par_fauxwagon');
+  if (p3P.n === 1 && t < 2.6) drawFrame('hi_assis', 1, 690, 1050, 860); else if (p3P.n === 2) drawFrame('ha_cote', t < 3 ? 1 : 0, 900, 1050, 860); else drawFrame('ha_face', p3P.n === 1 ? 4 : p3Dit('G', [1, 3, 1], 0), 860, 1050, 860);
+  c.restore();
+}
+/* 1 : seul devant son miroir, puis deux bottes par la fenêtre ; 2 : face à face, la valise entre nous ; 3 : chacun la tire ; 4 : il s'en va avec */
+function p3Compartiment(c) {
+  const n = p3P.n, t = G.time - p3P.t, Y = 1056, T = 850, v = img('pr_gl_valise'), valise = (x, y, h, r = 0) => { if (!v.ok) return; c.save(); c.translate(x, y - h); c.rotate(r); c.drawImage(v, -h * v.width / v.height / 2, 0, h * v.width / v.height, h); c.restore(); }, fenetre = f => { c.save(); c.beginPath(); c.rect(580, 130, 760, 532); c.clip(); f(); c.restore(); };
+  c.save(); p3Fond(c, 'pr_par_compart4'); if (n < 3) valise(960, 868, 190);
+  if (n === 1) { const u = doux((t - 1.1) / .5); fenetre(() => drawFrame('ha_dos', 6, 980, 90 + 500 * u, 860)); if (t < 1.5) drawFrame('pj_fauxjones', 0, 610, Y, T, true); else drawFrame('pj_fauxjones', 5, 560, Y, T); }
+  if (n === 2) { drawFrame('pj_fauxjones', p3Dit('FJO', [5, 4, 2, 4], t < 3 ? 5 : 1), 560, Y, T); drawFrame('ha_cote', p3Dit('G', [1, 0], 0), 1330, Y, T, true); }
+  if (n === 3) p3Lutte(c, Y, T, valise);
+  if (n === 4) { const u = doux(t / .7), w = doux((t - .7) / .8); if (t < .7) drawFrame('pj_fauxjones', 7, 640 + 330 * u, Y - 20 * u, T); else if (w < 1) fenetre(() => drawFrame('pj_fauxjones', 7, 970 + 90 * w, 850 - 760 * w, T * .92)); drawFrame('ha_bagarre', t < .5 ? 6 : 7, 1430, Y, T, true); }
+  c.restore();
+}
 async function p3TrainA() {
   if (!F.p3_ouverte) { await D('LEI: Pas avant d\'avoir ouvert cette valise. Je ne voyage pas avec un bruit que je ne connais pas.'); return null; }
   if (!F.p3_heure) { await D('EMP: Hé ! On ne monte pas ! Je n\'ai pas sifflé !\nEt pourquoi n\'avez-vous pas sifflé ?\nEMP: Parce que je n\'ai pas l\'heure !\nEt personne ne l\'a, dans cette gare. Sauf moi. J\'en ai trois.'); return null; }
+  if (!presse()) { const l = actorOf('LEI'); if (l && l.x > 1890) l.x = 1890; vers('LEI', 1085, 744); vers('EMP', 790, 822); }
   await D(`EMP: Hé ! Marseille, c'est la voie C ! C'est écrit !
 Justement.
 *sfx sifflet
 LEI: Voiture 7. La réservation du docteur Jones. Marchez comme si le monde vous appartenait.
 Je ne sais pas faire ça.
 LEI: Alors marchez comme d'habitude, mais plus lentement.
+*noir
 *sfx vapeur
 *sfx train
 Une secousse, un soupir, et Paris commence à reculer.
@@ -208,11 +242,15 @@ Une secousse, un soupir, et Paris commence à reculer.
 /* ================= LE COULOIR ================= */
 const p3Porte = (n, x, o) => ({ n: 'la porte du ' + n, p: [[x - 115, 158], [x + 115, 158], [x + 115, 770], [x - 115, 770]], at: [x + 20, 812, 'b'], ...o });
 const p3Souliers = (n, x, nom, look) => ({ img: 'pr_gl_souliers' + n, x, y: 806, h: 46, n: nom, at: [x - 60, 835, 'b'], look: () => D(look + `\n*set p3_s${n}`), pensee: 'Examiner ' + nom });
+/* derrière les vitres dépolies, quatre ombres qui bougent un peu : ce que disent les regards sur les portes */
+const p3Ombre = (n, x, d) => ({ get img() { return `pr_par_ombre${n}${Math.floor(G.time / d) % 2 ? 'b' : 'a'}`; }, x, y: 401, h: 205, z: 1, ombre: 0 });
 R('par_couloir', {
   ch: 3, name: 'La voiture 7, wagon-lit', bg: 'bg_par_couloir', amb: 'train', music: () => F.p3_fuite ? 'poursuite' : 'voyage', sc: [800, 547, 1020, 714],
   walk: [[125, 800], [1555, 800], [1645, 812], [1838, 872], [1842, 935], [1830, 1020], [125, 1020], [112, 900]],
   obs: [],
   fg: [{ z: 2000, p: [[0, 0], [170, 0], [132, 140], [92, 250], [22, 368], [42, 430], [28, 520], [48, 570], [80, 740], [86, 900], [106, 1080], [0, 1080]] }, { z: 2000, p: [[1920, 0], [1810, 0], [1850, 150], [1893, 300], [1900, 480], [1908, 560], [1878, 740], [1870, 900], [1838, 1080], [1920, 1080]] }],
+  battants: { porte4: { r: [1299, 158, 224, 612], c: 'g', part: .2, dedans: (c, r) => { const i = img('pr_par_compart4'); if (i.ok) c.drawImage(i, 560, 0, 395, 1080, ...r); } } },
+  enter: () => { if (!HEADLESS) for (const n of [1, 2, 3, 4]) for (const q of 'ab') img(`pr_par_ombre${n}${q}`); if (!HEADLESS) { img('pr_par_compart4'); img('pr_par_fenetre'); } },
   entry: { def: [240, 890, 'r'], par_toit_train: [1640, 880, 'l'] },
   first: `La nuit, la Bourgogne, et un couloir qui penche dans les virages. Il est vingt-deux heures quarante.
 EMP: Billets, s'il vous p... Ah. C'est vous.
@@ -226,11 +264,14 @@ Et derrière les trois autres, il y a des gens qui dorment. En principe.`,
     lei: { c: 'LEI', x: 1295, y: 915, flip: true, if: () => !F.p3_leiPartie, talk: () => p3LeilaTrain(), look: 'Elle a une main sur la cloison. Les trains lui parlent. Elle trouve celui-ci un peu enroué.', on: { gl_reveils: () => D(F.p3_liste && F.voie === 'equipe' ? 'LEI: Exactement. Un réveil, et le tableau des sonnettes. Posez-le dessus, je tiens les fils.' : 'LEI: Un réveil par témoin. Il y a donc un témoin dans cette voiture.'), gl_moustache: () => p3Moustache(), gl_role: 'LEI: Six pages. Il connaît sûrement tout par cœur. Il doit s\'ennuyer.', gl_page7: 'LEI: « Demain m\'appartient. » Vous avez honte ?\nUn peu. Mais il va adorer.', '*': 'LEI: Moins fort. Les cloisons sont en contreplaqué. Le vrai.' } },
   },
   props: {
+    o1: p3Ombre(1, 341, 1.3), o2: p3Ombre(2, 701, 1.7), o3: p3Ombre(3, 1056, 2.3), o4: { ...p3Ombre(4, 1408, 1.1), if: () => !F.p3_fuite },
+    fenetre: { img: 'pr_par_fenetre', x: 1770, y: 480, h: 370, z: 1, ombre: 0, if: () => F.p3_fenetre },
+    rv: { img: 'it_reveil', x: 1566, y: 274, h: 52, z: 441, ombre: 0, if: () => F.p3_reveilPose },
     s1: p3Souliers(1, 432, 'les bottines du 1', 'Des bottines noires, usées en dedans. Des semelles de personne qui attend beaucoup. Un ticket de tramway est collé au talon. Lisbonne, ligne 28.'),
     s2: p3Souliers(2, 792, 'les souliers du 2', 'Des souliers bicolores. Ils sentent l\'anis. Même les lacets.'),
     s3: p3Souliers(3, 1152, 'les chaussures du 3', 'Des chaussures plates, bien cirées, de la craie dans les coutures. Et sur le bout, quatre petites marques de bec.'),
     s4: p3Souliers(4, 1500, 'les brodequins du 4', 'Des brodequins de baroudeur. Semelles neuves. Le prix est encore dessous. On les a salis avec du cirage brun, et avec beaucoup de soin.'),
-    sonnettes: { img: 'pr_gl_sonnettes', x: 1566, y: 440, h: 170, n: 'le tableau des sonnettes', at: [1612, 845, 'b'], look: () => D(F.p3_fuite && F.voie === 'equipe' ? 'Les quatre volets sont tombés. Le tableau a l\'air d\'avoir tout dit.' : 'Quatre volets numérotés, quatre sonnettes, et quatre fils détachés. Un écriteau : « En dérangement. Voir l\'électricien. » L\'électricien, je crois savoir qui c\'est.'), use: () => p3Sonnettes(), on: { gl_reveils: () => p3Sonnettes(1) }, pensee: { use: 'Brancher les sonnettes', look: 'Examiner le tableau' } },
+    sonnettes: { img: 'pr_gl_sonnettes', x: 1566, y: 440, h: 170, n: 'le tableau des sonnettes', at: [1690, 862, 'l'], look: () => D(F.p3_fuite && F.voie === 'equipe' ? 'Les quatre volets sont tombés. Le tableau a l\'air d\'avoir tout dit.' : 'Quatre volets numérotés, quatre sonnettes, et quatre fils détachés. Un écriteau : « En dérangement. Voir l\'électricien. » L\'électricien, je crois savoir qui c\'est.'), use: () => p3Sonnettes(), on: { gl_reveils: () => p3Sonnettes(1) }, pensee: { use: 'Brancher les sonnettes', look: 'Examiner le tableau' } },
     plaque: { img: 'pr_gl_plaque', x: 880, y: 455, h: 88, n: 'la plaque émaillée', at: [880, 830, 'b'], look: tour('« Signaux du mécanicien. Deux coups courts : freinage, pliez les genoux. Un coup long : courbe, tenez la main courante. Un long, deux courts : tunnel, couchez-vous. »', '« Il est dangereux de se pencher au-dehors. » En quatre langues. L\'italien est le plus poli, l\'allemand est le plus court.'), pensee: 'Lire la plaque > Lire la suite' },
   },
   hs: {
@@ -239,7 +280,7 @@ Et derrière les trois autres, il y a des gens qui dorment. En principe.`,
     porte3: p3Porte(3, 1050, { look: 'Une ombre droite, avec un chignon. Sur son épaule, une petite ombre qui penche la tête.', talk: () => p3Porte3(), pensee: { talk: 'Frapper au compartiment 3', look: 'Regarder par la vitre du 3' } }),
     porte4: p3Porte(4, 1408, { look: () => D(F.p3_fuite ? 'La vitre est noire. La fenêtre du compartiment bat dans le vent.' : 'Un chapeau. Il salue. Il recommence. Il salue moins bas. Il a l\'air content.'), talk: () => p3Porte4(), open: () => D(F.p3_fuite ? 'Vide. Un miroir de poche sur l\'oreiller, et la fenêtre grande ouverte.' : 'Verrouillée. De l\'intérieur, avec une chaise en plus. Il a lu mon rôle : il se méfie de moi.'), on: { gl_page7: () => p3GlisserPage(), fouet: 'EMP: Pas sur le matériel, monsieur ! Le matériel, c\'est moi !' }, pensee: { talk: 'Frapper au compartiment 4', open: 'Essayer la poignée du 4', look: 'Regarder par la vitre du 4' } }),
     lampe: { n: 'l\'applique', r: [1198, 190, 75, 135], look: 'Une coquille de verre. Elle baisse un peu à chaque tunnel. On dirait qu\'elle écoute.' },
-    vitre: { n: 'la fenêtre du couloir', p: [[1690, 130], [1835, 115], [1880, 470], [1655, 480], [1655, 320]], at: [1690, 868, 'b'], exit: () => p3Fenetre(), son: 0, look: () => D(F.p3_fuite ? 'Elle est ouverte. On entend courir au-dessus.' : 'Des collines, la nuit, et mon reflet. Je lève la main. Il lève la sienne. Tout va bien.'), pensee: 'Passer par la fenêtre|Regarder par la fenêtre' },
+    vitre: { n: 'la fenêtre du couloir', p: [[1690, 130], [1835, 115], [1880, 470], [1655, 480], [1655, 320]], at: [1690, 868, 'b'], exit: () => p3Fenetre(), son: 0, look: () => D(F.p3_fuite ? (F.p3_fenetre ? '' : '*pose mur\n*sfx bois\n*set p3_fenetre\n') + 'Elle est ouverte. On entend courir au-dessus.' : 'Des collines, la nuit, et mon reflet. Je lève la main. Il lève la sienne. Tout va bien.'), pensee: 'Passer par la fenêtre|Regarder par la fenêtre' },
     strapontin: { n: 'le strapontin', p: [[1600, 625], [1690, 610], [1710, 515], [1805, 520], [1795, 750], [1770, 750], [1690, 680], [1600, 665]], at: [1660, 900, 'b'], look: 'Un strapontin de cuir rouge. La place des gens qui ont payé pour aller debout.', use: async () => { if (await trouve('journal_par3')) await D('Je m\'assieds sur un journal. C\'est comme ça que je me tiens au courant.\nIl date de ce soir. Quelqu\'un a découpé la page des spectacles.'); else await D('Il se referme sous moi avec un claquement sec. Nous ne nous entendrons jamais.'); }, pensee: { use: 'M\'asseoir une minute > M\'asseoir encore', look: 'Regarder le strapontin' } },
     rideau: { n: 'le rideau du wagon-restaurant', p: [[0, 0], [165, 0], [130, 140], [90, 250], [22, 368], [48, 570], [86, 900], [100, 1080], [0, 1080]], at: [170, 900, 'l'], look: 'Derrière, le wagon-restaurant. Il est fermé. Une ardoise dit : « Ce soir : hier. »', use: 'EMP: Le restaurant est fermé, monsieur ! Le cuisinier, c\'est moi !', pensee: { use: 'Écarter le rideau', look: 'Lire l\'ardoise' } },
   },
@@ -386,6 +427,7 @@ Je me fais passer pour un homme qui se fait passer pour moi. Je crois que j'ai l
 }
 async function p3TemoinRuse() {
   await D(`*sfx coup
+*pose pense
 Je pose la moustache, un doigt dessus.
 C'est moi, madame. Le docteur Jones.
 TLA: Encore ! ... Oh. La moustache. Pardon, docteur ! On m'avait prévenue : « Petite moustache, air satisfait. » Je n'ouvre pas, je suis en bigoudis.
@@ -449,7 +491,11 @@ async function p3Sonnettes(pose) {
   if (F.voie !== 'equipe') return D('Quatre sonnettes en panne. Si je les répare, quelqu\'un appellera le cheminot. Il ne mérite pas ça.');
   if (F.p3_fuite) return D('Il a bien travaillé. Laissons-le refroidir.'); if (!F.p3_liste) return D('LEI: On pourrait faire sonner toute la voiture. Mais j\'aimerais savoir qui va sortir de chaque porte avant de les ouvrir.');
   if (!pose && !F.p3_reveilPose) return D('LEI: Il nous faut quelque chose qui déclenche la sonnerie toute seule, à l\'heure exacte. Quelque chose qui fasse tic-tac.');
-  if (!F.p3_reveilPose) { F.p3_reveilPose = 1; await D(`*sfx tic
+  if (!F.p3_reveilPose) { await D(`*vers LEI 1425 880
+*pose haut
+*sfx tic
+*set p3_reveilPose
+*geste LEI 3
 Je cale un réveil sur le tableau. Leïla dénude les fils avec les dents.
 LEI: Le marteau du réveil ferme le circuit. Le circuit fait sonner les quatre compartiments. Et tout le monde croit que c'est l'heure.
 LEI: Le tableau est tout près du 4. Alors regardez la longueur des fils. Le plus court va au plus proche.
@@ -464,6 +510,7 @@ LEI: Moi non plus. Maintenant.
 *shake 6
 *sfx cloche
 Quatre sonnettes, un réveil, et un perroquet.
+*vers LEI 1225 925
 TLA: C'est l'heure ! J'ai tout vu ! Il riait ! Il riait !
 TGA: Quoi ? On est arrivés ? Déjà ? Il est tiède !
 TCO: « Le grand soir ! Le grand soir ! »
@@ -471,14 +518,17 @@ TPR: Coco ! Les enfants dorment !
 Il n'y a pas d'enfants.
 EMP: Billets, s'il vous plaît ! Non ! Pardon ! Je dormais !
 *wait 300
+*sfx porte
+*ouvre porte4
 La porte du 4 s'ouvre d'un coup.
-*entre FJO 1428 850 l 1475,806
-*geste FJO 7
+*entre FJO 1440 850 l 1440,806
+*geste FJO 4
 FJO: J'y suis ! J'y suis ! C'est à moi ? C'est à...
 *wait 400
 FJO: ... Ah. C'est vous.
 C'est moi.
-*sort FJO 1475,806
+*sort FJO 1440,806
+*referme porte4
 *sfx porte
 *sfx vent
 Il a claqué la porte, il a baissé sa fenêtre, et on l'entend marcher au-dessus de nos têtes. Avec la valise.
@@ -486,7 +536,7 @@ LEI: Montez. Moi, je vais au fourgon. Le chef de train a une corde qui va jusqu'
 LEI: Écoutez les coups. Ils sont sur la plaque émaillée. Quand je siffle, vous faites ce qui est écrit, et vous ne discutez pas.
 Je ne discute jamais.
 LEI: Vous venez de le faire.
-*vers LEI 200 930
+*sort LEI 120,930 vite
 *set p3_leiPartie
 *music poursuite
 *pts p3_fuite 10`);
@@ -494,13 +544,16 @@ LEI: Vous venez de le faire.
 
 /* ---------- la voie de l'action, et la fenêtre pour tous ---------- */
 async function p3Fenetre() {
-  if (F.p3_fuite) { if (F.voie === 'equipe' || !F.p3_monte) await D(`*sfx vent
+  if (F.p3_fuite) { if (F.voie === 'equipe' || !F.p3_monte) await D(`${F.p3_fenetre ? '' : '*pose mur\n*sfx bois\n*set p3_fenetre\n*wait 300\n'}*sfx vent
 Un pied sur le strapontin, un genou sur le cadre. Il y a toujours un moment, dans mes voyages, où je me retrouve sur le toit.
 EMP: Il est dangereux de se pencher au-dehors, monsieur !
-C'est pour ça que je sors entièrement.`); F.p3_monte = 1; return 'par_toit_train'; }
+C'est pour ça que je sors entièrement.`); F.p3_monte = 1; await D('*pose mur_haut\n*wait 350\n*noir'); return 'par_toit_train'; }
   if (!F.p3_liste) { await D('Avant de sortir par une fenêtre, j\'aime savoir par laquelle je vais rentrer. Il faut d\'abord trouver son compartiment.'); return null; }
   if (F.voie !== 'action') { await D(voie('equipe') ? 'LEI: Nous avions dit : à deux. À deux, on commence par l\'intérieur.' : 'LEI: Par la fenêtre ? Vous aviez dit que nous allions mentir. C\'est beaucoup moins haut.'); return null; }
-  if (!F.p3_elan) { F.p3_elan = 1; await D(`Le strapontin fait une marche. La fenêtre descend jusqu'en bas.
+  if (!F.p3_elan) { F.p3_elan = 1; await D(`*pose mur
+*sfx bois
+*set p3_fenetre
+Le strapontin fait une marche. La fenêtre descend jusqu'en bas.
 *sfx vent
 LEI: Vous avez un plan ?
 Courir jusqu'au-dessus du 4. Descendre par sa fenêtre. Être surpris de le trouver là.
@@ -508,24 +561,26 @@ LEI: Et s'il y a un tunnel ?
 Alors je serai surpris plus tôt.
 LEI: Quand j'ai choisi les pansements, j'ai pris les grands.`); }
   const ok = await essai('course', { theme: 'train', duree: 24, vitesse: 1, fond: 'bg_par_toit_train', titre: 'Sur le toit du rapide' });
-  if (!ok) { await D(`*shake 10
+  if (!ok) { await D(`*noir
+*shake 10
 *sfx coup
 Une aération, puis le ciel, puis une main. Leïla m'a rattrapé par la sacoche.
+*met LEI 1530 905 r
+*jour
 LEI: Vous êtes parti du mauvais côté.
 Je reconnaissais le terrain.
 EMP: Il est interdit de voyager sur les marchepieds, monsieur !`); return null; }
-  F.p3_fuite = 1; F.p3_monte = 1; await D(`*sfx vent
-Au-dessus du 4, je me couche, j'attrape la gouttière, et je me laisse basculer.
+  F.p3_fuite = 1; F.p3_monte = 1; await D(`*noir
+*sfx vent
+Au-dessus du 4, je me couche, j'attrape la gouttière, et je me laisse basculer.`); await p3Plan('compartiment', 1); await D(`*wait 900
 *sfx verre
 *shake 8
-Les pieds les premiers. Il était debout devant son miroir de poche, en train de lever un sourcil.
-FJO: Vous ! Mais... on n'entre pas comme ça ! Il y a une porte !
+Les pieds les premiers. Il était debout devant son miroir de poche, en train de lever un sourcil.`); await p3Plan('compartiment', 2); await D(`FJO: Vous ! Mais... on n'entre pas comme ça ! Il y a une porte !
 Vous l'aviez fermée.
 FJO: Évidemment que je l'avais fermée ! Vous êtes dangereux ! C'est écrit en page deux !
 *sfx tic
 Sur la couchette, il y a une grosse valise. Elle fait beaucoup de tic-tac. Nous la regardons tous les deux.
-*wait 300
-Nous l'attrapons tous les deux.
+*wait 300`); await p3Plan('compartiment', 3); await D(`Nous l'attrapons tous les deux.
 FJO: Lâchez ça ! C'est un accessoire ! On va me le retenir sur mon cachet !
 Combien ?
 FJO: ... Pardon ?
@@ -533,8 +588,8 @@ Combien vous paie-t-on, pour être moi ?
 *wait 400
 FJO: Quatre-vingts francs par jour. Et les repas.
 C'est plus que moi.
-Il profite de mon chagrin. Un coup de genou, un coup de valise, et il passe par la fenêtre que je viens d'ouvrir.
 *sfx coup
+*shake 8`); await p3Plan('compartiment', 4); await D(`Il profite de mon chagrin. Un coup de genou, un coup de valise, et il passe par la fenêtre que je viens d'ouvrir.
 *sfx step
 Il court bien. Il court même mieux que moi. Il n'a jamais eu à le faire pour de vrai.
 *music poursuite
@@ -542,17 +597,34 @@ Il court bien. Il court même mieux que moi. Il n'a jamais eu à le faire pour d
 }
 
 /* ================= LE TOIT ================= */
+/* ce que sa planche ne sait pas montrer : le faux Jones assis, sans chapeau (c, après le tunnel), sans moustache (n, après la bagarre), pendu au crochet du courrier ; et Leïla qui sort la tête par la trappe */
+const p3G = { pose: null, v: 'm', cache: 0, tp: 0, xp: 0, lei: 0, mou: 0, son: 0 }, p3F = () => G.room.actors.fjo, p3T = () => depthH(p3F().y) * .99, p3Bouche = q => G.talk && G.talk.code === q && Math.floor(G.time * 4) % 2 ? '2' : '';
+/* où en est la potence : elle ne bouge pas, c'est le train qui avance */
+const p3Pot = () => p3G.tp ? p3G.xp - (G.time - p3G.tp) * 1350 : 9999;
+const p3Charge = () => HEADLESS ? 0 : loadAll(['assis_m', 'assis_c', 'assis_n', 'debout_c', 'debout_n'].flatMap(q => [q, q + '2']).concat('pendu_m', 'pendu_c', 'pendu_n').map(q => 'pr_par_fjo_' + q).concat('pr_par_potence', 'pr_par_moustache', 'pr_par_leila_trappe', 'pr_par_leila_trappe2', 'pr_par_pansements'));
+/* D remet Indy debout à la fin : pour qu'il reste assis d'une phrase à l'autre */
+const p3Pose = async (pose, s) => { await D(`*pose ${pose}\n${s}`); G.hero.pose = pose; };
+const p3Assied = (v, x, y) => { const a = p3F(); if (x) { a.x = x; a.y = y; } a.va = null; a.ko = null; p3G.v = v; p3G.pose = 'assis'; };
+const p3Glisse = (x, y, ms) => new Promise(fin => { const a = p3F(), x0 = a.x, y0 = a.y, t0 = G.time; (function f() { const u = presse() ? 1 : Math.min(1, (G.time - t0) * 1000 / ms), e = doux(u); a.x = x0 + (x - x0) * e; a.y = y0 + (y - y0) * e; if (u < 1) requestAnimationFrame(f); else fin(); })(); });
 R('par_toit_train', {
   ch: 3, libre: 1, name: 'Le toit du rapide', bg: 'bg_par_toit_train', amb: 'train', music: 'poursuite', sc: [765, 430, 1000, 600],
   walk: [[372, 775], [1905, 775], [1908, 868], [1850, 905], [1795, 960], [1745, 1040], [240, 1040], [205, 985], [318, 850]],
   obs: [],
+  enter: () => { p3Charge(); Object.assign(p3G, { pose: null, v: 'm', cache: 0, tp: 0, lei: 0, mou: 0, son: 0 }); },
   bgs: ['tr_ciel', 'tr_collines', 'tr_lointain', 'tr_sapins', 'tr_fumee', 'tr_toit'],
   entry: { def: [440, 880, 'r'], par_couloir: [440, 880, 'r'] },
   first: () => D(`*sfx vent
 Vingt-trois heures quarante-huit. Le vent, la suie, et cinquante tonnes d'acier qui se dandinent sous mes pieds.
 ${parVoie({ ruse: 'Il est là-bas, tout au bout. De profil, dans le vent. Il tient la valise comme s\'il posait pour une statue.\nFJO: « Demain m\'appartient ! »\n*wait 300\nFJO: « Demain... m\'appartient. »', equipe: 'Il est tout au bout. Il a compris qu\'un train, ça a deux extrémités, et que je suis à l\'autre.\n*sfx sifflet\nUn coup bref. Leïla a trouvé la corde.', action: 'Il s\'est arrêté tout au bout. Devant lui, il n\'y a plus que la nuit. Il se retourne, et il lève les poings. Bien trop haut.\nFJO: Je vous préviens, j\'ai fait de l\'escrime ! Au théâtre !' })}`),
-  actors: { fjo: { c: 'FJO', x: 1480, y: 868, flip: true, if: () => !F.p3_crochet, talk: () => p3SurLeToit(), look: tour('Un chapeau gris, un blouson noir, des gants, et une moustache qui bat de l\'aile. Il ne me ressemble pas du tout. Mais dans le journal, tout est en noir et blanc.', 'Il a peur du vide. Il le cache très bien. Il le cache mieux que moi.'), pensee: { talk: 'Aller lui parler', look: 'Me regarder de loin' } } },
-  props: { valise: { img: 'pr_gl_valise', x: 1402, y: 882, h: 128, n: 'la valise', if: () => !F.p3_fin, at: [1230, 890, 'r'], look: 'Une grosse valise. D\'ici, on dirait qu\'elle contient une ruche.', take: () => D('Il la serre contre sa jambe. Il faut d\'abord s\'occuper de la jambe.'), pensee: { take: 'Prendre la valise', look: 'Écouter la valise' } } },
+  actors: { fjo: { c: 'FJO', x: 1480, y: 868, flip: true, get cache() { return p3G.pose || p3G.cache ? 1 : 0; }, set cache(v) { p3G.cache = v; }, get at() { return F.voie === 'equipe' ? [930, 884, 'r'] : undefined; }, if: () => !F.p3_crochet, talk: () => p3SurLeToit(), look: tour('Un chapeau gris, un blouson noir, des gants, et une moustache qui bat de l\'aile. Il ne me ressemble pas du tout. Mais dans le journal, tout est en noir et blanc.', 'Il a peur du vide. Il le cache très bien. Il le cache mieux que moi.'), pensee: { talk: 'Aller lui parler', look: 'Me regarder de loin' } } },
+  props: {
+    fj: { get img() { return `pr_par_fjo_${p3G.pose || 'assis'}_${p3G.v}${p3Bouche('FJO')}`; }, get x() { return p3F().x - (p3G.pose === 'debout' && p3Bouche('FJO') ? .091 * p3T() : 0); }, get y() { return p3F().y; }, get z() { return p3F().y; }, get h() { return p3T() * (p3G.pose === 'debout' ? p3G.v === 'c' ? .975 : 1 : p3G.v === 'c' ? .5545 : .584); }, if: () => p3G.pose && !F.p3_crochet },
+    potence: { img: 'pr_par_potence', get x() { return p3Pot() + 22; }, y: 880, h: 700, z: 1, ombre: 0, clip: [[-900, -100], [2900, -100], [2900, 662], [-900, 662]], if: () => p3G.tp && p3Pot() > -700 },
+    pendu: { get img() { return 'pr_par_fjo_pendu_' + p3G.v; }, get x() { return p3Pot() + 4; }, get y() { return 812 + Math.sin(G.time * 5) * 4; }, h: 512, z: 2, ombre: 0, if: () => p3G.tp && F.p3_crochet && p3Pot() > -700 },
+    moustache: { img: 'pr_par_moustache', x: 1052, y: 706, h: 8, z: 1000, ombre: 0, if: () => p3G.mou },
+    tete: { get img() { return 'pr_par_leila_trappe' + p3Bouche('LEI'); }, get x() { return 212 + (p3Bouche('LEI') ? 32 : 0); }, y: 846, h: 215, z: 700, ombre: 0, clip: [[40, 300], [420, 300], [420, 700], [320, 712], [284, 787], [40, 787]], if: () => p3G.lei },
+    pansements: { img: 'pr_par_pansements', x: 292, y: 802, h: 54, z: 803, ombre: 0, if: () => p3G.lei && F.voie === 'action' },
+    valise: { img: 'pr_gl_valise', get x() { return 1402 + (p3G.son ? Math.sin(G.time * 55) * 3 : 0); }, y: 882, h: 128, n: 'la valise', at: [1230, 890, 'r'], look: 'Une grosse valise. D\'ici, on dirait qu\'elle contient une ruche.', take: () => D('Il la serre contre sa jambe. Il faut d\'abord s\'occuper de la jambe.'), pensee: { take: 'Prendre la valise', look: 'Écouter la valise' } } },
   hs: {
     trappe: { n: 'la trappe', p: [[0, 520], [45, 492], [258, 505], [165, 700], [358, 710], [298, 822], [0, 822]], at: [385, 860, 'l'], exit: () => { if (F.p3_fin) return 'par_couloir'; return D('Je ne redescends pas sans cette valise. Et j\'ai promis à Leïla de ne pas être raisonnable.').then(() => null); }, son: 'pas', look: 'La trappe de service. Je ne savais pas qu\'il y en avait une. Personne ne me dit jamais rien avant que je sorte par la fenêtre.', pensee: 'Redescendre|Regarder la trappe' },
     aeration1: { n: 'la première aération', p: [[768, 600], [885, 560], [1002, 600], [1002, 690], [755, 690]], at: [885, 800, 'b'], look: 'Une cheminée d\'aération. On entend très bien ce qui se dit dessous.', use: [() => D('TGA: Non, je ne me plains pas ! Je dis seulement qu\'il y a quelqu\'un sur mon toit !'), () => D('TPR: « Le corbeau et le renard », Coco. Une vraie récitation.\nTCO: « Maître Corbeau ! Applaudissements ! »'), () => D('TLA: « Je l\'ai vu. Je ne l\'ai pas vu. Je l\'ai vu. » Oh, je ne sais plus.')], pensee: { use: 'Écouter par l\'aération > Écouter encore', look: 'Regarder l\'aération' } },
@@ -567,13 +639,14 @@ ${parVoie({ ruse: 'Il est là-bas, tout au bout. De profil, dans le vent. Il tie
   },
 });
 async function p3SurLeToit() {
-  if (F.p3_fin) return; const v = F.voie || 'ruse';
+  if (F.p3_fin) return; const v = F.voie || 'ruse'; await p3Charge();
   if (v === 'ruse') return p3ToitRuse(); if (v === 'equipe') return p3ToitEquipe(); return p3ToitAction();
 }
 async function p3ToitRuse() {
   if (!F.p3_tr) { F.p3_tr = 1; await D(`Je m'approche en applaudissant. Lentement, comme un connaisseur.
 *sfx applaudir
 FJO: Merci. Merci... Attendez. Qui êtes-vous ? On n'entre pas en scène comme ça !
+*pose pense
 Je pose la moustache, un doigt dessus. Il voit le chapeau, le blouson. La moustache. La même que la sienne.
 Le reste, la suie du tunnel l'a repeint en noir. Il ne voit pas un visage. Il voit un costume.`); }
   const i = await choose(['Je suis Indiana Jones.', 'Je suis votre doublure.', 'Je suis le contrôleur.']);
@@ -601,28 +674,28 @@ C'est la doublure qui la joue. C'est moi. Passez-moi la valise, allez vous mettr
 FJO: Vous feriez ça ? Pour moi ?
 C'est le métier.
 *wait 300
+*bouge valise -50 0 500
+*geste FJO 2 7
+*pose reach
 Il pousse la valise entre nous. Il retire un gant et il me serre la main. Il a la paume glacée. Cinq doigts, une chevalière.
 FJO: On ne vous remercie jamais assez, les doublures. On ne sait même pas vos noms.
 Non. C'est vrai.
 *pts p3_toit 15`); await p3FinToit();
 }
 const p3Coups = [
-  { son: '*sfx sifflet\n*wait 200\n*sfx sifflet', dit: 'Deux coups courts.', bon: 1, ok: `Freinage. Je plie les genoux.
-*sfx metal
-*shake 10
+  { son: '*sfx sifflet\n*wait 200\n*sfx sifflet', dit: 'Deux coups courts.', bon: 1, ok: async () => { await D('*pose crouch\nFreinage. Je plie les genoux.\n*sfx metal\n*shake 10\n*geste FJO 5 3\n*vers FJO 1560 812\n*vers FJO 1470 780'); p3Assied('m', 1440, 706); await D(`*sfx coup
+*poussiere 1440 690
 Tout le train se tasse sur lui-même. Moi, je reste debout. Lui, il fait trois pas de valse et s'assied sur l'aération.
 FJO: Comment saviez-vous ?
-J'ai une amie à l'autre bout.`, non: '*shake 12\n*sfx coup\nLe train freine. Moi, non. Je refais la moitié du chemin sur le ventre, dans le mauvais sens.' },
-  { son: '*sfx sirene', dit: 'Un coup long.', bon: 0, ok: `Courbe. J'attrape la main courante.
-*sfx vent
-Le wagon penche, le ciel aussi. Lui, il s'accroche à la valise. Ce n'est pas la valise qui tient au train.
-Il a glissé de trois mètres vers moi. Nous n'avons jamais été aussi proches.`, non: '*shake 8\nLe toit se dérobe. Je me rattrape à un rivet. Un seul. Nous avons fait connaissance.' },
-  { son: '*sfx sirene\n*wait 200\n*sfx sifflet\n*wait 200\n*sfx sifflet', dit: 'Un coup long, deux coups courts.', bon: 2, ok: `Tunnel.
-*sfx souffle
-Je me jette à plat ventre. Le noir passe au-dessus de moi avec un bruit de fin du monde.
-*wait 600
-Quand le ciel revient, il est couché aussi. Il n'a plus de chapeau. Il a l'air tout à coup d'un homme de cinquante ans qui voudrait rentrer chez lui.
-FJO: J'ai vu passer une pierre. À ça. Avec une date dessus. 1849.`, non: '*sfx coup\n*shake 14\nQuelque chose de très ancien et de très dur emporte mon chapeau. Je le retrouve deux wagons plus loin. Recommençons.' },
+*pose
+J'ai une amie à l'autre bout.`); }, non: '*shake 12\n*sfx coup\n*noir\n*place 620 884 r\n*jour\nLe train freine. Moi, non. Je refais la moitié du chemin sur le ventre, dans le mauvais sens.' },
+  { son: '*sfx sirene', dit: 'Un coup long.', bon: 0, ok: async () => { if (p3G.pose !== 'assis') p3Assied('m', 1440, 706); await D('*pose crouch\nCourbe. J\'attrape la main courante.\n*sfx vent\n*shake 6'); anime('valise', { dx: -40 }, 1100); p3Glisse(1200, 868, 1100); await D(`Le wagon penche, le ciel aussi. Lui, il s'accroche à la valise. Ce n'est pas la valise qui tient au train.
+Il a glissé de trois mètres vers moi. Nous n'avons jamais été aussi proches.
+*pose`); }, non: '*shake 8\nLe toit se dérobe. Je me rattrape à un rivet. Un seul. Nous avons fait connaissance.' },
+  { son: '*sfx sirene\n*wait 200\n*sfx sifflet\n*wait 200\n*sfx sifflet', dit: 'Un coup long, deux coups courts.', bon: 2, ok: async () => {
+    await D('*pose crouch\nTunnel.\n*noir\n*sfx souffle\nJe me jette à plat ventre. Le noir passe au-dessus de moi avec un bruit de fin du monde.\n*wait 600\n*place 930 884 r'); p3Assied('c', 1370, 868); anime('valise', { dx: -300 }, 1);
+    const ciel = presse() ? jour() : hx(1900).then(jour); G.hero.pose = 'assis_sol'; await p3Pose('assis_sol', 'Quand le ciel revient, il est couché aussi. Il n\'a plus de chapeau. Il a l\'air tout à coup d\'un homme de cinquante ans qui voudrait rentrer chez lui.'); await ciel; await p3Pose('assis_sol', 'FJO: J\'ai vu passer une pierre. À ça. Avec une date dessus. 1849.');
+  }, non: '*sfx coup\n*shake 14\n*noir\nQuelque chose de très ancien et de très dur emporte mon chapeau. Je le retrouve deux wagons plus loin. Recommençons.\n*jour' },
 ];
 async function p3ToitEquipe() {
   if (!F.p3_te) { F.p3_te = 1; await D(`Il a dix pas d'avance, et le vent dans le dos. Moi, j'ai une ingénieure pendue à une corde de sifflet.
@@ -630,10 +703,13 @@ FJO: N'avancez pas ! Je connais ce toit ! J'y suis depuis cinq minutes !
 LEI: J...ones ! Éc...outez !`); }
   while ((F.p3_ci || 0) < p3Coups.length) {
     const q = p3Coups[F.p3_ci || 0]; await D(q.son + '\n' + q.dit); const i = await choose(['Tenir la main courante.', 'Plier les genoux.', 'Me coucher.']);
-    await D(i === q.bon ? q.ok : q.non); if (i === q.bon) F.p3_ci = (F.p3_ci || 0) + 1; else return D('C\'était écrit sur la plaque émaillée. Deux coups courts, le frein. Un coup long, la courbe. Un long et deux courts, le tunnel. Je repars.');
+    if (i === q.bon) await q.ok(); else await D(q.non); if (i === q.bon) F.p3_ci = (F.p3_ci || 0) + 1; else return D('C\'était écrit sur la plaque émaillée. Deux coups courts, le frein. Un coup long, la courbe. Un long et deux courts, le tunnel. Je repars.');
   }
-  await D(`Je me relève. Je lui tends la main. Il la regarde comme si c'était un accessoire.
-Il la prend quand même.
+  await D(`*pose
+*walk 1130 900 r
+*pose reach
+Je me relève. Je lui tends la main. Il la regarde comme si c'était un accessoire.`); p3G.pose = 'debout'; await D(`Il la prend quand même.
+*pose
 FJO: Vous l'entendez, vous ? Votre amie ?
 Très bien.
 FJO: Moi, on ne m'a jamais rien soufflé d'aussi utile.
@@ -643,16 +719,15 @@ async function p3ToitAction() {
   if (!F.p3_ta) { F.p3_ta = 1; await D(`Rendez-moi mon visage, et posez cette valise.
 FJO: Jamais ! C'est le seul rôle où l'on ne m'a pas demandé d'apporter le café !
 *geste FJO 5
-Il jette son chapeau en arrière. Le vent le lui rend. Nous attendons qu'il ait fini.
-FJO: En garde !`); }
+*sfx metal
+*shake 6`); anime('valise', { dx: -600, dy: 48 }, 1500); await D(`Il jette son chapeau en arrière. Le vent le lui rend. Nous attendons qu'il ait fini.
+FJO: En garde !`); } else anime('valise', { dx: -600, dy: 48 }, 1);
   const ok = await essai('bagarre', { adv: 'ab_fauxjones', nom: 'Le faux Jones', force: 2, fond: 'bg_par_toit_train', x: 900, titre: 'Jones contre Jones' });
   if (!ok) return D(`*shake 10
 Je me suis mis au tapis tout seul. C'est une expérience désagréable, vue des deux côtés.
 FJO: J'ai gagné ? ... J'ai gagné ! Vous avez vu ? Il n'y avait personne pour voir !
 Je me relève. J'ai le menton solide. Lui aussi, apparemment. On recommence.`);
-  await D(`*sfx coup
-*shake 8
-Un droit, à la moustache. Elle s'envole. Nous la regardons partir.
+  await D('*sfx coup\n*shake 8'); p3Assied('n', 1190, 868); p3G.mou = 1; anime('moustache', { dx: -1300, dy: -420, rot: -900 }, 2600); await D(`Un droit, à la moustache. Elle s'envole. Nous la regardons partir.
 *wait 400
 FJO: Aïe... Vous frappez vraiment. Vous frappez vraiment les gens !
 Vous aussi. Vous avez une bonne gauche.
@@ -663,26 +738,27 @@ Il est assis au bord du toit, le nez rouge, sans moustache. Il a l'air de quelqu
 *pts p3_toit 15`); await p3FinToit();
 }
 async function p3FinToit() {
+  await p3Charge();
+  const V = G.room.props.valise, f = V.fx || {}, vx = 1402 + (f.dx ? f.dx.v1 : 0), vy = V.y + (f.dy ? f.dy.v1 : 0);
   await D(`*wait 400
 *sfx tic
 La valise.
 FJO: Quelle heure est-il ?
-*wait 300
-*sfx cloche
+*wait 300`); p3G.son = 1; await D(`*sfx cloche
 *shake 8
 *sfx cloche
 Vingt-trois heures cinquante-sept. Trente réveils sonnent en même temps, dans une valise, sur le toit d'un train.
 *sfx cloche
 ${p3Reste() > 1 ? 'Dans ma sacoche, les miens répondent.' : 'Dans ma sacoche, le mien répond.'} Et sous nos pieds, contre le cœur d'un cheminot qui dormait debout, un dernier.
 FJO: Arrêtez-les ! Arrêtez-les ! Je n'ai pas appris cette partie !
-Je m'assieds dessus. Il s'assied à côté. Nous attendons que ça passe.
-*wait 700
-C'est long, trente réveils.
+*walk ${vx - 20} ${vy + 23} r
+*pose assis`); G.hero.pose = 'assis'; if (p3G.v === 'm') await p3Pose('assis', `*vers FJO ${vx + 262} 868`); p3Assied(p3G.v); if (p3G.v !== 'm') p3Glisse(vx + 262, 868, 900); await p3Pose('assis', `Je m'assieds dessus. Il s'assied à côté. Nous attendons que ça passe.
+*wait 700`); p3G.son = 0; await p3Pose('assis', `C'est long, trente réveils.
 FJO: C'est pour les témoins. Un chacun, dans tous les ports. On m'a dit : « Pour le grand soir. Pas celui-ci. Un autre. »
 Et vendredi ? Vous avez quoi, à faire, vendredi ?
 FJO: Une petite scène. Je suis sur le quai, à La Goulette, à l'aube. Un bateau coule, au loin. Je ris, et je m'en vais. Trois répliques.`);
   const i = await choose(['Il y aura cent douze personnes sur ce bateau.', 'Qui vous paie ?', 'Où est le professeur Vale ?']);
-  if (i === 0) { F.fjo_doute = 1; await D(`FJO: Des figurants.
+  if (i === 0) { F.fjo_doute = 1; await p3Pose('assis', `FJO: Des figurants.
 Des passagers.
 FJO: Non. Non, non. On m'a montré la maquette. Elle est dans une bassine. Il y a de petites cheminées.
 Cent douze billets. C'est dit sur le cylindre. Ils ont gravé la nouvelle avant l'accident.
@@ -692,29 +768,30 @@ FJO: J'ai vu ce chiffre. Sur la feuille de paie. « Cent douze. » J'ai cru que 
 *wait 500
 FJO: Je... Il faut que je réfléchisse. Je ne fais jamais ça debout.
 *pts p3_doute 5`); }
-  else if (i === 1) { F.fjo_doute = 0; await D(`FJO: Un grand monsieur très pâle. Il a une montre sans aiguilles. Je lui ai demandé l'heure, un jour. Il m'a répondu : « Celle que je veux. »
+  else if (i === 1) { F.fjo_doute = 0; await p3Pose('assis', `FJO: Un grand monsieur très pâle. Il a une montre sans aiguilles. Je lui ai demandé l'heure, un jour. Il m'a répondu : « Celle que je veux. »
 FJO: Il ne m'a jamais dit bonjour. Il me dit : « Tournez-vous. »
 Et vous vous tournez.
 *wait 300
 FJO: Quatre-vingts francs par jour, monsieur. Et les repas. Vous vous tourneriez aussi.`); }
-  else { F.fjo_doute = 0; await D(`FJO: Le vieux monsieur triste ? Il m'a fait travailler votre voix. Trois semaines. Il me reprenait sur les silences. « Jones se tait mieux que cela. »
+  else { F.fjo_doute = 0; await p3Pose('assis', `FJO: Le vieux monsieur triste ? Il m'a fait travailler votre voix. Trois semaines. Il me reprenait sur les silences. « Jones se tait mieux que cela. »
 FJO: Un matin, il m'a dit que j'avais un beau timbre, et il a pleuré. Ensuite, on l'a mis sur un bateau. Vers l'est. Je ne sais pas lequel. On m'a dit : « Tournez-vous. »`); }
-  await D(`Il se lève. Il époussette son blouson noir. Il a retrouvé un peu de son menton.
+  p3G.pose = p3G.v === 'm' ? null : 'debout'; await p3Pose('assis', `Il se lève. Il époussette son blouson noir. Il a retrouvé un peu de son menton.
 Rasseyez-vous. Vous descendez avec moi à Marseille.
 FJO: Ah non. Vous comprenez, il y a encore une scène, et un artiste ne...
 *sfx metal
 *wait 200
-À l'entrée des petites gares, il y a un crochet, sur un poteau. Le train de nuit y attrape les sacs postaux sans s'arrêter.
-*sfx fouet
+À l'entrée des petites gares, il y a un crochet, sur un poteau. Le train de nuit y attrape les sacs postaux sans s'arrêter.`);
+  const x = p3F().x; if (!presse()) { p3G.xp = 2300; p3G.tp = G.time; await wait((2300 - x) / 1.35); p3G.xp = x + (G.time - p3G.tp) * 1350; } F.p3_crochet = 1; await D(`*sfx fouet
 *shake 10
+*pose shock
 FJO: Oh !
-*set p3_crochet
+*pose
 Il fonctionne aussi dans l'autre sens.
 *wait 500
 FJO: On m'avait promis une doublure !
 Il s'éloigne dans la nuit, pendu par la ceinture, entre deux sacs de lettres. Il a encore le réflexe de saluer.
 Il est parti avec le courrier de la Côte-d'Or. En recommandé.`);
-  F.p3_fin = 1; await D(`${F.voie === 'equipe' ? '*sfx sifflet\nLEI: J...ones ! Vous... êtes... là ?\nUn seul de nous deux !' : '*sfx bois\nUne tête bouclée sort de la trappe' + (F.voie === 'action' ? ', puis un sac de pansements.' : '.') + '\nLEI: Il y a combien de Jones, là-haut ?\nUn seul. Je crois que c\'est moi.' + (F.voie === 'action' ? '' : '\nLEI: Alors enlevez cette moustache.\nElle tient bien. On ne pourra pas leur reprocher la colle.')}
+  F.p3_fin = 1; if (F.voie !== 'equipe') { await D('*face l\n*sfx bois'); if (!HEADLESS) { await appear('_LEI', { c: 'LEI', x: 212, y: 846, h: 340, cache: 1, noShadow: 1 }); G.room.props.tete.fx = { dy: { v0: 190, v1: 190, t: 0, d: 1 } }; anime('tete', { dy: 0 }, 700); } p3G.lei = 1; } await D(`${F.voie === 'equipe' ? '*sfx sifflet\nLEI: J...ones ! Vous... êtes... là ?\nUn seul de nous deux !' : 'Une tête bouclée sort de la trappe' + (F.voie === 'action' ? ', puis un sac de pansements.' : '.') + '\nLEI: Il y a combien de Jones, là-haut ?\nUn seul. Je crois que c\'est moi.' + (F.voie === 'action' ? '' : '\nLEI: Alors enlevez cette moustache.\nElle tient bien. On ne pourra pas leur reprocher la colle.')}
 LEI: Et la valise ?
 Trente réveils. Ils ont tout dit.
 *pts p3_fin 5`); await p3Epilogue();
