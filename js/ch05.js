@@ -84,15 +84,14 @@ LEI: Je parlais des casseroles. À côté d'un gros émetteur, n'importe quel m�
     azi: { c: 'AZI', x: 1010, y: 850, flip: true, manies: [], fixe: 1, deco: 1, get cache() { return F.sid_place === 3; }, if: () => F.sid_place === 1 || F.sid_place === 3, look: 'Il regarde le bout de la rue.', pensee: 'Regarder Aziz' },
     lei: { c: 'LEI', x: 1165, y: 912, flip: true, if: () => !F.sid_ouvert || !F.sid_palais || !!F.sid_place, talk: () => sidLeila(), look: tour('Elle a deux écouteurs, trois tournevis et aucune patience pour les paysages.', 'Elle est née à vingt kilomètres d\'ici. Elle regarde la mer comme on vérifie qu\'un meuble est toujours là.'), pensee: 'Parler à Leïla > Reparler à Leïla|Regarder Leïla écouter', on: { sid_seau: () => sidSeau(), sid_avions: () => D(F.sid_deux ? 'LEI: Huit ans. À son âge, je démontais la sonnette de l\'école. Elle est plus forte que moi.' : `LEI: Des tables de multiplication. Avec des fautes.
 LEI: Montrez ça à quelqu'un qui connaît l'enfant. Une faute, ça dépend de qui la fait.`), sid_glace: 'LEI: Ça fond, Jones. Si vous avez un plan, il a une durée.', '*': 'LEI: Ça n\'émet pas. Ça ne m\'intéresse pas encore.' } },
-    sbi: { c: 'SBI', x: 2470, y: 852, flip: true, if: () => !F.sid_ouvert, manies: [], pose: () => F.sid_guide ? null : 2, parle: [2], fixe: 1, at: [2225, 885, 'r'], talk: () => sidGarde(), look: tour('Un homme en gris, debout sur son ombre. Il lit un guide touristique à l\'envers. Il en est à la page des hôtels.', 'Il transpire avec discipline.'), pensee: 'Parler à l\'homme en gris > Insister|Observer l\'homme en gris', on: { sid_glace: () => sidGlace(), sid_seau: 'SBI: Nein. Mann.\nIl a une idée très arrêtée de qui porte les seaux. C\'est intéressant.', fouet: 'En plein village ? Il a un sifflet autour du cou, et sûrement des amis au bout.', '*': 'SBI: Kein Souvenir. Danke.' } },
+    sbi: { c: 'SBI', get img() { return F.sid_guide ? null : SIDPIED === 2 ? 'pj_sbire_lit2' : 'pj_sbire_lit'; }, x: 2470, y: 852, flip: true, if: () => !F.sid_ouvert, manies: [], pose: () => F.sid_guide ? null : SIDPIED === 1 ? 1 : 0, get parle() { return F.sid_guide ? undefined : [SIDPIED === 1 ? 1 : 0]; }, fixe: 1, at: [2225, 885, 'r'], talk: () => sidGarde(), look: tour('Un homme en gris, debout sur son ombre. Il lit un guide touristique à l\'envers. Il en est à la page des hôtels.', 'Il transpire avec discipline.'), pensee: 'Parler à l\'homme en gris > Insister|Observer l\'homme en gris', on: { sid_glace: () => sidGlace(), sid_seau: 'SBI: Nein. Mann.\nIl a une idée très arrêtée de qui porte les seaux. C\'est intéressant.', fouet: 'En plein village ? Il a un sifflet autour du cou, et sûrement des amis au bout.', '*': 'SBI: Kein Souvenir. Danke.' } },
   },
   props: {
     ouverte: { img: 'pr_sid_bleue_ouverte', x: 828, y: 808, h: 416, z: 1, ombre: 0, if: () => F.sid_place > 1 || F.sid_noce === 1 || F.sid_noce === 2 && !!SIDVIENT.e },
     azassis: { img: 'pj_aziz_assis_0', x: 930, y: 828, h: 218, if: () => F.sid_place === 3 },
     ...Object.fromEntries(SIDFILE.map(([n, H], i) => ['noce' + n, { get img() { return (F.sid_noce === 2 && n !== 3 ? 'pr_sid_noceg_' : 'pr_sid_noce_') + n; }, get x() { return sidNoce(i)[0]; }, get y() { return sidNoce(i)[1]; }, get h() { return depthH(sidNoce(i)[1], ROOMS.air_sidi) * .866 * H / 440; }, get ombre() { return sidNoce(i)[0] < 850 ? 0 : 1; }, get clip() { return sidNoce(i)[0] < 828 ? [[753, 380], [903, 380], [903, 830], [753, 830]] : null; }, if: () => F.sid_noce && sidNoce(i)[2] > 0 }])),
     ...Object.fromEntries([[990, 1], [990, 0], [1195, 1], [1195, 0]].map(([x, av], i) => ['gateau' + i, { img: 'pr_sid_gateau', x: x + (av ? -91 : 86), y: 838 - (av ? 233 : 223), h: 21, z: 838.5, ombre: 0, if: () => F.sid_noce === 1 }])),
-    guide: { img: 'pr_sid_guide', x: 2363, y: 604, h: 40, z: 852.1, ombre: 0, if: () => !F.sid_ouvert && !F.sid_guide },
-    seaulei: { img: 'it_sid_seau', x: 2360, y: 890, h: 62, ombre: 0, z: 930, if: () => F.sid_menage && !F.sid_ouvert },
+    seaulei: { img: 'it_sid_seau', x: 2168, y: 904, h: 54, if: () => F.sid_menage === 2 && !F.sid_ouvert },
     cadre: { img: 'pr_sid_cadre', x: 1040, y: 902, h: 176, n: 'le cadre de Leïla', if: () => !F.sid_ouvert || !F.sid_palais, at: [1040, 945, 'b'], look: () => D(F.sid_palais ? 'Le cadre pointe vers la tour, au bout de la place. Il n\'en démord pas.' : 'Une boucle de fil vert sur un cadre de bois, au-dessus d\'un récepteur en valise. On la tourne, et le son monte ou s\'éteint. Une girouette pour les voix.'), use: () => sidGonio(), pensee: { use: 'Tracer les trois lignes sur la carte', look: 'Examiner le cadre de Leïla' } },
     glaciere: { img: 'pr_sid_glaciere', x: 306, y: 966, h: 142, n: 'la glacière', at: [425, 992, 'l'], look: 'Des pains de glace, sous de la jute mouillée. Beaucoup trop, pour un café qui a deux clients et demi.', take: () => has('sid_glace') ? D('Un pain me suffit. Il pèse, et il coule dans ma manche.') : D('SCA: Hé ! C\'est la commande du palais. On demande, d\'abord.\nLa voix sort du noir, sans le corps.\n*set sid_glace_su'), pensee: { take: 'Prendre un pain de glace', look: 'Soulever la jute' } },
     torref: { get img() { return F.sid_mani ? 'pr_sid_torrefacteur2' : 'pr_sid_torrefacteur'; }, x: 660, y: 908, h: 168, n: 'le torréfacteur', at: [765, 928, 'l'], look: () => D(F.sid_mani ? 'Sans manivelle, c\'est un tambour qui réfléchit.' : 'Un tambour de fer, un lit de braises, une manivelle. Le café y tourne depuis trois générations. La manivelle a l\'air d\'aller avec beaucoup de choses.'), use: () => F.sid_mani ? D('Il ne tourne plus. Je lui dois une manivelle.') : D('*sfx mecanisme\nJe donne trois tours. Une odeur magnifique monte.\nSCA: Dans l\'autre sens ! Vous le décaféinez !'), take: () => sidManivelle(), pensee: { use: 'Tourner la manivelle > Retourner la manivelle', take: 'Emprunter la manivelle', look: 'Respirer le café qui grille' } },
@@ -299,28 +298,31 @@ Il m'arrache le pain, le serre contre sa poitrine et ferme les yeux. Je passe de
 Il a dit une prière. Je crois que c'était à la glace.
 *set sid_e_glace`); await sidEntre();
 }
+let SIDPIED = 0;   // le pied que l'homme en gris a levé : 1 celui du fond, 2 celui de devant
 async function sidSeau() {
   if (F.sid_ouvert) return D('LEI: Nous sommes déjà entrés, Jones. Je ne vais pas y retourner pour les carreaux.'); if (!sidSait()) return D('LEI: Vous me trouvez négligée ?\nNon. Je... non.\nLEI: Alors, gardez-le. Pour l\'instant.');
   await D(`LEI: Vous voulez que je fasse le ménage.
 Je veux que vous entriez.
 LEI: C'est la même chose. Mon foulard, s'il vous plaît. Le seau. Voilà.
-*lose sid_seau
-*wait 300
-LEI: Regardez-moi bien, Jones. C'est la dernière fois que vous me voyez.
-*set sid_menage`); const sl = ROOMS.air_sidi.props.seaulei; sl.suit = () => { const a = actorOf('LEI'); return a ? [a.x + (a.flip ? -34 : 34), a.y - 120] : [-900, -900]; };   // elle le porte à la main, et il entre avec elle
+*lose sid_seau`); const lei = actorOf('LEI'), h = G.hero, tenue = i => { if (lei) { lei.img = i; lei.pose = 0; lei.parle = [0]; } };
+  /* le temps d'un noir, elle a noué son foulard et pris le seau */
+  if (!presse()) { await loadAll(['pj_leila_seau', 'pj_leila_seau_m', 'pj_leila_brosse', 'pj_sbire_lit', 'pj_sbire_lit2'].flatMap(sheetNames)); await fade(1); tenue('pj_leila_seau'); lei.fixe = 1; lei.flip = h.x < lei.x; await hx(350); await fade(0); }
+  await D(`LEI: Regardez-moi bien, Jones. C'est la dernière fois que vous me voyez.
+*set sid_menage`); if (lei) lei.fixe = 0;
+  if (!presse()) await walkTo(h.x, 866, 'r', true);   // je m'écarte : elle passe devant moi
   await D(`*cam 2260
-*vers LEI 2284 930
+*vers LEI 2290 900
 *wait 200`);
-  /* elle pose le seau devant ses bottes, il lève un pied, puis l'autre, le nez dans son guide */
-  const main = sl.suit, gd = actorOf('SBI'), pas = async ms => { if (!gd || presse()) return; await wait(ms); const y = gd.y; await sidGlisse(420, u => { gd.y = y - 20 * Math.sin(Math.PI * u); }); gd.y = y; sfx('pas'); };
-  sl.suit = () => [2386, 888]; sfx('eau'); geste('LEI', 1, 3);
-  await Promise.all([D('L\'homme en gris lève les pieds, sans lever les yeux. Elle passe la brosse dessous. Elle passe la porte.'), pas(500).then(() => pas(260))]);
-  sl.suit = main; await D('*sort LEI petite'); F.sid_menage = 0;
-  await D(`*wait 700
-*set sid_guide
-*geste SBI 4
-*wait 700
-*sort SBI 1125,800 vite
+  /* elle pose le seau, s'agenouille et brosse la marche ; il lève un pied, puis l'autre, le nez dans son guide */
+  if (lei && !presse()) {
+    let fin = 0; lei.fixe = 1; lei.flip = false; F.sid_menage = 2; sfx('eau'); tenue('pj_leila_brosse'); lei.pose = 1; const x0 = lei.x; lei.x = x0 - 28; await wait(450);   // ses genoux ne bougent pas d'une pose à l'autre
+    const brosse = (async () => { for (let k = 0; !fini(); k++) { lei.id = 'brosse' + k % 2; lei.pose = k % 2; lei.x = x0 - (k % 2 ? 28 : -7); if (!(k % 2)) sfx('papier'); await wait(300); } })(), pied = async (n, ms) => { SIDPIED = n; await wait(ms); SIDPIED = 0; sfx('pas'); }; function fini() { return fin || presse(); }
+    await Promise.all([D('L\'homme en gris lève les pieds, sans lever les yeux. Elle passe la brosse dessous. Elle passe la porte.'), wait(700).then(() => pied(1, 1900)).then(() => wait(420)).then(() => pied(2, 1900))]); fin = 1; await brosse; SIDPIED = 0; lei.x = x0; delete lei.id;
+    tenue('pj_leila_seau'); F.sid_menage = 1; sfx('metal'); await wait(450);
+  } else await D('L\'homme en gris lève les pieds, sans lever les yeux. Elle passe la brosse dessous. Elle passe la porte.');
+  await D('*sort LEI petite'); F.sid_menage = 0; if (lei) for (const k of ['img', 'pose', 'parle', 'fixe']) delete lei[k];
+  await D('*wait 500\n*set sid_guide\n*geste SBI 1'); const gd = actorOf('SBI'); if (gd && !presse()) { gd.flip = false; await wait(900); }   // elle lui parle de l'intérieur : il se tourne vers la porte, il écoute, il file
+  await D(`*sort SBI 1125,800 vite
 *walk 2430 880 r
 *cam x
 *entre LEI 2570 850 l petite

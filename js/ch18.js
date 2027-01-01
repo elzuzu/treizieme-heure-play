@@ -650,9 +650,9 @@ LEI: Je t'ai vu perdre une bagarre en trois. Ça te laisse de la marge.`); F.tre
   await D(`*walk 1030 850 b
 *pose mur_haut
 *wait 400`); await treizElan(); F.tre_monte = 1; const A = Object.values(ROOMS.etn_colonne.actors); for (const a of A) a.h = depthH(a.y) * (CHARS[a.c].h || 1); treizHaut = 1; ROOMS.etn_colonne.noShadow = 1;   // lui seul est loin : les autres gardent leur taille
-  await D(`*place 1412 712 b
-*pose mur_haut
-N: Un élan, quatre mètres de vert, et la pierre dans les côtes. J'ai mis ma main dans la sienne.`); const haut = treizPrises(1412, 712, 470, 11); await D(`N: Elle m'allait. Les six. Une main, un pied, une main. Quand j'ai manqué la quatrième prise, quelque chose a tenu à ma place, pendant une demi-seconde. J'ai dit merci. On ne sait jamais.
+  await D(`*place ${TREIZPRISE[0]} ${TREIZPRISE[1]} b
+*pose col_main
+N: Un élan, quatre mètres de vert, et la pierre dans les côtes. J'ai mis ma main dans la sienne.`); const haut = treizPrises(...TREIZPRISE, 440, 11); await D(`N: Elle m'allait. Les six. Une main, un pied, une main. Quand j'ai manqué la quatrième prise, quelque chose a tenu à ma place, pendant une demi-seconde. J'ai dit merci. On ne sait jamais.
 *noir
 *sfx vent
 N: Puis le noir, et un tuyau de pierre, juste assez large pour un homme et son chapeau. Ça montait en vibrant. Ma cage thoracique jouait un la.
@@ -661,19 +661,25 @@ N: En haut, il y avait de la lumière rouge, et une voix, en dessous, très poli
 }
 /* pendu au fouet, il recule d'un pas, passe au-dessus de l'eau et se plaque contre la colonne, de plus en plus loin de nous */
 const treizVa = (d, f) => new Promise(r => { const t0 = G.time; G._abort = r; (function g() { const u = Math.min(1, (G.time - t0) / d); f(u); if (u < 1 && !presse()) requestAnimationFrame(g); else r(); })(); });
+/* contre la colonne : les bottes dans l'empreinte du bas, au-dessus de l'eau, la main gauche dans celle du haut. col_main : ce geste-là ne se relâche pas pendant une réplique */
+const TREIZPRISE = [1424, 642]; POSES.col_main = ['ha_dos', 2]; GESTES.col_main = 'mur_haut';
 async function treizElan() {
-  const h = G.hero, x0 = h.x, y0 = h.y, H0 = depthH(h.y); if (presse()) { sfx('fouet'); [h.x, h.y] = [1412, 712]; return; }
-  SCENE.corde = { x: 1037, y: 458, t: G.time - 1, fixe: 1, tend: 1, crochet: 0 }; F.tre_monte = 1; [h.dir, h.pose, h.hf] = ['r', 'balance2', H0];
+  const h = G.hero, x0 = h.x, y0 = h.y, H0 = depthH(h.y), [X, Y] = TREIZPRISE; if (presse()) { sfx('fouet'); [h.x, h.y] = [X, Y]; return; }
+  const C = SCENE.corde = { x: 1037, y: 458, t: G.time - 1, fixe: 1, tend: 1, crochet: 0, cuir: 1, incl: .95 }; F.tre_monte = 1; [h.dir, h.pose, h.hf] = ['r', 'balance2', H0];
   await treizVa(.6, u => { const e = u * u * (3 - 2 * u); h.x = x0 - 75 * e; h.y = y0 - 24 * e; }); h.pose = 'balance'; sfx('vent');
-  const vol = (a, b) => u => { const v = a + (b - a) * u, e = v * v * (3 - 2 * v); h.x = x0 - 75 + (1487 - x0) * e; h.y = y0 - 24 + (736 - y0) * e + Math.sin(e * Math.PI) * 18; h.hf = H0 + (212 - H0) * e; };
-  await treizVa(.75, vol(0, .68)); SCENE.corde = null; h.pose = 'mur_haut'; await treizVa(.26, vol(.68, 1));   // il lâche tout, et la pierre arrive
-  h.hf = null; sfx('bois'); shake(8);
+  await treizVa(1.05, u => { const e = u * u * (3 - 2 * u) * .4 + u * u * .6; h.x = x0 - 75 + (X - x0 + 75) * e; h.y = y0 - 24 + (Y - y0 + 24) * e ** 1.7 + Math.sin(e * Math.PI) * 20; h.hf = H0 + (212 - H0) * e; C.incl = .95 - .4 * Math.max(0, (u - .8) / .2); });
+  [h.x, h.y, h.hf, h.dir, h.pose] = [X, Y, 212, 'b', 'col_main']; C.main = [.2, .42]; sfx('bois'); shake(8); poussiere(X - 30, Y - 212);   // la pierre arrive, et sa main trouve l'empreinte
+  await wait(260); SCENE.corde = { x: X + 40, y: Y - 105, x0: 1037, y0: 458, t: G.time, d: .42, vol: 1, crochet: 0, cuir: 1, main: [.2, .42] }; sfx('fouet'); await wait(430); SCENE.corde = null; h.hf = null;   // d'un coup de poignet, la mèche quitte l'anneau et lui revient
 }
-/* il lâche prise : quatre mètres, droit sur le garde, qui fait tomber son collègue */
+/* il lâche prise : quatre mètres, droit sur les épaules du second garde, qui plie, s'étale sous lui et bouscule son collègue. Indy reste assis dessus le temps de comprendre */
+POSES.tombe_droit = ['hi_tombe', 0]; ASSIS.tombe_droit = 1; const TREIZSOUS = [1392, 946];   // où s'arrête le second garde : juste sous lui
 async function treizTombe() {
-  const h = G.hero, R = ROOMS.etn_orgue; F.tre_plafond = 0; [h.x, h.y, h.dir, h.pose] = [1262, 925, 'r', 'chute']; if (presse()) { h.pose = null; return D('*tombe SBI\n*sfx coup\n*tombe GST'); }
-  h.hf = depthH(925); h.z = 1000; R.noShadow = 1; await treizVa(.55, u => { h.y = 925 * u * u; }); R.noShadow = 0; h.hf = h.z = null; h.pose = 'crouch'; sfx('coup'); shake(16); poussiere(1262, 930);
-  const un = D('*tombe SBI'); await wait(240); sfx('coup'); await Promise.all([un, tombe('GST')]);
+  const h = G.hero, R = ROOMS.etn_orgue, a = actorOf('GST'), b = actorOf('SBI'), [X, Y] = TREIZSOUS, plat = () => { [a.x, a.y] = [X, Y]; a.ko = { t: G.time - 9, sol: 1 }; delete a.img; delete a.pose; }; F.tre_plafond = 0; if (presse()) { [h.x, h.y, h.dir, h.pose] = [X, Y - 20, 'r', null]; plat(); return D('*tombe SBI'); }
+  F.tre_plafond = 1; if (!HEADLESS) await loadAll(['pj_sbire2_sol', 'ab_sbire2', 'ab_sbire', 'hi_tombe', 'hi_assis'].flatMap(sheetNames)); F.tre_plafond = 0;
+  const S = depthH(Y), haut = Y - S * .83; [h.x, h.y, h.dir, h.pose, h.hf, h.z] = [X + 14, 0, 'r', 'tombe_droit', S, Y + 1]; R.noShadow = 1; await treizVa(.5, u => { h.y = haut * u * u; });   // ses bottes arrivent sur les épaules
+  geste('GST', '-'); a.img = 'ab_sbire2'; a.pose = 5; sfx('coup'); shake(16); geste('KES', 5, 2.6); geste('VAL', 5, 2.2); let u1 = null;
+  await treizVa(.2, u => { a.x = X - 26 * u; h.y = haut + (Y - 52 - haut) * u * u; if (u > .45 && !u1) { sfx('coup'); const x0 = b.x; u1 = Promise.all([tombe('SBI'), new Promise(r => { const t0 = G.time; (function g() { const v = Math.min(1, (G.time - t0) / .3); b.x = x0 - 34 * v * (2 - v); v < 1 && !presse() ? requestAnimationFrame(g) : r(); })(); })]); } });   // en pliant, il pousse l'autre de l'épaule
+  plat(); sfx('bois'); poussiere(X, Y); shake(10); [h.x, h.y, h.pose, h.hf, h.z] = [X + 6, Y - 44, 'assis_sol', S, Y + 1]; await u1; await wait(350);
 }
 /* il monte de prise en prise : ses pieds vont de y0 à y1 en s secondes, puis il tient */
 async function treizPrises(x, y0, y1, s) { const h = G.hero, t0 = G.time; h.x = x; while (!presse() && treizHaut === 1 && G.time < t0 + s) { h.pose = 'echelle1'; h.y = y0 + (y1 - y0) * (G.time - t0) / s; h.x = x - (y0 - h.y) * .1; await new Promise(r => setTimeout(r, 16)); } if (!presse() && treizHaut === 1) h.pose = 'mur_haut'; }
@@ -712,7 +718,7 @@ SBI: Vous niez.`, `SBI: On m'a dit de tirer sur la dame, si vous bougez. Je pré
     fusil1: treizFusil('sbi', '_SBI'), fusil2: treizFusil('sbi2', '_GST'),
     clochek: { img: 'it_cloche', get x() { return F.tre_clochet ? 1572 : mainDe(ROOMS.etn_orgue.actors.kes)[0]; }, get y() { return F.tre_clochet ? 944 : mainDe(ROOMS.etn_orgue.actors.kes)[1] + 6; }, h: 40, get z() { return F.tre_clochet ? 944 : ROOMS.etn_orgue.actors.kes.y + .5; }, ombre: 0, if: () => F.tre_clochek && !F.tre_tu },
     fusilpose: { img: 'pr_etn_fusil', x: 2098, y: 812, h: 120, z: 800, ombre: 0, if: () => F.tre_fusil },
-    fusilsol: { img: 'pr_etn_fusil_sol', x: 1250, y: 962, h: 23, ombre: 0, if: () => F.tre_micropris && !F.tre_tu },
+    ...Object.fromEntries([['fusilsol', 'sbi', 1165, 962], ['fusilsol2', 'sbi2', 1395, 986]].map(([n, id, x, y]) => [n, { img: 'pr_etn_fusil_sol', x, y, h: 25, ombre: 0, if: () => !!ROOMS.etn_orgue.actors[id].ko && !F.tre_tu }])),   // chacun a lâché le sien
     microtete: { img: 'pr_etn_microtete', get x() { return treizMicro()[0]; }, get y() { return treizMicro()[1]; }, get h() { return treizMicro()[2]; }, get z() { return treizMicro()[3]; }, ombre: 0, if: () => F.tre_micropris && !F.tre_microjete && treizMicro()[4] },
     cymbale1: treizCymbale(-13, .2), cymbale2: treizCymbale(13, .4),
     micropied: { img: 'pr_etn_micropied', get x() { return F.tre_pied ? 1632 : 1490; }, get y() { return F.tre_pied ? 934 : 880; }, get h() { return F.tre_pied ? 172 : 157; }, n: 'le pied du micro', if: () => F.tre_micropris, at: [1410, 925, 'r'], look: `Un pied de micro, sans micro. On ne m'a jamais aussi bien écouté.`, pensee: 'Regarder ce qui reste du micro' },
@@ -1000,13 +1006,16 @@ async function treizAction() {
 KES: Vingt-trois heures cinquante-sept. Opérateur...
 *sfx moteurcoupe
 *set tre_noir
-*wait 300`); const gardes = Promise.all([vers('SBI', 1215, 940), vers('GST', 1000, 925)]);   // plus de lumière : les deux gardes courent au micro
+*wait 300`); const gardes = Promise.all([['SBI', TREIZSOUS[0] - 92, 932], ['GST', ...TREIZSOUS]].map(([c, x, y]) => vers(c, x, y).then(() => { const a = actorOf(c); if (a) { a.fixe = 1; a.flip = false; } })));   // plus de lumière : les deux gardes courent au micro, et ils s'arrêtent dos à Vale
   await D(`KES: Opérateur ?
 *wait 500
 VOI: L'opérateur est parti se coucher. Ici mademoiselle Mansour. Cinq secondes, Indy.`); await gardes; await treizTombe();
-  await D(`*walk 1395 925 r
-N: Je suis tombé de l'octave du bas. Quatre mètres. J'avais prévu d'atterrir sur les pieds. J'ai atterri sur un garde, et je n'ai pas eu à me plaindre du changement.
+  await D(`N: Je suis tombé de l'octave du bas. Quatre mètres. J'avais prévu d'atterrir sur les pieds. J'ai atterri sur un garde, et je n'ai pas eu à me plaindre du changement.`); { const h = G.hero; h.pose = h.hf = h.z = null; h.y = TREIZSOUS[1] - 26; ROOMS.etn_orgue.noShadow = 0; }   // il se relève, derrière son garde
+  await D(`*pose crouch
+*wait 260
+*pose
 *vers KES 1700 918
+*walk 1410 922 r
 *pose reach
 *wait 300
 *sfx bois
@@ -1019,7 +1028,7 @@ N: Trois. Deux.
 *wait 300
 KES: Une.
 *shake 6
-N: Il avait retiré ses gants. Il les a pliés, et il les a posés sur le pupitre. Il a gardé son manteau. Il ne comptait pas rester longtemps.
+N: Il a gardé son manteau. Il ne comptait pas rester longtemps.
 KES: J'ai été champion de Leipzig, docteur Jones. En 1912. Je vous préviens par honnêteté. C'est une expérience intéressante.`);
   const ok = await essai('bagarre', { titre: `Pour l'antenne`, adv: 'ab_kessler', nom: 'Kessler', force: 3, pv: 115, fond: 'bg_etn_orgue', x: 1570 }); F.tre_casse = 1;
   if (ok) await D(`*sfx coup
@@ -1031,7 +1040,7 @@ VAL: Non.
 *vers VAL 1560 925`); F.tre_cymbales = 1; geste('VAL', 2, 30);
   if (ok) await D(`N: Vale tenait un disque dans chaque main. Il les a regardés. Il les a cognés l'un contre l'autre, comme des cymbales, très doucement. Les deux ont cassé.`); F.tre_cymbales = 0; geste('VAL', '-');
   if (ok) await D(`*sfx verre
-VAL: Je crois que c'étaient les derniers. Je suis désolé. Ils étaient assez réussis.`); else await D(`*sfx coup
+VAL: Je crois que c'étaient les derniers. Je suis désolé. Ils étaient assez réussis.`); else { G.hero.sonne = G.time + 600; await D(`*sfx coup
 *sfx coup
 N: Champion de Leipzig, 1912. Il ne mentait donc pas toujours. J'étais par terre, et je voyais une chaussure cirée prendre son élan.
 *noir
@@ -1052,7 +1061,7 @@ Tous ?
 VAL: Je peux vérifier.
 *sfx verre
 *sfx verre
-VAL: Tous.`);
+VAL: Tous.`); G.hero.sonne = 0; }   // il a dit qu'il était par terre : il y reste, le temps que Vale ait compté
   await D(`${F.rou_etiquettes ? `*wait 500
 VAL: Ah. Non. Il en reste un. « Amiral, ordre d'appareiller. » Je voudrais seulement vérifier la gravure.
 *geste VAL 5

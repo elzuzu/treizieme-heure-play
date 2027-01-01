@@ -41,16 +41,26 @@ const doux = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
 function tient(id) { if (!HEADLESS) img(imgObjet(id)); G.tenu = { id, t: G.time, mode: 'main' }; }
 /* le geste : il plonge la main dans la sacoche, sort l'objet et le tend. Rend la main quand le bras est tendu */
 async function sortObjet(id) {
-  const h = G.hero, B = habit(); if (h.dir !== 'l' && h.dir !== 'r') h.dir = 'r'; if (plateauEnMain()) { h.pose = null; await wait(520); return; } const c = filmPret(B, 'donne', h.dir === 'l') ? 'donne' : 'reach', f = FILM[B] && FILM[B][profil(B, c, h.dir === 'l')]; tient(id); G.tenu.des = f && f.sort || 0; h.pose = c; if (f) await wait(f.n / f.fps * 1000); else await wait(420);
+  const h = G.hero, B = habit(); if (h.dir !== 'l' && h.dir !== 'r') h.dir = 'r'; if (plateauEnMain()) { h.pose = null; await wait(520); return; } const c = filmPret(B, 'donne', h.dir === 'l') ? 'donne' : 'reach', f = FILM[B] && FILM[B][profil(B, c, h.dir === 'l')]; tient(id); G.tenu.des = f && f.sort || 0; h.pose = c; if (f) await wait(((f.t || f.n - 1) + 1) / f.fps * 1000); else await wait(420);
 }
 /* l'objet est vraiment perdu (lose) pendant qu'il le tend : il passe dans l'autre main */
-function surPerte(ids) { const o = G.tenu; if (!o || !ids.includes(o.id) || o.mode !== 'main') return; if (!o.pour || presse()) { G.tenu = null; return; } const [x, y] = mainHero(); Object.assign(o, { mode: 'passe', t: G.time, x, y }); geste(o.pour.c, 2, 1.1); if (G.hero.pose === 'donne' || G.hero.pose === 'reach') setTimeout(() => { if (G.hero.pose === 'donne' || G.hero.pose === 'reach') G.hero.pose = null; }, 260); }
+function surPerte(ids) {
+  const o = G.tenu, h = G.hero; if (!o || !ids.includes(o.id) || o.mode !== 'main' && o.mode !== 'range') return; if (!o.pour || presse()) { G.tenu = null; return; }
+  if (o.mode === 'range') {   // on a parlé longtemps, il l'avait remis dans la sacoche : il relève la main avec l'objet, puis le donne
+    if (h.walk || h.pose || h.hidden || !vis(o.pour)) { G.tenu = null; if (h.pose === 'donne') h.pose = null; return; } h.dir = o.pour.x < h.x ? 'l' : 'r'; Object.assign(o, { mode: 'main', leve: 1, off: 0, sorti: 0, t: G.time }); h.pose = 'donne'; setTimeout(() => { if (G.tenu === o && o.mode === 'main') passeObjet(o); }, 380); return;
+  }
+  passeObjet(o);
+}
+function passeObjet(o) { const [x, y] = mainHero(); Object.assign(o, { mode: 'passe', t: G.time, x, y }); geste(o.pour.c, 2, 1.1); if (G.hero.pose === 'donne' || G.hero.pose === 'reach') setTimeout(() => { if (G.hero.pose === 'donne' || G.hero.pose === 'reach') G.hero.pose = null; }, 260); }
 function dessineTenu(c) {
   const o = G.tenu; if (!o) return; const i = img(imgObjet(o.id)); if (!i.ok) return; const h = G.hero; let x, y, a = 1;
   if (o.mode === 'main') {
     const [mx, my, f, v] = mainHero(), k = v && v.c, tend = !!MAIN0[h.pose]; x = mx; y = my;
-    if (tend) { o.vu = 1; if (k === 'donne' && f && v.i < (o.des || 0)) return; } else { if (k === 'donne' && f && v.i > (o.des || 0) && G.time - v.vu < .2) ; else { o.off = o.off || G.time; a = 1 - (G.time - o.off) / .12; if (o.vu && a <= 0) { G.tenu = null; return; } if (!o.vu) return; } }
-  } else if (o.mode === 'passe') { const p = o.pour ? mainDe(o.pour) : o.vers, u = (G.time - o.t) / .24, e = doux(u); x = o.x + (p[0] - o.x) * e; y = o.y + (p[1] - o.y) * e - Math.sin(e * Math.PI) * 6; if (u >= 1) { o.mode = 'chez'; o.t = G.time; } }
+    // montré sans être donné : il est retourné dans la sacoche, il ne flotte pas là où était sa main
+    if (h.pose === 'donne' && o.sorti && filmPret(habit(), 'donne', h.dir === 'l') && (k !== 'donne' || v.i < (o.des || 0))) { o.mode = 'range'; return; }
+    if (tend) { o.vu = 1; if (k === 'donne' && f && v.i < (o.des || 0)) return; if (k === 'donne') o.sorti = 1; } else { if (k === 'donne' && f && v.i > (o.des || 0) && G.time - v.vu < .2) ; else { o.off = o.off || G.time; a = 1 - (G.time - o.off) / .12; if (o.vu && a <= 0) { if (o.pour && G.busy) o.mode = 'range'; else G.tenu = null; return; } if (!o.vu) return; } }
+  } else if (o.mode === 'range') { if (!G.busy) G.tenu = null; return; }
+  else if (o.mode === 'passe') { const p = o.pour ? mainDe(o.pour) : o.vers, u = (G.time - o.t) / .24, e = doux(u); x = o.x + (p[0] - o.x) * e; y = o.y + (p[1] - o.y) * e - Math.sin(e * Math.PI) * 6; if (u >= 1) { o.mode = 'chez'; o.t = G.time; } }
   else { const p = o.pour ? mainDe(o.pour) : o.vers, u = G.time - o.t, g = o.pour && GESTE[o.pour.c]; [x, y] = p; if (u > .75 || o.pour && !(g && g.t > G.time)) { o.off = o.off || G.time; a = 1 - (G.time - o.off) / .16; if (a <= 0) { G.tenu = null; return; } } }
   const [w, hh] = tailleObjet(o.id, h.y); c.save(); c.globalAlpha *= Math.max(0, a); c.drawImage(i, x - w / 2, y - hh * .8, w, hh); c.restore();
 }
@@ -62,7 +72,7 @@ function vis_a_vis() {
   return a && !a.ko && !a.cache && a.x > G.cam - 60 && a.x < G.cam + W + 60 ? a : null;
 }
 /* *lose dans un dialogue : l'objet n'est pas déjà dans sa main, il le tend d'abord */
-async function avantPerte(ids) { if (presse() || G.tenu || !ids.some(has)) return; const a = vis_a_vis(), id = ids.find(has); if (!a || !G.pnj && !(G.lastAct && G.lastAct[0] !== 'look')) return; await COMMANDES.tend(id, a.c); }
+async function avantPerte(ids) { if (presse() || G.tenu && (G.tenu.mode !== 'range' || ids.includes(G.tenu.id)) || !ids.some(has)) return; const a = vis_a_vis(), id = ids.find(has); if (!a || !G.pnj && !(G.lastAct && G.lastAct[0] !== 'look')) return; await COMMANDES.tend(id, a.c); }
 async function avantGain(id) { if (presse() || has(id)) return; const a = vis_a_vis(); if (a && G.pnj) await recoit(id, a); }
 /* l'autre donne : l'objet va de sa main à celle d'Indy, qui le range */
 async function recoit(id, a) {
@@ -79,15 +89,15 @@ async function lance(id, x, y, ms = 620) {
   const [mx, my] = mainHero(); G.tenu = null; sfx('rate'); objetScene(id, x, y, { x0: mx, y0: my, d: ms / 1000, arc: 1, tour: 1 }); await wait(ms); h.pose = null; sfx('pose');
 }
 async function poseLa(id, x, y, cm) { const h = G.hero, p = G.tenu && G.tenu.id === id ? mainHero() : null; if (!p) { h.dir = Math.abs(x - h.x) < 40 ? h.dir : x > h.x ? 'r' : 'l'; if (h.dir === 'l' || h.dir === 'r') await sortObjet(id); } const [mx, my] = mainHero(); G.tenu = null; objetScene(id, x, y, { x0: mx, y0: my, d: .3, cm }); await wait(320); h.pose = null; }
-/* la corde : un trait torsadé qui pend un peu, tendu quand on tire */
+/* la corde : un trait torsadé qui pend un peu, tendu quand on tire. cuir : c'est le fouet ; incl : le corps qui y est pendu ne se couche pas plus que cet angle */
 async function grappin(x, y, ms = 700, id = 'grappin') {
   const h = G.hero; h.dir = x > h.x + 30 ? 'r' : x < h.x - 30 ? 'l' : h.dir === 'l' ? 'l' : 'r'; const B = habit(), film = filmPret(B, 'lance', h.dir === 'l'), f = film && FILM[B][profil(B, 'lance', h.dir === 'l')], C = SCENE.corde = { id, x, y, t: G.time, tourne: 1, d: ms / 1000, mou: 1 };
   h.pose = film ? 'lance' : 'haut'; await wait(film ? (f.lache || f.n * .6) / f.fps * 1000 : 700); if (SCENE.corde !== C) return; const [mx, my] = mainHero(); Object.assign(C, { tourne: 0, x0: mx, y0: my, t: G.time, vol: 1 }); sfx('fouet'); await wait(ms); C.vol = 0; C.fixe = 1; sfx('metal'); eclat(x, y); await wait(200); h.pose = 'tire'; C.t = G.time; C.tend = 1; await wait(350);
 }
 function dessineCorde(c) {
-  const C = SCENE.corde, V = scenes.G, P = V && G.time - V.vu < .2 && (FILM[V.base] || {})[V.c]; if (!C || P && P.bout) return; const hh = G.hero.hf || depthH(G.hero.y), [mx, my] = mainHero(), i = img('it_crochet'), H = hh * .1; let x = C.x, y = C.y, rot = 0, mou = .12;
+  const C = SCENE.corde, V = scenes.G, P = V && G.time - V.vu < .2 && (FILM[V.base] || {})[V.c]; if (!C || P && P.bout) return; const hh = G.hero.hf || depthH(G.hero.y), [mx, my] = C.main ? [G.hero.x + C.main[0] * hh, G.hero.y - C.main[1] * hh] : mainHero(), i = img('it_crochet'), H = hh * .1; let x = C.x, y = C.y, rot = 0, mou = .12;
   if (C.tourne) { const a = (G.time - C.t) * 11, r = hh * .2; x = mx + Math.cos(a) * r; y = my + Math.sin(a) * r * .9; rot = a + 1.57; mou = 0; } else if (C.vol) { const u = Math.min(1, (G.time - C.t) / C.d); x = C.x0 + (C.x - C.x0) * u; y = C.y0 + (C.y - C.y0) * u - Math.sin(u * Math.PI) * hh * .16; rot = u * 7; mou = .16; } else mou = C.tend ? Math.max(.004, .1 - (G.time - C.t) * .5) : .1;
-  const d = Math.hypot(x - mx, y - my), qx = (x + mx) / 2, qy = (y + my) / 2 + d * mou; c.save(); c.lineCap = 'round'; for (const [w, k, dash] of [[.021, '#23170c'], [.013, '#a98c5c'], [.013, 'rgba(60,40,20,.55)', [hh * .012, hh * .014]]]) { c.setLineDash(dash || []); c.lineWidth = hh * w; c.strokeStyle = k; c.beginPath(); c.moveTo(mx, my); c.quadraticCurveTo(qx, qy, x, y); c.stroke(); } c.setLineDash([]);
+  const d = Math.hypot(x - mx, y - my), qx = (x + mx) / 2, qy = (y + my) / 2 + d * mou; c.save(); c.lineCap = 'round'; for (const [w, k, dash] of [...(C.cuir ? [[.016, '#1c0f08'], [.009, '#7a4526']] : [[.021, '#23170c'], [.013, '#a98c5c'], [.013, 'rgba(60,40,20,.55)', [hh * .012, hh * .014]]])]) { c.setLineDash(dash || []); c.lineWidth = hh * w; c.strokeStyle = k; c.beginPath(); c.moveTo(mx, my); c.quadraticCurveTo(qx, qy, x, y); c.stroke(); } c.setLineDash([]);
   if (i.ok && C.crochet !== 0) { const w = H * i.width / i.height; c.translate(x, y); c.rotate(C.tourne || C.vol ? rot : .15); c.drawImage(i, -w / 2, -H * .12, w, H); } c.restore();
 }
 /* Indy grimpe ou descend pour de vrai, à taille constante : ses pieds vont jusqu'à y en ms ; bord : ce qui reste visible quand il passe derrière quelque chose */
@@ -177,9 +187,11 @@ function versVue(x, y) { const v = vueMaintenant(); return v ? [(x + G.cam - v.x
 const planchePour = a => { const b = String(aimg(a) || '').replace('pj_', 'ab_'); return frames(b) ? b : frames(b.replace(/2$/, '')) ? b.replace(/2$/, '') : null; };
 /* les dessins à terre du lieu : ceux qui y dorment déjà (ko) se lisent avant d'entrer, les autres en tâche de fond */
 const feuillesKO = (r, ko) => Object.values(r.actors || {}).filter(a => ko ? a.ko && vis(a) : vis(a)).map(planchePour).filter(Boolean).flatMap(sheetNames);
-const acteurDe = adv => { for (const src of [G.tmpActors, G.room ? G.room.actors : {}]) for (const k in src) if (vis(src[k]) && planchePour(src[k]) === adv) return src[k]; return null; };
+const acteurDe = adv => { const brun = b => b && b.replace('sbire2', 'sbire'); for (const src of [G.tmpActors, G.room ? G.room.actors : {}]) for (const k in src) if (vis(src[k]) && brun(planchePour(src[k])) === brun(adv)) return src[k]; return null; };
 const hauteurKO = a => (a.h || depthH(a.y) * ((CHARS[a.c] || {}).h || 1)) * (R_POSTURE[planchePour(a)] || .9);
+/* ko.sol : assommé à plat ventre (planche « _sol »), et non assis */
 function dessineKO(a) {
+  if (a.ko.sol) { const n = aimg(a) + '_sol', H = a.h || depthH(a.y) * ((CHARS[a.c] || {}).h || 1); if (!frames(n) || !img(n + '_0').ok) return false; shadow(a.x, a.y - 3, H * .5); drawFrame(n, 0, a.x, a.y, H, !!a.ko.fl, { a: a.t1 != null ? Math.max(0, 1 - (G.time - a.t1) / .3) : 1 }); return true; }
   const b = planchePour(a); if (!b) return false; const m = frames(b); if (!(FILM[b] && FILM[b].ko && filmPret(b, 'ko')) && !(m && img(b + '_' + Math.min(6, m.length - 1)).ok && img(b + '_' + Math.min(7, m.length - 1)).ok)) return false;   // le dessin assis n'est pas encore lu : il reste debout, il ne s'efface pas
   const H = hauteurKO(a), fl = a.ko.fl ?? !!a.flip, t = a.ko.rl != null ? .3 - (G.time - a.ko.rl) : G.time - (a.ko.t || -9), al = a.t1 != null ? Math.max(0, 1 - (G.time - a.t1) / .3) : 1, o = { sy: 1 + Math.sin(G.time * 1.5 + a.x) * .006, a: al };
   cx.globalAlpha = al; shadow(a.x, a.y - 3, H * .36); cx.globalAlpha = 1; const f = FILM[b] && FILM[b].ko; if (f && filmPret(b, 'ko')) { filmImage(b, 'ko', t * f.fps, a.x, a.y, H, fl, o); return true; }
@@ -207,7 +219,7 @@ async function jour() { if (!G.noir) return; if (!HEADLESS) { G.fadeA = 1; G.pla
 /* La vue s'approche des deux hommes, l'épreuve s'ouvre dans le même cadre, puis la vue s'éloigne : le perdant est par terre, là où il est tombé. o.ko === 0 : il reste debout (combat pour de faux). */
 const bagarreSeule = JEUX.bagarre;
 JEUX.bagarre = async o => {
-  if (HEADLESS || G.fast || !G.room) return bagarreSeule(o); const adv = o.adv || 'ab_sbire', C = o.cadre = cadreBagarre(o), ici = G.room.bg === o.fond && !G.room.noHero && !G.room.float, a = ici ? acteurDe(adv) : null, h = G.hero, mi = o.miroir = o.miroir ?? (a && a.x < h.x - 30 ? 1 : 0), xh = C.sx + (960 + (mi ? C.dec : -C.dec)) / C.k, xa = C.sx + (960 - (mi ? C.dec : -C.dec)) / C.k, y = C.ys, S0 = { x: C.sx, y: C.sy, k: C.k };
+  if (HEADLESS || G.fast || !G.room) return bagarreSeule(o); const C = o.cadre = cadreBagarre(o), ici = G.room.bg === o.fond && !G.room.noHero && !G.room.float, a = ici ? acteurDe(o.adv || 'ab_sbire') : null, adv = o.adv = a && planchePour(a) || o.adv || 'ab_sbire', h = G.hero, mi = o.miroir = o.miroir ?? (a && a.x < h.x - 30 ? 1 : 0), xh = C.sx + (960 + (mi ? C.dec : -C.dec)) / C.k, xa = C.sx + (960 - (mi ? C.dec : -C.dec)) / C.k, y = C.ys, S0 = { x: C.sx, y: C.sy, k: C.k };
   const pl = [adv, 'ha_bagarre'], feuilles = pl.flatMap(sheetNames); loadAll(feuilles); pl.forEach(filmCharge);
   if (ici && !G.skip) { const tous = [walkTo(xh, y, mi ? 'l' : 'r', true)]; if (a && !a.va) tous.push(suit(a, [[a.x, a.y], [xa, y]])); await Promise.race([Promise.all(tous), hx(1500)]); }
   G.skip = false; if (ici) { stopWalk(); [h.x, h.y, h.dir, h.pose] = [xh, y, mi ? 'l' : 'r', null]; if (a) { if (a.va) { a.va.r(); a.va = null; } a.x = xa; a.y = y; a.flip = !mi; } await cadreVers(S0, 420); }

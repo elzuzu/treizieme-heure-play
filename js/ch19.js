@@ -2,6 +2,7 @@
 /* CHAPITRE 20, ÉPILOGUE. Le silence d'après. Une plage à l'aube du 18 juillet 1939, puis le musée de Marcus, à Princeton, le 28 septembre (pleine lune).
    Plage : faire marcher un poste sans pile (zinc, cuivre, eau de mer), trouver la fréquence où personne ne parle (F.epi_ecoute), partir.
    Musée : le courrier (F.epi_lu), les quatre rayons de la vitrine (F.epi_vu), éteindre le soleil (F.epi_nuit), fermer la caisse, et un coup de téléphone. */
+POSES.tient = POSES.reach; GESTES.tient = GESTEST.tient = 'donne'; MAIN0.tient = MAIN0.donne;   // un objet gardé dans la paume, sans que le bras retombe pendant la réplique
 const epiFin = () => F.fin || 'silence', epiPar = o => o[epiFin()];
 CH[19] = {
   titre: `Le silence d'après`, lieu: `Une plage, au pied de l'Etna`, ville: 'Etna', date: `18 juillet 1939, à l'aube`, image: 'cine_19b', debut: 'epi_plage', entree: 'def', garde: [],
@@ -817,7 +818,7 @@ N: Dehors, il s'est mis à pleuvoir. Une vraie averse, avec du vent. La lune est
 *pose mur
 *wait 500
 *sfx verre
-*set epi_reprise`); epiCollection(); G.hero.dir = 'r'; tient('cloche'); G.hero.pose = 'donne'; }
+*set epi_reprise`); epiCollection(); G.hero.dir = 'r'; tient('cloche'); G.tenu.leve = 1; G.hero.pose = 'tient'; }   // elle vient de la vitrine, pas de la sacoche : il relève la main, et la garde ainsi une minute
   await D(`${epiPar({ preuves: `*wait 1000
 *walk 1330 835 l
 *set epi_ligne
@@ -844,7 +845,7 @@ N: Ils pouvaient garder leurs doubles. La première voix, celle de l'homme qui c
 *wait 600
 Dix-sept.
 *wait 500
-Dix-huit.`, rose: `*pose donne
+Dix-huit.`, rose: `*pose tient
 N: J'ai rouvert la vitrine. J'ai pris la petite cloche dans ma main. Je ne l'ai pas fait sonner. Je l'ai tenue une minute, montre en main, au chaud.
 *wait 900
 N: Une minute, c'est très long, quand on ne la demande pas à quelqu'un.` })}

@@ -31,7 +31,8 @@ C('CAR', 'Le carabinier', '#b0c0e8', 'pj_carabinier', { h: 1 });
 C('PAT', 'Le pâtissier', '#fff0d8', 'pj_patissier', { h: .92, manies: [7] });
 C('SBI', 'L\'homme en gris', '#c0b8b0', 'pj_sbire', { h: 1.01, manies: [] });
 /* quand ils sont deux, le second est blond : img: 'pj_sbire2' (art/tools/sbire2.py), mêmes poses et mêmes films */
-if (typeof META !== 'undefined') META.pj_sbire2 = META.pj_sbire; if (FILM.pj_sbire) FILM.pj_sbire2 = FILM.pj_sbire;
+if (typeof META !== 'undefined') for (const k of ['pj_sbire', 'pj_sbire_air', 'pj_sbire_sol', 'pj_sbire_lit', 'pj_sbire_lit2', 'ab_sbire']) META[k.replace('sbire', 'sbire2')] = META[k];
+for (const k of ['pj_sbire', 'ab_sbire']) if (FILM[k]) FILM[k.replace('sbire', 'sbire2')] = FILM[k]; ELAN.ab_sbire2 = ELAN.ab_sbire; R_POSTURE.ab_sbire2 = R_POSTURE.ab_sbire;   // il se bat et il tombe blond, aussi
 C('FJO', 'L\'imposteur', '#ffd8b0', 'pj_fauxjones', { h: .99, manies: [6] });
 C('GUI', 'La guide', '#c8e0a0', 'pj_guide', { h: .9 });
 /* des voix sans corps : radio, haut-parleur, foule, téléphone */

@@ -280,17 +280,18 @@ async function mozLancer() {
   const M = []; if (!F.moz_rails) M.push('les rails sont secs'); if (!F.moz_pompe) M.push('la pompe fuit'); if (!has('moz_casque')) M.push('je n\'ai rien à me mettre sur la tête'); if (!has('moz_barre')) M.push('il me faut un levier pour la cale');
   if (M.length) return D(`Pas encore. ${Maj(M.join(', '))}.`);
   /* Leïla passe derrière la maison et monte par l'arrière ; Indy pèse de profil sur la barre, le bout plat sous la cale ; la barque part avec elle */
-  const h = G.hero, vu = !presse(), lei = G.room.actors.lei, la = { ...lei }, coque = G.room.props.santa_glisse; let leve = 0, rot = -59; if (vu) { feuille('hero_touche'); F.moz_glisse = 1; }
-  const arret = mozBoucle(() => { const f = coque.fx || {}; if (lei.z === 1.5) { lei.x = 1040 + valeurFx(f.dx, 'dx'); if (f.dy) lei.y = 526 + valeurFx(f.dy, 'dy'); } if (!leve || h.walk) return mozPorteBarre(); h.dir = 'l'; h.pose = 'touche'; h.x = 1290 + (rot + 59) * 2; mozTient(1166, 690, rot, depthH(h.y), .5); });
+  const h = G.hero, vu = !presse(), lei = G.room.actors.lei, la = { ...lei }, coque = G.room.props.santa_glisse; let leve = 0, rot = -59; if (vu) { feuille('hero_touche_g'); F.moz_glisse = 1; }
+  const arret = mozBoucle(() => { const f = coque.fx || {}; if (lei.z === 1.5) { lei.x = 1040 + valeurFx(f.dx, 'dx'); if (f.dy) lei.y = 526 + valeurFx(f.dy, 'dy'); } if (!leve || h.walk) return mozPorteBarre(); h.dir = 'l'; h.pose = 'touche'; h.tpose = G.time; h.x = 1337 + (rot + 59) * 2; mozTient(1166, 690, rot, depthH(h.y), .5); });
   const pese = async () => { if (!vu) return; sfx('bois'); shake(7); await mozJoue(260, u => { rot = -59 + 8 * doux(u); }); await wait(140); await mozJoue(300, u => { rot = -51 - 8 * doux(u); }); };
-  if (vu) cadreVers(cadreGros(1130, 610, 1.4), 900); await Promise.all([walkTo(1290, 790, 'l', true), wait(1300).then(() => vers('PAS', 893, 812)).then(() => { const p = G.room.actors.pas; if (vu) { p.fixe = 1; p.flip = false; } }), vu && suit(lei, [...route(lei, 905, 800), [872, 690], [782, 686]], { vite: 1 }).then(async () => {
+  if (vu) cadreVers(cadreGros(1130, 610, 1.4), 900); await Promise.all([walkTo(1337, 790, 'l', true), wait(1300).then(() => vers('PAS', 893, 812)).then(() => { const p = G.room.actors.pas; if (vu) { p.fixe = 1; p.flip = false; } }), vu && suit(lei, [...route(lei, 905, 800), [872, 690], [782, 686]], { vite: 1 }).then(async () => {
     lei.cache = 1; await wait(350); Object.assign(lei, { x: 1040, y: 640, h: 234, z: 1.5, fixe: 1, flip: false, noShadow: 1, cache: 0 }); await mozJoue(380, u => { lei.y = 640 - 114 * doux(u); }); })]);
+  if (!vu) Object.assign(lei, { x: 1040, y: 526, h: 234, z: 1.5, fixe: 1, noShadow: 1 });
   await D('LEI: Je suis à bord ! La pompe aussi !'); leve = 1;
   await D('La barre sous la cale. Un...'); await pese(); await D('PAS: Deux...'); await pese();
   await Promise.all([D('Elle n\'attend pas trois. La Santa Pazienza réfléchit, craque, et part d\'un bloc.'), vu && (async () => {
     await wait(2600); sfx('bois'); shake(10); mozJoue(300, u => { rot = -59 + 9 * doux(u); }); await anime('santa_glisse', { dx: 22, dy: 8 }, 350); await wait(900);
     sfx('bois'); shake(16); poussiere(1166, 694); leve = 0; h.pose = null; const recul = walkTo(1392, 806, 'l', true); await wait(150); poussiere(975, 692); await anime('santa_glisse', { dx: 100, dy: 35 }, 900); await recul; await wait(250); })()]);
-  await D('*noir'); arret(); F.moz_glisse = 0; delete coque.fx; for (const k of ['h', 'z', 'fixe', 'noShadow']) delete lei[k]; Object.assign(lei, la, { cache: 0, parti: 0 });
+  await D('*noir'); arret(); if (!vu) { h.x = 1500; h.y = 850; } F.moz_glisse = 0; delete coque.fx; for (const k of ['h', 'z', 'fixe', 'noShadow']) delete lei[k]; Object.assign(lei, la, { cache: 0, parti: 0 });
   await D('PAS: Sautez ! Sautez, sautez, sautez !\n*sfx zip\n*sfx splash\n*wait 300'); if (vu) await loadAll(['pr_moz_large', 'pr_moz_largeav']); const vogue = mozVogue(); if (vu) cadreVers(cadreGros(1980, 640, 1.6), 1);
   await D('*jour\n*wait 500\n*geste SBI 5\n*wait 500\n*set moz_plie\n*sfx step'); await Promise.all([D('*sort SBI taverne vite'), D('Derrière nous, le touriste replie sa canne et court vers le téléphone de la taverne.')]); await D('LEI: Il court bien, pour un pêcheur.\n*wait 300\n*noir\n*pts moz_lance 10'); vogue(); F.moz_parti = 1;
   lose('moz_suif', 'moz_pot'); await go('eau_barque', 'def');

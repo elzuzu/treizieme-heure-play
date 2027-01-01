@@ -201,7 +201,7 @@ function p3Fond(c, nom) { const i = img(nom); c.fillStyle = '#0b0604'; c.fillRec
 function p3Lutte(c, Y, T, valise) {
   const m = frames('pj_fauxjones'), f = m && m[5], im = img('pr_par_fauxtire'); if (!f || !im.ok) return; const s = Math.sin(G.time * 3.4), r = .03 * Math.sign(s) * Math.abs(s) ** .6, k = T / m[0].h, mid = 950, d = 522 * r;
   const fx = mid - 31 - (214 - f.ax) * k, fy = Y - 6, fh = fy - (f.h - 183) * k, ix = mid + 92, iy = Y + 4, ih = iy - T * .627;
-  const lui = () => { c.save(); c.translate(fx, fy); c.rotate(r); c.drawImage(im, -f.ax * k, -f.h * k, f.w * k, f.h * k); c.restore(); }, moi = () => { c.save(); c.translate(ix, iy); c.rotate(r); c.scale(-1, 1); if (filmPret('hero', 'touche')) case_('hero', 'touche', 1, T); c.restore(); };
+  const lui = () => { c.save(); c.translate(fx, fy); c.rotate(r); c.drawImage(im, -f.ax * k, -f.h * k, f.w * k, f.h * k); c.restore(); }, moi = () => { c.save(); c.translate(ix, iy); c.rotate(r); c.scale(-1, 1); if (filmPret('hero', 'touche')) case_('hero', 'touche', 5, T); c.restore(); };
   const devant = (P, g) => { c.save(); c.beginPath(); P.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x + d, y)); c.clip(); g(); c.restore(); };
   lui(); moi(); const a = Math.atan2(ih - fh, 62) + r * 1.5; c.save(); c.translate(mid + d, (ih + fh) / 2); c.rotate(a); valise(-8, 205, 215); c.restore();
   devant([[mid - 110, fh - 70], [mid - 6, fh - 70], [mid - 6, fh + 34], [mid - 110, fh + 34]], lui); devant([[ix - 100, ih - 46], [ix + 24, ih - 46], [ix + 24, ih + 38], [ix - 18, ih + 38], [ix - 26, ih + 16], [ix - 44, ih + 31], [ix - 100, ih + 31]], moi);

@@ -381,8 +381,9 @@ R('alx_fouilles', {
   ch: 12, bgs: ['pr_combine', 'pr_combine_doigts', 'pr_alx_telcampsans'], name: 'Le chantier de la tour', bg: 'bg_east4', amb: 'vent', music: 'alexandrie', sc: [810, 325, 1000, 465],
   walk: [[212, 912], [290, 876], [440, 836], [620, 810], [1000, 800], [1500, 820], [1880, 840], [2010, 846], [2140, 850], [2140, 1040], [60, 1040], [60, 925]],
   obs: [pave(1812, 896, 2056, 948)],
-  bgs: ['pr_alx_sansbloc', 'pr_alx_sansdalle'],
+  bgs: ['pr_alx_sansbloc', 'pr_alx_sansdalle', 'pr_alx_sanspalan', 'pr_alx_palan', 'hi_elingue_0'],
   fg: [{ z: 1, get img() { return F.alx_bloc ? 'pr_alx_sansbloc' : null; }, x: 1414, y: 193, p: [[0, 0], [1, 0], [0, 1]] },   // la grue sans son bloc : premiers plans plutôt qu'accessoires, pour garder les couleurs du décor
+    { z: 1, get img() { return ALX.palan ? 'pr_alx_sanspalan' : null; }, x: 1444, y: 110, p: [[0, 0], [1, 0], [0, 1]] },   // et sans son palan, tant qu'il se balance
     { z: 3, get img() { return F.alx_dalle || ALX.tape ? 'pr_alx_sansdalle' : null; }, x: 1800, y: 886, p: [[0, 0], [1, 0], [0, 1]] },   // le lit vide de la dalle
     { z: 8, p: [[640, 698], [652, 698], [653, 739], [768, 740], [776, 758], [815, 757], [824, 765], [836, 758], [885, 760], [894, 756], [932, 758], [939, 757], [943, 743], [952, 736], [967, 723], [972, 712], [1031, 711], [1035, 698], [1045, 691], [1055, 681], [1100, 678], [1102, 665], [1127, 659], [1129, 652], [1290, 652], [1290, 800], [640, 800]] },   // le muret et les rochers, devant la barque
     { z: 910, p: [[0, 700], [45, 695], [140, 712], [146, 762], [200, 764], [205, 885], [122, 908], [60, 905], [0, 880]] }],
@@ -406,7 +407,8 @@ FAH: Et puis vous avez téléphoné.`,
   props: {
     tel: { get img() { return auTel('tel') ? 'pr_alx_telcampsans' : 'pr_alx_telcamp'; }, x: 195, y: 690, h: 66, n: 'le téléphone de campagne', at: [330, 880, 'b'], look: () => D(F.alx_innocent && voie('ruse') ? 'Trois bornes, trois fils. Le mode d\'emploi est collé dans le couvercle : « Noir, à la terre. Rouge, à la pile. Gris, ne pas toucher : ligne du chantier. »' : 'Un téléphone de l\'armée, dans une boîte de bois. À côté, le cahier d\'appels du chef de chantier.'), take: () => alxFeuille(), use: () => alxTelephone(), pensee: { use: 'Me servir du téléphone', take: 'Prendre la feuille des appels', look: 'Examiner le téléphone de campagne' } },
     tel2: { img: 'pr_alx_telcamp', x: 1708, y: 874, h: 62, ombre: 1 },   // leur poste à eux, celui qui sonne près de la dalle
-    bloc2: { img: 'pr_alx_bloc', get x() { return ALX.x; }, get y() { return ALX.y; }, get h() { return ALX.h; }, get z() { return ALX.h > 172 ? 990 : 2; }, ombre: 0, if: () => F.alx_bloc && !F.alx_dalle },
+    bloc2: { get img() { return ALX.nu ? 'pr_alx_blocsol' : 'pr_alx_bloc'; }, get x() { return ALX.x; }, get y() { return ALX.y; }, get h() { return ALX.h; }, get z() { return ALX.h > 172 ? 990 : 2; }, ombre: 0, if: () => F.alx_bloc && !F.alx_dalle },
+    palan: { img: 'pr_alx_palan', x: 1469, y: 198, h: 88, z: 989, ombre: 0, if: () => !!ALX.palan }, surbloc: { img: 'hi_elingue_0', x: 1485, y: 297, h: 165, z: 991, ombre: 0, if: () => !!ALX.sur },   // tout se balance ensemble : le palan, le bloc, et Indy debout dessus
     // la barque de la voie équipe, dans l'anse : la coque, puis son bord devant les jambes
     barque: { img: 'pr_alx_barque', get x() { return ALX.bx; }, get y() { return 748 + ALX.by; }, h: 59, z: 4, ombre: 0, if: () => ALX.bar }, barqueav: { img: 'pr_alx_barqueav', get x() { return ALX.bx; }, get y() { return 748 + ALX.by; }, h: 59, z: 6, ombre: 0, if: () => ALX.bar },
     blocsol: { img: 'pr_alx_blocsol', x: 1772, y: 962, h: 104, ombre: 1, if: () => F.alx_bloc && F.alx_dalle },
@@ -441,12 +443,13 @@ function alxGerbes(c) {
     c.beginPath(); c.ellipse(x, y, 10 + 34 * u, 2 + 5 * u, 0, 0, 7); c.strokeStyle = '#e9f4ee'; c.lineWidth = 2; c.stroke(); c.restore(); }
 }
 /* le bloc de la grue (angle de sa corde, puis sa place en vol) ; vol : les deux gardes sont en l'air */
-const ALX = { x: 1471, y: 364, h: 171, vol: 0, tape: 0, bar: 0, bx: 0, by: 0, sens: 1, coup: 0 };
+const ALX = { x: 1471, y: 364, h: 171, palan: 0, sur: 0, nu: 0, vol: 0, tape: 0, bar: 0, bx: 0, by: 0, sens: 1, coup: 0 };
 /* la dalle tourne autour de son bord gauche, d'un angle ALX.tape : où va ce qui était en x, y */
 const alxLevier = (x, y) => { const t = ALX.tape * Math.PI / 180, X = x - 1858, Y = y - 940; return [1858 + X * Math.cos(t) + Y * Math.sin(t), 940 - X * Math.sin(t) + Y * Math.cos(t)]; };
-const alxPend = a => { const p = G.room.props.bloc2, r = a * Math.PI / 180, v = q => ({ v0: q, v1: q, t: 0, d: .001 }); ALX.x = 1470 + 83.5 * Math.sin(r) + Math.cos(r); ALX.y = 195 + 83.5 * Math.cos(r) + 85.5; p.fx = { rot: v(-a) }; };
-/* Indy pendu au crochet : a, l'angle du fouet ; la main est à 290 pixels du crochet */
-const alxPendu = a => { const h = G.hero; h.pose = 'balance'; if (!presse() && !SCENE.corde) SCENE.corde = { x: 1470, y: 195, t: G.time - 1, fixe: 1, tend: 1, crochet: 0 }; const r = a * Math.PI / 180; h.x = 1470 + 290 * Math.sin(r); h.y = 195 + 290 * Math.cos(r) + 302; h.dir = 'r'; };
+/* le palan, le bloc et Indy pendent à la poulie du haut (1470, 108), d'un seul tenant. a : l'angle ; à droite, la charge vient aussi vers nous et grandit d'autant */
+const ALXPOULIE = [1470, 108], alxTourne = (p, a) => { p.fx = { rot: { v0: -a, v1: -a, t: 0, d: .001 } }; };
+const alxPend = (a, quoi = 7) => { const P = G.room.props, r = a * Math.PI / 180, s = 1 + .4 * Math.max(0, a / 50) ** 1.3, met = (p, dist, cote, h) => { const X = ALXPOULIE[0] + s * (dist * Math.sin(r) + cote * Math.cos(r)), Y = ALXPOULIE[1] + s * (dist * Math.cos(r) - cote * Math.sin(r)); alxTourne(p, a); return [X, Y + h * s / 2, h * s]; };
+  ALX.a = a; ALX.s = s; if (quoi & 1) [P.palan.x, P.palan.y, P.palan.h] = met(P.palan, 46, -1, 88); if (quoi & 2) [ALX.x, ALX.y, ALX.h] = met(P.bloc2, 170.5, 1, 171); if (quoi & 4) [P.surbloc.x, P.surbloc.y, P.surbloc.h] = met(P.surbloc, 107, 15, 165); };
 async function alxGarde() {
   await D(alxSuite('alx_gn', [`SBI: Herr Doktor Jones! Alles nach Plan!
 Il me salue. Il est content de me voir. Il a reçu mes instructions, elles étaient très claires.
@@ -669,17 +672,18 @@ function alxRame(c) {
   for (const [w, k] of [[3.4, '#2a160c'], [2, '#b98348']]) { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(x - a, 727 + l); c.stroke(); c.lineWidth = w + 2.2; c.beginPath(); c.moveTo(x - a * .8, 720 + l); c.lineTo(x - a, 727 + l); c.stroke(); } c.restore();
 }
 /* la dalle bascule autour de son bord gauche et lance les deux gardes dans la mer, loin derrière. En tombant de l'autre côté, elle ouvre le puits. */
+POSES.lancer = ['hi_lancer', 0]; ASSIS.lancer = 1; POSES.tombe_droit = ['hi_tombe', 0]; ASSIS.tombe_droit = 1;
 async function alxCatapulte(suite) {
   const { s1, s2 } = G.room.actors;
   if (!presse()) {
-    ALX.vol = 1; const P = [s1, s2].map(a => [a, a.x, a.y]); await loadAll(sheetNames('ab_sbire')); for (const a of [s1, s2]) { a.h = depthH(a.y) * .96; a.img = 'ab_sbire'; a.pose = 6; a.ko = null; a.noShadow = 1; a.z = 935; }   // à la renverse, les bras en avant
+    ALX.vol = 1; const P = [s1, s2].map(a => [a, a.x, a.y]); await loadAll(['ab_sbire', 'ab_sbire2', 'pj_sbire_air', 'pj_sbire2_air'].flatMap(sheetNames)); geste('SBI', '-'); geste('SBR', '-'); for (const [a, b] of [[s1, 'ab_sbire'], [s2, 'ab_sbire2']]) { a.h = depthH(a.y) * .91; a.img = b; a.pose = 6; a.ko = null; a.noShadow = 1; a.z = 935; }   // ils perdent l'équilibre
     await alxJoue(420, u => { ALX.tape = 52 * u * u + .01; G.room.props.bascule.fx = { rot: { v0: -ALX.tape, v1: -ALX.tape, t: 0, d: .001 } }; if (suite) suite(); P.forEach(([a, x, y]) => { [a.x, a.y] = alxLevier(x, y); }); });
-    F.alx_dalle = 1; ALX.tape = 0; sfx('pierre'); poussiere(1935, 930); P.forEach(p => { p[1] = p[0].x; p[2] = p[0].y; });
+    F.alx_dalle = 1; ALX.tape = 0; sfx('pierre'); poussiere(1935, 930); P.forEach(p => { p[1] = p[0].x; p[2] = p[0].y; }); [[s1, 'pj_sbire_air'], [s2, 'pj_sbire2_air']].forEach(([a, b]) => { a.img = b; a.pose = 0; a.h *= 1.11; a.y -= a.h * .3; });   // puis ils partent sur le dos, les bottes en l'air
     await alxJoue(720, u => P.forEach(([a, x, y], i) => { const v = Math.min(1, u * (1.12 - i * .12)); a.x = x - 150 * v; a.y = y - 1000 * v * (1.35 - .35 * v); }));
     await wait(350); P.forEach(([a], i) => { a.h = 58; a.z = 1; a.masque = 716 + i * 10; }); let eau = 0;   // loin derrière, ils retombent dans la mer
     await alxJoue(1050, u => P.forEach(([a], i) => { const v = Math.max(0, Math.min(1, u * 1.18 - i * .18)); a.x = 872 - i * 66 - 62 * v; a.y = 90 + 690 * v * v; if (a.y > a.masque && !(eau & 1 << i)) { eau |= 1 << i; alxEau.push([a.x, a.masque, G.time]); sfx('splash'); } }));
   }
-  F.alx_dalle = 1; ALX.vol = ALX.tape = 0; for (const [a, x, y] of [[s1, 1640, 872], [s2, 1795, 908]]) { a.x = x; a.y = y; a.h = a.z = a.masque = undefined; a.fixe = a.noShadow = 0; a.flip = true; a.ko = null; delete a.img; delete a.pose; }
+  F.alx_dalle = 1; ALX.vol = ALX.tape = ALX.nu = 0; for (const [a, x, y] of [[s1, 1640, 872], [s2, 1795, 908]]) { a.x = x; a.y = y; a.h = a.z = a.masque = undefined; a.fixe = a.noShadow = 0; a.flip = true; a.ko = null; delete a.img; delete a.pose; }
 }
 /* --- action : deux tonnes de bonne volonté --- */
 async function alxGrue() {
@@ -689,30 +693,39 @@ async function alxGrue() {
   await D('Le fouet jusqu\'au crochet. Le crochet jusqu\'au bloc. Le bloc jusqu\'au bord de la dalle. Et moi, quelque part au milieu.\nFAH: Vous n\'allez pas faire ça.\nSi.\nFAH: J\'ai une assurance contre l\'incendie, contre le vol et contre les consuls. Je n\'ai rien contre vous.');
   const ok = await essai('lance', { titre: 'Deux tonnes, à la main', aide: 'Cliquez (ou espace) quand l\'aiguille passe dans la zone claire : attraper le crochet, se balancer, lâcher.', cible: .7, large: .15, vitesse: 1.9, n: 3, non: 'Le bloc passe au-dessus de tout le monde, dit bonjour et revient. On recommence.' });
   if (!ok) return D('SBI: Was macht er da oben?\nIls me regardent avec intérêt. L\'un des deux propose un avis.');
-  F.alx_bloc = 1; alxPend(0); const h = G.hero, { s1, s2 } = G.room.actors; await Promise.all([walkTo(1296, 872, 'r', true), vers('SBI', 1878, 884), vers('SBR', 1985, 880)]);
-  for (const a of [s1, s2]) { a.fixe = 1; a.flip = false; }   // ils sont revenus à leur poste, derrière la dalle ; ils nous tournent le dos
-  h.dir = 'r'; await claque(); if (!presse()) { SCENE.corde = { x: 1470, y: 195, t: G.time, fixe: 1, tend: 1, crochet: 0 }; h.pose = 'tire'; }
+  F.alx_bloc = 1; alxPend(0); const h = G.hero, { s1, s2, lei, fah } = G.room.actors, vu = !presse(); if (!HEADLESS) loadAll(['hi_lancer', 'hi_elingue', 'hi_tombe', 'pj_sbire_lit', 'pj_sbire_air', 'pj_sbire2_air', 'ab_sbire', 'ab_sbire2'].flatMap(sheetNames)); await Promise.all([walkTo(1296, 872, 'r', true), vers('SBI', 1878, 884), vers('SBR', 1985, 880)]);
+  for (const a of [s1, s2]) { a.fixe = 1; a.flip = false; a.colle = 1; } if (vu) { s1.img = 'pj_sbire_lit'; s1.pose = 0; }   // ils sont revenus à leur poste, derrière la dalle ; ils nous tournent le dos, et l'un a rouvert son guide
+  for (const a of [lei, fah]) { a.fixe = 1; a.flip = false; }   // eux deux ne le quittent pas des yeux
+  h.dir = 'r'; if (vu) {   // le bras part en arrière, puis tout en haut : la mèche monte jusqu'à l'anneau
+    h.pose = 'fouet1'; await wait(260); h.pose = 'fouet2'; await wait(180); h.pose = 'lancer'; const H = depthH(h.y), m = [.38, .965]; sfx('fouet'); SCENE.corde = { x: 1470, y: 193, x0: h.x + m[0] * H, y0: h.y - m[1] * H, t: G.time, d: .4, vol: 1, crochet: 0, cuir: 1, main: m }; await wait(400);
+    Object.assign(SCENE.corde, { vol: 0, fixe: 1, tend: 1, t: G.time }); eclat(1470, 193); }
   await D('*sfx bois\nUn. Le crochet.');
-  /* il tire sur la corde pour donner l'élan, puis un aller et un retour, le temps de la réplique ; il lâche au bout du deuxième aller */
-  const txt = 'Deux. L\'élan. L\'échafaudage passe sous mes bottes, puis deux nuques rasées, puis un guide touristique ouvert à la page « Pyramides ».', t0 = G.time, dure = (voixOn() && VOIX[cleVoix('G', txt)] || 75 + txt.length * 5.2) / 100 / Math.max(.8, Math.min(1.8, G.opts.speed));
-  let fini = 0; const dit = D('*sfx vent\n' + txt).then(() => { fini = 1; });
-  for (let k = 0; !presse() && !fini && G.time - t0 < dure - 4.6; k++) { const A = 3 + Math.min(9, k * 3); h.dir = 'r'; await alxJoue(1050, u => { h.pose = 'tire'; if (!SCENE.corde && !presse()) SCENE.corde = { x: 1470, y: 195, t: G.time - 1, fixe: 1, tend: 1, crochet: 0 }; alxPend(-A * Math.sin(2 * Math.PI * u)); }); }
-  const x0 = h.x, y0 = h.y, va = (de, a, ms) => alxJoue(ms, u => { const c = (de + a) / 2 + (de - a) / 2 * Math.cos(Math.PI * u); alxPendu(c); alxPend(c * .55); });
-  sfx('fouet'); await alxJoue(380, u => { alxPendu(-36); h.x = x0 + (h.x - x0) * u; h.y = y0 + (h.y - y0) * u; alxPend(-20 * u); });
-  if (!fini) {
-    const tete = (a, ms) => wait(ms).then(() => { a.flip = true; });   // il leur passe devant : l'un se retourne, puis l'autre
-    await Promise.all([va(-36, 44, 1700), tete(s1, 1250), tete(s2, 1550)]); geste('SBI', 4, 1.6); await va(44, -40, 1700);
-    while (!fini && !presse()) { await va(-40, -36, 260); await va(-36, -40, 260); }
+  /* un élan jusque sous la grue, puis il monte au fouet, main sur main, jusque sur le bloc */
+  if (!presse()) {
+    const x0 = h.x, y0 = h.y, H0 = depthH(y0); G.room.noShadow = 1; h.z = 992; Object.assign(SCENE.corde, { main: null, incl: .95 }); sfx('vent'); cadreVers(cadreGros(1640, 420, 1.4), 1900);
+    await alxJoue(800, u => { const e = u * u * (3 - 2 * u); h.pose = 'balance'; h.hf = H0 + (235 - H0) * e; h.x = x0 + (1470 - x0) * e; h.y = y0 + (640 - y0) * e + Math.sin(e * Math.PI) * 22; });
+    h.dir = 'b'; Object.assign(SCENE.corde, { main: [0, .98], incl: null }); let n = 0; await alxJoue(1250, u => { const k = Math.floor(u * 6); if (k !== n) { n = k; sfx('step'); } h.pose = k % 2 ? 'echelle2' : 'echelle1'; h.hf = 235 - 87 * u; h.y = 640 - 343 * u; h.x = 1470 + 12 * u; });
+    SCENE.corde = null; h.cache = 1; [h.x, h.y] = [1485, 297]; ALX.palan = ALX.sur = 1; sfx('bois');
   }
-  await dit; s1.flip = s2.flip = true; sfx('vent'); const cri = D('SBI: Achtung!'), recule = async (a, x, y, ms) => { await wait(ms); const [ax, ay] = [a.x, a.y]; await alxJoue(300, u => { a.x = ax + (x - ax) * u; a.y = ay + (y - ay) * u - 26 * Math.sin(Math.PI * u); }); sfx('pas'); };
-  geste('SBI', 5, 9); geste('SBR', 5, 9); await Promise.all([va(-40, 46, 1300), recule(s1, 1950, 918, 380), recule(s2, 2022, 922, 560)]);   // un pas en arrière : les voilà debout sur la dalle
-  SCENE.corde = null; const [bx, by, hx0, hy0] = [ALX.x, ALX.y, h.x, h.y]; sfx('rate');
-  await alxJoue(560, u => { h.pose = 'chute'; ALX.x = bx + (1776 - bx) * u; ALX.y = by + (962 - by) * u * u; ALX.h = 171 * (1 + .4 * u); G.room.props.bloc2.fx = { rot: { v0: 20 * (1 - u), v1: 20 * (1 - u), t: 0, d: .001 } }; h.x = hx0 + (1560 - hx0) * u; h.y = hy0 + (884 - hy0) * u * u; });
+  /* debout sur le bloc, il le met en branle : chaque balancement va plus loin, au-dessus de l'échafaudage, puis au-dessus des deux gardes */
+  const T = 2.5; let ph = 0, av = 0, der = G.time; const pousse = ok => new Promise(r => { if (presse()) return r(); der = G.time; (function q() { if (presse() || ok()) return r(); const dt = Math.min(.05, G.time - der), c0 = Math.sin(ph); der = G.time; ph += dt * 2 * Math.PI / T; av = Math.min(50, av + dt * 7.5); const c = Math.sin(ph); if (c0 * c < 0) sfx('vent'); alxPend(c > 0 ? av * c : av * .62 * c); h.x = G.room.props.surbloc.x; h.y = G.room.props.surbloc.y; h.hf = ALX.s * 146; requestAnimationFrame(q); })(); }), prochain = f => Math.ceil((ph / 2 / Math.PI) - f) * 2 * Math.PI + f * 2 * Math.PI;
+  let fini = 0; const dit = D('*sfx vent\nDeux. L\'élan. L\'échafaudage passe sous mes bottes, puis deux nuques rasées, puis un guide touristique ouvert à la page « Pyramides ».').then(() => { fini = 1; });
+  await pousse(() => fini && av > 38); await dit;
+  /* les gardes l'entendent : un pas en arrière, et les voilà debout sur la dalle */
+  delete s1.img; delete s1.pose; s1.flip = s2.flip = true; geste('SBI', 5, 9); geste('SBR', 5, 9); fini = 0; const recule = async (a, x, y, ms) => { await wait(ms); const [ax, ay] = [a.x, a.y]; await alxJoue(300, u => { a.x = ax + (x - ax) * u; a.y = ay + (y - ay) * u - 26 * Math.sin(Math.PI * u); }); sfx('pas'); };
+  const cri = Promise.all([D('SBI: Achtung!'), recule(s1, 1950, 918, 380), recule(s2, 2022, 922, 560)]).then(() => { fini = 1; }); await pousse(() => fini); await cri;
+  let but = prochain(.02); await pousse(() => ph >= but); but = prochain(.25); let tient = null; const trois = D('Trois.').then(() => { if (tient) h.pose = tient; }); await pousse(() => ph >= but);
+  /* il lâche tout au bout du balancement : le bloc file vers le bord de la dalle, et lui saute de l'autre côté */
+  if (!presse()) {
+    alxPend(ALX.a); const P = G.room.props, [bx, by, bh, a0, hx0, hy0, h0, t0] = [1470 + 215 * ALX.s * Math.sin(ALX.a * Math.PI / 180), 108 + ALX.s * (215 * Math.cos(ALX.a * Math.PI / 180) + 37), 74 * ALX.s, ALX.a, P.surbloc.x, P.surbloc.y, 146 * ALX.s, G.time], H1 = depthH(884); sfx('rate'); sfx('metal'); cadreVers(null, 420); ALX.sur = 0; ALX.nu = 1; [ALX.x, ALX.y, ALX.h] = [bx, by, bh]; [h.x, h.y, h.hf, h.dir, h.cache, h.pose] = [hx0, hy0, h0, 'r', 0, tient = 'tombe_droit'];
+    (function vide() { const t = G.time - t0; if (t > 4.5 || G.room.props !== P) { ALX.palan = 0; return; } alxPend(a0 * Math.cos(t * 2 * Math.PI / 1.7) * Math.exp(-t * .9), 1); requestAnimationFrame(vide); })();   // la poulie vide se balance encore, puis se calme
+    const saut = alxJoue(780, u => { h.x = hx0 + (1500 - hx0) * u; h.y = hy0 + (884 - hy0) * u * u - 60 * u * (1 - u); h.hf = h0 + (H1 - h0) * u; }).then(() => { h.pose = tient = 'chute'; h.hf = h.z = null; G.room.noShadow = 0; sfx('pas'); poussiere(1500, 888); });
+    await alxJoue(540, u => { ALX.x = bx + (1776 - bx) * u; ALX.y = by + (962 - by) * u * u; ALX.h = bh + (104 - bh) * u; alxTourne(P.bloc2, a0 * (1 - u)); }); geste('LEI', 5, 2.4); geste('FAH', 5, 3); void saut;
+  }
   /* deux tonnes sur un bord : la dalle bascule sous leurs bottes, comme l'autre plateau d'une balance, et les lance en l'air */
   sfx('boom'); sfx('eboulis'); shake(34); poussiere(1800, 950);
-  await alxCatapulte(() => { h.pose = 'chute'; }); await cri;
+  await alxCatapulte(); await trois; tient = null; SCENE.corde = null; ALX.sur = 0; G.room.noShadow = 0; [h.x, h.y, h.dir, h.cache, h.hf, h.z] = [1500, 884, 'r', 0, null, null]; for (const a of [lei, fah]) delete a.fixe; for (const a of [s1, s2]) delete a.colle; fah.flip = true; delete lei.flip;
   await D(`*pose
-Trois.
 *wait 700
 Le bloc est tombé juste au bord de la dalle. Elle s'est levée d'un coup. Les deux hommes en gris étaient debout de l'autre côté. Ils ne sont plus nulle part.
 LEI: Ils sont dans la mer.
