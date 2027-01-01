@@ -44,7 +44,7 @@ OBJ(0, 'cadran', 'Atteindre ce qui se cache derrière le soleil', () => G.s.seen
 OBJ(0, 'ronde', 'Trouver l\'ordre du cadran', () => F.lis_soleil, () => F.lis_ouvert, ['Les statues de la galerie veillent. Enfin, pas toutes.', 'Celles qui baissent les yeux dorment : il ne faut pas les compter. Le gardien connaît la comptine.', 'De gauche à droite : le soleil, la lune, le coq. Et la dernière répète la première : le soleil.']);
 OBJ(0, 'enveloppe', 'Prendre ce que protège la vitrine', () => F.lis_ouvert, () => F.lis_photo, ['La vitrine est posée sur une balance. Ce qu\'on prend d\'un côté, il faut le rendre de l\'autre.', 'Il faut le poids d\'une brique. J\'ai un réveil bien lourd dans la sacoche.', 'Pose le réveil de Vale sur les plateaux de la balance, puis prends l\'enveloppe dans la vitrine. On peut aussi la prendre sans contrepoids, à condition de courir.']);
 OBJ(0, 'fuite', 'Quitter le musée par les toits', () => F.lis_photo, () => F.lis_sbire, ['Il est grand, il est fort, et il regarde ses pieds.', 'La corde à linge, la planche ou les poings : chacun son style.', 'Un coup de fouet sur le drap, ou l\'attirer sur la passerelle de planches, ou se battre.']);
-OBJ(0, 'radio', 'Écouter la voix des toits', () => F.lis_sbire, () => F.lis_radio, ['Quelqu\'un parle, là-haut, et il vient de dire mon nom.', 'La voix sort de la lucarne éclairée.', 'Approche-toi de la lucarne éclairée et colle l\'oreille à la vitre.']);
+OBJ(0, 'radio', 'Écouter la voix des toits', () => F.lis_sbire, () => F.lis_radio, ['Quelqu\'un parle, là-haut, et il vient de dire mon nom.', 'La voix sort de la lucarne éclairée.', 'Approche-toi de la lucarne éclairée et pousse la fenêtre : le poste est derrière.']);
 OBJ(0, 'depot', 'Redescendre des toits', () => F.lis_radio, () => false, ['J\'en ai assez entendu. La rue est en bas, et moi en haut.', 'Il y a une échelle, tout au bout des toits.', 'Prends l\'échelle de fer, à droite : elle descend vers le dépôt des tramways.']);
 
 /* ================= LE TRAM ================= */
@@ -431,6 +431,9 @@ R('lis_toits', {
     await D('*wait 300\nLisbonne, de nuit, vue d\'en haut. Dans une autre vie, je m\'arrêterais pour regarder.');
     await D('*sfx step\n*face l\n*dehors sbi\n*set lis_poursuite\n*entre SBI 640 880 r 150,960\nSBI: Halt! Die Fotografie!\nUn homme en gris, entre la lucarne et moi. Et l\'échelle est à l\'autre bout. Il va me rattraper.');
   },
+  /* la fenêtre s'ouvre vers l'intérieur : le poste est sur une table, au fond de la chambre (art/tools/lucarne_chambre.py) */
+  battants: { fenetre: { r: [337, 253, 176, 352], coins: [[337, 253], [513, 269], [513, 583], [338, 605]], c: 'gd', part: .05, duree: .8, clair: 1, fond: '#2a1a0e', dedans: (c, r) => { const i = img('pr_lis_chambre'); if (i.ok) c.drawImage(i, ...r); }, if: () => F.lis_fenetre } },
+  bgs: ['pr_lis_chambre'],
   props: {
     sansdrap: { img: 'pr_lis_sansdrap', x: 884, y: 534, h: 220, z: 1, ombre: 0, if: () => F.lis_drapvole },
     drapvol: { img: 'pr_lis_drapvol', x: 881, y: 534, h: 220, z: 2000, ombre: 0, if: () => F.lis_drapvole && !F.lis_fantome },
@@ -475,7 +478,7 @@ Oui. Ça bouge. Il manque une vis.
 *wait 300
 Une bâche de marchand, un étage plus bas. Il vivra. Il aura des opinions sur moi.
 *set lis_planche`).then(() => sbireFini('equipe')); }, on: { fouet: 'Le fouet s\'enroule autour de la planche. Il suffirait que quelqu\'un soit dessus.' }, pensee: 'Faire quelque chose d\'imprudent avec ces planches|Compter les vis' },
-    lucarne: { n: 'la lucarne éclairée', r: [325, 245, 200, 380], at: [450, 905, 'b'], look: () => D(F.lis_sbire ? 'Des rideaux tirés, de la lumière, et un poste qui grésille derrière. On dirait qu\'il m\'appelle.' : 'Une chambre, des rideaux tirés, et une radio qui parle toute seule derrière. L\'homme en gris est devant.'), use: () => F.lis_sbire ? radioLisbonne() : D('Il faudrait d\'abord que ce monsieur se pousse.'), pensee: { use: 'Coller l\'oreille à la vitre', look: 'Regarder par la lucarne' } },
+    lucarne: { n: 'la lucarne éclairée', r: [325, 245, 200, 380], at: [610, 880, 'l'], look: () => D(F.lis_fenetre ? 'Une chambre vide, et un poste allumé sur une table. Personne n\'est venu l\'éteindre.' : F.lis_sbire ? 'Des rideaux tirés, de la lumière, et un poste qui grésille derrière. On dirait qu\'il m\'appelle.' : 'Une chambre, des rideaux tirés, et une radio qui parle toute seule derrière. L\'homme en gris est devant.'), use: () => F.lis_sbire ? radioLisbonne() : D('Il faudrait d\'abord que ce monsieur se pousse.'), pensee: { get use() { return F.lis_fenetre ? 'Écouter encore le poste' : 'Pousser la fenêtre'; }, look: 'Regarder par la lucarne' } },
     cheminee: { n: 'la cheminée', r: [620, 30, 180, 520], at: [760, 860, 'b'], look: 'Deux pots de terre cuite, encore tièdes. Quelqu\'un fait cuire son pain pour demain. Le vrai demain.', use: 'Me cacher derrière ? Il m\'a vu y penser.' },
     briques: { n: 'les briques descellées', r: [2350, 700, 130, 100], at: [2370, 920, 'b'], look: 'Le crépi est tombé. Une brique est plus propre que les autres.', take: async () => { if (await trouve('azulejo')) await D('*pose mur_bas\nDerrière la brique, un carreau de faïence bleu. Fendu, recollé. Une date : 1755.\nL\'année où la ville est tombée. Quelqu\'un a sauvé un carreau, et l\'a rangé là où il ne risquait plus rien.'); else await D('Une cachette ne sert qu\'une fois.'); }, pensee: { take: 'Tirer sur la brique propre', look: 'Examiner le mur' } },
     chateau: { n: 'le château illuminé', r: [860, 170, 390, 130], look: 'Le régime l\'a restauré l\'an dernier. Un peu trop. Il a l\'air plus ancien qu\'avant.' },
@@ -495,9 +498,17 @@ async function combat() {
 }
 async function sbireFini(m) { F.lis_sbire = 1; F.lis_style = m; { const A = ROOMS.lis_toits.actors; A.assomme.x = A.sbi.x; A.assomme.y = A.sbi.y; } gagne('lis_sbire', 15); music('mystere'); await D('*wait 400\n*sfx radio\nRAD: ... ones ?... Jones ? ... répondez...\nLa lucarne. Derrière les rideaux, un poste de radio vient de prononcer mon nom.'); }
 async function radioLisbonne() {
+  if (F.lis_radio) F.lis_fenetre = 1;   // parties enregistrées avant que la fenêtre s'ouvre
   if (F.lis_radio) return D('RAD: ... et maintenant, la météo marine.\nElle a repris une voix normale. Dommage.');
-  F.lis_radio = 1; await D(`*pose mur
+  F.lis_radio = 1; await D(`*pose reach
+*wait 250
+*sfx bois
+*set lis_fenetre
+*wait 900
+*gros 440 480 2.1
 *sfx radio
+*wait 700
+*gros 540 560 1.45 900
 RAD: Jones ? Si vous entendez ceci, vous êtes sur un toit, près d'une radio, et quelqu'un vient d'essayer de vous tuer.
 C'est une émission enregistrée ?
 RAD: Non. C'est une habitude que j'ai de vous, sans vous connaître. Je m'appelle Leïla Mansour. Je travaille avec le professeur Vale.
@@ -510,6 +521,7 @@ RAD: Une dernière chose. Faites arrêter votre montre.
 Pourquoi ?
 RAD: Parce que chaque fois que quelqu'un vous donnera l'heure, il voudra quelque chose.
 *sfx declic
+*large
 *pts lis_radio 10`);
 }
 async function finLisbonne() {

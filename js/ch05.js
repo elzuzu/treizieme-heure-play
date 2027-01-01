@@ -569,6 +569,8 @@ Les autres se regonflent déjà. De l'air de ce soir. Celui-là n'a pas encore d
 }
 
 /* ================= LA SALLE DE L'ORGUE ================= */
+/* dans cette salle, les communiqués sortent des tuyaux : le bandeau dit « L'orgue » ; le code RAD reste, les voix enregistrées en dépendent */
+Object.defineProperty(CHARS.RAD, 'n', { configurable: true, enumerable: true, get: () => G.s && G.s.room === 'air_salle' ? 'L\'orgue' : 'La radio' });
 R('air_salle', {
   ch: 5, name: 'La salle de l\'orgue', bg: 'bg_air_salle', amb: 'radio', music: 'ondes', sc: [765, 300, 1000, 540],
   walk: [[95, 795], [310, 780], [640, 780], [700, 782], [1400, 780], [1455, 764], [1760, 750], [1850, 750], [1850, 850], [1838, 940], [1802, 1000], [1802, 1045], [130, 1045], [126, 965], [92, 905]],

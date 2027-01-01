@@ -57,6 +57,12 @@ OBJ(17, 'piliers', `Lire les piliers d'Empédocle`, () => G.s.seen['room:etn_esc
 OBJ(17, 'lave', 'Descendre dans la montagne', () => F.etn_lu, () => false, ['Les piliers ont dit ce qu\'ils avaient à dire.', 'Le chemin est de l\'autre côté du parapet.', 'Prends l\'escalier dans la lave.']);
 
 /* ---------- le cadre de Leïla : trois relevés ---------- */
+/* il sort le cadre de la sacoche et le tient droit par le manche tant qu'on écoute ; « tourne » le fait pivoter */
+async function etnaCapte(texte) {
+  const h = G.hero, lei = actorOf('LEI'); if (presse()) return D(texte); h.dir = lei && lei.x < h.x ? 'r' : 'l'; await sortObjet('etn_cadre'); const o = G.tenu, t0 = G.time; let on = 1; cadreVers(cadreGros(h.x + (lei && Math.abs(lei.x - h.x) < 500 ? (lei.x - h.x) / 2 : 0), h.y - depthH(h.y) * .55, 1.6), 700);
+  (function q() { if (!on || G.tenu !== o) return; if (!h.walk) { h.pose = 'donne'; h.tpose = G.time; } const u = G.time - t0; o.pivot = u < 3.2 ? 1.25 * Math.sin(u * 1.9) * (1 - u / 3.2) : .12 * Math.sin(u * .8); requestAnimationFrame(q); })();
+  try { await D(texte); } finally { on = 0; if (o) o.pivot = 0; if (presse() && G.tenu === o) G.tenu = null; if (h.pose === 'donne') h.pose = null; /* il le range : le geste se joue jusqu'au bout */ await cadreVers(null, 500); }
+}
 async function etnaReleve() {
   const p = G.s.room; if (F.etn_gonio) return D(`Trois traits, un point. Inutile de vérifier : il compte encore. Il en est à neuf.`);
   if (['etn_glaciere', 'etn_honorine', 'etn_escalier'].includes(p)) return D(`LEI: Sous la pierre, le cadre est sourd. C'est reposant, remarque.`);
@@ -64,8 +70,7 @@ async function etnaReleve() {
   const k = { etn_refuge: 'etn_r1', etn_bois: 'etn_r2', etn_observatoire: 'etn_r3' }[p]; if (!k) return D(`Pas ici.`);
   if (p === 'etn_observatoire' && !F.etn_sbi) return D(`Sous le nez du monsieur en gris ? Il va me demander à quoi ça sert, et j'aurai l'air plus savant que lui.`);
   if (!F[k]) { F[k] = 1; gagne(k, 5);
-    await D({ etn_r1: `*pose reach
-LEI: Tiens-le droit. Tourne. Encore. Trop loin. Là.
+    await etnaCapte({ etn_r1: `LEI: Tiens-le droit. Tourne. Encore. Trop loin. Là.
 *sfx radio
 RAD: ... elf. Zwölf. Dreizehn.
 *wait 300
@@ -73,14 +78,11 @@ RAD: Eins. Zwei. Drei...
 Un homme compte jusqu'à treize, en allemand. Puis il recommence. Il a une voix de comptable à qui on aurait confié un secret.
 LEI: Un essai de ligne. Il règle le niveau. Direction nord-est.
 Droit sur la coupole de l'observatoire.
-LEI: Droit dessus, ou droit derrière. Un trait ne dit pas où il s'arrête. C'est comme les discours.`, etn_r2: `*pose reach
-*sfx radio
+LEI: Droit dessus, ou droit derrière. Un trait ne dit pas où il s'arrête. C'est comme les discours.`, etn_r2: `*sfx radio
 RAD: ... sieben. Acht. Neun...
 LEI: Plus à l'est. Nettement plus à l'est.
-*pose pense
 Alors ce n'est pas la coupole.
-LEI: Ça passe à côté. Kessler a planté une belle antenne sur l'observatoire pour que tout le monde la voie. Je n'ai jamais fait confiance aux antennes qui se montrent.`, etn_r3: `*pose reach
-*sfx radio
+LEI: Ça passe à côté. Kessler a planté une belle antenne sur l'observatoire pour que tout le monde la voie. Je n'ai jamais fait confiance aux antennes qui se montrent.`, etn_r3: `*sfx radio
 RAD: ... zwölf. Dreizehn.
 LEI: Nous sommes dans l'observatoire, avec l'antenne au-dessus de la tête, et le signal vient de dehors.
 Donc, l'antenne...
@@ -1273,11 +1275,9 @@ R('etn_cratere', {
   fg: [{ z: 2000, p: [[0, 845], [60, 860], [100, 940], [190, 945], [300, 960], [380, 1010], [455, 1080], [0, 1080]] }, { z: 2000, p: [[2858, 735], [2780, 770], [2680, 860], [2600, 925], [2430, 960], [2340, 1010], [2295, 1080], [2858, 1080]] }],
   entry: { def: [330, 860, 'r'], etn_observatoire: [330, 860, 'r'], etn_honorine: [2260, 820, 'l'], etn_escalier: [1640, 800, 'f'] },
   get noHero() { return F.etn_scene === 'oeil' || F.etn_scene === 'sacs'; }, draw: c => { if (F.etn_scene === 'oeil') etnaRond(c); },
-  first: async () => { if (F.etn_scene === 'sacs') await etnaSacsArrivent(); if (F.etn_scene === 'bord') await etnaAuBord(); await D(`Le cratère. Du soufre, du feu, et un silence tout autour, comme dans une église où quelqu'un vient de dire un gros mot.
-LEI: Le signal est sous nos pieds. Exactement. J'ai mal aux dents.
+  first: async () => { if (F.etn_scene === 'sacs') await etnaSacsArrivent(); if (F.etn_scene === 'bord') await etnaAuBord(); await D(`Le cratère. Du soufre, du feu, et un silence tout autour, comme dans une église où quelqu'un vient de dire un gros mot.`); await (G.room.noHero ? D : etnaCapte)(`LEI: Le signal est sous nos pieds. Exactement. J'ai mal aux dents.
 *sfx radio
-RAD: ... zwölf. Dreizehn.
-*wait 300
+RAD: ... zwölf. Dreizehn.`); await D(`*wait 300
 Kessler est entré par là-bas, dans la faille. Un escalier, une porte d'acier, et derrière la porte, tous ceux qui n'ont pas été évacués.
 LEI: Vale connaît une autre entrée.
 *pose pense
