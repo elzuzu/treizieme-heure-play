@@ -152,7 +152,7 @@ LEI: Toi. Cette nuit. En dormant.` },
   ]);
 }
 async function terGrimper() {
-  F.ter_dir = 1; gagne('ter_olivier', 5); await D(`*pose haut
+  F.ter_dir = 1; gagne('ter_olivier', 5); await D(`*pose mur_haut
 J'ai fait ça à douze ans, chez un voisin, pour des prunes.
 *sfx bois
 *wait 300
@@ -380,7 +380,7 @@ TEL: La villa ne répond plus, cavaliere. J'entends seulement quelqu'un qui cass
       r: [20, 200, 335, 540], at: [300, 762, 'l'], look: () => D(F.ter_coffre ? 'Vide. Il ne reste que l\'odeur du papier neuf.' : 'Un coffre de la taille d\'un confessionnal. Le grand volant impressionne les visiteurs. C\'est la petite serrure, en dessous, qui travaille.'), open: () => terCoffre(), on: { ter_cle_coffre: () => terCoffre(), ter_cle_direction: 'Trop grosse. Les vrais secrets ont de petites serrures.', fouet: 'Le coffre pèse deux tonnes. Il ne s\'en apercevrait pas.' }, pensee: { open: 'Ouvrir le coffre > Vérifier qu\'il est bien vide', look: 'Étudier le coffre' } },
     tableau: { n: 'le grand tableau', r: [400, 0, 750, 398], look: tour('Une coupe de la montagne, à l\'huile. Un filon d\'or en forme d\'arbre, et trois galeries, si petites qu\'il faut le nez dessus. Il n\'y a jamais eu d\'or à Pietrasorda. Le peintre était payé au compliment.', 'Tout en bas, un trait de crayon qui n\'est pas du peintre. Une quatrième galerie. Elle va jusqu\'à une petite croix, et la croix a été gommée.'), pensee: 'Regarder le tableau > Regarder le bas du tableau' },
     sanglier: { n: 'le sanglier', r: [1200, 50, 215, 262], at: [1390, 800, 'b'], look: tour('Un sanglier. Il a l\'air surpris, comme tous ceux qu\'on a invités au mur sans leur demander.', 'Une défense est jaune, l\'autre est polie par des doigts. Personne ne caresse un sanglier par affection.'), take: () => F.ter_gueule ? D('Il n\'a plus rien à me dire. Moi non plus. Quittons-nous bons amis.') : D(`*set ter_gueule
-*pose haut
+*pose mur_haut
 Je monte sur le fauteuil des visiteurs. La main dans la gueule d'un sanglier : j'ai eu des entretiens d'embauche plus rassurants.
 *sfx metal
 *give ter_cle_coffre
@@ -895,7 +895,7 @@ Je frappe un coup sur le rail.
 *wait 700
 *sfx metal
 Un coup répond. Quelqu'un vient de comprendre qu'il n'est plus seul. J'ai la gorge un peu sèche. C'est le soufre.`, pensee: { use: 'Frapper sur le rail', look: 'Coller l\'oreille au rail > Réécouter les coups' } },
-    echelle: { n: 'l\'échelle', r: [100, 70, 300, 690], at: [250, 806, 'b'], look: 'Une échelle, et du vrai soleil tout en haut. Ce serait trop simple.', use: '*pose haut\n*sfx grille\nUne grille neuve, un cadenas neuf, et de l\'autre côté, la semelle d\'une botte. Je redescends avec dignité.' },
+    echelle: { n: 'l\'échelle', r: [100, 70, 300, 690], at: [250, 806, 'b'], look: 'Une échelle, et du vrai soleil tout en haut. Ce serait trop simple.', use: '*pose mur_haut\n*sfx grille\nUne grille neuve, un cadenas neuf, et de l\'autre côté, la semelle d\'une botte. Je redescends avec dignité.' },
     etais: { n: 'les étais', r: [425, 120, 165, 625], look: 'Du châtaignier, calé au coin de bois. Un étai prévient avant de casser : il chante. Les mineurs écoutent leur plafond toute la journée. C\'est toujours lui qui a le dernier mot.' },
     poutre: { n: 'la poutre maîtresse', r: [590, 35, 780, 125], look: tour('Quelqu\'un a gravé une date dans la poutre : 12 novembre 1881. Gessolungo. Un coup de grisou, soixante-cinq morts, dont dix-neuf enfants.', 'Neuf d\'entre eux sont enterrés sans nom. Personne ne savait comment ils s\'appelaient. Sous la date, il y a neuf prénoms, au couteau. On leur en a trouvé.'), pensee: 'Lire la poutre > Lire les prénoms' },
     cristaux: { n: 'les cristaux de soufre', r: [320, 300, 160, 200], at: [440, 806, 'b'], near: 1, look: tour('Des cristaux gros comme le poing. Et entre deux, une petite bille orangée.\n*pose shock\n*wait 500\nNon. Pas encore.\n*wait 400\nDu soufre. Rond, par hasard. J\'ai eu très peur.', 'Du soufre. Rien que du soufre. Je vérifie quand même.'), take: 'Un caillou qui sent l\'œuf pourri, dans une sacoche où je range mon déjeuner ? Non.', pensee: { take: 'Ramasser un cristal', look: 'Regarder briller les cristaux > Vérifier la petite bille' } },

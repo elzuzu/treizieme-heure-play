@@ -445,7 +445,7 @@ R('lis_toits', {
     drap: { c: 'SBI', img: 'pj_drap', n: 'le fantôme', x: 850, y: 862, manies: [], parle: [1], pose: 1, fixe: 1, if: () => F.lis_sbire && F.lis_style === 'ruse', look: 'Le fantôme s\'est assis contre le mur. Il réfléchit à sa carrière.', pensee: 'Regarder le fantôme' },
   },
   hs: {
-    linge: { n: 'la corde à linge', p: [[560, 300], [780, 280], [1130, 310], [1130, 480], [930, 525], [810, 510], [660, 490], [560, 430]], at: [1180, 880, 'l'], look: () => D(F.lis_drap ? 'Il manque un drap. La lessive de cette dame aura une histoire.' : 'Des draps, une nappe, une corde tendue entre deux poteaux. L\'homme en gris est juste dessous.'), use: 'Voler du linge ? Non. L\'emprunter à distance, peut-être.', on: { fouet: () => { if (F.lis_sbire) return D('Je laisse le reste du linge à sa propriétaire.'); return D(`*set lis_drapvole
+    linge: { geste: 0, n: 'la corde à linge', p: [[560, 300], [780, 280], [1130, 310], [1130, 480], [930, 525], [810, 510], [660, 490], [560, 430]], at: [1180, 880, 'l'], look: () => D(F.lis_drap ? 'Il manque un drap. La lessive de cette dame aura une histoire.' : 'Des draps, une nappe, une corde tendue entre deux poteaux. L\'homme en gris est juste dessous.'), use: 'Voler du linge ? Non. L\'emprunter à distance, peut-être.', on: { fouet: () => { if (F.lis_sbire) return D('Je laisse le reste du linge à sa propriétaire.'); return D(`*set lis_drapvole
 *tourne drapvol -24 420
 *bouge drapvol -230 170 420
 *sfx papier

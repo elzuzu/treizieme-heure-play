@@ -121,7 +121,7 @@ Il a des bottes. On les entend réfléchir.
 SPO: Pas de tapis !
 Je ne vends pas de tapis.
 SPO: ... Combien ?`, 'J\'ai assez frappé. Celui qui répond n\'habite pas ici. Celles qui habitent ici ne répondent pas.'), pensee: { use: 'Frapper à la porte bleue > Frapper encore', look: 'Examiner la grande porte bleue' } },
-    fenetre: { n: 'la fenêtre à barreaux', r: [855, 108, 90, 184], at: [890, 838, 'b'], look: () => D(F.sid_deux ? 'Le volet est entrouvert. Une petite main fait bonjour, puis se remet au garde-à-vous.' : 'Un volet bleu derrière une grille. Il s\'ouvre d\'un doigt. Une natte, un œil, un crayon.\nPuis il se referme.\n*set sid_vu_salma'), talk: () => D(F.sid_deux ? `*pose haut
+    fenetre: { n: 'la fenêtre à barreaux', r: [855, 108, 90, 184], at: [890, 838, 'b'], look: () => D(F.sid_deux ? 'Le volet est entrouvert. Une petite main fait bonjour, puis se remet au garde-à-vous.' : 'Un volet bleu derrière une grille. Il s\'ouvre d\'un doigt. Une natte, un œil, un crayon.\nPuis il se referme.\n*set sid_vu_salma'), talk: () => D(F.sid_deux ? `*pose mur_haut
 Deux ?
 La petite main montre deux doigts. Puis elle dessine une moustache dans l'air, et une seconde, plus grosse.
 Ce n'est plus une élève. C'est un officier de renseignement.` : `Bonjour. C'est toi qui fais décoller tout ça ?

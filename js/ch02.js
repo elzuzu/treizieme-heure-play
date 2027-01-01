@@ -286,7 +286,7 @@ Ils ont fouillé, et puis ils ont tout rangé, pour qu'on ne le voie pas. Des ge
   hs: {
     fenetre: { n: 'la fenêtre', r: [85, 0, 375, 440], at: [280, 770, 'b'], look: 'La cour. Un jardinier arrose les platanes. Il a l\'air de n\'être suspecté de rien, ce qui, depuis hier, me paraît suspect.', use: 'Elle est ouverte depuis ce matin. Ils sont entrés par la porte et ils sont sortis par là. Il y a une semelle sur le radiateur. Du quarante-cinq.', pensee: { use: 'Examiner le rebord de la fenêtre', look: 'Regarder dans la cour' } },
     radiateur: { n: 'le radiateur', r: [160, 484, 225, 225], look: 'Vale y faisait sécher ses chaussettes et ses enregistrements. Une fois, il s\'est trompé de tiroir, et il a archivé une chaussette.' },
-    petite: { n: 'la petite carte', r: [504, 96, 150, 158], at: [430, 775, 'b'], if: () => !F.p2_coffre_vu, look: () => D('*set p2_petite_vue\nLa mer Égée, dans un cadre étroit. Elle penche. C\'est la seule chose de travers dans cette pièce.'), push: () => p2PousserCarte(), pensee: { push: 'Redresser la petite carte', look: 'Regarder la petite carte' } },
+    petite: { n: 'la petite carte', r: [504, 96, 150, 158], at: [430, 775, 'b'], if: () => !F.p2_coffre_vu, look: () => D('*set p2_petite_vue\nLa mer Égée, dans un cadre étroit. Elle penche. C\'est la seule chose de travers dans cette pièce.'), push: () => p2PousserCarte(), geste: 'mur_haut', pensee: { push: 'Redresser la petite carte', look: 'Regarder la petite carte' } },
     carte: { n: 'la grande carte', r: [662, 25, 495, 322], look: tour('La Méditerranée. Des trous d\'épingle partout. Quelqu\'un a retiré les épingles une par une, et il les a rangées par couleur.', 'Je suis les trous du doigt. Tunis, Palerme, la Sicile encore, Istanbul, Le Caire. Au milieu de la mer, un trou agrandi au couteau.'), pensee: 'Suivre les trous d\'épingle' },
     buste: { n: 'le buste', r: [540, 262, 85, 105], look: tour('Une tête de femme, en plâtre. L\'étiquette dit : « Polymnie, Muse. Huitième d\'une série de neuf. » Les huit autres sont chez un confrère qui ne rend rien.', 'Polymnie était la Muse du chant sacré. On la représente un doigt sur la bouche. C\'est la seule des neuf qui savait se taire.') },
     cartonnier: { n: 'le petit meuble', r: [492, 366, 180, 130], look: 'Des fiches, classées par ordre alphabétique. Vale les classait par ordre de tristesse. Il a dû en pleurer.' },
@@ -317,7 +317,7 @@ LEI: J'ai pensé qu'il vieillissait. Il essayait de me dire quelque chose.` },
 }
 async function p2PousserCarte() {
   await D(`Ils ont redressé tout ce qui penchait. Donc, ce qui penche encore, ils ne l'ont pas vu.
-*pose pousse
+*pose mur_haut
 *wait 300
 *sfx declic
 *set p2_coffre_vu
@@ -485,7 +485,7 @@ COM: ${p2FR(paye)[0].toUpperCase() + p2FR(paye).slice(1)} francs, une fois. Deux
 *sfx bois
 COM: Adjugé au monsieur en gris !`); if (L.id === 'hibou' || L.id === 'tentacule') { await noir(); F['p2_a_' + L.id] = 1; await D('*sfx step\n*wait 300\n*jour'); } await D(`SBI: ... Un reçu.
 ${L.fin}`); } else await D('Je ne bouge pas. Il ne bouge pas non plus.\nCOM: Personne ? Retiré. Il reviendra. Ils reviennent tous.'); break; }
-      const suit = i < L.P.length && L.P[i] <= reste; await D('*pose haut\n' + L.moi[i]);
+      const suit = i < L.P.length && L.P[i] <= reste; await D('*pose mur_haut\n' + L.moi[i]);
       if (!suit) { paye = i ? L.P[i - 1] : 0; if (reste < 100) p2G.pose = 'compte'; await D(`${reste < 100 ? 'Il retourne son enveloppe. Il en tombe un trombone.' : 'Il secoue la tête. Cette fois, il laisse tomber.'}
 COM: ${L.moi[i].includes('Mille') || L.moi[i].includes('mille') || L.moi[i].includes('Quinze') ? 'Magnifique !' : 'Bien !'} Et monsieur Jones règle comment ?
 Moralement.
@@ -504,11 +504,11 @@ COM: Lot 57. Un phonographe de démonstration, avec un cylindre. Voix d'homme, a
 *sfx foule
 J'ai la bouche sèche. C'est le seul lot que je veuille vraiment, et il ne faut pas que ça se voie.`);
   let c = -1; if (reste < 400) {
-    F.p2_vente_style = 'vide'; await D('*pose haut\nCent francs.'); if (reste >= 100) p2G.pose = 'leve'; await D(`SBI: ... ${reste >= 100 ? 'Cent cinquante !' : 'Un moment !'}
-*pose haut
+    F.p2_vente_style = 'vide'; await D('*pose mur_haut\nCent francs.'); if (reste >= 100) p2G.pose = 'leve'; await D(`SBI: ... ${reste >= 100 ? 'Cent cinquante !' : 'Un moment !'}
+*pose mur_haut
 Deux cents.`); p2G.pose = 'compte'; await D(`Il ouvre l'enveloppe. Il regarde dedans. Il la retourne. Il en sort un reçu, un reçu, un reçu, et un clou.
 ${F.p2_a_hibou ? 'SBI: ... Vous prenez les hiboux ?\nCOM: Non, monsieur. Nous venons d\'en vendre un.' : 'SBI: ... Vous prenez les baignoires ?\nCOM: Non, monsieur. Nous venons d\'en vendre une.'}
-*pose haut
+*pose mur_haut
 Quatre cents. Pour être sûr.
 COM: Quatre cents francs, une fois, deux fois...
 *geste COM 6
@@ -516,7 +516,7 @@ COM: Quatre cents francs, une fois, deux fois...
 COM: Adjugé à monsieur Jones !
 *pts p2_vente_vide 15`);
   } else {
-    await D('*pose haut\nQuatre cents francs.'); p2G.pose = 'leve'; await D('SBI: Mille !'); p2G.pose = 'tient'; await D('Il lui reste de quoi. Je n\'ai plus que des idées.');
+    await D('*pose mur_haut\nQuatre cents francs.'); p2G.pose = 'leve'; await D('SBI: Mille !'); p2G.pose = 'tient'; await D('Il lui reste de quoi. Je n\'ai plus que des idées.');
     c = await choose(['Dire la vérité : ce cylindre est un faux.', 'Faire signe à Leïla.', 'Crier « Haut les mains ! »', 'Payer avec une promesse d\'expertise.']); F.p2_vente_style = ['ruse', 'equipe', 'action', 'dette'][c];
     if (c === 0) { await D(`Un instant ! Je suis expert, et je dois vous prévenir. Ce cylindre est un faux.
 *sfx foule
@@ -539,7 +539,7 @@ COM: Mille francs, au monsieur en gris. Vous confirmez, monsieur ? D'un geste ?
 SBI: Mmf !
 COM: Un geste, monsieur. C'est la règle.
 Le pantalon descend d'un doigt. Il serre les genoux. Le hibou le regarde.
-*pose haut
+*pose mur_haut
 Quatre cents.
 *geste COM 6
 *sfx bois
@@ -564,13 +564,13 @@ COM: ... Monsieur souhaite-t-il ajouter quelque chose ?
 *sfx bois
 *wait 300`); p2G.chaise = 1; F.p2_haut = 0; await D(`*jour
 Monsieur ne souhaite pas. Il est parti chercher une chaise pour se mettre derrière.
-*pose haut
+*pose mur_haut
 Quatre cents francs.
 *geste COM 6
 *sfx bois
 COM: Adjugé à monsieur Jones ! Rangez cette lanière, elle n'est pas au catalogue.
 *pts p2_vente_action 10`); }
-    else { F.dette = 1; await D(`*pose haut
+    else { F.dette = 1; await D(`*pose mur_haut
 Douze cents !
 COM: Vous les avez, monsieur Jones ?
 J'ai mieux. J'ai un métier.

@@ -1179,7 +1179,7 @@ PAS: Messine, je veux bien. Mais après, c'est la dernière fois.`);
 }
 async function feuMidi() {
   F.feu_midi = 1; gagne('feu_midi', 15); await D(`Je dénoue le nœud papillon. Je le mets dans ma poche.
-*pose haut
+*pose mur_haut
 *sfx cloche
 *wait 1400
 N: Une note. Elle monte au-dessus du port, et elle reste en l'air un moment, comme quelqu'un qui attend qu'on lui réponde.

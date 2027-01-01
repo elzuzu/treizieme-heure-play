@@ -492,7 +492,7 @@ async function p3Sonnettes(pose) {
   if (F.p3_fuite) return D('Il a bien travaillé. Laissons-le refroidir.'); if (!F.p3_liste) return D('LEI: On pourrait faire sonner toute la voiture. Mais j\'aimerais savoir qui va sortir de chaque porte avant de les ouvrir.');
   if (!pose && !F.p3_reveilPose) return D('LEI: Il nous faut quelque chose qui déclenche la sonnerie toute seule, à l\'heure exacte. Quelque chose qui fasse tic-tac.');
   if (!F.p3_reveilPose) { await D(`*vers LEI 1425 880
-*pose haut
+*pose mur
 *sfx tic
 *set p3_reveilPose
 *geste LEI 3

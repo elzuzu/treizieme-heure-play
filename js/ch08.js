@@ -892,8 +892,8 @@ Deux hommes en gris, au pied des marches. Le premier a une liste. Il lève la t�
 SBI: Jones? Welcher?
 Lequel ? C'est une bonne question. On me la pose de plus en plus souvent.`);
   const i = await choose(['Lever mon visage de cire à côté de l\'autre.', 'Soulever mon chapeau.', 'Demander leur billet.']);
-  await D(i === 0 ? `*pose haut
-Je lève mon visage de cire, à bout de bras, à côté de l'autre.
+  if (i === 0 && !presse()) { G.hero.dir = 'l'; await sortObjet('masque_cir'); }   // on voit le visage de cire dans sa main
+  await D(i === 0 ? `Je lève mon visage de cire, à bout de bras, à côté de l'autre.
 *wait 500
 Deux Jones. Ils regardent le premier. Ils regardent le second. Ils tirent à pile ou face, je le vois dans leurs yeux.
 SBI: ... Beide!

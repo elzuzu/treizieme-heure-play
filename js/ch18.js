@@ -132,7 +132,7 @@ Le pont recule d'un pas. Elle a pris ça pour un compliment.`, `Je pourrais l'in
 *wait 300
 LEI: Un pont qui se mérite. Qui a eu cette idée ?
 Un philosophe. On ne devrait jamais leur confier les ponts.`), pensee: `Lire l'inscription > Relire l'inscription` },
-    trou: { n: () => F.tre_passe ? 'le milieu du pont' : 'le trou', r: [890, 430, 230, 110], at: [815, 875, 'r'], look: () => D(F.tre_passe ? `Les deux morceaux se touchent. À peine. Comme des gens qui se sont réconciliés le matin même.` : [`Trois mètres cinquante.`, `Deux mètres.`, `Un mètre.`][F.tre_v || 0] + ` Et en dessous, à deux cents mètres, un fleuve qui n'a pas besoin de barque.`), use: () => treizSauter(), pensee: { use: 'Prendre mon élan', look: 'Mesurer le trou' } },
+    trou: { geste: 0, n: () => F.tre_passe ? 'le milieu du pont' : 'le trou', r: [890, 430, 230, 110], at: [815, 875, 'r'], look: () => D(F.tre_passe ? `Les deux morceaux se touchent. À peine. Comme des gens qui se sont réconciliés le matin même.` : [`Trois mètres cinquante.`, `Deux mètres.`, `Un mètre.`][F.tre_v || 0] + ` Et en dessous, à deux cents mètres, un fleuve qui n'a pas besoin de barque.`), use: () => treizSauter(), pensee: { use: 'Prendre mon élan', look: 'Mesurer le trou' } },
     tablier: { n: 'le bout du pont', r: [780, 445, 110, 120], at: [815, 875, 'r'], geste: 'crouch', look: `La cassure est nette. Il n'a pas été détruit. Il a été construit en deux morceaux, et on les a laissés choisir.`, take: () => { if (has('tre_pierre')) return D(`J'en ai déjà quinze kilos. Les musées appellent ça une collection.`); if (F.tre_pn) return D(`J'en ai assez pris. Il en faut pour les suivants.`); give('tre_pierre'); return D(`*sfx pierre
 Un balustre cassé, posé là comme exprès. Quinze kilos.
 LEI: Tu prends un souvenir ?
@@ -180,7 +180,7 @@ VAL: Ne lui donnez rien, Jones. Il va me lâcher de toute façon. Ou il ne me l�
 *cam x`);
   const i = await choose([`Lancer l'étui. Un homme vaut plus qu'un bronze.`, `Refuser. Et préparer le fouet.`]);
   F.tre_echange = i ? 'fouet' : 'donne'; lose('disque');
-  if (!i) { await D('*walk 775 895 r\n*pose haut\n*wait 260'); treizJet = G.time; await D(`*sfx rate
+  if (!i) { await D('*walk 775 895 r'); if (!presse()) { await sortObjet('disque'); G.tenu = null; } treizJet = G.time; await D(`*sfx rate
 *wait 900
 *geste KES 2
 N: L'étui de feutre a traversé le vide. Deux mille quatre cents ans, et je l'ai lancé comme une balle au champ gauche.

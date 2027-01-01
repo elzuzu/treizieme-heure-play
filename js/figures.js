@@ -74,10 +74,11 @@ const dureeGeste = (p, sinon) => { const f = FILM[habit()] && FILM[habit()][prof
 async function gesteHero(v, t) {
   if (G.fast || G.skip || HEADLESS || G.room.noHero || t.geste === 0) return; const h = G.hero, r = rectOf(t), it = G.lastAct && G.lastAct[2]; if (!r) return;
   if (it && t.isActor && !t.ko && (h.dir === 'l' || h.dir === 'r')) return tend(it, t);   // l'objet passe de main en main : scene.js
-  const hh = depthH(h.y), y = r[1] + r[3] / 2, haut = y < h.y - hh * .92, bas = y > h.y - hh * .3, dos = h.dir === 'b';
-  if ((v === 'push' || v === 'pull') && !['l', 'r'].includes(h.dir)) h.dir = r[0] + r[2] / 2 > h.x ? 'r' : 'l'; const p = t.geste || (v === 'push' ? 'pousse' : v === 'pull' ? 'tire' : dos ? (haut ? 'mur_haut' : bas ? 'mur_bas' : 'mur') : haut ? 'haut' : bas ? 'crouch' : 'reach');
+  /* la main va où l'objet est à sa portée : une fenêtre dont l'appui est à la taille se pousse à hauteur de poitrine, même si son milieu dépasse la tête. Seul ce qui commence au-dessus de la poitrine fait lever le bras, et un seul : il se tourne alors vers l'objet, de dos */
+  const hh = depthH(h.y), y = r[1] + r[3] / 2, haut = y < h.y - hh * .92 && r[1] + r[3] < h.y - hh * .75, bas = y > h.y - hh * .3, cote = h.dir; if (haut && !t.geste && v !== 'push' && v !== 'pull') h.dir = 'b'; const dos = h.dir === 'b';
+  if ((v === 'push' || v === 'pull') && !['l', 'r'].includes(h.dir)) h.dir = r[0] + r[2] / 2 > h.x ? 'r' : 'l'; const p = t.geste || (v === 'push' ? 'pousse' : v === 'pull' ? 'tire' : dos ? (haut ? 'mur_haut' : bas ? 'mur_bas' : 'mur') : bas ? 'crouch' : 'reach');
   if (it && p === 'reach') { await sortObjet(it); await wait(160); h.pose = null; await wait(120); return; } if (it) tient(it);
-  h.pose = geste1(p); await wait(v === 'push' || v === 'pull' ? 620 : dureeGeste(h.pose, 430)); h.pose = null;
+  h.pose = geste1(p); await wait(v === 'push' || v === 'pull' ? 620 : dureeGeste(h.pose, 430)); h.pose = null; if (cote !== 'b' && dos) h.dir = cote;
 }
 async function claque() { if (G.fast || G.skip || HEADLESS) return; const h = G.hero; if (h.dir !== 'l') h.dir = 'r'; if (filmPret(habit(), 'fouet3')) { h.pose = 'fouet'; await wait(160); h.pose = 'fouet3'; await wait(360); sfx('fouet'); await wait(520); h.pose = null; return; } for (const [p, ms] of [['fouet', 260], ['fouet1', 260], ['fouet2', 130]]) { h.pose = p; await wait(ms); } sfx('fouet'); h.pose = 'fouet3'; await wait(430); h.pose = null; }
 /* mise en scène des autres personnages, dans les dialogues :

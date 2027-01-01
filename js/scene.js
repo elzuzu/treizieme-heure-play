@@ -58,6 +58,7 @@ function dessineTenu(c) {
     const [mx, my, f, v] = mainHero(), k = v && v.c, tend = !!MAIN0[h.pose]; x = mx; y = my;
     // montré sans être donné : il est retourné dans la sacoche, il ne flotte pas là où était sa main
     if (h.pose === 'donne' && o.sorti && filmPret(habit(), 'donne', h.dir === 'l') && (k !== 'donne' || v.i < (o.des || 0))) { o.mode = 'range'; return; }
+    if (h.pose === 'donne' && k !== 'donne' && !o.sorti && filmPret(habit(), 'donne', h.dir === 'l')) return;   // sa main n'est pas encore partie vers la sacoche
     if (tend) { o.vu = 1; if (k === 'donne' && f && v.i < (o.des || 0)) return; if (k === 'donne') o.sorti = 1; } else { if (k === 'donne' && f && v.i > (o.des || 0) && G.time - v.vu < .2) ; else { o.off = o.off || G.time; a = 1 - (G.time - o.off) / .12; if (o.vu && a <= 0) { if (o.pour && G.busy) o.mode = 'range'; else G.tenu = null; return; } if (!o.vu) return; } }
   } else if (o.mode === 'range') { if (!G.busy) G.tenu = null; return; }
   else if (o.mode === 'passe') { const p = o.pour ? mainDe(o.pour) : o.vers, u = (G.time - o.t) / .24, e = doux(u); x = o.x + (p[0] - o.x) * e; y = o.y + (p[1] - o.y) * e - Math.sin(e * Math.PI) * 6; if (u >= 1) { o.mode = 'chez'; o.t = G.time; } }
