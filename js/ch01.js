@@ -443,15 +443,24 @@ async function p1EntrerInstitut() {
   if (!has('cle_service')) { await D(F.par_scelles ? 'Le cachet ne me fait plus peur. La serrure, si. Il me faut une clé.' : 'Des scellés, une affiche, une serrure à trois tours. Forcer la porte d\'une université devant une dame qui prend des notes, c\'est choisir sa cellule.'); return; }
   if (!F.par_dehors) { await D('J\'ai la clé. Mais Leïla connaît la maison, et moi pas. Je ne vais pas entrer là-dedans sans elle.'); return; }
   if (!F.par_scelles) await D('Quatre petits trous dans la cire. Un bouton. Ces scellés ont été posés par quelqu\'un qui tenait son pantalon à la main.');
-  F.par_ouvert = 1; await D(`*sfx verrou
+  await D(`*sfx verrou
 *lose cle_service
 « Pousser en soulevant. »
+*face l
 *pose pousse
 *sfx porte
+*ouvre porte
+*pose
+*walk 580 945 r
 BOU: Sept heures douze. Ils entrent. Je n'ai rien vu.
 Merci.
 BOU: C'est ce que j'ai écrit.
-*pts par_ouvert 5`); await go('par_reserve', 'def'); return;
+*pts par_ouvert 5
+*vers LEI 735 872
+*face l
+*sort LEI porte
+*walk 430 818 b`); F.par_ouvert = 1;
+  await go('par_reserve', 'par_quai');
 }
 
 /* ================= LA RÉSERVE ================= */
@@ -839,7 +848,7 @@ FJO: ... Il fait noir.
 Les reflets ne parlent pas.
 *geste FJO 5
 FJO: C'est très juste. J'aurais dû y penser.`);
-  else await D(`*walk 455 850 l
+  else await D(`*walk 495 850 l
 *pose pousse
 *sfx coup
 *shake 8
@@ -889,6 +898,7 @@ LEI: Il le tient à cinq doigts. C'est la seule photo honnête du rouleau.
 G: Ils ont photographié demain avec une semaine d'avance. Puis ils ont attendu que j'arrive.
 LEI: Demain se fabrique, Jones. Il suffit d'un bon menuisier et d'un homme ponctuel.
 G: Je n'ai jamais été ponctuel.
-LEI: Alors ne changez rien. Le cours commence à neuf heures. Il faut que quelqu'un y soit avant vous.`);
-  await suivant('G: Une salle pleine, un cours que je n\'ai pas écrit. J\'ai connu des tombeaux plus tranquilles.');
+LEI: Alors ne changez rien. Le cours commence à neuf heures. Il faut que quelqu'un y soit avant vous.
+G: Une salle pleine, un cours que je n'ai pas écrit. J'ai connu des tombeaux plus tranquilles.`);
+  await suivant();
 }

@@ -410,12 +410,6 @@ LEI: Vous m'avez bien dit neuf mètres de plomb ?${voie('equipe') ? '\nLEI: Trou
 const OPRSALLE = { sc: [770, 376, 1000, 555], walk: [[62, 808], [330, 792], [905, 792], [965, 765], [985, 705], [1066, 705], [1085, 765], [1145, 792], [1738, 792], [1762, 722], [1812, 715], [1832, 790], [1826, 900], [1815, 1040], [70, 1040], [58, 900]], scene: [[690, 503], [1330, 503], [1330, 530], [690, 530]] };
 /* ils sont déjà là quand la lumière revient : posés sous le noir, avant l'image. L : [[nom, personnage], …] */
 // personne en double : celui du lieu qui porte le même code s'efface jusqu'au prochain changement de lieu
-function oprSeuls(lieu, L) { const A = ROOMS[lieu].actors || {}; for (const k in A) if (L.some(([id, a]) => id !== k && a.c === A[k].c) && vis(A[k])) A[k].parti = 1; }
-async function oprArrive(lieu, e, L) {
-  const met = () => (oprSeuls(lieu, L), L).map(([id, a]) => { const p = appear(id, a); a.t0 = -9; return p; }); if (HEADLESS) { await go(lieu, e); return met(); }
-  L.forEach(([, a]) => filmCharge(aimg(a))); await loadAll(L.flatMap(([, a]) => sheetNames(aimg(a)))); const av = G.tmpActors, p = go(lieu, e);
-  await new Promise(r => (function f() { if (G.tmpActors !== av && G.s.room === lieu) { met(); r(); } else requestAnimationFrame(f); })()); await p;
-}
 /* la panique : phase 1, on court dans le noir vers la seule sortie ; phase 2, on fait la queue devant l'inspecteur. n : tampons donnés. noir : la lumière tombée ; souffle : les flammes couchées jusqu'à cette heure-là */
 const OPRF = { phase: 0, t: 0, n: 0, noir: 0, voile: 0, vu: 0, souffle: 0, P: [] }, OPRGENS = [['pr_opr_fuite_1', 424, 800, 0], ['pr_opr_fuite_0', 454, 1180, .7], ['pr_cir_deuil_1', 370, 1470, 1.1], ['pr_opr_fuite_3', 456, 1290, 2.2], ['pr_opr_fuite_2', 424, 1640, 2.6]];
 function oprGens(k) {
@@ -799,9 +793,8 @@ async function oprLever() {
 }
 /* sur la petite scène, devant tout le monde */
 async function oprEnScene(x, y = 512, L = []) {
-  if (!HEADLESS && L.length) await loadAll(L.flatMap(([, a]) => sheetNames(aimg(a))));
-  F.opr_scene = 1; const h = G.hero, la = () => { [h.x, h.y, h.dir] = [x, y, 'f']; }, met = () => { la(); for (const [id, a] of L) { appear(id, a); a.t0 = -9; } }, p = go('pal_theatre', 'soir');
-  if (!HEADLESS) (function f() { if (G.s.room === 'pal_theatre') met(); else requestAnimationFrame(f); })(); await p; HEADLESS ? met() : la();   // on ne le voit pas passer par l'allée
+  F.opr_scene = 1;
+  await arriveDistribution('pal_theatre', 'soir', L, () => { const h = G.hero; [h.x, h.y, h.dir] = [x, y, 'f']; });
 }
 /* l'orage descend des cintres, avec ses deux passagers */
 async function oprDescend() {
@@ -1038,7 +1031,7 @@ N: Le journal s'était trompé de deux minutes.`);
   await oprFinale();
 }
 async function oprFinale() {
-  await oprArrive('pal_coulisses', 'fin', [['_BIA', { c: 'BIA', x: 1190, y: 880, flip: true }], ['_LEI', { c: 'LEI', x: 640, y: 880 }]]); F.opr_scene = 0; music('emotion');
+  await arriveDistribution('pal_coulisses', 'fin', [['_BIA', { c: 'BIA', x: 1190, y: 880, flip: true }], ['_LEI', { c: 'LEI', x: 640, y: 880 }]]); F.opr_scene = 0; music('emotion');
   await D(`*sfx metal
 La lune est par terre. Trente-huit kilos. Heureusement, ça roule.
 LEI: C'est bien la mère. Tout est parti d'elle. Tournez-la, je voudrais voir son dos.

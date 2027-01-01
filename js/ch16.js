@@ -347,8 +347,8 @@ Devant le meuble radio, Leïla tient un tournevis comme on tient une fourchette.
 LEI: Ton plateau. Plus haut. On voit le cuir.`,
   actors: {
     lei: { c: 'LEI', x: 330, y: 832, flip: true, manies: [7], if: () => !F.vil_vendu, talk: () => vilLeilaVente(), look: 'Elle a réparé leur poste en deux minutes. Depuis, elle le répare très lentement.', pensee: 'Parler bas à Leïla > Reparler à Leïla|Regarder travailler Leïla', on: { vil_plateau: 'LEI: Jamais pendant le service. Mais laisse-m\'en une derrière la plante.', '*': 'LEI: Pas devant eux.' } },
-    com: { c: 'COM', x: 1650, y: 822, at: [1500, 862, 'r'], reste: 1, flip: true, manies: [6], talk: () => vilCommissaire(), look: tour('Le commissaire-priseur de Drouot. Le même habit, le même marteau d\'ivoire. On ne lui a pas tout dit, et il n\'a pas osé demander.', 'Il compte les cires sur la table, il compte les masques. Je crois qu\'il regrette les baignoires.'), pensee: 'Saluer le commissaire-priseur > Lui reparler|Reconnaître le commissaire-priseur', on: { vil_plateau: 'COM: Jamais avant. Beaucoup après.', catalogue: 'COM: Je l\'ai relu trois fois. On y parle de demain au passé composé. C\'est ce qui m\'a gêné d\'abord.', '*': 'COM: Je ne prends plus rien en dépôt ce soir.' } },
-    kes: { c: 'KES', x: 1805, y: 846, at: [1500, 892, 'r'], flip: true, manies: [6, 7], if: () => F.vil_kesla && !F.vil_vendu, talk: () => vilKessler(), look: tour('Grand, pâle, un manteau de cuir jusqu\'aux mollets, en plein juillet. Au bout d\'une chaîne, une montre de prix. Elle n\'a pas d\'aiguilles.', 'Il se tient les mains dans le dos, penché en avant, comme on regarde un tableau. En ce moment, le tableau, c\'est moi.'), pensee: 'Affronter Kessler > Reprendre la conversation avec Kessler|Observer Kessler', on: { vil_plateau: 'KES: Merci. Je ne bois jamais ce que je sers.', disque: 'KES: Gardez-le, docteur. Vous me l\'apporterez. Vous finissez toujours par apporter les choses là où elles doivent être.', cloche: 'KES: Pas ici. Elle prendrait la poussière. J\'ai prévu un endroit.', photo: 'KES: Lisbonne. Nous vous avions rajeuni de deux ans. C\'était une politesse.', fouet: 'KES: Quarante hommes, docteur Jones. Et un très beau tapis.', vil_moule: 'Je le tiens bien serré contre moi. Il a regardé la serviette une demi-seconde de trop.', '*': 'KES: Vous êtes très aimable. Posez cela n\'importe où.' } },
+    com: { c: 'COM', x: 1650, y: 822, at: [1455, 862, 'r'], reste: 1, flip: true, manies: [6], talk: () => vilCommissaire(), look: tour('Le commissaire-priseur de Drouot. Le même habit, le même marteau d\'ivoire. On ne lui a pas tout dit, et il n\'a pas osé demander.', 'Il compte les cires sur la table, il compte les masques. Je crois qu\'il regrette les baignoires.'), pensee: 'Saluer le commissaire-priseur > Lui reparler|Reconnaître le commissaire-priseur', on: { vil_plateau: 'COM: Jamais avant. Beaucoup après.', catalogue: 'COM: Je l\'ai relu trois fois. On y parle de demain au passé composé. C\'est ce qui m\'a gêné d\'abord.', '*': 'COM: Je ne prends plus rien en dépôt ce soir.' } },
+    kes: { c: 'KES', x: 1805, y: 846, at: [1455, 892, 'r'], flip: true, manies: [6, 7], if: () => F.vil_kesla && !F.vil_vendu, talk: () => vilKessler(), look: tour('Grand, pâle, un manteau de cuir jusqu\'aux mollets, en plein juillet. Au bout d\'une chaîne, une montre de prix. Elle n\'a pas d\'aiguilles.', 'Il se tient les mains dans le dos, penché en avant, comme on regarde un tableau. En ce moment, le tableau, c\'est moi.'), pensee: 'Affronter Kessler > Reprendre la conversation avec Kessler|Observer Kessler', on: { vil_plateau: 'KES: Merci. Je ne bois jamais ce que je sers.', disque: 'KES: Gardez-le, docteur. Vous me l\'apporterez. Vous finissez toujours par apporter les choses là où elles doivent être.', cloche: 'KES: Pas ici. Elle prendrait la poussière. J\'ai prévu un endroit.', photo: 'KES: Lisbonne. Nous vous avions rajeuni de deux ans. C\'était une politesse.', fouet: 'KES: Quarante hommes, docteur Jones. Et un très beau tapis.', vil_moule: 'Je le tiens bien serré contre moi. Il a regardé la serviette une demi-seconde de trop.', '*': 'KES: Vous êtes très aimable. Posez cela n\'importe où.' } },
   },
   props: {
     moi: { img: 'pr_vil_masque_indy', x: 1462, y: 548, h: 222, if: () => F.vil_assis }, noue: { img: 'pr_vil_serviette', x: 1428, y: 572, h: 58, z: 790, ombre: 0, if: () => F.vil_noue },   // le fauteuil six, et ce que j'y mets en jeu
@@ -424,9 +424,10 @@ Pour une seule minute. Il y en aura quatre de déçus.
 *sfx bois
 *gros 900 500 1.7 700
 COM: Mesdames, messieurs, la vente est ouverte. Les onze premiers lots sont partis hier, par correspondance. Restent les deux grands. On lève la main. On ne crie pas. On ne pleure qu'après.
+*dehors kes
 *set vil_kesla
-*wait 500
-*large 900
+*large 750
+*entre KES 1805 846 l galerie
 Je n'ai pas entendu la porte. Il est là, voilà tout. Les cinq masques se sont tournés en même temps.
 KES: Bonsoir. C'est l'heure.`);
   await vilLotDouze();
@@ -553,7 +554,7 @@ COM: Vous ne me devez plus rien, monsieur. ... La vente continue. Je le regrette
   const i = await choose(['Mettre le loup, m\'asseoir au fauteuil six, et enchérir.', 'Poser le plateau, et lire les cinq cartons à voix haute.']);
   F.vente = i === 0 ? 'enchere' : 'accuse'; gagne('vil_vente', 20); if (i === 0) await vilEnchere(); else await vilAccuse();
   if (vilTenue()) await D('Leïla a décroché mes affaires en passant. Je laisse la veste blanche au fauteuil six. De toute façon, nous étions déjà décousus.');
-  await D('*noir\n*sfx foule\n*sfx pas\n*wait 700\n*sfx papier'); if (vilTenue()) { F.vil_rhabille = 1; lose('vil_veste'); } F.vil_vendu = 1; F.vil_assis = 0; G.hero.cache = 0; lose('ter_carton'); music('danger'); await D('*place 1500 838 f\n*jour\nIls sont partis comme ils étaient venus, sans se saluer.');
+  await D('*noir\n*sfx foule\n*sfx pas\n*wait 700\n*sfx papier'); if (vilTenue()) { F.vil_rhabille = 1; lose('vil_veste'); } F.vil_vendu = 1; F.vil_assis = 0; G.hero.cache = 0; lose('ter_carton'); music('danger'); await D('*place 1455 838 f\n*jour\nIls sont partis comme ils étaient venus, sans se saluer.');
 }
 async function vilEnchere() {
   const vrai = has('vil_moule'), h = G.hero; await D('*walk 1540 812 f\n*noir\n*sfx pas\n*wait 400'); F.vil_assis = 1; h.cache = 1; [h.x, h.y] = [1462, 806]; await D(`*jour
@@ -587,7 +588,7 @@ LION: Mais ça ne rapporte rien !
 C'est pour ça que personne n'y avait pensé.
 *wait 700
 KES: C'est noté.
-*vers KES 1540 812
+*vers KES 1480 812
 *geste KES 2
 *wait 300`); F.vil_noue = 0; await D(`*sfx papier
 Il prend le paquet. Il ne le déballe pas. Il ne déballe jamais devant les clients.
@@ -604,7 +605,7 @@ async function vilAccuse() {
 *sfx verre
 *set vil_pose
 Je pose le plateau au milieu de la table.
-*walk 1160 826 l
+*walk 1050 826 l
 Avant de lever la main, comparez vos cartons.
 *wait 500
 Le Lion est banquier. On lui a promis que la Bourse fermerait. Le Renard assure des navires : on lui a vendu une mer calme. Le Coq fabrique des obus. Il a acheté la guerre.

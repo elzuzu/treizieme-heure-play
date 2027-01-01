@@ -311,7 +311,7 @@ async function choixPolice() {
 La police politique de ce pays commence toujours par interroger celui qui téléphone. Mais si personne n'appelle, ces hommes traversent la ville tranquillement.`);
   const i = await choose(['Appeler la police, et leur mettre les gabardines aux trousses.', 'Ne prévenir personne, et suivre leur piste moi-même.']); F.lis_choix = 1; F.police = i === 0 ? 1 : 0;
   if (i === 0) {
-    await D('*walk 210 838 b'); await go('lis_verriere', 'lis_statues');
+    await D('*walk 210 838 b\n*sfx porte'); await go('lis_verriere', 'lis_statues');
     await D('*walk 1262 918 l\n*pose touche\n*wait 450'); F.lis_ligne = 1;
     await D(`*pose chapeau
 *gros 1240 620 1.5
@@ -353,7 +353,7 @@ Quelqu'un a construit une pièce entière pour protéger du vide. Ou pour nous l
     dessous: { img: 'pr_lis_cadran', x: 960, y: 410, h: 260, z: 1, ombre: 0, if: () => !F.lis_soleil },
     disque: { img: 'pr_lis_disque', x: 960, y: 410, h: 260, z: 3, ombre: 0, get part() { return F.lis_soleil ? .12 : 1; } },
     vitre: { img: 'pr_lis_vitre', x: 751, y: 636, h: 296, z: 860, ombre: 0, if: () => F.lis_ouvert },
-    fenouverte: { img: 'pr_lis_fenouverte', x: 1630, y: 620, h: 430, z: 3, ombre: 0, if: () => F.lis_fenetre },
+    fenouverte: { img: 'pr_lis_fenouverte', x: 1630, y: 620, h: 430, z: 3, ombre: 0, if: () => F.lis_evasion },
     enveloppe: { img: 'pr_lis_enveloppe', x: 1002, y: 586, h: 52, z: 4, ombre: 0, if: () => F.lis_ouvert && !F.lis_photo },
     poids: { img: 'it_reveil', x: 823, y: 724, h: 36, z: 4, ombre: 0, if: () => F.lis_poids },
     grille: { img: 'pr_lis_grille', x: 220, y: 742, h: 600, z: 2, ombre: 0, clip: [[150, 742], [150, 300], [165, 240], [198, 196], [236, 206], [270, 262], [291, 330], [291, 742]], if: () => F.lis_alarme },
@@ -418,7 +418,7 @@ Je déteste déjà ce voyage.`);
   if (F.lis_poids) await D('*wait 300\nEt le plafond reste où il est. J\'ai fait des progrès.\n*sfx step\nDes pas, dans la galerie. Ils sont revenus. La fenêtre, vite.');
   else { await D('*bouge grille 0 -600 1\n*set lis_alarme\n*bouge grille 0 0 450\n*sfx eboulis\n*shake 24\n*poussiere 220 745\nLe fléau remonte. La grille descend. J\'aurais dû mieux estimer le poids. Encore.\n*sfx sirene\nLa fenêtre !'); }
 }
-async function fuir() { await D(`*walk 1671 850 b\n*pose mur_haut\n*wait 350\n*sfx verrou\n*set lis_fenetre\n*wait 200\nVOI: Der Hut! Er ist da!\n${F.lis_treize ? 'Treize coups, et voilà le treizième invité.\n' : ''}Je reconnais l'accent. Je leur laisse la porte.`); if (!presse()) { await grimpe(1671, 700, 700); G.hero.y = 592; G.hero.pose = 'mur_bas'; await wait(420); } await go('lis_toits'); }
+async function fuir() { await D(`*walk 1671 850 b\n*pose mur_haut\n*wait 350\n*sfx verrou\n*set lis_evasion\n*wait 200\nVOI: Der Hut! Er ist da!\n${F.lis_treize ? 'Treize coups, et voilà le treizième invité.\n' : ''}Je reconnais l'accent. Je leur laisse la porte.`); if (!presse()) { await grimpe(1671, 700, 700); G.hero.y = 592; G.hero.pose = 'mur_bas'; await wait(420); } await go('lis_toits'); }
 
 /* ================= LES TOITS ================= */
 R('lis_toits', {
@@ -429,7 +429,7 @@ R('lis_toits', {
   entry: { def: [1560, 900, 'l'] },
   async first() {
     await D('*wait 300\nLisbonne, de nuit, vue d\'en haut. Dans une autre vie, je m\'arrêterais pour regarder.');
-    await D('*sfx step\n*face l\n*dehors sbi\n*set lis_poursuite\n*entre SBI 640 880 r 150,960\nSBI: Halt! Die Fotografie!\nUn homme en gris, entre la lucarne et moi. Et l\'échelle est à l\'autre bout. Il va me rattraper.');
+    await D('*face l\n*cam 1040\n*sfx step\n*wait 500\n*dehors sbi\n*set lis_poursuite\n*entre SBI 640 880 r -140,960\n*cam x\nSBI: Halt! Die Fotografie!\nUn homme en gris, entre la lucarne et moi. Et l\'échelle est à l\'autre bout. Il va me rattraper.');
   },
   /* la fenêtre s'ouvre vers l'intérieur : le poste est sur une table, au fond de la chambre (art/tools/lucarne_chambre.py) */
   battants: { fenetre: { r: [337, 253, 176, 352], coins: [[337, 253], [513, 269], [513, 583], [338, 605]], c: 'gd', part: .05, duree: .8, clair: 1, fond: '#2a1a0e', dedans: (c, r) => { const i = img('pr_lis_chambre'); if (i.ok) c.drawImage(i, ...r); }, if: () => F.lis_fenetre } },

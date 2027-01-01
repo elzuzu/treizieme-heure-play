@@ -789,7 +789,7 @@ N: Une locomotive rouge, treize wagons, pas une lumière. Elle arrive à pleine 
 *met CHE 1712 694 r
 *met LEI 1500 852 l
 *met ANG 560 886 r
-${rouCar() ? '*met CAR 735 790 r\n' : ''}*place 1395 846 r`); geste('CHE', 6, 60); await D(`*jour
+${rouCar() ? '*met CAR 735 790 r\n' : ''}*place 1350 846 r`); geste('CHE', 6, 60); await D(`*jour
 *shake 8
 *sfx vapeur
 N: Ce soir, il y a un homme au milieu de la voie, avec un drapeau.
@@ -802,7 +802,7 @@ CHE: Je suis le chef de gare. Et vous êtes le 913. Voie 2, s'il vous plaît. Vo
 *sfx train
 *sfx vapeur
 *set rou_train
-*met CHE 1265 792 l
+*met CHE 1190 792 l
 *wait 900
 *face l
 *jour
@@ -959,7 +959,7 @@ R('vil_train', {
     await D(`N: Nous avons roulé toute la nuit sur les citrons, en attendant que les hommes en gris s'endorment. Puis nous avons remonté douze wagons. À quatre pattes, au-dessus de gens qui murmuraient.
 N: À l'aube, nous sommes sur la plate-forme de tête, juste derrière la locomotive.
 LEI: Baisse-toi.
-*walk 712 950 r
+*walk 664 950 r
 *pose crouch
 LEI: Il y a un garde. Un seul. Il regarde les laves.
 *wait 400
@@ -1062,7 +1062,7 @@ SBI: J'avais signé avant d'y penser. Et après, j'ai cru que j'étais fou. Alor
 *vers LEI 664 868
 *geste LEI 2
 *wait 700
-*vers LEI 835 935`); tourne(actorOf('LEI')); await D(`N: Leïla a remonté le phonographe. Elle a posé l'aiguille, et elle est venue se remettre à côté de moi.
+*vers LEI 790 935`); tourne(actorOf('LEI')); await D(`N: Leïla a remonté le phonographe. Elle a posé l'aiguille, et elle est venue se remettre à côté de moi.
 *sfx declic
 N: Une femme chante, en alsacien, en faisant autre chose. On entend une pelle, la porte d'un four. Elle ne sait pas qu'on l'enregistre. Elle va jusqu'au bout de la berceuse.
 *wait 1300
@@ -1183,7 +1183,6 @@ MEC: Quatre à l'heure. Pendant deux cents mètres.
 *wait 400
 *noir
 N: Il a eu un très beau doute. Nous sommes descendus au milieu, le poste d'abord. Karl Weiss regardait la montagne. Il a levé la main, à peine, sans se retourner.
-*sfx train
-N: Et le train a fait le tour par la vallée, puis il est reparti vers la montagne, avec ses trois mille voix, dont deux cents dans le désordre.`);
-  await suivant('LEI: Tu entends ?\nNon.\nLEI: Un village de mineurs, un dimanche matin. Et pas un bruit. Même pas une toux.');
+*sfx train`);
+  await suivant('N: Et le train a fait le tour par la vallée, puis il est reparti vers la montagne, avec ses trois mille voix, dont deux cents dans le désordre.\nLEI: Tu entends ?\nNon.\nLEI: Un village de mineurs, un dimanche matin. Et pas un bruit. Même pas une toux.');
 }

@@ -111,7 +111,7 @@ const presse = () => G.fast || G.skip || HEADLESS;
 async function planchePrete(a, c) { const b = aimg(a); if (!filmA(b, c)) return; for (let k = 0; k < 24 && !filmPret(b, c) && anim(); k++) await new Promise(r => setTimeout(r, 25)); }
 async function entre(c, x, y, f, par) {
   const s = seuil(par), q = present(c), base = q && q.parti ? { ...q, if: null, parti: 0 } : {}, a = { ...base, c, x, y, flip: f === 'l' }; if (!s || presse()) { await appear('_' + c, a); rentre(c, a, q); if (!presse()) await wait(300); return; }
-  [a.x, a.y] = s; let L = route(a, x, y); const V = G.camFixe != null ? G.camFixe : G.cam, vu = p => p[0] > V - 150 && p[0] < V + W + 150;   // ce qui se passe hors de l'écran est passé
+  [a.x, a.y] = s; let L = route(a, x, y); const V = G.camFixe != null ? camTarget() : G.cam, vu = p => p[0] > V - 150 && p[0] < V + W + 150;   // ce qui se passe hors de l'écran est passé
   for (let i = L.length - 1; i > 0; i--) if (vu(L[i]) && !vu(L[i - 1])) { const [p, q] = [L[i], L[i - 1]], b = q[0] < p[0] ? V - 150 : V + W + 150, t = (b - p[0]) / (q[0] - p[0]); L = [[b, p[1] + (q[1] - p[1]) * t], ...L.slice(i)]; break; }
   const av = battant; await ouvre(par); const mien = battant !== av; [a.x, a.y] = L[0]; a.flip = L[1] ? L[1][0] < L[0][0] : a.flip; const P = appear('_' + c, a); a.t0 = G.time + 99; await P; a.t0 = G.time; await planchePrete(a, 'm'); await suit(a, L); a.flip = f === 'l'; if (mien) referme(); rentre(c, a, q);
 }

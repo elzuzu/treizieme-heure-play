@@ -904,7 +904,7 @@ FJO: Je n'ai rien dit ! C'est mon pied qui a parlé.
 Un téléphone. Il sonne dans la malle.
 *geste FJO 5
 FJO: C'est lui. Il veut m'entendre dire : « Prêt. » Je n'y arrive plus, monsieur. J'ai la bouche en carton.
-*walk 560 822 l
+*walk 512 822 l
 *pose crouch
 *sfx verrou
 J'entrouvre la malle, je passe le bras, je décroche.

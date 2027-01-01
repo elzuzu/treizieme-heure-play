@@ -114,10 +114,10 @@ const dejaOuverte = n => vuOuverte.has(n);
 const portesAuRepos = () => !battant || battant.lieu !== G.s.room;   // aucun battant en mouvement ni resté ouvert ici
 function referme() { if (battant && battant.bat) { battantA(battant.bat, 0); battant = null; return; } if (battant && battant.sens > 0) { battant.sens = -1; battant.t0 = G.time; } }
 /* on change de lieu : la porte où se tient Indy s'ouvre avant le noir ; de l'autre côté, celle par où il entre se referme derrière lui */
-async function porteSortie() { const t = G.sortie, h = G.hero; G.sortie = null; if (!t || HEADLESS || G.fadeA > .3 || !G.room || G.room.noHero || G.room.hs && G.room.hs[t.id] !== t || !t.at || Math.hypot(t.at[0] - h.x, (t.at[1] - h.y) * 1.5) > depthH(h.y) * .9) return; await ouvre(t.id); }
-function porteEntree() {
-  battantEntree(); vuOuverte.clear(); for (const [n, si] of OUVERTES[G.s.room] || []) if (si()) vuOuverte.add(n);
-  battant = null; if (HEADLESS || !anim() || G.fast || G.room.noHero) return; const h = G.hero; let m = null, d = depthH(h.y) * .55; for (const id in G.room.hs || {}) { const t = G.room.hs[id], n = porteDe(G.s.room, id); if (n) feuille('porte_' + n); if (!n || vuOuverte.has(n) || !t.at || !vis(t)) continue; const e = Math.hypot(t.at[0] - h.x, (t.at[1] - h.y) * 1.5); if (e < d) { d = e; m = n; } }
+async function porteSortie(t) { const h = G.hero; if (!t || HEADLESS || G.fadeA > .3 || !G.room || G.room.noHero || G.room.hs && G.room.hs[t.id] !== t || !t.at || Math.hypot(t.at[0] - h.x, (t.at[1] - h.y) * 1.5) > depthH(h.y) * .9) return; await ouvre(t.id); }
+function porteEntree(ouvrant) {
+  battantEntree(ouvrant); vuOuverte.clear(); for (const [n, si] of OUVERTES[G.s.room] || []) if (si()) vuOuverte.add(n);
+  battant = null; if (!ouvrant || HEADLESS || !anim() || G.fast || G.room.noHero) return; const h = G.hero; let m = null, d = depthH(h.y) * .55; for (const id in G.room.hs || {}) { const t = G.room.hs[id], n = porteDe(G.s.room, id); if (n) feuille('porte_' + n); if (!n || vuOuverte.has(n) || !t.at || !t.exit || !vis(t)) continue; const e = Math.hypot(t.at[0] - h.x, (t.at[1] - h.y) * 1.5); if (e < d) { d = e; m = n; } }
   if (m && G.s.last && G.s.last !== G.s.room) battant = { n: m, lieu: G.s.room, t0: G.time + .35, sens: -1 };
 }
 function dessinePorte(c) {

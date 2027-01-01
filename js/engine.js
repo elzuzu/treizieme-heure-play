@@ -48,13 +48,15 @@ const aimg = a => (typeof a.img === 'function' ? a.img() : a.img) || (CHARS[a.c]
 const vis = o => { const v = !o.if || !!o.if(); if (o.parti && !v) o.parti = 0; return v && !o.parti; };
 async function say(code, text) {
   const c = CHARS[code]; if (!c) throw new Error('personnage inconnu: ' + code + ' / ' + text);
-  G.log.push([c.n, text]); if (G.log.length > 400) G.log.shift(); if (code !== 'G') G.pnj = code;
+  const actor = code === 'G' || code === 'N' ? null : actorOf(code);
+  const nom = nomLocuteur(code, text, actor);
+  G.log.push([nom, text]); if (G.log.length > 400) G.log.shift(); if (code !== 'G') G.pnj = code;
   if (G.onSay) G.onSay(code, text);
   if (G.fast || G.skip) return;
   const parts = splitText(text);
   for (const [i, p] of parts.entries()) {
     if (G.skip) break; const enreg = voixJoue(code, p); if (parts[i + 1]) voixPrete(code, parts[i + 1]);
-    G.talk = { code, text: p, t0: G.time, actor: code === 'G' ? null : actorOf(code) };
+    G.talk = { code, text: p, t0: G.time, actor, nom };
     const dit = await enreg; if (!G.skip && dit !== 'clic' && (!dit || G.opts.manuel)) await waitSkippable(G.opts.manuel ? 1e8 : (750 + p.length * 52) / G.opts.speed);
     G.talk = null;
     if (!G.skip) await wait(60);
@@ -199,18 +201,30 @@ function faceTo(x) { const h = G.hero; if (Math.abs(x - h.x) > 30) h.dir = x > h
 function roomImgs(r) { const n = r.bg ? [r.bg, ...(r.bgs || [])] : []; for (const k in r.actors) { const c = CHARS[r.actors[k].c]; if (c && c.img) n.push(...sheetNames(aimg(r.actors[k])), ...(r.actors[k].also || []).flatMap(sheetNames)); } for (const k in r.props) if (r.props[k].img) n.push(r.props[k].img); for (const f of r.fg || []) if (f.img) n.push(f.img); return n; }
 let fonduN = 0, finArt = 0;   // un nouveau fondu remplace celui qui est en cours
 async function fade(to, ms = 260) { clearTimeout(finArt); const n = ++fonduN; if (G.fast || G.skip || HEADLESS || G.fadeA === to) { G.fadeA = to; return; } const a = G.fadeA, t0 = performance.now(); await new Promise(r => { (function f() { if (n !== fonduN) return r(); const t = Math.min(1, (performance.now() - t0) / ms); G.fadeA = a + (to - a) * t; t < 1 ? setTimeout(f, 14) : r(); })(); }); }
-async function go(id, entry) {
+async function go(id, entry, options = {}) {
   const r = ROOMS[id]; if (!r) throw new Error('piece inconnue ' + id);
-  await porteSortie(); await fade(1); const from = G.s.room; G.tmpActors = {}; G.talk = null; sceneVide(); for (const k in r.actors) { r.actors[k].parti = 0; if (r.actors[k].ko && r.actors[k].ko.t) r.actors[k].ko = null; }
+  const q = preparerRaccord(r, entry, options), from = q.de;
+  if (q.seuil && !q.rapide) await porteSortie(q.seuil);
+  await fade(1); G.tmpActors = {}; G.talk = null; sceneVide(); for (const k in r.actors) { r.actors[k].parti = 0; if (r.actors[k].ko && r.actors[k].ko.t) r.actors[k].ko = null; }
   if (!HEADLESS) { const at = setTimeout(() => UI.loading(true), 350); filmPiece(r); await loadAll([...HEROIMGS.flatMap(sheetNames), ...roomImgs(r), ...feuillesKO(r, 1)]); loadAll(feuillesKO(r)); await tenuePrete(r); clearTimeout(at); UI.loading(false); }
-  G.s.last = from; G.s.room = id; G.room = r; if (r.ch != null) G.s.act = r.ch;
+  if (!q.reprise) G.s.last = from;
+  G.s.room = id; G.room = r; if (r.ch != null) G.s.act = r.ch;
   let e = entry; if (!Array.isArray(e)) { const E = r.entry || {}; e = E[entry || from] || E.def || [960, 830, 'f']; }
-  const h = G.hero; h.walk = null; h.pose = null; h.hidden = false; [h.x, h.y] = r.noHero || r.float || !r.walk ? e : place(e[0], e[1]); ecarte(h.x, h.y, null, 1); h.dir = e[2] || 'f'; G.cam = camTarget();
-  porteEntree(); G.hover = null; UI.sentence(); G.camFixe = null; if (r.music) music(typeof r.music === 'function' ? r.music() : r.music); ambiance(r.amb); fxInit(r); UI.show(!r.noUI);
+  const h = G.hero; h.walk = null; h.pose = null; h.hidden = false; [h.x, h.y] = r.noHero || r.float || !r.walk ? e : place(e[0], e[1]); h.dir = e[2] || 'f';
+  const premiere = !q.reprise && r.first && !G.s.seen['room:' + id];
+  if (premiere && r.attente) for (const k of r.attente) r.actors[k].parti = 1;
+  if (options.installe) await options.installe();
+  if (q.reprise && options.places) installerPlaces(options.places);
+  else ecarte(h.x, h.y, null, 1);
+  G.camFixe = null; G.cam = camTarget();
+  porteEntree(q.direct && !q.rapide); G.hover = null; UI.sentence(); if (r.music) music(typeof r.music === 'function' ? r.music() : r.music); ambiance(r.amb); fxInit(r); UI.show(!r.noUI);
   if (!HEADLESS && !vieLente) vieN = vieMoy = 0; // le chargement ne compte pas dans la mesure de vitesse
+  const avancee = franchirSeuil(q);
+  situer(q);
   await fade(0);
-  if (r.first && !G.s.seen['room:' + id]) { G.s.seen['room:' + id] = 1; await run(r.first, 'f:' + id); }
-  if (G.s.room === id && r.enter) await run(r.enter, 'e:' + id);
+  if (avancee) await avancee();
+  if (premiere) { G.s.seen['room:' + id] = 1; await run(r.first, 'f:' + id); }
+  if (!q.reprise && G.s.room === id && r.enter) await run(r.enter, 'e:' + id);
 }
 const roomW = () => (G.room && G.room.w) || W;
 const camTarget = () => Math.max(0, Math.min(roomW() - W, (G.camFixe != null ? G.camFixe : G.talk && G.talk.actor && Math.abs(G.talk.actor.x - G.hero.x) < 1500 ? (G.hero.x + G.talk.actor.x) / 2 : G.hero.x) - W / 2));
@@ -252,9 +266,9 @@ function actes(t) {
 }
 function perform(verb, t, item, o) { if (G.busy) return Promise.resolve(); return G.cur = perform1(verb, t, item, o); }
 async function perform1(verb, t, item, o) {
-  G.busy = true; G.skip = false; G.top = true; UI.busy(true); G.lastAct = [verb, t && t.id, item]; G.pnj = t && t.isActor ? t.c : null;
+  G.busy = true; G.skip = false; G.sortieRapide = !!o?.vite; G.top = true; UI.busy(true); G.lastAct = [verb, t && t.id, item]; G.pnj = t && t.isActor ? t.c : null;
   try { const at = o && o.vite && targetAt(t); if (at && !G.room.noHero) { stopWalk(); [G.hero.x, G.hero.y] = place(at[0], at[1]); } await perform2(verb, t, item); } catch (e) { console.error(e); if (G.onError) G.onError(e); else toast('Erreur : ' + e.message); }
-  G.busy = false; G.approach = false; G.skip = false; G.hero.pose = null; if (G.noir) await jour(); if (SCENE.zoom && SCENE.zoom.b) cadreVers(null, 500); SCENE.corde = SCENE.appel = null; UI.busy(false); UI.sentence(); autosave();
+  G.sortieRapide = false; G.busy = false; G.approach = false; G.skip = false; G.hero.pose = null; if (G.noir) await jour(); if (SCENE.zoom && SCENE.zoom.b) cadreVers(null, 500); SCENE.corde = SCENE.appel = null; UI.busy(false); UI.sentence(); autosave();
 }
 async function perform2(verb, t, item) {
   const obj = isItem(t), key = (obj ? 'inv' : G.s.room) + '.' + t.id + '.' + verb, top = G.top; G.top = false;
@@ -268,7 +282,14 @@ async function perform2(verb, t, item) {
     return g(pick1(FAIL.useWith));
   }
   if (top) { const k = cle(t, verb); G.s.seen[k] = (G.s.seen[k] || 0) + 1; }
-  if (t.exit && ['use', 'open', 'go'].includes(verb)) { G.sortie = t; const x = typeof t.exit === 'function' ? await t.exit() : t.exit; if (x) { if (t.son !== 0) sfx(t.son || 'pas'); await go(x); } return; }
+  if (t.exit && ['use', 'open', 'go'].includes(verb)) {
+    G.sortie = t;
+    try {
+      const x = typeof t.exit === 'function' ? await t.exit() : t.exit;
+      if (x) { if (t.son !== 0) sfx(t.son || 'pas'); await go(x); }
+    } finally { G.sortie = null; }
+    return;
+  }
   if (verb === 'go') return;
   const h = t[verb];
   if (h != null) { if (!obj && verb !== 'look' && verb !== 'talk') await gesteHero(verb, t); await run(h, key); return; }
@@ -294,13 +315,25 @@ const FAIL = {
 
 /* ---------- sauvegarde ---------- */
 const LS = { get(k) { try { return JSON.parse(localStorage.getItem('treizieme.' + k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('treizieme.' + k, JSON.stringify(v)); } catch (e) { } }, del(k) { try { localStorage.removeItem('treizieme.' + k); } catch (e) { } } };
-function snapshot() { const s = JSON.parse(JSON.stringify(G.s)); s.x = G.hero.x; s.y = G.hero.y; s.dir = G.hero.dir; s.date = Date.now(); s.label = ((CH[s.act] && CH[s.act].titre) || 'Prologue') + ' — ' + ((G.room && G.room.name) || '?'); return s; }
+function snapshot() { const s = JSON.parse(JSON.stringify(G.s)); s.x = G.hero.x; s.y = G.hero.y; s.dir = G.hero.dir; s.places = positionsSalle(); s.date = Date.now(); s.label = ((CH[s.act] && CH[s.act].titre) || 'Prologue') + ' — ' + ((G.room && G.room.name) || '?'); return s; }
 function autosave() { if (HEADLESS || G.fast || !G.s || !G.s.room || G.ended) return; LS.set('auto', snapshot()); }
-async function loadState(s) { G.ended = false; G.started = true; G.s = JSON.parse(JSON.stringify(s)); G.art = G.card = G.talk = null; UI.title(false); G.s.nv = G.s.nv || []; G.s.mode = G.s.mode || 'c'; UI.inv(); G.busy = true; UI.busy(true); G.skip = false; const [x, y, d] = [s.x, s.y, s.dir]; const seen = G.s.seen; seen['room:' + s.room] = 1; const en = ROOMS[s.room].enter; ROOMS[s.room].enter = null; try { await go(s.room, [x, y, d]); } finally { ROOMS[s.room].enter = en; } G.busy = false; UI.busy(false); }
+async function loadState(s) {
+  G.ended = false; G.started = true; G.s = JSON.parse(JSON.stringify(s));
+  G.art = G.card = G.talk = null; UI.title(false); reprendrePlaces();
+  delete G.s.places;
+  G.s.nv = G.s.nv || []; G.s.mode = G.s.mode || 'c'; UI.inv();
+  G.busy = true; UI.busy(true); G.skip = false;
+  G.s.seen['room:' + s.room] = 1;
+  // Anciennes parties, la fenêtre du musée avait le même nom.
+  if (s.room === 'lis_toits') F.lis_fenetre = F.lis_radio ? 1 : 0;
+  try {
+    await go(s.room, [s.x, s.y, s.dir], { reprise: true, places: s.places });
+  } finally { G.busy = false; UI.busy(false); }
+}
 
 /* ---------- mise en scène ---------- */
 async function art(name, script) { if (!HEADLESS) { await fade(1); const P = SUITE[name]; await Promise.all([loadAll([name, ...(P ? Object.values(P).map(q => q[2]).filter(q => q && monte(q)) : [])]), suite(name) ? filmPlan(name) : filmAttend(name)]); } G.art = { name, t0: G.time, plan: 'a' }; UI.show(false); await fade(0); if (script) await D(script); await fade(1); G.art = null; UI.show(!(G.room && G.room.noUI)); if (HEADLESS) await fade(0); else finArt = setTimeout(() => fade(0), 30); }   // si un changement de lieu suit l'illustration, on reste dans le noir : l'ancien lieu ne reparaît pas
-async function card(a, b, ms = 3400, c) { await fade(1); G.card = { a, b, c, t0: G.time }; UI.show(false); sfx('card'); await fade(0, 500); await waitSkippable(ms); await fade(1, 400); G.card = null; UI.show(true); }
+async function card(a, b, ms = 3400, c, motif) { await fade(1); G.card = { a, b, c, motif, t0: G.time }; UI.show(false); sfx('card'); await fade(0, 500); await waitSkippable(ms); await fade(1, 400); G.card = null; UI.show(true); }
 function appear(id, a) { a.id = id; a.isActor = true; a.t0 = G.time; G.tmpActors[id] = a; const c = CHARS[a.c]; if (c && c.img && !HEADLESS) return loadAll(sheetNames(aimg(a))); }
 /* il s'en va sans qu'on le voie partir : réservé à ce qui se passe hors de l'écran. À l'image, *sort, *tombe ou une porte (docs/GUIDE.md, § 9 ter) */
 function vanish(id) { delete G.tmpActors[id]; }
@@ -336,7 +369,7 @@ function drawTalk() {
   const t = G.talk; if (!t) return; const c = CHARS[t.code], K = G.opts.txt || 1, FT = `bold ${Math.round(37 * K)}px ${FONT}`, FN = `bold ${Math.round(26 * Math.sqrt(K))}px ${FONT}`, plein = G.opts.fond ? '#0d0603' : null; cx.font = FT; cx.textAlign = 'center'; cx.lineJoin = 'round'; let x, y, mw = 760 * Math.min(1.35, K); const L0 = wrap(t.text, mw); const lh = 45 * K, hn = 74 + 6 * (K - 1);
   if (G.art || G.card || G.plan) { mw = 1500; let L = wrap(t.text, mw); if (L.length > 1) { const n = L.length, w = cx.measureText(t.text).width / n; for (let q = w + 10; q < mw; q += 40) { const M = wrap(t.text, q); if (M.length === n) { L = M; break; } } } const hh = L.length * lh + 70; cx.fillStyle = plein || 'rgba(20,10,5,.74)'; cx.fillRect(0, H - hh - 34, W, hh + 34); cx.font = FN; cx.fillStyle = c.col; cx.globalAlpha = .85; if (t.code !== 'N') cx.fillText(c.n, W / 2, H - hh + 2); cx.globalAlpha = 1; cx.font = FT; y = H - hh + 48 + 34 * (K - 1); for (const l of L) { txt(l, W / 2, y, c.col); y += lh; } return; }
   if (t.code === 'N') { const L = wrap(t.text, 1300); const hh = L.length * lh + 34; cx.fillStyle = plein || 'rgba(20,10,5,.8)'; round(W / 2 - 700, 40, 1400, hh, 16); cx.fill(); y = 40 + 14 + 36 * K; for (const l of L) { txt(l, W / 2, y, c.col); y += lh; } return; }
-  if (t.code !== 'G' && !t.actor) { const mw0 = 1300, L = wrap(t.text, mw0), hh = L.length * lh + hn; cx.fillStyle = plein || 'rgba(28,15,8,.88)'; round(W / 2 - 700, 40, 1400, hh, 16); cx.fill(); cx.strokeStyle = c.col; cx.lineWidth = 3; cx.stroke(); cx.font = FN; cx.fillStyle = c.col; cx.fillText(c.n, W / 2, 76); cx.font = FT; y = 86 + 36 * K; for (const l of L) { txt(l, W / 2, y, c.col); y += lh; } return; }
+  if (t.code !== 'G' && !t.actor) { const mw0 = 1300, L = wrap(t.text, mw0), hh = L.length * lh + hn; cx.fillStyle = plein || 'rgba(28,15,8,.88)'; round(W / 2 - 700, 40, 1400, hh, 16); cx.fill(); cx.strokeStyle = c.col; cx.lineWidth = 3; cx.stroke(); cx.font = FN; cx.fillStyle = c.col; cx.fillText(t.nom || c.n, W / 2, 76); cx.font = FT; y = 86 + 36 * K; for (const l of L) { txt(l, W / 2, y, c.col); y += lh; } return; }
   if (t.code === 'G') { x = G.hero.x - G.cam; y = G.hero.y - depthH(G.hero.y) - 26; } else { const r = actorRect(t.actor); x = r[0] + r[2] / 2 - G.cam; y = r[1] - 22; } [x, y] = versVue(x, y);
   let w = 0; for (const l of L0) w = Math.max(w, cx.measureText(l).width); y = Math.max(52 * K + (L0.length - 1) * lh, y); x = Math.max(w / 2 + 24, Math.min(W - w / 2 - (y - (L0.length - 1) * lh < 130 + 37 * K ? 116 : 24), x)); /* tout en haut, on laisse sa place au bouton du menu */ y -= (L0.length - 1) * lh; if (plein) { cx.fillStyle = plein; round(x - w / 2 - 20, y - 40 * K, w + 40, L0.length * lh + 12 * K, 14); cx.fill(); } for (const l of L0) { txt(l, x, y, c.col); y += lh; }
 }
@@ -346,7 +379,7 @@ let lastT = 0;
 function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (ts - lastT) / 1000 || 0); vieMesure(ts - lastT); lastT = ts; G.time += dt; if (UI.tick) UI.tick(dt); if (G.s && G.started) G.s.t += dt;
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; filmTick();
-  if (G.card) { cx.fillStyle = '#120a06'; cx.fillRect(0, 0, W, H); cx.textAlign = 'center'; cx.font = 'bold 54px ' + FONT; txt(G.card.a, W / 2, 470, '#ffb347'); cx.font = 'bold 88px ' + FTITRE; const L = wrap(G.card.b, 1600); L.forEach((l, i) => txt(l, W / 2, 590 + i * 100, '#f6e3b4')); if (G.card.c) { cx.font = 'italic 32px ' + FONT; txt(G.card.c, W / 2, 640 + L.length * 100, '#cbb487'); } fadeDraw(); return; }
+  if (G.card) { cx.fillStyle = '#120a06'; cx.fillRect(0, 0, W, H); cx.textAlign = 'center'; cx.font = 'bold 54px ' + FONT; txt(G.card.a, W / 2, 470, '#ffb347'); cx.font = 'bold 88px ' + FTITRE; const L = wrap(G.card.b, 1600); L.forEach((l, i) => txt(l, W / 2, 590 + i * 100, '#f6e3b4')); if (G.card.c) { cx.font = 'italic 32px ' + FONT; txt(G.card.c, W / 2, 640 + L.length * 100, '#cbb487'); } legendeChapitre(G.card, L.length); fadeDraw(); return; }
   if (G.plan) { G.plan(cx); fadeDraw(); return; }
   if (G.titre) { const im = decor('titre'); if (im.ok) { const k = 1.02 + .015 * Math.sin(G.time * .12); cx.drawImage(im, -W * (k - 1) / 2, -H * (k - 1) / 2, W * k, H * k); UI.vif(); } fadeDraw(); return; }
   if (G.art) { const pl = suite(G.art.name, G.art.plan), im = pl && suiteImage(G.art.name, G.art.plan) || decor(pl && pl[2] || G.art.name), t = Math.min(1, (G.time - G.art.t0) / 30), k = 1.03 + t * .1, p = anim() ? Math.sin((G.time - G.art.t0) * .16) : 0; if (im.ok) cx.drawImage(im, -W * (k - 1) * (.5 + .4 * p), -H * (k - 1) * .4, W * k, H * k); drawTalk(); fadeDraw(); return; }
@@ -359,7 +392,7 @@ function frame(ts) {
   for (const src of [G.room.actors, G.tmpActors]) for (const k in src) { const a = src[k]; if (vis(a)) ent.push([a.z || a.y, () => drawActor(a)]); } ent.push([G.hero.z || G.hero.y, drawHero], ...sceneObjets()); for (const f of G.room.fg || []) if (f.img) ent.push([f.z, () => { const i = img(f.img); if (i.ok) cx.drawImage(i, f.x, f.y); }, 1]); else if (bg.ok) ent.push([f.z, () => { cx.save(); cx.beginPath(); for (const p of [f.p, ...(f.t || [])]) { p.forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.closePath(); } cx.clip('evenodd'); cx.drawImage(bg, 0, 0, roomW(), H); cx.restore(); }, 1]); const TE = teinteDuLieu(); if (TE) for (const e of ent) if (!e[2]) { const g = e[1]; e[1] = () => { cx.save(); cx.filter = TE; g(); cx.restore(); }; } ent.sort((a, b) => a[0] - b[0]); for (const e of ent) e[1]();
   if (G.room.draw) G.room.draw(cx); sceneDessus(cx); drawFx(dt); if (G.debug) debug();
   if (G.showHS && !G.busy) { for (const t of targets()) { const r = rectOf(t); cx.font = 'bold 24px ' + FONT; cx.textAlign = 'center'; cx.fillStyle = t.exit ? '#ffd24a' : '#7ff'; cx.beginPath(); cx.arc(r[0] + r[2] / 2, r[1] + r[3] / 2, 9, 0, 7); cx.fill(); const lg = cx.measureText(nameOf(t)).width / 2 + 14, mx = r[0] + r[2] / 2; txt(nameOf(t), mx < G.cam || mx > G.cam + W ? mx : Math.max(G.cam + lg, Math.min(G.cam + W - lg, mx)), r[1] + r[3] / 2 - 18, t.exit ? '#ffd24a' : '#bff'); } }
-  cx.restore(); drawTalk(); fadeDraw();
+  cx.restore(); dessineLieu(cx); drawTalk(); fadeDraw();
 }
 /* vue d'atelier (tests/vue.py) : zone de marche en vert, obstacles en rouge, premiers plans en bleu, cibles nommées, silhouettes d'Indy à plusieurs profondeurs */
 function debug() {

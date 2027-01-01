@@ -399,6 +399,7 @@ R('etn_bois', {
   obs: [{ si: () => 1, p: pave(1105, 838, 1290, 856) }],
   fg: [{ z: 2000, p: [[0, 0], [170, 0], [140, 180], [92, 320], [60, 470], [20, 590], [0, 610]] }, { z: 2000, p: [[0, 700], [60, 716], [80, 780], [70, 850], [130, 858], [215, 900], [285, 965], [335, 960], [375, 1010], [385, 1080], [0, 1080]] }, { z: 2000, p: [[1920, 0], [1890, 90], [1905, 300], [1868, 560], [1830, 730], [1790, 830], [1680, 890], [1510, 930], [1450, 1000], [1330, 1040], [1310, 1080], [1920, 1080]] }],
   entry: { def: [560, 960, 'r'], etn_refuge: [560, 960, 'r'], etn_glaciere: [470, 760, 'r'], etn_observatoire: [1520, 740, 'l'] },
+  attente: ['nin'],
   first: async () => {
     await D(`Des bouleaux. En Sicile, à seize cents mètres, sur un volcan. Ils ne poussent sur aucune autre montagne. Personne ne leur a dit que c'était impossible.`);
     await D(F.etn_cloche ? `*entre GUI 900 800 l retour
@@ -419,6 +420,10 @@ GUI: Et marchez doucement. Elle a mal dormi.
 *sort GUI porte
 LEI: Elle a dit « chez moi » en montrant le sol.
 J'ai remarqué.`);
+    if (F.cale === 'nino') {
+      await D('*sfx step\n*face r\n*entre NIN 1345 872 l chemin');
+      await etnaRetrouvailles();
+    }
   },
   actors: {
     lei: { c: 'LEI', x: 760, y: 868, talk: () => etnaLeila(), look: tour(`Elle suit le câble du regard, comme on suit une phrase pour voir où elle triche.`, `Elle a mis une feuille de bouleau dans son carnet. Entre deux schémas. Elle a vu que j'avais vu.`), pensee: 'Faire le point avec Leïla|Regarder Leïla', on: { etn_cadre: () => etnaReleve(), etn_lampe: `LEI: Du carbure sans eau. C'est comme Paris sans Seine. Trouve-lui à boire.`, '*': `LEI: Pas maintenant. J'écoute.` } },
@@ -450,12 +455,15 @@ Il ne les suivait pas. Il marchait devant.`), pensee: 'Lire les traces > Cherche
     retour: { n: 'le sentier du refuge', r: [390, 985, 430, 95], at: [560, 1010, 'f'], exit: 'etn_refuge', look: `Il redescend vers la place, la fontaine et les gens raisonnables.`, pensee: 'Redescendre à la place|Regarder le sentier qui descend' },
   },
 });
-async function etnaNino() {
+async function etnaRetrouvailles() {
   if (!F.etn_nin) { F.etn_nin = 1; await D(`NIN: Professeur ! Je vous dois une cheville !
 Nino. Comment nous avez-vous trouvés ?
 NIN: J'ai suivi un train qui chantait, puis un camion qui chantait, puis un câble. Moi, quand quelque chose chante sans bouche, je ne peux pas m'empêcher.
 Vous avez déjà été enchaîné dans une cale à cause de ça.
 NIN: Oui. Mais la vue est meilleure, ici.`); }
+}
+async function etnaNino() {
+  await etnaRetrouvailles();
   await tree('etn_nin', [
     { q: 'Et ce chevalier ?', a: `*geste NIN 6
 NIN: Orlando. Sept kilos, deux tringles, une épée qui sort toute seule. Il se bat contre des géants depuis quatre cents ans et il perd toujours sa tête au troisième acte. Je la revisse.
@@ -1022,7 +1030,7 @@ Voilà. La dette arrive plus vite que je ne pensais.`); const i = await choose([
 N: Par le télescope, on voit très bien. C'est seulement le son qui manque. Leïla a branché son cadre.`);
   await etnaOeil(`*gros 1160 760 1.7 1
 *sfx pas
-*entre CAR 1270 950 r retour
+*entre CAR 800 950 r retour
 N: Vingt et une heures dix. Le brigadier Cannavò arrive au cratère avec six hommes, une échelle et un clairon.
 CAR: Messieurs ! La ligne rouge est franchie ! J'évacue !
 VOI: Nein, nein. Fehlalarm. Fausse alerte. L'aiguille est calme.

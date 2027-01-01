@@ -531,7 +531,7 @@ LEI: Jones. Dans l'escalier.
 Le plombier.
 SBI: Drei Männer! Hierher!
 *sfx step
-*wait 200`); await Promise.all([sidDescend('GRB', 1625, 855), hx(HEADLESS ? 0 : 450).then(() => sidDescend('GRC', 1740, 905))]);
+*wait 200`); await Promise.all([sidDescend('GRB', 1625, 855), hx(HEADLESS ? 0 : 450).then(() => sidDescend('GRC', 1770, 905))]);
   await D(`Deux autres descendent derrière lui. Ils ont des matraques et des chaussures ferrées.
 Messieurs, vous connaissez le gregale ?
 SBI: Was?

@@ -702,7 +702,7 @@ R('etn_orgue', {
   entry: { def: [330, 930, 'r'], etn_portes: [330, 930, 'r'] },
   first: () => treizArrivee(),
   actors: {
-    leia: { c: 'LEI', x: 560, y: 912, if: () => !F.tre_pret, talk: () => treizLeila(), look: tour(`Elle regarde les cornets, au-dessus. Ses cornets. Elle a mis ses mains dans ses poches, bien au fond.`, `Elle suit les câbles des yeux, un par un, jusqu'au bout. Elle prépare quelque chose. Elle a la même tête quand elle fait un gâteau.`), pensee: 'Faire le point avec Leïla|Regarder Leïla' },
+    leia: { c: 'LEI', x: 560, y: 912, if: () => !F.tre_pret && !F.tre_tu, talk: () => treizLeila(), look: tour(`Elle regarde les cornets, au-dessus. Ses cornets. Elle a mis ses mains dans ses poches, bien au fond.`, `Elle suit les câbles des yeux, un par un, jusqu'au bout. Elle prépare quelque chose. Elle a la même tête quand elle fait un gâteau.`), pensee: 'Faire le point avec Leïla|Regarder Leïla' },
     leib: { c: 'LEI', x: 1040, y: 905, if: () => F.tre_tu, talk: () => treizLeila(), look: `Elle a remis son casque autour du cou. Il n'est branché à rien. Elle le garde quand même.`, pensee: 'Faire le point avec Leïla|Regarder Leïla' },
     kes: { c: 'KES', x: 1575, y: 905, flip: true, manies: [6], pose: () => F.tre_clochek && !F.tre_clochet ? 2 : null, if: () => !F.tre_tu, talk: () => treizKessler(), look: tour(`Le long manteau de cuir, les gants, et pas une goutte de sueur. Il fait quarante degrés. Je lui en veux surtout pour ça.`, `Il range un crayon parallèlement à un autre crayon. Puis il recule, pour voir.`), pensee: `Parler à Kessler > Reparler à Kessler|Observer Kessler`, use: () => D(voie('action') ? `Cinq mètres, un micro, deux hommes armés. Par devant, je n'irai pas loin. Par-dessus, je ne dis pas.` : `KES: Je vous en prie. Mes hommes ont l'ordre de tirer sur mademoiselle, et non sur vous. J'ai étudié votre dossier.`), on: { fouet: `KES: Rangez cela. On va croire que nous nous disputons.`, cloche: `KES: À l'heure, docteur. Gardez-la-moi encore un peu.`, photo: `KES: Lisbonne. Un beau cliché. La main n'est pas réussie. Le retoucheur ne travaille plus pour nous.`, etn_essai: `Lui montrer que j'ai sa voix ? Il me la redemanderait. Poliment.`, etn_cires: `KES: Ah. C'était donc vous. Gardez-les, j'ai des doubles.`, '*': `KES: Non, merci. Je n'achète plus rien ce soir.` } },
     val: { c: 'VAL', x: 1215, y: 852, flip: true, manies: [7], if: () => !F.tre_tu, talk: () => treizValeAvant(), look: tour(`Il est penché sur un clavier de pierre avec un tournevis. Il écoute chaque touche avant de passer à la suivante. Son nœud papillon est neuf. Je sais où est l'ancien.`, `Il règle une machine à déclencher une guerre, et il souffle la poussière entre les touches. C'est ça, le pire. Il fait bien son travail.`), pensee: 'Parler à Vale > Reparler à Vale|Regarder Vale travailler', on: { boite: `VAL: Il manque toujours la lame. Oui. Gardez-la, Jones. Je n'ai plus de poche qui ferme.`, cloche: `*wait 400\nVAL: Ne la faites pas sonner ici. Surtout pas ici.\n*set tre_avert`, '*': `VAL: Plus tard, si vous voulez bien.` } },
@@ -1045,7 +1045,7 @@ VAL: Je crois que c'étaient les derniers. Je suis désolé. Ils étaient assez 
 N: Champion de Leipzig, 1912. Il ne mentait donc pas toujours. J'étais par terre, et je voyais une chaussure cirée prendre son élan.
 *noir
 *met KES 1728 922 l
-*met VAL 1580 925 r
+*met VAL 1530 925 r
 *set tre_pied
 *sfx metal
 *tombe KES
@@ -1687,6 +1687,11 @@ LEI: Écoute.
 Quoi ?
 LEI: Un coq. Un vrai.`}
 *wait 900
-N: Il était quatre heures. Le 18 juillet. Quelqu'un avait vendu cette journée-là, très cher, à des gens importants. Elle a commencé sans eux.`);
-  await suivant(`LEI: Tu crois qu'on l'a empêchée ?\nCette nuit ? Oui.\nLEI: Et l'autre ? La vraie ?\n*wait 500\nCelle-là n'aura pas besoin de Kessler.`);
+N: Il était quatre heures. Le 18 juillet. Quelqu'un avait vendu cette journée-là, très cher, à des gens importants. Elle a commencé sans eux.
+LEI: Tu crois qu'on l'a empêchée ?
+Cette nuit ? Oui.
+LEI: Et l'autre ? La vraie ?
+*wait 500
+Celle-là n'aura pas besoin de Kessler.`);
+  await suivant();
 }

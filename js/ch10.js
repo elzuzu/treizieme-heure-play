@@ -1019,6 +1019,7 @@ async function mozRetour() {
 *corde -
 Un fouet mouillé pèse le double. Il prend le premier à la cheville, et le deuxième avec le premier.
 *releve SBI
+*walk 1705 843 l
 LEI: Baissez-vous !
 *pose crouch
 *geste LEI 1

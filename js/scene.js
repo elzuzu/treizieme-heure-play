@@ -173,7 +173,7 @@ function dessineBattants(c) {
   }
 }
 /* celle par où il vient d'entrer se referme derrière lui */
-function battantEntree() { BAT = {}; if (HEADLESS || !G.room.battants || G.fast || G.room.noHero) return; const h = G.hero; let m = null, d = depthH(h.y) * .7; for (const id in G.room.battants) { const t = G.room.hs[id], b = G.room.battants[id]; if (!t || !t.at || !t.exit || !vis(t) || b.if && b.if()) continue; const e = Math.hypot(t.at[0] - h.x, (t.at[1] - h.y) * 1.5); if (e < d) { d = e; m = id; } } if (m && G.s.last && G.s.last !== G.s.room) BAT[m] = { v0: 1, v1: 0, t: G.time + .5, d: .55 }; }
+function battantEntree(ouvrant) { BAT = {}; if (!ouvrant || HEADLESS || !G.room.battants || G.fast || G.room.noHero) return; const h = G.hero; let m = null, d = depthH(h.y) * .7; for (const id in G.room.battants) { const t = G.room.hs[id], b = G.room.battants[id]; if (!t || !t.at || !t.exit || !vis(t) || b.if && b.if()) continue; const e = Math.hypot(t.at[0] - h.x, (t.at[1] - h.y) * 1.5); if (e < d) { d = e; m = id; } } if (m && G.s.last && G.s.last !== G.s.room) BAT[m] = { v0: 1, v1: 0, t: G.time + .5, d: .55 }; }
 
 /* ================= LA VUE ================= */
 function cadreVers(cible, ms = 600) { const z = SCENE.zoom, a = z ? vueMaintenant() : { x: G.cam, y: 0, k: 1 }; SCENE.zoom = { a, b: cible, t: G.time, d: ms / 1000 }; return wait(ms); }

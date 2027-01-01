@@ -189,12 +189,6 @@ function cirPle() {
 }
 /* ils sont déjà là quand la lumière revient : posés sous le noir, avant l'image. L : [[nom, personnage], …] */
 // personne en double : celui du lieu qui porte le même code s'efface jusqu'au prochain changement de lieu
-function cirSeuls(lieu, L) { const A = ROOMS[lieu].actors || {}; for (const k in A) if (L.some(([id, a]) => id !== k && a.c === A[k].c) && vis(A[k])) A[k].parti = 1; }
-async function cirArrive(lieu, e, L) {
-  const met = () => (cirSeuls(lieu, L), L).map(([id, a]) => { const p = appear(id, a); a.t0 = -9; return p; }); if (HEADLESS) { await go(lieu, e); return met(); }
-  L.forEach(([, a]) => filmCharge(aimg(a))); await loadAll(L.flatMap(([, a]) => sheetNames(aimg(a)))); const av = G.tmpActors, p = go(lieu, e);
-  await new Promise(r => (function f() { if (G.tmpActors !== av && G.s.room === lieu) { met(); r(); } else requestAnimationFrame(f); })()); await p;
-}
 /* la rue en deuil : chacun suit Leïla, à son pas, en sortant par la porte rouge. [planche, hauteur de la planche, décalage de voie] */
 const CIRRUE = [[4, 456, 0], [1, 370, 14], [5, 424, -8], [2, 454, 10], [3, 377, 16], [0, 477, -4]];
 function cirDeuil(i) {
@@ -245,7 +239,7 @@ Une voix, là-haut, derrière les géraniums. Je ne vois qu'un éventail.`,
 async function cirPorte() {
   if (F.cir_porte) return 'pal_palais';
   if (!has('cle_soleil')) { await D('Fermée. Une serrure du dix-huitième siècle, grosse comme un dictionnaire. Il me faut la clé, ou un héritier.\nPLE: L\'héritier est à Nice ! Il ne reviendra pas !'); return null; }
-  F.cir_porte = 1; F.cir_dedans = 1; await D('*pose reach\n*sfx verrou\n*lose cle_soleil\nTrois tours, et un soupir. Je ne sais pas si c\'est la porte ou Donna Assunta.\n*sfx step\nLEI: Attendez-moi. Si vous trouvez un mort, je veux entendre ce qu\'il dit.\n*pts cir_porte 10'); return 'pal_palais';
+  F.cir_porte = 1; F.cir_dedans = 1; await D('*pose reach\n*sfx verrou\n*lose cle_soleil\nTrois tours, et un soupir. Je ne sais pas si c\'est la porte ou Donna Assunta.\n*pose\n*face l\n*sfx step\n*entre LEI 1430 948 r ruelle\nLEI: Attendez-moi. Si vous trouvez un mort, je veux entendre ce qu\'il dit.\n*face b\n*pts cir_porte 10'); return 'pal_palais';
 }
 async function cirAssunta() {
   if (!F.cir_vuple) { F.cir_vuple = 1; await D(parVoie({
@@ -743,7 +737,7 @@ async function cirArrivent() {
   await Promise.all([vers('SBI', 640, 950), hx(HEADLESS ? 0 : 500).then(() => vers('GRB', 440, 968))]);
 }
 async function cirEquipe() {
-  F.cir_pesee = 1; await cirArrive('pal_palais', [975, 930, 'r'], [['ins', { c: 'INS', x: 1300, y: 852, flip: true, fixe: 1 }], ['gra2', { c: 'GRA', x: 1745, y: 905, flip: true }]]); music('opera');
+  F.cir_pesee = 1; await arriveDistribution('pal_palais', [975, 930, 'r'], [['ins', { c: 'INS', x: 1300, y: 852, flip: true, fixe: 1 }], ['gra2', { c: 'GRA', x: 1745, y: 905, flip: true }]]); music('opera');
   await D(`La ruelle attend dehors, en noir. Dans le grand salon, un cercueil sur une bascule. Et derrière la bascule, un uniforme.
 INS: Docteur Jones. On me signale un mort qui sort.
 Il est mort samedi. Tout est en règle.
@@ -772,7 +766,7 @@ Il cherche sur son manège. Il n'a pas le tampon.
 *sfx tampon
 INS: J'ai mis « évaporation ». C'est ce qu'on met pour le marsala.`);
   if (!HEADLESS) { for (const n of ['pj_nino', 'pj_leila']) filmCharge(n); await loadAll([...sheetNames('pj_nino'), ...sheetNames('pj_leila')]); }
-  await cirArrive('pal_ruelle', [690, 905, 'r'], [['s1', { c: 'SBI', x: -120, y: 965, manies: [] }], ['s2', { c: 'GRB', x: -270, y: 985, manies: [] }]]); F.cir_pesee = 0; music('emotion');
+  await arriveDistribution('pal_ruelle', [690, 905, 'r'], [['s1', { c: 'SBI', x: -120, y: 965, manies: [] }], ['s2', { c: 'GRB', x: -270, y: 985, manies: [] }]]); F.cir_pesee = 0; music('emotion');
   await D(`*sfx cloche
 *wait 400
 *sfx porte
@@ -869,7 +863,7 @@ function cirOttoTombe() {
 }
 async function cirOttoBas() {
   const h = G.hero; if (presse()) { F.cir_ottobas = 0; return D('SBI: Achtung! Kamerad! Er ist gefallen!\nSBI: Il ne respire plus !\nSBI: Er... er ist geschmolzen.'); }
-  await loadAll(['pr_cir_otto']); OTTO.t = 0; await fade(1); h.cache = 1; F.cir_ottobas = 1; await cirArrive('pal_catacombes', [2440, 800, 'l'], [['s1', { c: 'SBI', x: 2140, y: 850, fixe: 1, manies: [] }], ['_GRB', { c: 'GRB', x: 1985, y: 880, fixe: 1, manies: [] }]]);
+  await loadAll(['pr_cir_otto']); OTTO.t = 0; await fade(1); h.cache = 1; F.cir_ottobas = 1; await arriveDistribution('pal_catacombes', [2440, 800, 'l'], [['s1', { c: 'SBI', x: 2140, y: 850, fixe: 1, manies: [] }], ['_GRB', { c: 'GRB', x: 1985, y: 880, fixe: 1, manies: [] }]]);
   const q = () => cirOttoTombe()[3]; ROOMS.pal_catacombes.props.ottobas.fx = { rot: { get v0() { return q(); }, get v1() { return q(); }, t: 0, d: 1 } }; OTTO.t = G.time; for (const k of [0, 290, 290, 290]) { await hx(k); sfx('bois'); } await hx(620); sfx('coup'); shake(12); poussiere(2430, 850);
   await D(`SBI: Achtung! Kamerad! Er ist gefallen!
 *vers SBI 2255 850
@@ -962,7 +956,7 @@ async function cirPoursuite() {
   await Promise.all([walkTo(2440, 790, 'r'), hx(450).then(() => Promise.all([s && suit(s, route(s, 1930, 830), { vite: 1 }), g && suit(g, route(g, 1500, 880), { vite: 1 })]))]);
 }
 async function cirFin() {
-  await cirArrive('pal_garage', 'fin', [['_NIN', { c: 'NIN', x: 1140, y: 822, flip: true }], ['_LEI', { c: 'LEI', x: 1330, y: 850, flip: true }], ['_GRA', { c: 'GRA', x: 660, y: 850 }]]); music('emotion');
+  await arriveDistribution('pal_garage', 'fin', [['_NIN', { c: 'NIN', x: 1140, y: 822, flip: true }], ['_LEI', { c: 'LEI', x: 1330, y: 850, flip: true }], ['_GRA', { c: 'GRA', x: 660, y: 850 }]]); music('emotion');
   await D(`*sfx moteur
 La cour. Tout le monde y est, même le mort.
 ${voie('action') ? 'Leïla a sorti Ceraulo par la porte du palais, à petits pas, une ombrelle à la main. On les a salués deux fois.\n' : ''}GRA: ${F.voie === 'equipe' ? 'Deux cents personnes, monsieur. J\'ai compté par le trou de la serrure.\nGRA: C\'était beau. J\'ai pleuré, monsieur. De l\'intérieur.' : 'Du soleil. De face. J\'avais oublié que ça chauffe des deux côtés du nez.'}

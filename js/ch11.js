@@ -77,7 +77,10 @@ R('ist_quai', {
   ch: 11, name: 'Le quai de Galata', bg: 'bg_east0', amb: 'port', music: 'istanbul', sc: [870, 335, 1000, 440],
   walk: [[292, 912], [300, 882], [640, 872], [660, 880], [752, 880], [770, 872], [1470, 868], [1480, 878], [1570, 878], [1760, 880], [1790, 902], [1915, 908], [1935, 935], [2130, 945], [2130, 1040], [60, 1040], [60, 945], [272, 928]],
   obs: [rond(1240, 960, 105, 14)],
-  fg: [{ z: 830, p: [[1768, 420], [1768, 868], [1802, 874], [1804, 884], [1896, 886], [1960, 880], [1960, 420]] }],   // le kiosque : on passe derrière en montant la ruelle
+  fg: [
+    { z: 880, img: 'pr_ist_maincourante', x: 258, y: 500 },
+    { z: 830, p: [[1768, 420], [1768, 868], [1802, 874], [1804, 884], [1896, 886], [1960, 880], [1960, 420]] }  // le kiosque
+  ],
   entry: { def: [806, 912, 'r'], ist_bazar: [352, 892, 'r'], ist_tour: [1840, 930, 'l'] },
   async first() {
     await D(`*wait 400
@@ -88,7 +91,9 @@ VAL: Je vous ai pris le vôtre sans sucre. J'ai pensé que vous seriez fâché.
 *wait 500
 À Lisbonne, je l'ai vu mort. Il était plus convaincant.
 LEI: Professeur !`); const v = G.room.actors.val; v.fixe = 1; v.flip = false; await D('*vers LEI 1066 893\n*gros 1010 720 1.9 600'); geste('LEI', 2, 90);   // il se tourne vers elle, les deux tasses écartées ; elle le serre
-    await D(`Elle a traversé le quai en courant. Elle le serre dans ses bras. Je ne savais pas qu'elle faisait ça.
+    // Seule l'étreinte met volontairement les deux personnages en contact.
+    v.colle = 1;
+    try { await D(`Elle a traversé le quai en courant. Elle le serre dans ses bras. Je ne savais pas qu'elle faisait ça.
 VAL: Leïla. Doucement. J'ai... les tasses.
 LEI: Je m'en fiche, des tasses.
 *wait 600
@@ -96,7 +101,8 @@ Il tient les deux cafés en l'air, de chaque côté d'elle. Il pourrait les pose
 *wait 500
 *geste LEI -
 *large
-*vers LEI 1200 893`); v.fixe = 0; await D(`VAL: Je vous dois des excuses, à tous les deux. Je les ai préparées. Elles font quarante minutes, sans les notes.`);
+*vers LEI 1200 893`); } finally { delete v.colle; v.fixe = 0; }
+    await D(`VAL: Je vous dois des excuses, à tous les deux. Je les ai préparées. Elles font quarante minutes, sans les notes.`);
   },
   actors: {
     val: { c: 'VAL', x: 995, y: 890, also: ['pj_vale', 'pr_ist_tasses'], if: () => !F.ist_parti, img() { return this.va || F.ist_mainsvides ? 'pj_vale' : 'pr_ist_tasses'; }, pose: () => F.ist_mainsvides ? null : F.ist_tendu ? 2 : 0, get parle() { return F.ist_mainsvides ? null : F.ist_tendu ? [3, 2] : [1, 0]; }, talk: () => istVale(), look: tour('Il a maigri. Il a la même veste, les mêmes lunettes, et les mêmes excuses au bord des lèvres.', 'Il porte deux chaussettes pareilles. En quinze ans, c\'est la première fois. Je commence à m\'inquiéter.'), pensee: 'Parler à Vale > Reparler à Vale|Regarder Vale', on: { disque: 'VAL: Pas ici ! Rangez-la. Rangez-le.', boite: 'VAL: Ah. Oui. Elle marche encore ? Non. Ne me dites pas.', moz_dessin: 'VAL: Elle dessinait les tours avec un sourire. Je lui ai dit que ce n\'était pas réaliste. On dit des choses idiotes, vous savez.', '*': 'VAL: Très joli. Buvez votre café, Jones.' } },
@@ -108,7 +114,7 @@ Il lit un journal turc. Il le lit de gauche à droite et de haut en bas. C'est u
 ${F.moz_sbivu ? 'Je connais le modèle. Le dernier pêchait sans fil.' : 'À sa boutonnière, il y a un œillet. Et dans l\'œillet, une petite grille de métal.'}`), look: 'Un homme en gris, avec un œillet à la boutonnière. L\'œillet a un fil. Le fil descend dans la poche. Les fleurs d\'ici sont très bien équipées.', pensee: 'Aborder le lecteur de journal|Regarder cet œillet de plus près', on: { ist_tasse: 'Lui renverser du café dessus ? Il est de Vale, ce café. C\'est une pièce à conviction.' } },
   },
   props: {
-    passerelle: { img: 'pr_ist_passerelle', x: 386, y: 886, h: 296, z: 600, ombre: 0 },
+    passerelle: { img: 'pr_ist_passerelle', x: 376, y: 886, h: 386, z: 600, ombre: 0 },
     tasse2: { img: 'it_ist_tasse', x: 1176, y: 842, h: 30, z: 973, ombre: 0, if: () => F.ist_mainsvides },   // le café que Vale n'a pas bu
     table: { img: 'pr_ist_table', x: 1240, y: 972, h: 178, n: 'la table du cafetier', at: [1130, 985, 'r'], look: 'Un plateau de cuivre, du sable chaud, une cafetière à long manche. Le cafetier est parti faire la monnaie avant qu\'on paie. C\'est une ville polie.', use: () => D(F.ist_parti ? 'Un deuxième ? Je viens de voir ce qu\'il y avait au fond du premier.' : 'J\'en ai déjà un. Et il est tenu par un homme que je cherche depuis un mois.'), pensee: { use: 'Me resservir', look: 'Regarder comment on fait ce café' } },
     journal: { img: 'pr_journal', x: 192, y: 802, h: 30, n: 'le journal sur la caisse', if: () => !connait('journal_ist'), at: [310, 905, 'l'], look: 'Un journal en français, l\'édition du matin. Istanbul en imprime trois. Les gens d\'ici aiment savoir ce qu\'on raconte sur eux.', take: async () => { await trouve('journal_ist'); await D('Je garde la page. Il y est question de machines et de romanciers. Aucun des deux ne paraît inquiet.'); }, pensee: 'Prendre le journal du matin|Lire les titres' },
@@ -232,11 +238,28 @@ LEI: Bien. Je vais mettre ça dans une boîte, avec une étiquette. Nous l'ouvri
 }
 /* il s'en va : il passe derrière un pilier ou sort du cadre, et ne revient pas ; personne ne s'efface à vue */
 async function istPart(c, L, vite) { const a = actorOf(c); if (!a) return; if (!presse()) await suit(a, [...route(a, ...L[0]), ...L.slice(1)], { vite }); if (G.tmpActors['_' + c] === a) vanish('_' + c); else a.parti = 1; }
-async function istMonte() { await walkTo(338, 874, 'b', true); await walkTo(428, 700, 'b', true); }   // par la passerelle
+async function istMonte(accompagne) {
+  await walkTo(338, 876, 'b', true);
+  await walkTo(428, 687, 'b', true);
+  if (accompagne) await walkTo(550, 684, 'l', true); // libérer le haut de la passerelle
+}
 async function istVapeur() {
   if (!F.ist_parti) { await D('Vale est à dix pas de moi, vivant, avec deux cafés. Je ne vais pas prendre le bateau.'); return null; }
   if (!F.ist_adresse) { await D('Traverser, oui. Pour aller où ? La ville a huit cent mille habitants, et Vale ne m\'a laissé qu\'une tasse.'); return null; }
-  sfx('sirene'); if (!F.ist_bazar1) { const l = G.room.actors.lei, x = l.x, y = l.y; await Promise.all([istMonte(), presse() || wait(300).then(() => suit(l, [...route(l, 352, 884), [408, 742]], { vite: 1 }))]); setTimeout(() => { l.x = x; l.y = y; }, 1200); } else await istMonte();
+  sfx('sirene');
+  const l = actorOf('LEI'), avant = l && { x: l.x, y: l.y, flip: l.flip };
+  try {
+    if (!presse() && !G.sortieRapide) {
+      await Promise.all([istMonte(!!l), l && wait(300).then(() => {
+        if (!presse()) return suit(l, [...route(l, 338, 884), [428, 696]], { vite: 1 });
+      })]);
+    }
+    // Leïla reste à bord jusqu'au noir. Un retour immédiat ou le
+    // chargement d'une partie ne doit plus subir un rappel différé.
+    await fade(1);
+  } finally {
+    if (l) Object.assign(l, avant);
+  }
   F.ist_bazar1 = 1; return 'ist_bazar';
 }
 async function istRue() {

@@ -895,7 +895,7 @@ async function selVolant() {
 COUIIIC.
 *large 300
 SBI: WAS WAR DAS?
-*vers SBI 1180 930
+*vers SBI 1150 930
 Il a traversé la moitié de la salle avant que je lâche le volant.
 DOU: Inventaire des chaudières. Deux.
 QUA: D... deux.

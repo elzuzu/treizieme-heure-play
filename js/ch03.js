@@ -565,7 +565,7 @@ LEI: Quand j'ai choisi les pansements, j'ai pris les grands.`); }
 *shake 10
 *sfx coup
 Une aération, puis le ciel, puis une main. Leïla m'a rattrapé par la sacoche.
-*met LEI 1530 905 r
+*met LEI 1490 905 r
 *jour
 LEI: Vous êtes parti du mauvais côté.
 Je reconnaissais le terrain.
