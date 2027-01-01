@@ -16,4 +16,4 @@ Projet personnel, gratuit et sans but commercial. Il n'est ni fait, ni approuvé
 - **Voix** : inventées à partir de descriptions écrites, avec le modèle VoxCPM2. Aucune n'imite une vraie personne.
 - **Bruitages et ambiances** : fabriqués par calcul, avec quelques percussions de VSCO-2 (CC0).
 - **Polices** : Alfa Slab One et Jost (OFL), Special Elite ; licences dans `assets/fonts`.
-- **Images et films** : dessinés par des modèles d'images d'après des gabarits 3D et des photos d'époque ; films de Kling et de MiniMax H3.
+- **Images et films** : dessinés par des modèles d'images d'après des gabarits 3D et des photos d'époque ; films de Kling, de MiniMax H3 et de MAGI-2.
