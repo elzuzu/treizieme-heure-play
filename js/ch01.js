@@ -606,7 +606,7 @@ async function p1Duel() {
 *wait 500
 SBI: Hm hm hm... Was? Sie?
 C'est faux. Je viens accorder le piano.`);
-  const ok = await essai('bagarre', { adv: 'ab_sbire', nom: 'Le siffleur', force: 1, fond: 'bg_par_institut', x: 960 });
+  const ok = await essai('bagarre', { adv: 'ab_sbire', ko: 'sol', nom: 'Le siffleur', force: 1, fond: 'bg_par_institut', x: 960 });
   if (!ok) {
     await D(`*shake 10
 *noir
@@ -621,9 +621,17 @@ Il dort. Il siffle encore un peu, du nez.
 *face l
 Leïla ! Vous pouvez descendre. Prenez une corde, il y a un paquet à ficeler.
 *pts par_siffleur 10
+*sfx grille
+*entre LEI 1455 836 l monte
+*face r
 *noir
 *sfx zip
-*wait 500`); F.par_duel = 0; await D('*place 1180 880 r\n*jour'); G.s.seen['room:par_institut'] = 1; await p1Arrivee();
+*wait 500`);
+  const { sif, ficele, lei } = G.room.actors;
+  laisseAuSol(ficele, sif);
+  vanish('_LEI'); lei.y = 836;
+  F.par_duel = 0;
+  await D('*jour'); G.s.seen['room:par_institut'] = 1; await p1Arrivee();
 }
 
 /* ================= L'INSTITUT ================= */
@@ -638,7 +646,11 @@ R('par_institut', {
     { z: 2000, p: [[1762, 0], [1920, 0], [1920, 1080], [1795, 1080], [1802, 1015], [1822, 1005], [1822, 895], [1865, 865], [1868, 790], [1875, 770], [1868, 300], [1885, 210], [1830, 170], [1850, 130]] }],
   entry: { def: [220, 850, 'r'], par_reserve: [220, 850, 'r'] },
   first: () => { if (F.par_duel) { delete G.s.seen['room:par_institut']; return; } return p1Arrivee(); }, enter: () => F.par_duel ? p1Duel() : null,
-  actors: { sif: { c: 'SBI', x: 1080, y: 868, if: () => F.par_duel, talk: 'SBI: Was? Sie?', look: 'Le siffleur. Il me tourne le dos. Il travaille son refrain.', pensee: 'Parler au siffleur|Observer le siffleur' }, lei: { c: 'LEI', x: 1455, y: 880, flip: true, if: () => !F.par_duel, talk: () => p1ParlerLeila4(), look: 'Elle marche entre les tiroirs comme dans une rue de son enfance.', on: { mot_vale: 'LEI: « La voix de celui qui ne pouvait pas être là. » C\'est une devinette de bibliothécaire. Il faut regarder les dates.', film_cuve: 'LEI: Montez. Je tiens l\'escalier, il bouge à partir de la septième marche.', tirage: () => p1ExaminerPhoto(), carnet_vale: 'LEI: Son écriture. Il me laissait des mots sur mon établi. « Pardon pour le bruit. » Il n\'y avait jamais de bruit.', '*': 'LEI: Chut. Ils dorment.' } } },
+  actors: {
+    ficele: gardeInerte({ n: 'le siffleur ficelé', lie: 1, x: 1251, y: 950, flip: true,
+      if: () => !F.par_duel && F.par_siffleur === 'action',
+      look: 'Il dort. Il siffle encore un peu, du nez.', pensee: 'Écouter le siffleur' }),
+    sif: { c: 'SBI', x: 1080, y: 868, if: () => F.par_duel, talk: 'SBI: Was? Sie?', look: 'Le siffleur. Il me tourne le dos. Il travaille son refrain.', pensee: 'Parler au siffleur|Observer le siffleur' }, lei: { c: 'LEI', x: 1455, y: 880, flip: true, if: () => !F.par_duel, talk: () => p1ParlerLeila4(), look: 'Elle marche entre les tiroirs comme dans une rue de son enfance.', on: { mot_vale: 'LEI: « La voix de celui qui ne pouvait pas être là. » C\'est une devinette de bibliothécaire. Il faut regarder les dates.', film_cuve: 'LEI: Montez. Je tiens l\'escalier, il bouge à partir de la septième marche.', tirage: () => p1ExaminerPhoto(), carnet_vale: 'LEI: Son écriture. Il me laissait des mots sur mon établi. « Pardon pour le bruit. » Il n\'y avait jamais de bruit.', '*': 'LEI: Chut. Ils dorment.' } } },
   props: {
     casquette: { img: 'pr_par_casquette', x: 1350, y: 640, h: 26, z: 752.5, ombre: 0 }, casse: { img: 'pr_par_casse_croute', x: 1262, y: 566, h: 34, z: 769, ombre: 0 },   // ce que le siffleur a laissé
     etagere: { img: 'pr_par_etagere_vide', x: 1804, y: 622, h: 188, z: 2, ombre: 0, if: () => F.par_rayon },

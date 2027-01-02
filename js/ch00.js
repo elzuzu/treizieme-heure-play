@@ -462,7 +462,7 @@ R('lis_toits', {
   },
   actors: {
     sbi: { c: 'SBI', x: 640, y: 880, manies: [6], if: () => F.lis_poursuite && !F.lis_sbire && !F.lis_fantome, talk: () => D('SBI: Die Fotografie. Geben Sie sie her.\nIl veut la photo. Moi aussi. C\'est tout le problème.'), look: 'Cent kilos de muscles et une seule idée. Il regarde ses pieds : les toits ne lui plaisent pas.', use: () => combat(), pensee: { talk: 'Essayer la conversation', use: 'Régler ça à l\'ancienne', look: 'Le jauger de loin' }, on: { fouet: () => D('Il est trop loin. Mais il est juste à côté de la corde à linge.'), photo: 'La lui donner ? Il lit déjà mal la situation.', '*': 'SBI: Nein.' } },
-    assomme: { c: 'SBI', x: 1010, y: 890, ko: { fl: true }, fixe: 1, if: () => F.lis_sbire && F.lis_style === 'action' && !G.tmpActors._SBI, look: 'Il dort. Il ronfle en allemand. Je ne savais pas que c\'était possible.', pensee: 'Vérifier qu\'il respire' },
+    assomme: gardeInerte({ x: 765, y: 969, if: () => F.lis_sbire && F.lis_style === 'action', pensee: 'Vérifier qu\'il respire' }),
     fantome: { c: 'SBI', img: 'pj_drap', n: 'le fantôme', x: 640, y: 880, manies: [], parle: [0], pose: 0, fixe: 1, if: () => F.lis_fantome && !F.lis_sbire, look: 'Cent kilos de lessive.', pensee: 'Regarder le fantôme' },
     drap: { c: 'SBI', img: 'pj_drap', n: 'le fantôme', x: 850, y: 862, manies: [], parle: [1], pose: 1, fixe: 1, if: () => F.lis_sbire && F.lis_style === 'ruse', look: 'Le fantôme s\'est assis contre le mur. Il réfléchit à sa carrière.', pensee: 'Regarder le fantôme' },
   },
@@ -514,11 +514,17 @@ Une bâche de marchand, un étage plus bas. Il vivra. Il aura des opinions sur m
 });
 async function combat() {
   if (F.lis_sbire) return; await D('*pose shrug\nVous savez, je suis professeur.\nSBI: Gut. Ich mag keine Schule.');
-  const ok = await essai('bagarre', { adv: 'ab_sbire', nom: 'L\'homme en gris', force: 1, fond: 'bg_lis_toits', x: 1010 });
+  const ok = await essai('bagarre', { adv: 'ab_sbire', ko: 'sol', nom: 'L\'homme en gris', force: 1, fond: 'bg_lis_toits', x: 1010 });
   if (ok) { F.lis_combat = 1; await D('*sfx coup\nCours terminé. Il y aura un examen.'); return sbireFini('action'); }
   await D('*shake 10\nJ\'ai mal compté ses bras. Il en a au moins trois.\nBon. Réfléchissons : il est sous une corde à linge, et il manque une vis à cette passerelle.');
 }
-async function sbireFini(m) { F.lis_sbire = 1; F.lis_style = m; { const A = ROOMS.lis_toits.actors; A.assomme.x = A.sbi.x; A.assomme.y = A.sbi.y; } gagne('lis_sbire', 15); music('mystere'); await D('*wait 400\n*sfx radio\nRAD: ... ones ?... Jones ? ... répondez...\nLa lucarne. Derrière les rideaux, un poste de radio vient de prononcer mon nom.'); }
+async function sbireFini(m) {
+  if (m === 'action') {
+    const A = ROOMS.lis_toits.actors;
+    laisseAuSol(A.assomme, actorOf('SBI') || A.sbi);
+    vanish('_SBI');
+  }
+  F.lis_sbire = 1; F.lis_style = m; gagne('lis_sbire', 15); music('mystere'); await D('*wait 400\n*sfx radio\nRAD: ... ones ?... Jones ? ... répondez...\nLa lucarne. Derrière les rideaux, un poste de radio vient de prononcer mon nom.'); }
 async function radioLisbonne() {
   if (F.lis_radio) F.lis_fenetre = 1;   // parties enregistrées avant que la fenêtre s'ouvre
   if (F.lis_radio) return D('RAD: ... et maintenant, la météo marine.\nElle a repris une voix normale. Dommage.');

@@ -1027,7 +1027,7 @@ LEI: Baissez-vous !
 *wait 250
 *sfx coup
 *shake 12
-*tombe SBI
+*tombe SBI sol
 La manivelle de la pompe. Elle l'a lâchée d'un tour complet, à hauteur de menton. Elle me dira que c'était calculé.
 PAS: Celui-là est à moi.
 *geste PAS 1

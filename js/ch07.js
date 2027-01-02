@@ -943,7 +943,7 @@ FOU: Traître !
 Une chaussure passe entre nous. Elle était pour lui. Je suis content d'avoir le bon rôle.
 SBI: Was sagen sie?
 Ils disent que vous perdez à la fin.`);
-  const win = await essai('bagarre', { titre: 'Roland contre Ganelon', adv: 'ab_sbire', nom: 'Ganelon, en gris', force: 2, fond: 'bg_pal_theatre', x: 1000, renonce: 'Tomber avec panache' }); F.opr_combat = win ? 1 : 0;
+  const win = await essai('bagarre', { titre: 'Roland contre Ganelon', adv: 'ab_sbire', ko: 'sol', nom: 'Ganelon, en gris', force: 2, fond: 'bg_pal_theatre', x: 1000, renonce: 'Tomber avec panache' }); F.opr_combat = win ? 1 : 0;
   await D(win ? `*sfx coup
 FOU: Dans les dents, Roland !
 *sfx applaudir
@@ -955,7 +955,7 @@ FOU: Relève-toi, Roland !
 *sfx metal
 *shake 14
 Quelque chose tombe des cintres. Huit kilos de fer et une moustache neuve. Pile sur le casque qu'il n'a pas.
-*tombe SBI
+*tombe SBI sol
 NIN: Pardon ! Il m'a échappé !
 ${F.cale === 'nino' ? 'NIN: Roland n\'a jamais abandonné personne, dottore !' : 'NIN: Ça, c\'était pour le bateau, dottore. On est quittes.'}
 L'homme en gris s'assied dans la coquille du souffleur, et il y reste.`);
@@ -993,7 +993,9 @@ INS: Motif de la sortie ?
 FOU: Un fantôme !
 INS: Fantôme, un.
 *geste INS 4 1
-*sfx tampon`); OPRF.n = 1; await D(`INS: Suivant.
+*sfx tampon`); OPRF.n = 1;
+  if (G.tmpActors.sbj?.ko) await D('*releve SBI\n*vers SBI 510 524');
+  await D(`INS: Suivant.
 *wait 300
 FOU: Je suis avec la dame.
 INS: Lien de parenté ?

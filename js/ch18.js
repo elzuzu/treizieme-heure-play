@@ -674,11 +674,11 @@ async function treizElan() {
 /* il lâche prise : quatre mètres, droit sur les épaules du second garde, qui plie, s'étale sous lui et bouscule son collègue. Indy reste assis dessus le temps de comprendre */
 POSES.tombe_droit = ['hi_tombe', 0]; ASSIS.tombe_droit = 1; const TREIZSOUS = [1392, 946];   // où s'arrête le second garde : juste sous lui
 async function treizTombe() {
-  const h = G.hero, R = ROOMS.etn_orgue, a = actorOf('GST'), b = actorOf('SBI'), [X, Y] = TREIZSOUS, plat = () => { [a.x, a.y] = [X, Y]; a.ko = { t: G.time - 9, sol: 1 }; delete a.img; delete a.pose; }; F.tre_plafond = 0; if (presse()) { [h.x, h.y, h.dir, h.pose] = [X, Y - 20, 'r', null]; plat(); return D('*tombe SBI'); }
+  const h = G.hero, R = ROOMS.etn_orgue, a = actorOf('GST'), b = actorOf('SBI'), [X, Y] = TREIZSOUS, plat = () => { [a.x, a.y] = [X, Y]; a.ko = { t: G.time - 9, sol: 1, fl: true }; delete a.img; delete a.pose; }; F.tre_plafond = 0; if (presse()) { [h.x, h.y, h.dir, h.pose] = [X, Y - 20, 'r', null]; plat(); [b.x, b.y] = [X - 421, 990]; return D('*tombe SBI sol'); }
   F.tre_plafond = 1; if (!HEADLESS) await loadAll(['pj_sbire2_sol', 'ab_sbire2', 'ab_sbire', 'hi_tombe', 'hi_assis'].flatMap(sheetNames)); F.tre_plafond = 0;
   const S = depthH(Y), haut = Y - S * .83; [h.x, h.y, h.dir, h.pose, h.hf, h.z] = [X + 14, 0, 'r', 'tombe_droit', S, Y + 1]; R.noShadow = 1; await treizVa(.5, u => { h.y = haut * u * u; });   // ses bottes arrivent sur les épaules
   geste('GST', '-'); a.img = 'ab_sbire2'; a.pose = 5; sfx('coup'); shake(16); geste('KES', 5, 2.6); geste('VAL', 5, 2.2); let u1 = null;
-  await treizVa(.2, u => { a.x = X - 26 * u; h.y = haut + (Y - 52 - haut) * u * u; if (u > .45 && !u1) { sfx('coup'); const x0 = b.x; u1 = Promise.all([tombe('SBI'), new Promise(r => { const t0 = G.time; (function g() { const v = Math.min(1, (G.time - t0) / .3); b.x = x0 - 34 * v * (2 - v); v < 1 && !presse() ? requestAnimationFrame(g) : r(); })(); })]); } });   // en pliant, il pousse l'autre de l'épaule
+  await treizVa(.2, u => { a.x = X - 26 * u; h.y = haut + (Y - 52 - haut) * u * u; if (u > .45 && !u1) { sfx('coup'); const x0 = b.x; u1 = Promise.all([tombe('SBI', 'sol'), new Promise(r => { const t0 = G.time; (function g() { const v = Math.min(1, (G.time - t0) / .3); b.x = x0 - 329 * v * (2 - v); b.y = 932 + 58 * v; v < 1 && !presse() ? requestAnimationFrame(g) : r(); })(); })]); } });   // en pliant, il pousse l'autre de l'épaule
   plat(); sfx('bois'); poussiere(X, Y); shake(10); [h.x, h.y, h.pose, h.hf, h.z] = [X + 6, Y - 44, 'assis_sol', S, Y + 1]; await u1; await wait(350);
 }
 /* il monte de prise en prise : ses pieds vont de y0 à y1 en s secondes, puis il tient */
@@ -702,6 +702,10 @@ R('etn_orgue', {
   entry: { def: [330, 930, 'r'], etn_portes: [330, 930, 'r'] },
   first: () => treizArrivee(),
   actors: {
+    gardeSol1: gardeInerte({ x: 971, y: 990, n: 'le premier garde',
+      if: () => F.tre_tu && voie('action'), pensee: 'Examiner le premier garde' }),
+    gardeSol2: gardeInerte({ c: 'GST', x: TREIZSOUS[0], y: TREIZSOUS[1], n: 'le garde blond',
+      if: () => F.tre_tu && voie('action'), pensee: 'Examiner le garde blond' }),
     leia: { c: 'LEI', x: 560, y: 912, if: () => !F.tre_pret && !F.tre_tu, talk: () => treizLeila(), look: tour(`Elle regarde les cornets, au-dessus. Ses cornets. Elle a mis ses mains dans ses poches, bien au fond.`, `Elle suit les câbles des yeux, un par un, jusqu'au bout. Elle prépare quelque chose. Elle a la même tête quand elle fait un gâteau.`), pensee: 'Faire le point avec Leïla|Regarder Leïla' },
     leib: { c: 'LEI', x: 1040, y: 905, if: () => F.tre_tu, talk: () => treizLeila(), look: `Elle a remis son casque autour du cou. Il n'est branché à rien. Elle le garde quand même.`, pensee: 'Faire le point avec Leïla|Regarder Leïla' },
     kes: { c: 'KES', x: 1575, y: 905, flip: true, manies: [6], pose: () => F.tre_clochek && !F.tre_clochet ? 2 : null, if: () => !F.tre_tu, talk: () => treizKessler(), look: tour(`Le long manteau de cuir, les gants, et pas une goutte de sueur. Il fait quarante degrés. Je lui en veux surtout pour ça.`, `Il range un crayon parallèlement à un autre crayon. Puis il recule, pour voir.`), pensee: `Parler à Kessler > Reparler à Kessler|Observer Kessler`, use: () => D(voie('action') ? `Cinq mètres, un micro, deux hommes armés. Par-devant, je n'irai pas loin. Par-dessus, je ne dis pas.` : `KES: Je vous en prie. Mes hommes ont l'ordre de tirer sur mademoiselle, et non sur vous. J'ai étudié votre dossier.`), on: { fouet: `KES: Rangez cela. On va croire que nous nous disputons.`, cloche: `KES: À l'heure, docteur. Gardez-la-moi encore un peu.`, photo: `KES: Lisbonne. Un beau cliché. La main n'est pas réussie. Le retoucheur ne travaille plus pour nous.`, etn_essai: `Lui montrer que j'ai sa voix ? Il me la redemanderait. Poliment.`, etn_cires: `KES: Ah. C'était donc vous. Gardez-les, j'ai des doubles.`, '*': `KES: Non, merci. Je n'achète plus rien ce soir.` } },
@@ -718,7 +722,7 @@ SBI: Vous niez.`, `SBI: On m'a dit de tirer sur la dame, si vous bougez. Je pré
     fusil1: treizFusil('sbi', '_SBI'), fusil2: treizFusil('sbi2', '_GST'),
     clochek: { img: 'it_cloche', get x() { return F.tre_clochet ? 1572 : mainDe(ROOMS.etn_orgue.actors.kes)[0]; }, get y() { return F.tre_clochet ? 944 : mainDe(ROOMS.etn_orgue.actors.kes)[1] + 6; }, h: 40, get z() { return F.tre_clochet ? 944 : ROOMS.etn_orgue.actors.kes.y + .5; }, ombre: 0, if: () => F.tre_clochek && !F.tre_tu },
     fusilpose: { img: 'pr_etn_fusil', x: 2098, y: 812, h: 120, z: 800, ombre: 0, if: () => F.tre_fusil },
-    ...Object.fromEntries([['fusilsol', 'sbi', 1165, 962], ['fusilsol2', 'sbi2', 1395, 986]].map(([n, id, x, y]) => [n, { img: 'pr_etn_fusil_sol', x, y, h: 25, ombre: 0, if: () => !!ROOMS.etn_orgue.actors[id].ko && !F.tre_tu }])),   // chacun a lâché le sien
+    ...Object.fromEntries([['fusilsol', 'sbi', 1165, 962], ['fusilsol2', 'sbi2', 1395, 986]].map(([n, id, x, y]) => [n, { img: 'pr_etn_fusil_sol', x, y, h: 25, ombre: 0, if: () => F.tre_tu ? voie('action') : !!ROOMS.etn_orgue.actors[id].ko }])),   // chacun a lâché le sien
     microtete: { img: 'pr_etn_microtete', get x() { return treizMicro()[0]; }, get y() { return treizMicro()[1]; }, get h() { return treizMicro()[2]; }, get z() { return treizMicro()[3]; }, ombre: 0, if: () => F.tre_micropris && !F.tre_microjete && treizMicro()[4] },
     cymbale1: treizCymbale(-13, .2), cymbale2: treizCymbale(13, .4),
     micropied: { img: 'pr_etn_micropied', get x() { return F.tre_pied ? 1632 : 1490; }, get y() { return F.tre_pied ? 934 : 880; }, get h() { return F.tre_pied ? 172 : 157; }, n: 'le pied du micro', if: () => F.tre_micropris, at: [1410, 925, 'r'], look: `Un pied de micro, sans micro. On ne m'a jamais aussi bien écouté.`, pensee: 'Regarder ce qui reste du micro' },
@@ -1200,6 +1204,10 @@ N: La voix s'éloignait. Elle allait vers le pont, derrière l'arche. Il a lâch
 *noir
 *wait 1400
 N: Il n'y a pas eu de cri. Il n'en avait plus.`);
+  if (voie('action')) {
+    const a = ROOMS.etn_orgue.actors;
+    laisseAuSol(a.gardeSol1, a.sbi); laisseAuSol(a.gardeSol2, a.sbi2);
+  }
   F.tre_tu = 1; give('cloche', 1); await go('etn_orgue', [1330, 940, 'l']); music('emotion');
   await D(`*wait 900
 VAL: Elle a gardé la petite pour la fin.

@@ -246,7 +246,7 @@ async function feuBagarre() {
   if (F.feu_garde) return D('Il m\'a laissé passer. On ne frappe pas un guichet qui fonctionne.');
   if (await choose(['Frapper avant d\'avoir réfléchi.', 'Réfléchir.'])) return D('J\'ai réfléchi. Je suis plus vieux que lui, et il n\'y a qu\'un escalier. Autant garder les poings pour la fin.');
   await D('*set feu_vugarde\nJe vais monter, vous savez.\nSBI: Ce n\'est pas écrit.');
-  if (await essai('bagarre', { adv: 'ab_sbire', nom: 'L\'homme à la feuille', force: 2, fond: 'bg_feu_quai', x: 2270 })) { await D('*releve SBI\n*walk 2125 905 r\n*vers SBI 2272 850\n*sfx coup\n*tombe SBI\n*wait 250\nIl s\'assoit dans le figuier de Barbarie. Il se relève. Il change d\'avis sur l\'ordre des choses, et il part vers la mer.\n*releve SBI\n*sort SBI 1290,785 vite\n*sfx splash\n*wait 300\nVOI: Bravo.\nC\'est venu d\'une fenêtre. Quand je me retourne, il n\'y a que des volets.'); return feuPasser('poings'); }
+  if (await essai('bagarre', { adv: 'ab_sbire', ko: 'sol', nom: 'L\'homme à la feuille', force: 2, fond: 'bg_feu_quai', x: 2270 })) { await D('*releve SBI\n*walk 2125 905 r\n*vers SBI 2272 850\n*sfx coup\n*tombe SBI\n*wait 250\nIl s\'assoit dans le figuier de Barbarie. Il se relève. Il change d\'avis sur l\'ordre des choses, et il part vers la mer.\n*releve SBI\n*sort SBI 1290,785 vite\n*sfx splash\n*wait 300\nVOI: Bravo.\nC\'est venu d\'une fenêtre. Quand je me retourne, il n\'y a que des volets.'); return feuPasser('poings'); }
   await D('*shake 12\nIl m\'a reposé à l\'endroit exact où j\'étais. C\'est quelqu\'un de très ordonné.\nSBI: Personne. Sauf le café.\nJ\'ai compris. Je crois.\n*set feu_cafesu');
 }
 async function feuLeilaJour() {

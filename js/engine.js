@@ -215,7 +215,8 @@ async function go(id, entry, options = {}) {
   const r = ROOMS[id]; if (!r) throw new Error('piece inconnue ' + id);
   const q = preparerRaccord(r, entry, options), from = q.de;
   if (q.seuil && !q.rapide) await porteSortie(q.seuil);
-  await fade(1); G.tmpActors = {}; G.talk = null; sceneVide(); for (const k in r.actors) { r.actors[k].parti = 0; if (r.actors[k].ko && r.actors[k].ko.t) r.actors[k].ko = null; }
+  await fade(1); G.tmpActors = {}; G.talk = null; sceneVide(); for (const k in r.actors) { r.actors[k].parti = 0; if (r.actors[k].ko?.t != null) r.actors[k].ko = null; }
+  remettreAuSol(r);
   if (!HEADLESS) { const at = setTimeout(() => UI.loading(true), 350); filmPiece(r); await loadAll([...HEROIMGS.flatMap(sheetNames), ...roomImgs(r), ...feuillesKO(r, 1)]); loadAll(feuillesKO(r)); await tenuePrete(r); clearTimeout(at); UI.loading(false); }
   if (!q.reprise) G.s.last = from;
   G.s.room = id; G.room = r; if (r.ch != null) G.s.act = r.ch;
@@ -256,7 +257,7 @@ function coteLibre(t, donne) {   // donne : il vient lui tendre ou lui prendre q
 function ecarte(x, y, t, arrivee) {
   if (!G.room.walk || G.room.noHero || G.room.float) return null; const [X, Y] = place(x, y), P = [];
   for (const o of voisins(X, Y, t)) {
-    const d = Object.getOwnPropertyDescriptor(o, 'x'); if (o.at || o.fixe || o.reste || o.pose || o.pied === 0 || d && d.get || !arrivee && !filmA(aimg(o), 'm')) continue; const h = depthH(Y), s = o.x < X ? -1 : 1;
+    const d = Object.getOwnPropertyDescriptor(o, 'x'); if (o.ko || o.at || o.fixe || o.reste || o.pose || o.pied === 0 || d && d.get || !arrivee && !filmA(aimg(o), 'm')) continue; const h = depthH(Y), s = o.x < X ? -1 : 1;
     for (const k of [s * .42, -s * .42, s * .6, -s * .6]) { const x2 = X + k * h, q = place(x2, o.y); if (x2 < 90 || x2 > roomW() - 90 || Math.hypot(q[0] - x2, q[1] - o.y) > 30 || voisins(q[0], q[1], o).length) continue; if (arrivee || presse()) { [o.x, o.y] = q; o.flip = o.x > X; } else P.push(suit(o, route(o, q[0], q[1])).then(() => { o.flip = o.x > X; })); break; }
   }
   return P.length ? Promise.all(P) : null;
@@ -358,6 +359,14 @@ let cv, cx;
 function actorRect(a) {
   const c = CHARS[a.c], base = aimg(a), m = frames(base); const hh = (a.h || depthH(a.y) * (c.h || 1)) * (m && m[0].k || 1);   // assis : moins haut
   if (!m) return [a.x - hh * .2, a.y - hh, hh * .4, hh];
+  if (a.ko?.sol) {
+    const sol = frames(base + '_sol')?.[0];
+    if (sol) {
+      const k = hh * sol.k / sol.h;
+      const ancre = (a.ko.fl ?? a.flip) ? sol.ax : sol.w - sol.ax;
+      return [a.x - ancre * k, a.y - sol.h * k, sol.w * k, sol.h * k];
+    }
+  }
   const f = m[0], w = hh * f.w / f.h; if (a.ko) return [a.x - hh * .42, a.y - hh * .64, hh * .84, hh * .64]; return [a.x - w / 2, a.y - hh, w, hh];
 }
 function shadow(x, y, w) { cx.save(); cx.translate(x, y); cx.scale(1, .2); const gr = cx.createRadialGradient(0, 0, 0, 0, 0, w); gr.addColorStop(0, 'rgba(0,0,10,.5)'); gr.addColorStop(1, 'rgba(0,0,10,0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(0, 0, w, 0, 7); cx.fill(); cx.restore(); }

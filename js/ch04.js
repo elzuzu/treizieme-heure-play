@@ -595,6 +595,8 @@ Capitaine, il faut débarquer tout le monde. Ce bateau va sauter à six heures c
 CAP: Et modeste, avec ça ! Il veut annuler son cadeau !`); if (!F.air_billets) await D('Mon cadeau ?\nCAP: Votre lettre, votre chèque. Le docteur Jones, de l\'université ! Tout le quartier maltais dit une neuvaine pour vous.\nQuelqu\'un a rempli ce bateau à mon nom.\n*set air_billets'); await D('Il a déjà tourné les talons. Il va falloir autre chose que ma parole.\n*vers CAP 1560 935');
   },
   actors: {
+    toni: gardeInerte({ n: 'le faux Toni', x: 2278, y: 1020, flip: true, lie: 1,
+      if: () => F.air_ko && !G.tmpActors._SBI, pensee: 'Vérifier les liens du faux Toni' }),
     cap: { c: 'CAP', x: 1560, y: 935, flip: true, talk: () => airCapitaine(), look: tour('Barbe noire, casquette blanche, et un rire qui fait trembler les hublots. Il a l\'air d\'un homme à qui rien n\'est jamais arrivé. C\'est ce qui m\'inquiète.', 'Le capitaine Zammit, de La Valette. Quand il se tait, on entend le bateau.'), pensee: 'Parler au capitaine > Reparler au capitaine|Observer le capitaine', on: {
       horloge_bord: () => airCapHorloge(), depeche_demain: () => airCapDepeche(), lettre_jones: 'CAP: Je l\'ai fait encadrer, moi, la copie ! Dans la timonerie, entre saint Jean et ma belle-mère.', formulaire_sante: () => airFaux(), certificat: () => airQuarantaine(), etoffe_jaune: () => airPavillon(), bleu_methylene: 'CAP: C\'est joli. C\'est pour repeindre ?', gants_gauches: 'CAP: Les gants de Toni ! Il chauffe d\'une main depuis Pâques.', '*': 'CAP: Gardez, gardez ! Vous avez assez donné.' } },
     lei: { c: 'LEI', x: 2440, y: 968, flip: true, at: [2640, 1000, 'l'], if: () => !F.air_lei_quai, talk: () => airLeilaBac(), look: 'Elle a posé la main à plat sur le bordage. Elle écoute la coque.', pensee: 'Parler à Leïla > Reparler à Leïla|Regarder Leïla', on: { depeche_demain: 'LEI: Montrez-la au capitaine. Moi, je suis déjà convaincue. Ça ne sert à rien.', '*': 'LEI: Plus tard. Il y a un bruit, sous nos pieds. Deux bruits. Un seul des deux est mécanique.' } },
@@ -909,14 +911,16 @@ ${F.air_cire ? 'De la cire dans les oreilles. Pour quelqu\'un qui chauffe une ch
 *vers CAP 1200 965
 *geste SBI 6
 Il a compris le ton, à défaut des mots.`);
-    const ok = await essai('bagarre', { adv: 'ab_sbire', nom: 'Le faux Toni', force: 2, fond: 'bg_air_ferry', x: 1880, apres: 'mystere' }); F.air_ko = ok ? 'gagne' : 'perdu';
+    const ok = await essai('bagarre', { adv: 'ab_sbire', ko: 'sol', nom: 'Le faux Toni', force: 2, fond: 'bg_air_ferry', x: 1880, apres: 'mystere' }); F.air_ko = ok ? 'gagne' : 'perdu';
     geste('SBI', '-'); if (!ok) await airSadokSauve(); const q = actorOf('SBI'), x = q ? Math.round(q.x) : 1700;
     await D(`*vers CAP ${x - 120} 890
 CAP: Mon ange !
 Votre ange a un couteau dans la botte et un billet de train pour Bizerte. Attachez-le au bastingage. Côté quai.
-*releve SBI
-*wait 250`); if (!HEADLESS) await Promise.all([sort('SBI', '1850,738'), hx(650).then(() => sort('CAP', '1850,738'))]);
-    await D('*noir\n*sfx bois\n*sfx zip\n*wait 500'); for (const k of ['_SBI', '_ASA', '_CAP']) vanish(k); for (const k in AIRC) delete AIRC[k]; Object.assign(G.room.actors.cap, { parti: 0, x: 1560, y: 935, t0: null, t1: null }); await D('*jour'); gagne('air_ko', 10);
+*geste CAP 1
+*wait 450`);
+    await D('*noir\n*sfx bois\n*sfx zip\n*wait 500'); for (const k of ['_SBI', '_ASA', '_CAP']) vanish(k); for (const k in AIRC) delete AIRC[k]; Object.assign(G.room.actors.cap, { parti: 0, x: 1560, y: 935, t0: null, t1: null });
+    Object.assign(G.room.actors.lei, { x: 2160, y: 850 });
+    await D('*place 1825 996 r\n*jour'); gagne('air_ko', 10);
   }
   if (!has('gants_gauches')) return D('Il me faut des gants.');
   await D(`*walk 1840 838 b
@@ -968,7 +972,7 @@ async function airSadokSauve() {
   AIRC.tete = { t: G.time }; await appear('_ASA', { c: 'ASA', x: 1545, y: 330, h: 110, cache: 1, noShadow: 1 }); await D('*sfx papier\nASA: Monsieur ! Baissez-vous !');
   if (!HEADLESS) {
     sfx('zip'); await airLance('rame', [1590, 330, 16], [2130, 1056, 60], 800, 190, -384, -4); sfx('bois'); shake(4); await wait(250);
-    sfx('zip'); await airLance('seau', [1585, 315, 36], [x + 12, y - 520, 92], 520, 70, 0, 200); sfx('metal'); shake(8); eclat(x + 12, y - 540); geste('SBI', '-'); airLance('seau', [x + 12, y - 520, 92], [x - 150, y + 52, 104], 560, 60, 200, 360); await tombe('SBI');
+    sfx('zip'); await airLance('seau', [1585, 315, 36], [x + 12, y - 520, 92], 520, 70, 0, 200); sfx('metal'); shake(8); eclat(x + 12, y - 540); geste('SBI', '-'); airLance('seau', [x + 12, y - 520, 92], [x - 150, y + 52, 104], 560, 60, 200, 360); await tombe('SBI', 'sol');
     delete AIRC.tete; sfx('souffle'); await airLance('bache', [1560, 330, 62], [1425, 945, 170], 560, 40, -40, 0); sfx('zip'); await airLance('sadok', [1585, 400, 163], [1430, 950, 450], 560, 60, -28, 0); sfx('bois'); poussiere(1430, 952); shake(5);
   }
   F.air_seau = 1; const s = G.tmpActors._ASA; if (s) Object.assign(s, { x: 1430, y: 950, h: 450 });

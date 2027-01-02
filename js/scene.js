@@ -8,7 +8,7 @@
    *pose_la objet x y [cm]     il le pose là ; *enleve objet : il n'y est plus
    *vole objet x1 y1 x2 y2 ms  un objet va d'un point à un autre sans Indy (courant d'air, chute)
    *grappin x y [ms]           la corde et son crochet partent de sa main et s'accrochent en x, y ; *corde x y : corde déjà tendue ; *corde - : lâchée
-   *tombe CODE                 il s'effondre et reste par terre ; *releve CODE : il se remet debout
+   *tombe CODE [sol]           chute assise ou de tout son long (sol pour les deux gardes). *releve CODE le remet debout
    *bouge accessoire dx dy ms  un accessoire du décor glisse ; *tourne accessoire degrés ms ; *pivote accessoire part ms : battant qui s'ouvre (part de sa largeur restante) ; *fond accessoire a ms : opacité
    *gros x y k [ms]            la vue s'approche (k = 1.2 à 2.4) ; *large [ms] : elle revient. Une scène finie revient toujours au plan large
    *poussiere x y, *eclat x y  un nuage, une étincelle à l'endroit où ça se passe
@@ -187,20 +187,101 @@ function versVue(x, y) { const v = vueMaintenant(); return v ? [(x + G.cam - v.x
 /* ================= À TERRE ================= */
 const planchePour = a => { const b = String(aimg(a) || '').replace('pj_', 'ab_'); return frames(b) ? b : frames(b.replace(/2$/, '')) ? b.replace(/2$/, '') : null; };
 /* les dessins à terre du lieu : ceux qui y dorment déjà (ko) se lisent avant d'entrer, les autres en tâche de fond */
-const feuillesKO = (r, ko) => Object.values(r.actors || {}).filter(a => ko ? a.ko && vis(a) : vis(a)).map(planchePour).filter(Boolean).flatMap(sheetNames);
+const feuillesKO = (r, ko) => Object.values(r.actors || {}).filter(a => vis(a) && (!ko || a.ko))
+  .flatMap(a => [planchePour(a), ...(a.ko?.sol ? [aimg(a) + '_sol'] : [])]).filter(Boolean).flatMap(sheetNames);
+
+// Les deux tenues des gardes ont trois dessins de chute. La tête part en arrière
+// et reste de ce côté quand le garde roule sur le ventre. Même dessin dans le lieu.
+function gardeSol(b) {
+  const n = b?.replace(/^ab_/, 'pj_');
+  return n && frames(n + '_sol') && frames(n + '_air') ? n : null;
+}
+const feuillesChute = n => n ? [n + '_sol_0', n + '_air_0'] : [];
+function chuteGarde(n, t, x, y, H, fl) {
+  if (!n || !img(n + '_sol_0').ok) return false;
+  if (t < .17) return false;
+  if (t < .53 && img(n + '_air_0').ok) {
+    const u = (t - .17) / .36;
+    drawFrame(n + '_air', 0, x, y - H * .26 * (1 - u*u), H, fl, { rot: .46 * (1 - u) });
+  } else {
+    const u = Math.min(1, Math.max(0, (t - .53) / .16));
+    drawFrame(n + '_sol', 0, x, y - H * .023 * (4*u*(1-u)), H, !fl);
+  }
+  return true;
+}
+// La cible inactive est distincte du garde debout. Les conditions de chaque
+// salle et les positions de la sauvegarde suffisent à la restituer.
+function gardeInerte(o) {
+  return { c: 'SBI', n: "l'homme en gris assommé", fixe: 1, ko: { sol: 1 },
+    look: "Il dort. Il ronfle en allemand. Je ne savais pas que c'était possible.",
+    pensee: 'Vérifier son état', ...o };
+}
+function laisseAuSol(corps, a) {
+  corps.x = a.x; corps.y = a.y;
+  corps.flip = a.ko?.fl ?? (G.hero.x < a.x);
+  // Les sauvegardes ordinaires ne retiennent que les positions de la pièce
+  // courante. Celle d'une chute doit survivre à un détour par une autre salle.
+  const sol = G.s.auSol ??= {};
+  (sol[G.room.id] ??= {})[corps.id] = [corps.x, corps.y, corps.flip];
+}
+function remettreAuSol(r) {
+  for (const [id, p] of Object.entries(G.s.auSol?.[r.id] || {})) {
+    const a = r.actors[id];
+    if (a?.ko?.sol && Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))
+      [a.x, a.y, a.flip] = p;
+  }
+}
 const acteurDe = adv => { const brun = b => b && b.replace('sbire2', 'sbire'); for (const src of [G.tmpActors, G.room ? G.room.actors : {}]) for (const k in src) if (vis(src[k]) && brun(planchePour(src[k])) === brun(adv)) return src[k]; return null; };
+// Après le bruit de corde, le siffleur garde les liens qu'on lui a passés.
+function liensDuGarde(a, H, fl) {
+  cx.save(); cx.translate(a.x, a.y); cx.scale(fl ? H : -H, H);
+  cx.lineCap = 'round';
+  for (const [x, haut] of [[-.407,.093], [.06,.14]]) {
+    for (const d of [-.011, .002, .015]) {
+      cx.beginPath(); cx.moveTo(x + d, -haut);
+      cx.bezierCurveTo(x + d + .016, -haut, x + d + .016, -.008, x + d - .005, -.003);
+      for (const [w, couleur] of [[.015,'#2a180d'],[.010,'#c09558'],[.003,'#f5d392']]) {
+        cx.lineWidth = w; cx.strokeStyle = couleur; cx.stroke();
+      }
+    }
+  }
+  cx.restore();
+}
 const hauteurKO = a => (a.h || depthH(a.y) * ((CHARS[a.c] || {}).h || 1)) * (R_POSTURE[planchePour(a)] || .9);
 /* ko.sol : assommé à plat ventre (planche « _sol »), et non assis */
 function dessineKO(a) {
-  if (a.ko.sol) { const n = aimg(a) + '_sol', H = a.h || depthH(a.y) * ((CHARS[a.c] || {}).h || 1); if (!frames(n) || !img(n + '_0').ok) return false; shadow(a.x, a.y - 3, H * .5); drawFrame(n, 0, a.x, a.y, H, !!a.ko.fl, { a: a.t1 != null ? Math.max(0, 1 - (G.time - a.t1) / .3) : 1 }); return true; }
+  if (a.ko.sol && a.ko.rl == null) {
+    const n = gardeSol(aimg(a)), H = a.h || depthH(a.y) * (CHARS[a.c]?.h || 1);
+    const t = a.ko.t == null ? 1 : G.time - a.ko.t;
+    if (n && t >= .17 && img(n + '_sol_0').ok) {
+      cx.save();
+      if (a.t1 != null) cx.globalAlpha *= Math.max(0, 1 - (G.time - a.t1) / .3);
+      const fl = a.ko.fl ?? !!a.flip;
+      const p = a.ko.porteurs;
+      const x = p ? (p[0].x + p[1].x) / 2 : a.x;
+      const pas = p && p[0].va ? H * .008 * Math.sin((p[0].dist || 0) * 12) : 0;
+      shadow(x, a.y - 3, H * .5);
+      chuteGarde(n, t, x, a.y - (a.ko.leve || 0) + pas, H, fl);
+      if (a.lie) liensDuGarde(a, H, fl);
+      cx.restore(); return true;
+    }
+  }
   const b = planchePour(a); if (!b) return false; const m = frames(b); if (!(FILM[b] && FILM[b].ko && filmPret(b, 'ko')) && !(m && img(b + '_' + Math.min(6, m.length - 1)).ok && img(b + '_' + Math.min(7, m.length - 1)).ok)) return false;   // le dessin assis n'est pas encore lu : il reste debout, il ne s'efface pas
   const H = hauteurKO(a), fl = a.ko.fl ?? !!a.flip, t = a.ko.rl != null ? .3 - (G.time - a.ko.rl) : G.time - (a.ko.t || -9), al = a.t1 != null ? Math.max(0, 1 - (G.time - a.t1) / .3) : 1, o = { sy: 1 + Math.sin(G.time * 1.5 + a.x) * .006, a: al };
   cx.globalAlpha = al; shadow(a.x, a.y - 3, H * .36); cx.globalAlpha = 1; const f = FILM[b] && FILM[b].ko; if (f && filmPret(b, 'ko')) { filmImage(b, 'ko', t * f.fps, a.x, a.y, H, fl, o); return true; }
   drawFrame(b, t < .3 ? 6 : 7, a.x, a.y, H, fl, o); return true;
 }
-async function tombe(c) { const a = actorOf(c); if (!a) return; const b = planchePour(a); if (!b) throw new Error('pas de planche à terre pour ' + c); if (!HEADLESS) { filmCharge(b); await Promise.race([loadAll(sheetNames(b)), new Promise(r => setTimeout(r, 2500))]); } a.ko = { t: G.time, fl: G.hero.x < a.x }; if (presse()) return; await wait(420); sfx('bois'); poussiere(a.x, a.y); await wait(500); }
+async function tombe(c, fin) { const a = actorOf(c); if (!a) return; const b = planchePour(a), sol = fin === 'sol' && gardeSol(b); if (!b) throw new Error('pas de planche à terre pour ' + c); if (!HEADLESS) { filmCharge(b); await Promise.race([loadAll([...sheetNames(b), ...feuillesChute(sol)]), new Promise(r => setTimeout(r, 2500))]); } a.ko = { t: G.time, fl: G.hero.x < a.x, sol: !!sol }; if (presse()) return; await wait(420); sfx('bois'); poussiere(a.x, a.y); await wait(500); }
 /* il repasse par la pose de la chute, à l'envers : il ne s'efface jamais */
-async function releve(c) { const a = actorOf(c); if (!a) return; if (a.ko && !presse()) { a.ko.rl = G.time - .001; await wait(300); } a.ko = null; if (!presse()) await wait(160); }
+async function releve(c) {
+  const a = actorOf(c); if (!a) return;
+  if (a.ko && !presse()) {
+    // Un homme qui reprend ses esprits prend d'abord appui sur la main.
+    if (a.ko.sol) { a.ko.sol = false; a.ko.t = G.time - 1; await wait(650); }
+    a.ko.rl = G.time - .001; await wait(300);
+  }
+  a.ko = null; if (!presse()) await wait(160);
+}
 
 async function saute(c, x, y, h) {
   const a = actorOf(c); if (!a) return; if (presse()) { a.x = x; a.y = y; if (h) a.h = h; return; } const x0 = a.x, y0 = a.y, h0 = a.h || depthH(a.y) * ((CHARS[a.c] || {}).h || 1), t0 = G.time, d = .5, haut = h0 * .22; a.flip = x < x0; a.z = Math.max(y, y0);
@@ -221,13 +302,19 @@ async function jour() { if (!G.noir) return; if (!HEADLESS) { G.fadeA = 1; G.pla
 const bagarreSeule = JEUX.bagarre;
 JEUX.bagarre = async o => {
   if (HEADLESS || G.fast || !G.room) return bagarreSeule(o); const C = o.cadre = cadreBagarre(o), ici = G.room.bg === o.fond && !G.room.noHero && !G.room.float, a = ici ? acteurDe(o.adv || 'ab_sbire') : null, adv = o.adv = a && planchePour(a) || o.adv || 'ab_sbire', h = G.hero, mi = o.miroir = o.miroir ?? (a && a.x < h.x - 30 ? 1 : 0), xh = C.sx + (960 + (mi ? C.dec : -C.dec)) / C.k, xa = C.sx + (960 - (mi ? C.dec : -C.dec)) / C.k, y = C.ys, S0 = { x: C.sx, y: C.sy, k: C.k };
-  const pl = [adv, 'ha_bagarre'], feuilles = pl.flatMap(sheetNames); loadAll(feuilles); pl.forEach(filmCharge);
+  const pl = [adv, 'ha_bagarre'], sol = o.ko === 'sol' && gardeSol(adv);
+  const feuilles = [...pl.flatMap(sheetNames), ...feuillesChute(sol)]; loadAll(feuilles); pl.forEach(filmCharge);
   if (ici && !G.skip) { const tous = [walkTo(xh, y, mi ? 'l' : 'r', true)]; if (a && !a.va) tous.push(suit(a, [[a.x, a.y], [xa, y]])); await Promise.race([Promise.all(tous), hx(1500)]); }
   G.skip = false; if (ici) { stopWalk(); [h.x, h.y, h.dir, h.pose] = [xh, y, mi ? 'l' : 'r', null]; if (a) { if (a.va) { a.va.r(); a.va = null; } a.x = xa; a.y = y; a.flip = !mi; } await cadreVers(S0, 420); }
   for (let t = performance.now(); performance.now() - t < 2500 && !feuilles.every(n => img(n).ok);) await new Promise(r => setTimeout(r, 30));   // personne ne disparaît le temps d'un chargement
   const partie = G.s; while (partie === G.s && document.querySelector('#menu').style.display === 'flex') await new Promise(r => setTimeout(r, 60)); if (partie !== G.s) return new Promise(() => {});   // menu ouvert pendant l'approche (F5) : le combat attend ; partie chargée entre-temps : il n'a plus lieu
   if (ici) { o.vivant = 1; h.cache = 1; if (a) a.cache = 1; } const ok = await bagarreSeule(o); SCENE.secousse = null; h.cache = 0; if (a) a.cache = 0; if (!ici) return ok;
-  SCENE.zoom = { a: S0, b: S0, t: G.time - 9, d: .1 }; if (ok && a && o.ko !== 0) a.ko = { t: G.time - 9, fl: !mi }; if (!ok) h.sonne = G.time;
+  SCENE.zoom = { a: S0, b: S0, t: G.time - 9, d: .1 }; if (ok && a && o.ko !== 0) {
+    // Le recul du dernier coup appartient à la salle, même quand le cadre s'élargit.
+    if (sol) a.x += (mi ? -1 : 1) * RECUL_KO * C.debout / (600 * C.k);
+    a.ko = { t: G.time - 9, fl: !mi, sol: !!sol };
+  }
+  if (!ok) h.sonne = G.time;
   await wait(ok ? 350 : 700); await cadreVers(null, 700); return ok;
 };
 

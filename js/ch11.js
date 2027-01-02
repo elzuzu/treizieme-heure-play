@@ -286,6 +286,9 @@ REP: Buyurun. Si c'est pour acheter, c'est non. Si c'est pour réparer, c'est ma
   actors: {
     rep: { c: 'REP', x: 1800, y: 892, flip: true, manies: [6], talk: () => istNermin(), look: tour('Quarante-cinq ans, les cheveux coupés court, un fer à souder derrière l\'oreille, comme d\'autres un crayon. J\'espère qu\'il est froid.', 'Elle travaille devant son comptoir. Derrière, il n\'y a plus de place pour elle : ce sont les postes qui tiennent la boutique.'), pensee: 'Parler à la réparatrice > Reparler à Nermin|Observer la réparatrice', on: { ist_mot: 'REP: C\'est son écriture. Il écrit mon nom sans faute. Le percepteur n\'y arrive pas.', ist_remontoir: 'REP: Tournez doucement. J\'ai soudé, je n\'ai pas fait un miracle.', ist_diapason: 'REP: Do dièse, très bas. À cette note-là, les verres se rappellent qu\'ils sont du sable.', ist_ordre: () => D(voie('ruse') && F.ist_lettre ? 'REP: Encre violette, ruban usé, le « e » qui saute. Je peux vous faire ça. Demandez-moi ma machine.' : 'REP: « Relève : 11 h 30. » À la minute près. Il n\'est jamais venu à Istanbul, cet homme.'), disque: 'REP: Bronze, douze trous, un treizième mal fait. On dirait un cadran de téléphone pour quelqu\'un qui n\'attend pas de réponse.', boite: 'REP: Une lame cassée. Je peux la refaire.\n*wait 500\nREP: Non. Vous ne voulez pas que je la refasse. Ça se voit.', ist_lettre: 'REP: Je ne lis pas le courrier des clients. Je lis leurs lampes, ça suffit.', '*': 'REP: Ça ne se branche pas. Ça ne m\'intéresse pas.' } },
     lei: { c: 'LEI', x: 1050, y: 888, manies: [7], if: () => !F.ist_entre, talk: () => istLeila2(), look: () => D(F.ist_poste ? 'Elle a démonté le pavillon, et elle le remonte. Elle fait ça comme on relit une lettre.' : 'Elle regarde les postes comme d\'autres regardent des gâteaux.'), pensee: 'Parler à Leïla|Regarder Leïla', on: { ist_lettre: 'Non. C\'est à lui de le dire. Je me le répète depuis la tour, et ça sonne presque juste.', ist_rouleau: 'LEI: Un ruban bleu. C\'est à qui ?\nJe ne sais pas encore comment répondre.', ist_diapason: 'LEI: Un do dièse très grave. Avec ça dans une salle fermée, vous faites tomber un plafond, ou un gouvernement.', ist_mot: 'LEI: Treize heures, à la turque. Demandez à la dame. Moi, je suis tunisienne, j\'ai déjà assez de mal avec l\'heure de Paris.', '*': 'LEI: Montrez-le plutôt à Nermin. Elle a des outils que je n\'ai vus que dans des catalogues.' } },
+    assomme: gardeInerte({ n: 'le garde de la ruelle', x: 613, y: 983,
+      pri: .18,  // couché devant le banc, il masque le bas du plateau de thé
+      if: () => F.ist_entre && F.ist_assomme, pensee: 'Vérifier que le garde respire' }),
     sbi: { c: 'SBI', x: 690, y: 800, if: () => !F.ist_entre, talk: () => D(`SBI: Halt. Geschlossen. Arbeiten.
 Fermé pour travaux. Un dimanche ?
 *geste SBI 6
@@ -297,7 +300,7 @@ Le dimanche est férié, ici, depuis quatre ans. Le bazar fait une exception, co
     creuse: { img: 'pr_ist_creuse', x: 1537, y: 634, h: 116, z: -2, ombre: 0, if: () => F.ist_poste },   // la cathédrale, ouverte et vidée
     cornet: { img: 'pr_ist_cornet', x: 1130, y: 640, h: 62, z: -1, ombre: 0, if: () => F.ist_poste, n: 'le pavillon de cuivre', at: [1165, 868, 'b'], look: 'Un petit pavillon à double paroi, sorti du ventre d\'une radio. Leïla l\'a posé sur un mouchoir propre.', pensee: 'Regarder le pavillon de cuivre' },
     the: { img: 'pr_ist_the', x: 560, y: 975, h: 160, n: 'le plateau de thé', at: [660, 985, 'l'], look: 'Une théière à deux étages et quatre verres. Un gamin les remplit toutes les dix minutes, sans qu\'on lui demande rien. C\'est le réseau le plus sûr du pays.', use: tour('Brûlant, noir, sucré. Je dis merci. Un autre verre arrive.', 'Je dis non merci. Un autre verre arrive.', 'Je pose la cuillère en travers du verre. On m\'a dit que ça voulait dire « assez ». Un autre verre arrive, avec une cuillère.'), pensee: { use: 'Boire un verre de thé > Refuser poliment > Trouver comment arrêter le thé', look: 'Regarder le plateau de thé' } },
-    plateau: { img: 'pr_ist_plateau', x: 905, y: 828, h: 118, if: () => !IST.gong }, plateau2: { img: 'pr_ist_plateau2', x: 806, y: 912, h: 42, if: () => IST.gong },   // le grand plateau de cuivre, posé contre le pilier, puis tombé
+    plateau: { img: 'pr_ist_plateau', x: 905, y: 828, h: 118, if: () => !F.ist_assomme }, plateau2: { img: 'pr_ist_plateau2', x: 806, y: 912, h: 42, if: () => F.ist_assomme },   // le grand plateau de cuivre, posé contre le pilier, puis tombé
     porte: { img: 'pr_ist_porte', get x() { return 928 - 164 * IST.porte; }, y: 771, h: 363, ombre: 0, if: () => IST.porte > .03 },   // le battant de la porte de fer, ouvert dans la ruelle
     calendrier: { img: 'pr_ist_calendrier', x: 940, y: 610, get z() { return IST.porte ? 801 : 610; }, h: 92, n: 'le calendrier à effeuiller', at: [930, 870, 'b'], look: () => D(`Une feuille par jour. « Dimanche 2 juillet. Hier, le soleil s'est couché à 19 h 40. Aujourd'hui, à 19 h 40 aussi. »
 Au dos de la feuille d'hier, il y a une recette d'aubergines, un proverbe et l'heure des vapeurs.
@@ -631,9 +634,9 @@ REP: Si vous voyez une grosse carpe avec une cicatrice, c'est Mahmut. On ne touc
   await istDedans();
 }
 /* --- action : le garde de la ruelle. Il sort de l'arche, Indy est en face de lui, Leïla leur laisse la place --- */
-const IST = { gong: 0, porte: 0 }, ISTPILIER = [[853, 405], [853, 684], [837, 694], [837, 806], [1000, 812], [1060, 822], [1060, 405]];
+const IST = { porte: 0 }, ISTPILIER = [[853, 405], [853, 684], [837, 694], [837, 806], [1000, 812], [1060, 822], [1060, 405]];
 async function istBagarre() {
-  const g = G.room.actors.sbi, h = G.hero, vu = !presse(); IST.gong = 0; if (vu) loadAll(['pr_ist_sonne_0', 'pr_ist_sonne_1', 'pr_ist_sonne_2', 'pr_ist_poing_0', 'pr_ist_plateau2', ...sheetNames('ab_sbire')]);
+  const g = G.room.actors.sbi, h = G.hero, vu = !presse(); if (vu) loadAll(['pr_ist_sonne_0', 'pr_ist_sonne_1', 'pr_ist_sonne_2', 'pr_ist_poing_0', 'pr_ist_plateau2', ...sheetNames('ab_sbire')]);
   await D('SBI: Halt.'); await Promise.all([walkTo(955, 866, 'l', true), wait(250).then(() => vers('SBI', 700, 858)), vers('LEI', 1135, 886)]); g.fixe = 1; g.flip = false; h.dir = 'l';
   await D(`Je voudrais visiter.
 SBI: Nein.
@@ -641,11 +644,12 @@ J'insiste.
 *wait 300`); g.pose = 6; h.pose = 'ist_poing'; await vers('LEI', 1290, 884); const lei = G.room.actors.lei; lei.fixe = 1; lei.flip = true;
   await D(`*pose ist_poing
 Il lève les poings. Je lève les miens. Leïla recule de trois pas. Entre gens bien élevés, on fait de la place.`); h.pose = 'ist_poing';
-  const ok = await essai('bagarre', { adv: 'ab_sbire', nom: 'Le garde de la ruelle', force: 2, fond: 'bg_east1', x: 828, apres: 'istanbul' }); g.pose = null;
+  const ok = await essai('bagarre', { adv: 'ab_sbire', ko: 'sol', nom: 'Le garde de la ruelle', force: 2, fond: 'bg_east1', x: 828, apres: 'istanbul' }); g.pose = null;
   if (ok) {
-    h.sonne = 0; if (vu && !g.ko) { h.dir = 'l'; h.pose = 'ist_frappe'; await wait(90); sfx('coup'); shake(12); eclat(g.x + 60, g.y - 330); await wait(160); await tombe('SBI'); h.pose = null; }   // l'épreuve l'a laissé par terre ; si on l'a passée, il tombe maintenant
-    const P = G.room.props.plateau; if (vu) { P.fx = {}; anime('plateau', { dx: -99, dy: 76, rot: -172 }, 620); await wait(600); } IST.gong = 1; sfx('metal'); shake(8); poussiere(806, 912);
-    await D(`Il tombe d'un bloc. Un grand plateau de cuivre tombe avec lui. Le bazar entier entend le gong. Trois boutiques ferment pour déjeuner.`); await walkTo(g.x + 172, g.y + 10, 'l', true); await D(`*pose crouch
+    h.sonne = 0; if (vu && !g.ko) { h.dir = 'l'; h.pose = 'ist_frappe'; await wait(90); sfx('coup'); shake(12); eclat(g.x + 60, g.y - 330); await wait(160); await tombe('SBI', 'sol'); h.pose = null; }   // l'épreuve l'a laissé par terre ; si on l'a passée, il tombe maintenant
+    laisseAuSol(G.room.actors.assomme, g);
+    const P = G.room.props.plateau; if (vu) { P.fx = {}; anime('plateau', { dx: -99, dy: 76, rot: -172 }, 620); await wait(600); } F.ist_assomme = 1; sfx('metal'); shake(8); poussiere(806, 912);
+    await D(`Il tombe d'un bloc. Un grand plateau de cuivre tombe avec lui. Le bazar entier entend le gong. Trois boutiques ferment pour déjeuner.`); await walkTo(g.x + 128, g.y - 46, 'l', true); await D(`*pose crouch
 *sfx verrou
 Je prends la clé à sa ceinture. Nermin n'a pas levé les yeux. Elle soude.`);
   } else {

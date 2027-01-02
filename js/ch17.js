@@ -970,7 +970,7 @@ Il a laissé son carton. « Géologue. » Le carton avait l'air plus sûr de lui
 }
 async function etnaCogner() {
   await D(`SBI: La... la droite ?
-Bonne réponse.`); const ok = await essai('bagarre', { titre: `L'épreuve pratique`, adv: 'ab_sbire', nom: 'Le docteur Huber', force: 1, pv: 50, fond: 'bg_etn_observatoire', x: 1220 }); F.etn_huber = 'battu'; gagne('etn_huber', 5); if (!ok) G.hero.sonne = G.time + 3.5;   // il reste par terre le temps de le dire
+Bonne réponse.`); const ok = await essai('bagarre', { titre: `L'épreuve pratique`, adv: 'ab_sbire', ko: 'sol', nom: 'Le docteur Huber', force: 1, pv: 50, fond: 'bg_etn_observatoire', x: 1220 }); F.etn_huber = 'battu'; gagne('etn_huber', 5); if (!ok) G.hero.sonne = G.time + 3.5;   // il reste par terre le temps de le dire
   await D(ok ? `Il s'assoit dans la neige, très étonné. Je lui rends son marteau. Dans le bon sens.
 SBI: On m'avait dit : pas de cascades.
 LEI: C'est un figurant, tu sais.
@@ -983,7 +983,7 @@ Un marteau de géologue, tenu par le mauvais bout, ça reste un marteau.
 *vers LEI 1480 905
 *set etn_frappe
 *sfx metal
-*tombe SBI
+*tombe SBI sol
 *wait 300
 LEI: J'ai pris le trépied. Il était à portée de main.
 SBI: On m'avait dit... pas de cascades...
@@ -1257,7 +1257,7 @@ Personne. C'est bien le problème.
 *vers SBI 1010 890
 *geste SBI 6
 N: Le projecteur tourne. Trois hommes. Le plus grand enlève ses gants et les plie. C'est mauvais signe, les gens qui plient.`);
-  const bat = await essai('bagarre', { titre: 'Au bord du cratère', adv: 'ab_sbire', nom: 'Le grand géologue', force: F.etn_essouffle ? 3 : 2, fond: 'bg_etn_cratere', x: 880 });
+  const bat = await essai('bagarre', { titre: 'Au bord du cratère', adv: 'ab_sbire', ko: 'sol', nom: 'Le grand géologue', force: F.etn_essouffle ? 3 : 2, fond: 'bg_etn_cratere', x: 880 });
   if (!bat) G.hero.sonne = G.time + 3.5;   // il reste par terre le temps de le dire
   await D(bat ? `*sfx bois
 N: Le grand s'assoit, puis se couche. Il en reste deux, un marteau, et une hésitation.
@@ -1265,23 +1265,24 @@ N: Le grand s'assoit, puis se couche. Il en reste deux, un marteau, et une hési
 LEI: Messieurs. Vous voyez cette flaque, là, sous vos pieds, qui devient rouge ?
 *wait 400
 VOI: ... Où ?
-LEI: Elle avance d'un mètre par minute. Moi, je suis ingénieure. Je préfère vous donner les chiffres.
-*noir
-*sfx pas
-N: Ils ont pris le grand par les bras et par les jambes. En partant, l'un des deux a dit merci.` : `*sfx coup
+LEI: Elle avance d'un mètre par minute. Moi, je suis ingénieure. Je préfère vous donner les chiffres.` : `*sfx coup
 N: Je suis par terre. Je vois une botte, une étoile, et la botte revenir.
 *vers LEI 1130 880
 *set etn_casse
 *tourne projecteur -68 260
 *sfx metal
-*tombe SBI
+*tombe SBI sol
 *wait 400
 N: Le projecteur s'est couché sur lui. Leïla tenait encore le trépied.
 LEI: Mille watts. C'est lourd, la lumière.
 *wait 300
 N: Les deux autres ont regardé Leïla, puis le trépied, puis la descente. Ils ont choisi la descente.
 *sort VOI retour vite`);
-  if (!bat) { const a = G.room.actors.gris1; if (!presse()) await suit(a, route(a, 230, 830), { vite: 1 }); a.parti = 1; await D(`Je l'avais fatigué.
+  if (bat) await etnaEmporter();
+  else {
+    laisseAuSol(G.room.actors.assomme, G.room.actors.gris2);
+    F.etn_assomme = 1;
+    const a = G.room.actors.gris1; if (!presse()) await suit(a, route(a, 230, 830), { vite: 1 }); a.parti = 1; await D(`Je l'avais fatigué.
 LEI: Bien sûr.
 *noir
 *tourne projecteur 0 1
@@ -1297,6 +1298,28 @@ LEI: Ah. Non.`);
 }
 
 /* ================= LE CRATÈRE ================= */
+// Les deux porteurs prennent les épaules et les bottes. La marche règle la
+// position du blessé, y compris si la scène est accélérée en chemin.
+async function etnaEmporter() {
+  const { gris2: blesse, garde, gris1 } = G.room.actors;
+  const porteurs = [garde, gris1], H = depthH(blesse.y), y = blesse.y - 7;
+  const marche = (a, x) => suit(a, [[a.x, a.y], [x, y]]);
+  if (!presse()) {
+    await Promise.all(porteurs.map((a, i) => marche(a, blesse.x + (i ? .35 : -.35) * H)));
+    const t0 = G.time;
+    while (!presse() && G.time - t0 < .48) {
+      blesse.ko.leve = H * .37 * doux((G.time - t0) / .48);
+      await new Promise(requestAnimationFrame);
+    }
+    blesse.ko.porteurs = porteurs;
+  }
+  const depart = presse() ? null : Promise.all(porteurs.map(a => marche(a, a.x + 820)));
+  await Promise.all([depart, D(`*sfx pas
+N: Ils ont pris le grand par les bras et par les jambes. En partant, l'un des deux a dit merci.`)]);
+  await D('*noir');
+  if (blesse.ko) delete blesse.ko.porteurs;
+}
+
 /* les trois hommes en gris, selon la scène : dans la lunette, à l'arrivée de la neige, à l'arrivée par la coulée */
 const ETNAPOSTES = {
   oeil: { garde: [1335, 915, 1], gris1: [985, 875, 0], gris2: [1125, 940, 0] },
@@ -1322,6 +1345,8 @@ LEI: Vale connaît une autre entrée.
 *pose pense
 Vale ne nous a pas laissé de plan. Il connaît quelqu'un qui en avait un.`); },
   actors: {
+    assomme: gardeInerte({ x: 1090, y: 912, flip: true, n: 'le grand géologue',
+      if: () => F.etn_libre && F.etn_assomme, pensee: 'Vérifier son état après le coup de projecteur' }),
     gris2: { c: 'SBI', x: 1405, y: 945, if: () => F.etn_scene && !F.etn_file && !F.etn_libre && F.etn_scene !== 'leve' && !(F.etn_scene === 'oeil' && F.etn_casse), ...ETNAGRIS },
     garde: { c: 'VOI', img: 'pj_sbire', n: `l'homme en gris`, x: 1190, y: 905, if: () => F.etn_scene && !F.etn_libre, ...ETNAGRIS },
     gris1: { c: 'SBI', img: 'pj_sbire2', x: 1330, y: 880, if: () => F.etn_scene && !F.etn_libre && F.etn_scene !== 'leve' && !(F.etn_scene === 'oeil' && F.etn_casse), ...ETNAGRIS },

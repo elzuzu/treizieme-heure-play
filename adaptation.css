@@ -113,6 +113,7 @@ html,body{position:fixed;inset:0;width:100%;max-width:100%}
 #outils [data-icone=son] span,#outils [data-icone=muet] span{display:none}
 #outils [data-icone=son]:after,#outils [data-icone=muet]:after{content:'Voix'}
 #outils [data-icone=muet] svg{stroke:#ff9b74}
+@media(max-height:560px) and (orientation:landscape){#outils button{font-size:12px}}
 @media(max-height:380px),(max-width:360px){#outils button{font-size:11px}}
 @media(max-height:300px){#outils button span,#outils button:after{display:none}}
 
