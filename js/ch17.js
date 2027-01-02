@@ -5,13 +5,13 @@
    Traces pour la suite : etn_cires 'gardees' | 'brisees', etn_sandale 'rendue' | 'musee', etn_cloche 1 si Indy a sonné l'alarme, etn_huber 'parti' | 'battu'. */
 CH[17] = {
   titre: 'Ne réveillez pas la montagne', lieu: `Versant sud de l'Etna`, ville: 'Etna', date: '17 juillet 1939, cinq heures du soir', image: 'cine_17a', debut: 'etn_refuge', entree: 'def',
-  but: () => !F.etn_monte ? `Passer l'escorte et monter. L'émission est à vingt-trois heures cinquante-sept.` : !F.etn_gonio ? `Trouver d'où part l'émission. Trois relevés, de trois endroits, avec le cadre de Leïla.` : !F.etn_libre ? parVoie({ ruse: `Faire évacuer le cratère par sa propre escorte.`, equipe: `Entrer dans le cratère avec la neige d'Onorina.`, action: `Entrer dans le cratère par où personne n'entre.` }) : !F.etn_ouvert ? `Trouver la porte que Kessler ne connaît pas.` : `Descendre.`,
-  resume: `Vale a rejoint Kessler. Cette nuit, à vingt-trois heures cinquante-sept, l'orgue de pierre de l'Etna doit parler à toute la Méditerranée avec des voix volées. Le sentier est gardé, la montagne est de mauvaise humeur, et quatre géologues ont certifié que tout allait bien.`,
+  but: () => !F.etn_monte ? `Passer l'escorte et monter. L'émission est à vingt-trois heures cinquante-sept.` : !F.etn_gonio ? `Relever le signal en trois endroits avec le cadre de Leïla pour localiser l’émetteur.` : !F.etn_cires && G.s.seen['room:etn_glaciere'] ? `Retrouver les disques de cire dans la glacière.` : !F.etn_libre ? parVoie({ ruse: `Faire évacuer le cratère par sa propre escorte.`, equipe: `Entrer dans le cratère avec la neige d'Onorina.`, action: `Entrer dans le cratère par où personne n'entre.` }) : !F.etn_ouvert ? `Trouver la porte que Kessler ne connaît pas.` : `Descendre.`,
+  resume: 'Les voitures de Kessler se sont séparées sur les pentes de l’Etna. Leïla compte sur un essai de transmission pour repérer l’émetteur. À 23 h 57, les voix volées seront sur les ondes.',
   acquis: { f: { etn_cires: 'gardees', etn_sandale: 'rendue', etn_histoire: 1, etn_huber: 'parti' }, inv: ['etn_essai', 'etn_cires', 'etn_lampe2'] },
   async intro() {
     music('volcan');
     await art('cine_17a', `N: Nuit du 16 au 17 juillet 1939. Pas de lune. L'Etna fournit l'éclairage.
-N: Vale est quelque part là-haut, avec un homme qui a promis la guerre pour minuit moins trois. Nous, nous sommes entre deux bouleaux, avec une sacoche et quatre biscuits.`);
+N: Vale et Kessler montent vers l'émetteur. Ce soir, à minuit moins trois, il couvrira la Méditerranée. Nous avons une journée et quatre biscuits.`);
     await enquete('phares');
     await enquete('appels');
     await go('etn_refuge', 'def');
@@ -87,7 +87,7 @@ LEI: C'est un épouvantail. Le fil n'est même pas soudé. Il est noué. Avec un
   else await D(`J'ai déjà un trait d'ici. Il en faut d'ailleurs.`);
   const n = ['etn_r1', 'etn_r2', 'etn_r3'].filter(q => F[q]).length; if (n < 3) return D(n === 1 ? `LEI: Un trait. Il nous en faut trois, de trois endroits à l'air libre.` : `LEI: Deux traits. Deux traits se croisent toujours quelque part, même quand on se trompe. Le troisième sert à savoir.`);
   await D(`LEI: Trois. Donne la carte. Et ton dos, il n'y a pas de table.`);
-  const ok = await essai('gonio', { titre: 'Trois traits sur une montagne', aide: `Tournez chaque cadre vers le signal le plus fort, jusqu'à la barre pleine. Puis cliquez là où les trois faisceaux se croisent.`, postes: [{ x: 130, y: 500, nom: 'la place' }, { x: 300, y: 210, nom: 'le bois' }, { x: 560, y: 440, nom: `l'observatoire` }], cible: [742, 236] });
+  const ok = await essai('gonio', { titre: 'Trois traits sur une montagne', aide: `Orientez chaque cadre jusqu’à remplir sa jauge. Cliquez ensuite au croisement des trois faisceaux.`, postes: [{ x: 130, y: 500, nom: 'la place' }, { x: 300, y: 210, nom: 'le bois' }, { x: 560, y: 440, nom: `l'observatoire` }], cible: [742, 236] });
   if (!ok) return D(`LEI: Arrête de respirer. Ça fait bouger la Sicile. On recommencera.`);
   F.etn_gonio = 1; gagne('etn_gonio', 15); await D(`*pose shock
 Les trois traits se croisent au milieu du cratère. Il n'y a rien, au milieu du cratère. C'est même la définition.
@@ -109,9 +109,22 @@ KES: Ma voix est sèche. Maintenant, du thé. Et coupez ce courant d'air, la cir
 *set etn_ecoute`); }
 
 /* ---------- Leïla, partout ---------- */
+function etnaCires() {
+  return F.etn_louche
+    ? `LEI: Ce bloc suspendu dans la glacière me tracasse. Tu as vu la poulie ?`
+    : `LEI: Dans la glacière, tu as vu la marque sur les blocs de neige ? Je voudrais vérifier s'ils la portent tous.`;
+}
 function etnaPoint() {
   if (!F.etn_monte) return !F.etn_preuve ? `LEI: Le brigadier laisse passer les savants et la neige. Je ne te vois pas en flocon, mais je peux me tromper. Fouille les charrettes, pour commencer. Elles ont l'air trop bien bâchées.` : `LEI: La guide te croit. Sa mule, pas encore.`;
-  if (!F.etn_gonio) return `LEI: Il me faut trois relevés. ${[['etn_r1', 'La place'], ['etn_r2', 'le bois'], ['etn_r3', `l'observatoire`]].filter(q => !F[q[0]]).map(q => q[1].toLowerCase()).join(', puis ')}. À l'air libre, sinon le cadre n'entend rien.`;
+  if (!F.etn_gonio) {
+    const lieux = [['etn_r1', 'sur la place'], ['etn_r2', 'dans le bois'], ['etn_r3', "à l'observatoire"]]
+      .filter(([cle]) => !F[cle]).map(([, lieu]) => lieu);
+    if (!lieux.length) return `LEI: J'ai les trois relevés. Ressors le cadre à l'air libre, qu'on reprenne le tracé sur la carte.`;
+    if (lieux.length === 1) return `LEI: Encore un relevé ${lieux[0]} et je pourrai situer l'émetteur.`;
+    if (lieux.length === 2) return `LEI: Il me manque deux relevés. Prends le cadre ${lieux[0]} et ${lieux[1]}.`;
+    return `LEI: Sors le cadre sur la place, dans le bois et à l'observatoire. Avec ces trois directions, je trouverai l'émetteur.`;
+  }
+  if (!F.etn_cires && G.s.seen['room:etn_glaciere']) return etnaCires();
   if (!F.etn_cires) return `LEI: Ses voix sont en cire, et nous sommes sur un volcan. Il les garde forcément au frais. Il y a une cabane, dans le bois, avec de la paille devant la porte.`;
   if (!F.etn_histoire) return `LEI: Il y a une porte dans ce cratère. Onorina doit savoir où. Elle habite au bout de la glacière, elle nous l'a dit.`;
   if (!has('etn_sandale') && !F.etn_ouvert) return `LEI: Une sandale de bronze. Si j'étais un faux géologue avec une table bancale, je ne regarderais pas trop ce que je glisse dessous.`;
@@ -179,7 +192,7 @@ Je l'envie, parfois.`, etn_figue: `CAR: Pas en service. Et pas avec des gants bl
   },
   props: {
     meubles: { img: 'pr_epi_meubles', x: 1700, y: 952, h: 262, ombre: 0, if: () => F.etn_meubles },   // la place déménagée par la cloche
-    mule: { img: 'pr_etn_mule', x: 2180, y: 856, h: 275, n: 'la mule Duchessa', if: () => !F.etn_monte, at: [2010, 905, 'r'], look: tour(`Des pompons rouges, deux sacs vides, et le regard de quelqu'un qui a lu mon dossier.`, `Une mule ne refuse jamais d'avancer. Elle attend qu'on ait une meilleure raison.`), talk: tour(`Bonjour, Duchessa.\nElle tourne une oreille. Une seule. C'est un début.`, `Vous avez un très joli pompon.\nElle souffle. J'ai connu des soirées à l'ambassade plus chaleureuses.`), use: () => D(F.etn_mule ? `Elle me regarde monter le pied, puis me regarde le reposer. Nous nous comprenons.` : `Je tire doucement sur la longe. Rien. Je tire plus fort. Rien, mais avec du mépris.`), on: { etn_figue: () => D(`*pose reach
+    mule: { img: 'pr_etn_mule', x: 2180, y: 856, h: 275, n: 'la mule Duchessa', if: () => !F.etn_monte, at: [2010, 905, 'r'], look: tour(`Des pompons rouges, deux sacs vides, et le regard de quelqu'un qui a lu mon dossier.`, `Une mule ne refuse jamais d'avancer. Elle attend qu'on ait une meilleure raison.`), talk: tour(`Bonjour, Duchessa.\nElle tourne une oreille. Une seule. C'est un début.`, `Vous avez un très joli pompon.\nElle souffle. Même à l'ambassade, on m'a fait meilleur accueil.`), use: () => D(F.etn_mule ? `Elle me regarde monter le pied, puis me regarde le reposer. Nous nous comprenons.` : `Je tire doucement sur la longe. Rien. Je tire plus fort. Rien, mais avec du mépris.`), on: { etn_figue: () => D(`*pose reach
 *lose etn_figue
 Elle la mange avec la peau, les épines et une lenteur considérable. Elle ne m'a pas quitté des yeux.
 C'est une promesse, ou une menace. Dans les deux cas, elle avancera.
@@ -444,7 +457,7 @@ On laisse le câble.`, `Il est tentant, ce câble.\nLEI: Il porte deux mille vol
   hs: {
     cabane: { n: 'la cabane des neigeurs', p: [[100, 440], [110, 280], [470, 200], [690, 410], [670, 560], [660, 620], [460, 630], [450, 400], [350, 400], [350, 620], [230, 590], [100, 560]], look: tour(`Des murs d'un mètre, un toit d'herbe, et pas de cheminée. On n'a jamais fait de feu ici. C'était tout l'intérêt.`, `Au-dessus de la porte, une mitre d'évêque, sculptée dans la lave. Elle a l'air de demander si on a payé.`) },
     porte: { n: 'la porte de la glacière', r: [352, 402, 92, 225], at: [430, 735, 'b'], exit: 'etn_glaciere', look: `De la paille devant le seuil, un souffle froid, et des marches qui descendent. En plein juillet, on dirait que quelqu'un a laissé l'hiver ouvert.`, pensee: 'Descendre dans la glacière|Sentir le froid qui sort de la cabane' },
-    fenetre: { n: 'la fenêtre', r: [540, 420, 65, 85], at: [590, 735, 'b'], near: 1, look: tour(`Des pelles en bois, des couvertures, un calendrier de 1911. Sur le rebord, un thermos en acier tout neuf. Et une tasse avec du thé dedans. Encore tiède.`, `Du thé, à deux pas de vingt tonnes de neige, et ils ont mis une rondelle de citron. Il n'y a que monsieur Kessler pour faire boire ça à ses hommes.`), pensee: 'Regarder par la fenêtre > Regarder encore la tasse' },
+    fenetre: { n: 'la fenêtre', r: [540, 420, 65, 85], at: [590, 735, 'b'], near: 1, look: tour(`Le calendrier s'arrête en 1911. Sur le rebord, le thé est encore tiède.`, `Du thé, à deux pas de vingt tonnes de neige, et ils ont mis une rondelle de citron. Il n'y a que monsieur Kessler pour faire boire ça à ses hommes.`), pensee: 'Regarder par la fenêtre > Regarder encore la tasse' },
     troncs: { n: 'les bouleaux', p: [[700, 0], [800, 0], [790, 300], [770, 590], [690, 590], [730, 300]], at: [740, 760, 'b'], near: 1, look: tour(`L'écorce est blanche, fine comme du papier. On a écrit dessus au couteau. « Turi e Maria, 1922. » « Turi e Concetta, 1923. » Turi est quelqu'un qui revient.`, `« Quatre géologues, juillet 1939. » Même ça, ils l'ont signé.`) },
     bouleau: { n: 'le bouleau gravé', p: [[1040, 0], [1120, 0], [1060, 330], [1010, 600], [955, 640], [990, 420]], at: [985, 775, 'b'], near: 1, look: () => D(`Celui-là porte une petite inscription, très bas. À la hauteur d'un enfant de huit ans.
 « R. V. 1930. »
@@ -564,7 +577,7 @@ LEI: Fais-le descendre. Doucement, si possible. J'ai un pressentiment en cire.
 const etnaTreuil = (dy, ms) => Promise.all([anime('charge', { dy }, ms), anime('brin', { dy }, ms)]);
 async function etnaCorde(fouet) {
   if (F.etn_cires) return D(`Trois tours, un nœud plat. Comme je l'ai trouvé. Un bon archéologue ne laisse pas de traces, et un bon cambrioleur non plus.`);
-  if (!F.etn_louche) return D(`Cent kilos de neige au bout d'une corde. Avant de les faire descendre, j'aimerais avoir une raison. Regardons d'abord ce bloc.`);
+  if (!F.etn_louche) return D(`Avant de lâcher cent kilos de neige, je vais regarder de près ce qui pend à cette corde.`);
   if (!fouet && await choose([`Tout lâcher d'un coup.`, `Chercher de quoi freiner la corde.`]) === 1) return D(`Il faudrait enrouler quelque chose de souple autour du poteau, et laisser glisser. J'ai peut-être ça à la ceinture.`);
   if (fouet) {
     await D(`*pose tire
@@ -808,9 +821,9 @@ Et une page de 1835, d'un romancier français. Il monte en courant, seul, dans l
 La première vérification de l'histoire de la presse.`); await trouve('livre_etna'); }, pensee: { open: 'Feuilleter le livre des voyageurs', look: 'Regarder le gros livre' } },
   },
   hs: {
-    lunette: { n: 'le télescope', p: [[740, 340], [760, 310], [1050, 170], [1340, 15], [1395, 80], [1370, 120], [1100, 260], [900, 340], [760, 370]], at: [935, 890, 'b'], look: () => D(F.etn_vulunette ? `Il est toujours braqué sur le cratère. ${F.etn_libre ? 'Plus personne.' : 'Ils sont toujours trois.'}` : `Une lunette de Merz, munichoise, trente-cinq centimètres. On l'a montée ici à dos de mulet, en 1880. Saturne en est encore flattée.
+    lunette: { n: 'le télescope', p: [[740, 340], [760, 310], [1050, 170], [1340, 15], [1395, 80], [1370, 120], [1100, 260], [900, 340], [760, 370]], at: [935, 890, 'b'], look: () => D(F.etn_vulunette ? `Il est toujours braqué sur le cratère. ${F.etn_libre ? 'Plus personne.' : 'Ils sont toujours trois.'}` : `Une lunette de Merz, munichoise, trente-cinq centimètres. On l'a montée ici à dos de mulet, en 1880. Saturne en est encore flatté.
 Ce soir, elle ne regarde pas Saturne. Quelqu'un l'a baissée. Elle regarde le cratère.`), use: () => etnaLunette(), pensee: { use: 'Regarder dans le télescope > Surveiller encore le cratère', look: 'Regarder vers quoi il est braqué' } },
-    volant: { n: 'le volant de cuivre', r: [1000, 222, 105, 112], look: `Une roue à huit rayons, qui commande un tonne et demie de cuivre du bout du doigt. J'ai toujours aimé les machines polies. Dans les deux sens.` },
+    volant: { n: 'le volant de cuivre', r: [1000, 222, 105, 112], look: `Huit rayons. Du bout d'un doigt, je peux faire tourner une tonne et demie de cuivre.` },
     pied: { n: 'le pilier du télescope', r: [735, 590, 480, 190], look: `Il descend jusqu'à la roche, sans toucher le plancher. On voulait que le télescope ne tremble pas. Sur l'Etna. L'optimisme du siècle dernier me manque.` },
     sismo1: { n: 'le premier sismographe', r: [370, 540, 180, 225], at: [470, 825, 'b'], near: 1, look: tour(`Un tambour, du papier, une aiguille. Elle trace une ligne calme. Très calme. Tous les sept centimètres, il y a la même petite bosse. Exactement la même.
 *sfx boom
@@ -858,9 +871,9 @@ Sous le pied le plus court, une sandale de bronze. Je tire doucement.
 La table penche. Le bras glisse. L'aiguille du sismographe fait un bond.
 LEI: Remets ! Remets, remets, remets !
 *wait 300
-Je remets. La ligne redevient calme. En bas, dans le cratère, un projecteur a tourné vers nous. Puis il s'est rendormi.
+${F.etn_casse || F.etn_libre ? "Je remets la sandale. L'aiguille se calme. Heureusement qu'il n'y a plus personne en bas." : "Je remets la sandale. Dans le cratère, le projecteur balaie un instant nos fenêtres."}
 *pose pense
-Il faut glisser autre chose à la place. Dans le même geste. Quelque chose qui ait exactement la même épaisseur.`, `*pose crouch
+Pour sortir la sandale sans faire bouger l'aiguille, il me faut une cale de la même épaisseur.`, `*pose crouch
 Je soulève d'un millimètre. L'aiguille frémit. Je repose.
 Un objet pour un autre, au même moment. J'ai déjà fait ça une fois, avec un sac de sable. Le sac pesait trop lourd, et j'ai beaucoup couru.`])); }
   await D(`*pose crouch
@@ -884,7 +897,7 @@ async function etnaOeil(script) {   // etn_casse : le projecteur a perdu sa lent
 }
 const etnaRond = c => { const v = vueMaintenant() || { x: G.cam, y: 0, k: 1 }, x = v.x + 960 / v.k, y = v.y + 540 / v.k, r = 500 / v.k; c.save(); c.fillStyle = '#060403'; c.beginPath(); c.rect(v.x - 60, v.y - 60, 1920 / v.k + 120, 1080 / v.k + 120); c.moveTo(x + r, y); c.arc(x, y, r, 0, Math.PI * 2, true); c.fill(); const g = c.createRadialGradient(x, y, r * .8, x, y, r); g.addColorStop(0, 'rgba(6,4,3,0)'); g.addColorStop(1, 'rgba(6,4,3,.85)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r + 1, 0, 7); c.fill(); c.restore(); };
 const etnaLunette = () => etnaOeil(F.etn_libre ? `*gros 1230 760 1.7 1
-Le cratère, tout seul. Un projecteur éteint, une thermos, une chaise pliante. On dirait la fin d'un pique-nique.` : `*set etn_vulunette
+Ils ont laissé le projecteur éteint, un thermos et la chaise pliante.` : `*set etn_vulunette
 *gros 1230 760 1.7 1
 Je colle mon œil. C'est prévu pour compter les anneaux de Saturne. À huit cents mètres, je compte des boutons.
 Trois hommes en gris. Un projecteur. Une chaise pliante.
@@ -1348,6 +1361,7 @@ Des tuyaux.` },
 async function etnaChausser() {
   if (F.etn_ouvert) return D(`Elle a déjà servi.`);
   if (!F.etn_histoire) return D(`La caler quelque part là-dedans ? Je ne sais même pas ce que je regarde. Il faudrait quelqu'un qui connaisse la montagne par son prénom.`);
+  if (!F.etn_cires && G.s.seen['room:etn_glaciere']) return D(etnaCires());
   if (!F.etn_cires) return D(`LEI: Attends. On va descendre sans savoir où sont ses voix ? Il les a mises au frais quelque part. Il y avait de la paille devant la cabane du bois.\nElle a raison. Je préfère savoir ce qui va chanter avant d'entrer dans l'orgue.`);
   gagne('etn_ouvert', 20);
   await walkTo(1500, 636, 'r', true);   // il monte sur la pierre : le creux est au milieu
@@ -1403,7 +1417,7 @@ GUI: « Donné par ». C'est un joli mot, pour « emporté ».
 *wait 400
 GUI: Prenez-la. Mais écrivez-moi quand elle s'ennuiera.
 Je range la sandale. Elle pèse plus lourd qu'en montant.`);
-  await D(`GUI: Et en bas, ne criez pas. Elle a toute la journée retenu quelque chose. Je la connais. Quand elle est polie comme ça, c'est qu'elle prépare une phrase.
+  await D(`GUI: Et en bas, ne criez pas. Ça fait toute la journée qu'elle se retient. Je la connais. Quand elle est polie comme ça, c'est qu'elle prépare une phrase.
 *sort GUI descente
 LEI: Tu crois qu'elle plaisante ?
 Je crois qu'elle a cinquante-deux ans, qu'elle vit dans un volcan, et que c'est moi qui ai les semelles brûlées.`);
@@ -1455,7 +1469,7 @@ async function etnaLire() {
   const n = [1, 2, 3, 4, 5].filter(i => F['etn_p' + i]).length;
   if (n < 5) await D(n ? `J'ai lu ${n === 1 ? 'un pilier' : n + ' piliers'} sur cinq. On peut essayer. On peut aussi faire ses devoirs.` : `Six signes. Les piliers du parapet en portent aussi, avec des figures au-dessus. Je devrais commencer par là.`);
   if (n < 3) return;
-  const ok = await essai('traduction', { titre: `Ce qu'a laissé Empédocle`, aide: `Cliquez un signe, puis le nom que lui donnent les piliers. L'inscription appelle les quatre éléments par leurs noms de dieux.`, phrase: ['flamme', 'vent', 'terre', 'vague', 'main', 'serpent'], mots: { flamme: 'Zeus', vent: 'Héra', terre: 'Hadès', vague: 'Nestis', main: `l'Amour`, serpent: 'la Haine' }, leurres: ['Poséidon', 'Héphaïstos', 'la Guerre', 'Éole'], non: `Un des piliers dit autre chose. Pour l'eau, je pense à Poséidon, et j'ai tort.` });
+  const ok = await essai('traduction', { titre: `Ce qu'a laissé Empédocle`, aide: `Cliquez sur un signe, puis sur le nom correspondant. Les piliers associent chaque élément à un dieu.`, phrase: ['flamme', 'vent', 'terre', 'vague', 'main', 'serpent'], mots: { flamme: 'Zeus', vent: 'Héra', terre: 'Hadès', vague: 'Nestis', main: `l'Amour`, serpent: 'la Haine' }, leurres: ['Poséidon', 'Héphaïstos', 'la Guerre', 'Éole'], non: `Un des piliers dit autre chose. Pour l'eau, je pense à Poséidon, et j'ai tort.` });
   if (!ok) return D(`Je confonds deux dieux. Ils ont l'habitude, mais ils n'aiment pas ça. Relisons les piliers.`);
   gagne('etn_lu', 15); await D(`« Zeus, Héra, Hadès, Nestis. Feu, air, terre, eau. L'Amour vous assemble. La Haine vous sépare. »
 *wait 400

@@ -5,8 +5,8 @@
 CH[18] = {
   titre: 'La treizième heure', lieu: `Sous l'Etna`, ville: 'Etna', date: '17 juillet 1939, 23 h 04', image: 'cine_18a', debut: 'etn_pont', entree: 'def',
   garde: ['etn_essai', 'etn_cires', 'etn_lampe2', 'etn_sandale'],
-  but: () => !F.tre_passe ? `Traverser un pont qui n'a pas de milieu.` : F.tre_tu ? !F.tre_pose ? treizMasques() < 4 ? `Écouter les quatre masques. Retenir l'ordre des douze signes.` : `Porter le disque au cœur de la montagne.` : `Poser la cloche au centre du disque. Et décider.` : !F.tre_vu ? `Trouver la porte de l'orgue.` : F.tre_pret ? parVoie({ ruse: `Faire parler Kessler jusqu'à 23 h 57.`, equipe: `Se mettre au clavier de Kessler, à 23 h 57.`, action: `Tomber sur Kessler, à 23 h 57.` }) : parVoie({ ruse: `Faire mentir la machine de Kessler, avec sa propre voix.`, equipe: `Appeler ceux qui nous attendent.`, action: `Arriver à l'orgue par où personne n'arrive.` }),
-  resume: `L'escalier d'Empédocle descend jusqu'à l'orgue de pierre. Kessler y est déjà, avec le professeur Vale, des micros, et douze voix qui n'ont jamais dit ce qu'elles vont dire. Il lui manquait le disque et la cloche. Nous les lui apportons.`,
+  but: () => !F.tre_passe ? `Rejoindre Vale de l’autre côté du pont coupé.` : F.tre_tu ? !F.tre_pose ? treizMasques() < 4 ? `Écouter les quatre masques. Retenir l'ordre des douze signes.` : `Porter le disque au cœur de la montagne.` : `Poser la cloche au centre du disque. Et décider.` : !F.tre_vu ? `Trouver la porte de l'orgue.` : F.tre_pret ? parVoie({ ruse: `Faire parler Kessler jusqu'à 23 h 57.`, equipe: `Se mettre au clavier de Kessler, à 23 h 57.`, action: `Tomber sur Kessler, à 23 h 57.` }) : parVoie({ ruse: `Faire donner le contre-ordre par Kessler, à son insu.`, equipe: `Appeler ceux qui nous attendent.`, action: `Atteindre les claviers de l’orgue par en dessous.` }),
+  resume: 'L’escalier d’Empédocle débouche sur un pont interrompu en son milieu. De l’autre côté, Kessler attend le disque et la cloche. Indy vient de faire tout le trajet pour les lui apporter.',
   acquis: { f: { fin: 'silence' }, inv: [] },
   async intro() {
     for (const o of ['disque', 'cloche', 'etn_essai', 'etn_lampe2']) if (!has(o)) give(o, 1);
@@ -133,11 +133,11 @@ Le pont recule d'un pas. Elle a pris ça pour un compliment.`, `Je pourrais l'in
 LEI: Un pont qui se mérite. Qui a eu cette idée ?
 Un philosophe. On ne devrait jamais leur confier les ponts.`), pensee: `Lire l'inscription > Relire l'inscription` },
     trou: { geste: 0, n: () => F.tre_passe ? 'le milieu du pont' : 'le trou', r: [890, 430, 230, 110], at: [815, 875, 'r'], look: () => D(F.tre_passe ? `Les deux morceaux se touchent. À peine. Comme des gens qui se sont réconciliés le matin même.` : [`Trois mètres cinquante.`, `Deux mètres.`, `Un mètre.`][F.tre_v || 0] + ` Et en dessous, à deux cents mètres, un fleuve qui n'a pas besoin de barque.`), use: () => treizSauter(), pensee: { use: 'Prendre mon élan', look: 'Mesurer le trou' } },
-    tablier: { n: 'le bout du pont', r: [780, 445, 110, 120], at: [815, 875, 'r'], geste: 'crouch', look: `La cassure est nette. Il n'a pas été détruit. Il a été construit en deux morceaux, et on les a laissés choisir.`, take: () => { if (has('tre_pierre')) return D(`J'en ai déjà quinze kilos. Les musées appellent ça une collection.`); if (F.tre_pn) return D(`J'en ai assez pris. Il en faut pour les suivants.`); give('tre_pierre'); return D(`*sfx pierre
+    tablier: { n: 'le bout du pont', r: [780, 445, 110, 120], at: [815, 875, 'r'], geste: 'crouch', look: () => D(has('tre_pierre') || F.tre_pn ? `Les deux moitiés du pont ont été taillées séparément. C'est la rambarde qui a cassé.` : `Les bords du pont sont bien trop nets. En revanche, un morceau de la rambarde s'est détaché. Il est à mes pieds.`), take: () => { if (has('tre_pierre')) return D(`J'en ai déjà quinze kilos. Les musées appellent ça une collection.`); if (F.tre_pn) return D(`J'en ai assez pris. Il en faut pour les suivants.`); give('tre_pierre'); return D(`*sfx pierre
 Un balustre cassé, posé là comme exprès. Quinze kilos.
 LEI: Tu prends un souvenir ?
 Il était déjà par terre.
-LEI: C'est ce que disent tous les musées.`); }, pensee: { take: `Prendre un morceau de rambarde`, look: 'Examiner la cassure' } },
+LEI: C'est ce que disent tous les musées.`); }, pensee: { take: `Ramasser le morceau de pierre`, look: 'Examiner la cassure' } },
     chaines: { n: 'les chaînes', p: [[665, 530], [830, 560], [820, 740], [720, 735], [700, 600]], look: `Elles ne soutiennent rien. Elles relient les deux moitiés, par en dessous. Quand l'une bouge, l'autre le sait.` },
     lave: { n: 'les chutes de lave', p: [[740, 340], [780, 340], [800, 700], [1000, 690], [1010, 560], [1060, 560], [1040, 830], [760, 830]], look: tour(`De la roche fondue qui tombe en silence. On attend le bruit. Il n'arrive pas. C'est plus inquiétant qu'un bruit.`, `LEI: Onze cents degrés.\nTu l'as déjà dit tout à l'heure.\nLEI: Ça n'a pas baissé.`) },
     cone: { n: 'le petit volcan', p: [[1005, 195], [1100, 95], [1080, 20], [1200, 10], [1170, 100], [1240, 195]], look: `Un volcan, dans le volcan. Tout petit, très appliqué. La montagne a gardé un modèle.` },
@@ -404,7 +404,7 @@ LEI: C'est très mal. C'est très bien fait, mais c'est très mal.
 SBI: Chut !
 Un homme en gris, debout devant l'émetteur, un casque sur les oreilles. Il ne s'est pas retourné. Il a seulement levé un doigt.`,
   actors: {
-    lei: { c: 'LEI', x: 1010, y: 905, flip: true, if: () => !F.tre_pret || F.tre_tu, talk: () => treizLeila(), look: tour(`Elle a trouvé un émetteur de vingt kilowatts, refroidi à l'eau de mer. Elle essaie de le détester. Ça lui demande un effort.`, `Elle compte les lampes de l'émetteur, et elle hoche la tête à chacune. On dirait qu'elle les salue.`), pensee: 'Faire le point avec Leïla|Regarder Leïla' },
+    lei: { c: 'LEI', x: 1010, y: 905, flip: true, if: () => !F.tre_pret || F.tre_tu, talk: () => treizLeila(), look: tour(`Elle a trouvé un émetteur de vingt kilowatts, refroidi à l'eau de mer. Elle essaie de le détester. Ça lui demande un effort.`, `Elle compte les lampes de l'émetteur, et elle hoche la tête à chacune. On dirait qu'elle les salue.`), pensee: 'Faire le point avec Leïla|Regarder Leïla', on: { etn_essai: () => treizCouper() } },
     lei2: { c: 'LEI', x: 890, y: 895, flip: true, if: () => F.tre_pret && !F.tre_tu, talk: tour(`LEI: Tu es encore là ? Va lui parler. Tu sais très bien énerver les gens, c'est le moment.`, `LEI: Indy. File.`), look: `Elle a pris la place de l'opérateur, ou tout comme. Elle a remonté ses manches. J'ai connu des chirurgiens moins rassurants.`, pensee: 'Parler à Leïla|Regarder Leïla' },
     ope: { c: 'SBI', x: 590, y: 868, flip: true, manies: [], if: () => !F.tre_releve && !F.tre_tu, talk: () => treizOpe(), look: tour(`L'opérateur. Casque sur les oreilles, crayon derrière, tasse vide à la main. Il écoute le vide avec beaucoup de sérieux.`, `Il a des cernes comme des valises diplomatiques. Et un petit manuel dans la poche de poitrine. Il le connaît jusqu'à la page un.`), pensee: `Parler à l'opérateur > Reparler à l'opérateur|Observer l'opérateur`, on: { fouet: `Il tourne le dos. On ne frappe pas un homme qui a un casque. C'est comme frapper quelqu'un qui dort.`, etn_essai: `Si je lui donne le disque comme ça, il écoutera un homme qui demande du thé. Il faut d'abord le faire parler autrement.`, tre_tasse: `SBI: Elle est vide.\nOui.\nSBI: La mienne aussi.\nNous partageons un moment.`, '*': `SBI: Ce n'est pas dans le manuel.` } },
   },
@@ -494,12 +494,12 @@ LEI: Ce n'est pas un acteur. C'est un amiral. Il commandait un tir de salut.
 *wait 500
 SBI: Ah.
 Il remonte le son, pour ne plus nous entendre.` },
-    { q: 'Nous venons pour le sifflement.', if: () => voie('ruse') && F.tre_vu && !F.tre_tech, a: `SBI: Quel sifflement ?
-LEI: Celui de mardi.
+    { q: 'On nous envoie régler ce sifflement.', if: () => voie('ruse') && F.tre_vu && !F.tre_tech, a: `SBI: Quel sifflement ?
+LEI: Vous n'avez donc pas reçu ma note de mardi ? Celle sur les parasites dans votre casque.
 *wait 400
 *geste SBI 5
 SBI: Enfin ! J'ai fait trois rapports ! Le quatrième fil ! Ça me rentre dans la dent !
-LEI: On va changer quelques fils de place. Vous n'entendrez rien.
+LEI: Gardez le casque. Je vérifie les branchements.
 SBI: C'est tout ce que je demande.
 *set tre_tech` },
     { q: 'Je suis la relève.', if: () => !voie('ruse') && F.tre_vu, a: () => treizReleve(), do: () => 'end' },
@@ -546,14 +546,14 @@ LEI: Il reste le micro de l'opérateur, et il reste l'antenne. Il faut bien que 
 *wait 300
 SBI: Ah. Ça ne siffle plus.
 Il sourit. Il a un beau sourire, cet homme. On ne s'en sert pas assez.
-LEI: Maintenant, il nous faut un message. Avec sa voix, et rien que sa voix. Donne-moi l'essai, et un canif.`);
+LEI: Pose le disque d'essai sur le standard. On va faire dire à Kessler qu'il faut couper l'émission.`);
 }
 async function treizCouper() {
   if (!voie('ruse') || F.tre_message) return D(F.tre_message ? `C'est fait. Il ne reste de l'original que des virgules.` : `LEI: Garde-le. C'est la seule fois où il a dit la vérité devant un micro.`);
   if (!F.tre_ligne) return D(F.tre_vu ? `LEI: Attends. Si les fils sont mal placés, c'est Kessler qui va s'entendre donner des ordres. Il adorerait.` : `LEI: Pas encore. Allons d'abord voir ce qu'il fabrique.`);
   await etnaEcouter(); await D(`LEI: On ne peut coller que des mots qu'il a dits. Pas un de plus. Le reste, je le jette.
-Il faut que l'opérateur ne le croie plus. Et qu'il éteigne tout.`);
-  const ok = await essai('faux', { titre: 'La voix de son maître', aide: `Cinq morceaux de cire, cinq phrases. Uniquement des mots qui sont sur le disque. En cas de doute, renoncez et réécoutez-le dans la sacoche.`, entete: 'Essai, K.', bouton: 'Coudre et passer au casque', lignes: [
+Il faut que l'opérateur coupe l'émission en croyant obéir à Kessler.`);
+  const ok = await essai('faux', { titre: 'La voix de son maître', aide: `Composez cinq phrases avec les mots exacts de Kessler. Vous pouvez quitter l’épreuve pour réécouter le disque dans la sacoche.`, entete: 'Essai, K.', bouton: 'Coudre et passer au casque', lignes: [
     { nom: 'Le début', choix: ['« Ici monsieur Kessler. »', '« Ici Kessler. »', `« C'est moi, Kessler. »`], bon: 1, non: `Il n'a jamais dit ce mot-là. Il a dit son nom, très sèchement.` },
     { nom: 'Le doute', choix: ['« On imite ma voix. »', `« Quelqu'un imite ma voix. »`, '« Ma voix est fausse. »'], bon: 1, non: `Ce mot n'est pas sur la cire. Il a dit « quelqu'un imite », et il a dit « ma voix ».` },
     { nom: 'La règle', choix: [`« N'obéissez à aucun ordre. »`, `« N'écoutez plus personne. »`, `« N'obéissez à personne. »`], bon: 0, non: `Ce mot-là, il ne l'a pas dit. « N'obéissez à aucun », oui. Ensuite, on coud autre chose.` },
@@ -626,7 +626,7 @@ async function treizAnneau() {
   if (!voie('action')) return D(`*walk 1200 850 l\n*pose fouet3\n*wait 450\n*sfx fouet\nLe fouet mord l'anneau, du premier coup. Et ensuite ? Je me balance au-dessus d'une déesse pour aller serrer la main d'une colonne.\n${voie('ruse') ? 'Il y a plus simple. Il y a un standard.' : 'Il y a plus simple. Il y a un émetteur, et des amis au bout.'}`);
   if (!F.tre_vu) return D(`LEI: Avant de faire l'acrobate, tu ne veux pas savoir où ça mène ? L'orgue est derrière la porte des nuages.`);
   if (F.tre_corde) return D(`Le fouet est déjà accroché. Il ne reste qu'à monter.`);
-  const ok = await essai('lance', { titre: `L'anneau de Colapesce`, aide: `Cliquez (ou espace) quand l'aiguille passe dans la zone claire. Deux coups : un pour l'anneau, un pour le nœud.`, n: 2, cible: .66, large: .13, vitesse: 2.2, non: `La mèche claque sur le bronze et retombe dans l'eau. Je la ramène. Elle a pris du poids.` });
+  const ok = await essai('lance', { titre: `L'anneau de Colapesce`, aide: `Cliquez ou appuyez sur Espace quand l'aiguille passe dans la zone claire. Deux coups : un pour l'anneau, un pour le nœud.`, n: 2, cible: .66, large: .13, vitesse: 2.2, non: `La mèche claque sur le bronze et retombe dans l'eau. Je la ramène. Elle a pris du poids.` });
   if (!ok) return D(`LEI: Tu veux que j'essaie ?\nNon.\nLEI: Je demandais.`);
   gagne('tre_corde', 10); await D(`*walk 1200 850 l
 *pose fouet3
@@ -704,7 +704,7 @@ R('etn_orgue', {
   actors: {
     leia: { c: 'LEI', x: 560, y: 912, if: () => !F.tre_pret && !F.tre_tu, talk: () => treizLeila(), look: tour(`Elle regarde les cornets, au-dessus. Ses cornets. Elle a mis ses mains dans ses poches, bien au fond.`, `Elle suit les câbles des yeux, un par un, jusqu'au bout. Elle prépare quelque chose. Elle a la même tête quand elle fait un gâteau.`), pensee: 'Faire le point avec Leïla|Regarder Leïla' },
     leib: { c: 'LEI', x: 1040, y: 905, if: () => F.tre_tu, talk: () => treizLeila(), look: `Elle a remis son casque autour du cou. Il n'est branché à rien. Elle le garde quand même.`, pensee: 'Faire le point avec Leïla|Regarder Leïla' },
-    kes: { c: 'KES', x: 1575, y: 905, flip: true, manies: [6], pose: () => F.tre_clochek && !F.tre_clochet ? 2 : null, if: () => !F.tre_tu, talk: () => treizKessler(), look: tour(`Le long manteau de cuir, les gants, et pas une goutte de sueur. Il fait quarante degrés. Je lui en veux surtout pour ça.`, `Il range un crayon parallèlement à un autre crayon. Puis il recule, pour voir.`), pensee: `Parler à Kessler > Reparler à Kessler|Observer Kessler`, use: () => D(voie('action') ? `Cinq mètres, un micro, deux hommes armés. Par devant, je n'irai pas loin. Par-dessus, je ne dis pas.` : `KES: Je vous en prie. Mes hommes ont l'ordre de tirer sur mademoiselle, et non sur vous. J'ai étudié votre dossier.`), on: { fouet: `KES: Rangez cela. On va croire que nous nous disputons.`, cloche: `KES: À l'heure, docteur. Gardez-la-moi encore un peu.`, photo: `KES: Lisbonne. Un beau cliché. La main n'est pas réussie. Le retoucheur ne travaille plus pour nous.`, etn_essai: `Lui montrer que j'ai sa voix ? Il me la redemanderait. Poliment.`, etn_cires: `KES: Ah. C'était donc vous. Gardez-les, j'ai des doubles.`, '*': `KES: Non, merci. Je n'achète plus rien ce soir.` } },
+    kes: { c: 'KES', x: 1575, y: 905, flip: true, manies: [6], pose: () => F.tre_clochek && !F.tre_clochet ? 2 : null, if: () => !F.tre_tu, talk: () => treizKessler(), look: tour(`Le long manteau de cuir, les gants, et pas une goutte de sueur. Il fait quarante degrés. Je lui en veux surtout pour ça.`, `Il range un crayon parallèlement à un autre crayon. Puis il recule, pour voir.`), pensee: `Parler à Kessler > Reparler à Kessler|Observer Kessler`, use: () => D(voie('action') ? `Cinq mètres, un micro, deux hommes armés. Par-devant, je n'irai pas loin. Par-dessus, je ne dis pas.` : `KES: Je vous en prie. Mes hommes ont l'ordre de tirer sur mademoiselle, et non sur vous. J'ai étudié votre dossier.`), on: { fouet: `KES: Rangez cela. On va croire que nous nous disputons.`, cloche: `KES: À l'heure, docteur. Gardez-la-moi encore un peu.`, photo: `KES: Lisbonne. Un beau cliché. La main n'est pas réussie. Le retoucheur ne travaille plus pour nous.`, etn_essai: `Lui montrer que j'ai sa voix ? Il me la redemanderait. Poliment.`, etn_cires: `KES: Ah. C'était donc vous. Gardez-les, j'ai des doubles.`, '*': `KES: Non, merci. Je n'achète plus rien ce soir.` } },
     val: { c: 'VAL', x: 1215, y: 852, flip: true, manies: [7], if: () => !F.tre_tu, talk: () => treizValeAvant(), look: tour(`Il est penché sur un clavier de pierre avec un tournevis. Il écoute chaque touche avant de passer à la suivante. Son nœud papillon est neuf. Je sais où est l'ancien.`, `Il règle une machine à déclencher une guerre, et il souffle la poussière entre les touches. C'est ça, le pire. Il fait bien son travail.`), pensee: 'Parler à Vale > Reparler à Vale|Regarder Vale travailler', on: { boite: `VAL: Il manque toujours la lame. Oui. Gardez-la, Jones. Je n'ai plus de poche qui ferme.`, cloche: `*wait 400\nVAL: Ne la faites pas sonner ici. Surtout pas ici.\n*set tre_avert`, '*': `VAL: Plus tard, si vous voulez bien.` } },
     vale: { c: 'VAL', x: 1190, y: 912, if: () => F.tre_tu, manies: [], talk: () => treizVale(), look: `Il a posé son tournevis. Il regarde ses mains, comme un homme qui vient de rendre un outil prêté.`, pensee: 'Parler à Vale > Reparler à Vale|Regarder Vale' },
     sbi: { c: 'SBI', x: 2080, y: 870, flip: true, if: () => !F.tre_tu, talk: tour(`SBI: Vous êtes l'archéologue du journal ?
@@ -961,7 +961,7 @@ N: J'ai mis un doigt sur la première touche. J'ai pensé à une boîte à musiq
 N: À côté de moi, Vale a cessé de respirer.
 VAL: Pas si vite. Elle le jouait lentement. Elle voulait que ça dure jusqu'au goûter.`);
   const A = typeof ROSE_AIR !== 'undefined' ? ROSE_AIR : [79, 76, 79, 76, 72, 74, 76, 77, 74, 67, 69, 71], N = [...new Set(A)].sort((a, b) => a - b), Q = ['Rocco', 'Pietro', 'Zammit', 'Fahmy', 'Nermin', 'Aziz', 'Nino', 'Carmela'];
-  const ok = await essai('melodie', { titre: `L'air de Rose`, aide: `Chaque touche ouvre la ligne de quelqu'un. Écoutez l'air, suivez les touches qui s'éclairent, puis rejouez-le. Les touches 1 à 8 marchent aussi.`, touches: N.map((n, i) => ({ n, nom: Q[i] || '' })), suite: A.map(n => N.indexOf(n)), montre: true, tempo: 640, inst: 'orgue', non: `VAL: Pas celle-là. Reprenez au début, je vous prie. Elle ne se vexait pas.` });
+  const ok = await essai('melodie', { titre: `L'air de Rose`, aide: `Chaque touche ouvre une ligne. Suivez les touches qui s’allument, puis rejouez l’air à la souris ou avec les touches 1 à 8.`, touches: N.map((n, i) => ({ n, nom: Q[i] || '' })), suite: A.map(n => N.indexOf(n)), montre: true, tempo: 640, inst: 'orgue', non: `VAL: Pas celle-là. Reprenez au début, je vous prie. Elle ne se vexait pas.` });
   await D(`${ok ? '*pose touche_dos\n' : `*vers VAL 1215 748
 *pose touche_dos
 N: J'ai perdu le fil au milieu. Une main s'est posée à côté de la mienne, tachée d'encre. Il a repris la mélodie, sans regarder, à l'endroit exact où je l'avais laissée tomber.
@@ -1268,7 +1268,7 @@ VAL: Je ne vous donnerai pas mon avis. Vous le connaissez. Il n'est pas bon.` },
 const TREIZTOUR = ['soleil', 'flamme', 'etoile', 'rose', 'ibis', 'poisson', 'lune', 'galere', 'scarabee', 'epi', 'montagne', 'coq'];
 const TREIZAVANT = { coq: 'soleil', flamme: 'etoile', poisson: 'lune', galere: 'scarabee' };
 const treizDisque = () => jeu('treizieme', {
-  titre: 'Les douze heures du disque', aide: `Le feu en haut, l'air à droite, l'eau en bas, la terre à gauche. Prenez un jeton, posez-le dans une alvéole. Un clic sur une alvéole pleine le reprend.`, imgs: ['jeu_bois', 'jeu_papier'], patience: 4,
+  titre: 'Les douze heures du disque', aide: `Placez le feu en haut, l’air à droite, l’eau en bas et la terre à gauche. Cliquez sur un jeton pour le poser ou le reprendre.`, imgs: ['jeu_bois', 'jeu_papier'], patience: 4,
   verifie() { const d = TREIZMASQUE.slice(1).flatMap(m => m.signes); if (d.length !== 12 || new Set(d).size !== 12 || TREIZTOUR.some(n => !d.includes(n)) || Object.entries(TREIZAVANT).some(([a, b]) => TREIZTOUR.indexOf(b) !== (TREIZTOUR.indexOf(a) + 1) % 12)) throw new Error('treizieme : les indices et le tour ne vont pas ensemble'); },
   init(S) { S.v = Array(12).fill(null); S.main = null; S.reste = TREIZTOUR.map((n, i) => [n, hz(i, 77)]).sort((a, b) => a[1] - b[1]).map(q => q[0]); S.note = 0; },
   A: i => { const a = -Math.PI / 2 + i * Math.PI / 6; return [960 + Math.cos(a) * 268, 545 + Math.sin(a) * 268]; }, J: i => [i < 6 ? 290 + (i % 2) * 170 : 1460 + (i % 2) * 170, 330 + Math.floor((i % 6) / 2) * 190],

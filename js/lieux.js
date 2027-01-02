@@ -9,9 +9,9 @@ const POURQUOI_ICI = {
   lis_toits: 'La fenêtre du Trésor donne sur ces toits. Je dois mettre la photo à l’abri.',
   par_cafe: 'L’homme qui a ouvert mon pli est venu ici avant moi. Quelqu’un à cette table peut me dire ce qu’il cherchait.',
   par_quai: 'Le café et l’Institut se font face, de part et d’autre du quai.',
-  par_institut: 'À l’Institut, Vale avait une chambre noire. Le film du faux Jones a peut-être enregistré son visage.',
+  par_institut: 'La chambre noire de Vale est ici. Une fois la pellicule développée, on saura ce que mon double a photographié.',
   par_reserve: 'C’est l’envers de l’Institut. Tout ce qu’il faut pour fabriquer une photographie se trouve ici.',
-  par_amphi: 'L’affiche promet mon cours à neuf heures. Celui qui me prête sa voix a pris de l’avance.',
+  par_amphi: 'Mon cours commence à neuf heures. Celui qui m’a emprunté ma voix a commencé sans moi.',
   par_bureau: 'Le doyen m’a donné la clé du bureau de Vale. Ce que les déménageurs n’ont pas emporté est encore ici.',
   par_drouot: 'Les affaires de Vale passent aux enchères. C’est ma dernière chance de les examiner ensemble.',
   par_atelier: 'Leïla a les outils pour écouter ce que Vale a gravé. Même ce qu’il a gravé à l’envers.',
@@ -20,7 +20,7 @@ const POURQUOI_ICI = {
   par_toit_train: 'Il a emporté la valise là-haut. S’il la jette, nos preuves descendent au prochain virage.',
   air_tunis: 'Le mousse a porté l’horloge du bac chez un artisan du souk. Les heures du port et du bateau ne concordent plus.',
   air_cour: 'Leïla m’a indiqué la cour derrière la porte bleue. Nous cherchons une preuve à montrer au port.',
-  air_tour: 'Le bac doit partir à l’aube. Avant d’y faire descendre cent douze personnes, il faut comprendre quelle heure sonne ici.',
+  air_tour: 'Le bac doit partir à l’aube. Avant d’en faire descendre cent douze passagers, il faut savoir à quelle horloge se fie le capitaine.',
   air_ferry: 'C’est le seul départ de l’aube qui corresponde au nombre de billets sur le cylindre.',
   air_sidi: 'Le bulletin a annoncé la mort de passagers vivants. Le signal aboutit à cette maison, derrière la grille.',
   air_cave: 'Le cuivre vient d’en bas. S’il y a un émetteur dans la maison, il faut pouvoir l’alimenter.',
@@ -31,7 +31,7 @@ const POURQUOI_ICI = {
   pal_diner: 'Le journal me place à ce dîner à neuf heures. Dans le couloir, c’est déjà le lendemain.',
   pal_port: 'Si j’étais en mer à l’heure du dîner, quelqu’un sur le quai peut le confirmer.',
   pal_suite: 'C’est l’adresse qui revient dans les ordres de Tunis. Je veux voir d’où on les envoie.',
-  pal_toits: 'La réponse est liée au soulier et à la première messe. C’est ici que le rendez-vous a été fixé.',
+  pal_toits: 'Le rendez-vous est fixé sur les toits, à la première messe. Reste à savoir qui viendra chercher le soulier.',
   pal_douane: 'Au Massimo, le ténor s’est tu et la voix a continué. Les hommes qui ont emporté l’appareil sont passés par la douane.',
   pal_marche: 'Le petit théâtre de Nino est de ce côté du marché. On y attend la caisse du Massimo.',
   pal_bureau: 'Ici on timbre tout ce qui passe par la douane. Même les caisses qu’on ne peut pas ouvrir.',
@@ -42,21 +42,21 @@ const POURQUOI_ICI = {
   pal_palais: 'Les Roccaviva gardent leurs morts sous le palais. C’est là que Bianca m’a envoyé chercher le graveur.',
   pal_catacombes: 'Les morts d’ici ont encore des visages. Ceraulo les fabriquait pour les familles du palais.',
   pal_crypte: 'Derrière les niches, le graveur gardait les commandes des familles. Et peut-être les autres.',
-  eau_taverne: 'Les comptes de la thonerie peuvent relier les visages de cire aux bateaux. D’après Ceraulo, le comptable déjeune ici.',
+  eau_taverne: 'Pour suivre les cargaisons de visages en cire, il me faut les comptes de la thonerie. D’après Ceraulo, le comptable déjeune ici.',
   eau_mozia: 'Les salines séparent la taverne de la thonerie. Leïla est venue vérifier la chaussée avant la marée.',
   eau_tonnara: 'Le registre est dans la thonerie. C’est aussi là qu’on a emmené Turi, le frère de Nino.',
   eau_port: 'Le registre porte une croix au milieu de la lagune. Le passeur connaît les fonds.',
-  eau_barque: 'C’est ici que tombe la croix du registre. Pour voir ce qu’elle désigne, il va falloir descendre.',
+  eau_barque: 'Nous sommes à l’aplomb de la croix sur la carte. Le reste de la visite se fera sous l’eau.',
   eau_fond: 'Je suis sous la barque. Leïla tient mon tuyau d’air. La croix désignait quelque chose sous l’eau.',
   eau_grotte: 'Cette faille continue sous la lagune. Si le son arrive jusque dans l’eau, il passe par ici.',
   eau_temple: 'Ce que la lagune répète vient de cette salle. Vale y a travaillé avant de disparaître.',
   ist_quai: 'Le dessin de Mozia donne la date et le quai de Galata. Vale me doit un café et un mois d’explications.',
   ist_bazar: 'Le nom de Telsiz nous a conduits au Grand Bazar. C’est notre piste pour remonter jusqu’à Vale.',
-  ist_tour: 'La tour figure sur le dessin rapporté de Mozia. Elle abrite l’étage de « monsieur Rose ».',
+  ist_tour: 'La tour figure sur le dessin rapporté de Mozia. Les guetteurs ont pu voir où Vale se cache.',
   ist_citerne: 'Sous la ville, les pavillons attendent midi. Si la citerne parle, toute la ville l’entendra.',
   alx_terrasse: 'Vale affirme que Fahmy possède la carte des autres orgues. Encore faut-il que le docteur nous reçoive.',
-  alx_bibliotheque: 'Fahmy garde ici de quoi retrouver le dessin des orgues. Il ignore ce qu’il représente.',
-  alx_fouilles: 'La piste sort de la bibliothèque et passe par le chantier de la tour.',
+  alx_bibliotheque: 'Fahmy a conservé le papyrus. Il reste à comprendre ce que disent ses signes sur les orgues.',
+  alx_fouilles: 'Le papyrus de Fahmy vient des fouilles au pied de la tour. Le reste de la carte s’y trouve peut-être encore.',
   alx_hypogee: 'La dalle cachait un passage. Le relevé que nous cherchons doit se lire sous terre.',
   feu_quai: 'Sur le relevé de Fahmy, il manque une cloche. Le passeur nous a conduits sur l’île du fondeur.',
   feu_auberge: 'Les gens du port viennent ici. Difficile de traverser l’île sans que l’aubergiste le sache.',
@@ -66,7 +66,7 @@ const POURQUOI_ICI = {
   feu_conduit: 'Le souffle qui manque à la forge vient du volcan. Ce conduit lui sert de poumon.',
   rou_couvent: 'Les inspecteurs cherchaient un homme seul. Frère Angelo m’a fait passer avec ses musiciens. Leïla a installé la radio ici.',
   rou_barrage: 'Le barrage est entre le couvent et la gare. Ils ont mon signalement et ils regardent les chapeaux.',
-  rou_gare: 'Le mécanicien a demandé de l’eau. À 23 h 57, le train de Kessler devra s’arrêter à Fiumelento.',
+  rou_gare: 'Le mécanicien a demandé de l’eau. Le train de Kessler doit passer à Fiumelento à 23 h 57.',
   rou_camp: 'Angelo a garé le camion des musiciens à côté de la voie. Je peux y préparer notre embarquement.',
   vil_train: 'Une voix qui ressemble à celle de Vale a essayé le micro du train. Je veux voir qui le tient.',
   ter_village: 'Les disques annoncent quatre morts. À l’entrée du village, une petite fille m’a dessiné quatre mineurs debout.',
@@ -77,8 +77,8 @@ const POURQUOI_ICI = {
   ter_sanctuaire: 'La galerie aboutit ici. L’eau monte et il faut trouver un chemin pour remonter les hommes.',
   ter_temple: 'La faille donne enfin dehors. Il faut que les blessés puissent passer eux aussi.',
   vil_grille: 'L’invitation du directeur annonce la vente à onze heures. Melo m’a dessiné la porte de service.',
-  vil_cuisine: 'Leïla passe par devant. Pour aller parmi les invités sans être reconnu, je passe par le service.',
-  vil_cave: 'Le monte-plats relie le service à la cave. C’est ici qu’on prépare ce que boivent les invités.',
+  vil_cuisine: 'Leïla est entrée avec les invités. Si j’emprunte une veste de serveur, je pourrai les approcher.',
+  vil_cave: 'Le monte-plats remonte les boissons de la cave aux cuisines. Je peux agir sur ce qu’on servira aux invités.',
   vil_vente: 'Les acheteurs de Kessler se cachent sous des masques. Je veux savoir ce qu’ils sont prêts à payer.',
   vil_miroirs: 'Le double tient la clé du passage. L’un de ces miroirs s’ouvre sur l’autre moitié de la villa.',
   vil_laboratoire: 'Derrière la glace, on prépare les voix de la vente. Vale peut encore nous expliquer la première phrase.',
@@ -89,7 +89,7 @@ const POURQUOI_ICI = {
   etn_glaciere: 'Sous la paille et la glace, il y a un autre accès à la montagne.',
   etn_honorine: 'Le tunnel débouche chez Onorina. Elle connaît les passages que l’escorte ne surveille pas.',
   etn_observatoire: 'La coupole visible depuis la route sert de repère pour les relevés de Leïla.',
-  etn_cratere: 'Le signal vient de dessous nos pieds. Il faut entrer avant l’émission de 23 h 57.',
+  etn_cratere: 'L’émetteur est sous nos pieds. Il faut trouver l’entrée avant 23 h 57.',
   etn_escalier: 'Les marches descendent sous la lave. Les voix de l’orgue remontent par là.',
   etn_pont: 'Le pont est coupé. L’accès aux claviers se trouve de l’autre côté.',
   etn_portes: 'Au-delà du pont, une de ces portes mène à l’orgue de Kessler.',
@@ -100,8 +100,10 @@ const POURQUOI_ICI = {
   epi_musee: 'Le courrier de l’été et la caisse sont arrivés à Princeton. Marcus me garde une vitrine.'
 };
 function raisonDuLieu() {
+  if (G.s.room==='rou_gare' && F.train==='imite') return 'Mon faux sifflet a avancé le passage du train de huit minutes. Le train est attendu à 23 h 49.';
+  if (G.s.room==='epi_musee' && epiTunis()) return 'La lettre de Tunis est sur le banc. Leïla a dû écrire avant de quitter son atelier.';
   if (G.s.room==='feu_quai' && F.feu_fini) return 'Vale a disparu. Les traces sur la plage doivent nous dire avec qui il est parti.';
   if (G.s.room==='etn_orgue' && F.tre_tu) return 'Les navires sont passés. L’orgue a cessé d’émettre mais le disque répète encore.';
-  if (G.s.room==='pal_garage' && F.cir_carnet) return 'Le carnet nous mène à la thonerie. Pour quitter Palerme il faut le camion de Nino.';
+  if (G.s.room==='pal_garage' && F.cir_carnet) return 'Le carnet nous mène à la thonerie. Sans le camion de Nino, impossible de quitter Palerme.';
   return POURQUOI_ICI[G.s.room] || LIAISONS[G.s.act];
 }

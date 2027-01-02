@@ -9,15 +9,15 @@ const mozIndices = (a, b, c) => { const L = [a, '', '']; [b, c].forEach((o, i) =
 
 CH[10] = {
   titre: 'Une mer sans vagues', lieu: 'Lagune de Marsala', ville: 'Mozia', date: '26 juin 1939, fin du jour', image: 'cine_10a', debut: 'eau_port', entree: 'def',
-  but: () => G.s.room === 'eau_port' ? 'Remettre la Santa Pazienza à l\'eau et trouver de quoi respirer dessous.' : F.moz_sorti ? 'Rentrer à terre, puis Istanbul.' : F.moz_alerte ? 'Remonter. Ils sont sur le pont, avec Leïla.' : G.s.room === 'eau_barque' && !G.s.seen['room:eau_fond'] ? 'Trouver l\'endroit exact, au milieu de la lagune, et y descendre.' : 'Trouver ce que la lagune répète.',
-  resume: 'Le registre de Kessler porte une croix au milieu de la lagune de Mozia. Un plongeur en est remonté en pleurant. Sous l\'eau plate, il y a une ville, et quelque chose qui parle.',
+  but: () => G.s.room === 'eau_port' ? 'Remettre la Santa Pazienza à l\'eau et m\'équiper pour plonger.' : F.moz_sorti ? 'Rentrer à terre, puis Istanbul.' : F.moz_alerte ? 'Remonter. Ils sont sur le pont, avec Leïla.' : G.s.room === 'eau_barque' && !G.s.seen['room:eau_fond'] ? 'Trouver l\'endroit exact, au milieu de la lagune, et y descendre.' : 'Trouver ce que la lagune répète.',
+  resume: 'Le registre de Kessler situe sa dernière expédition au milieu de la lagune. Le plongeur est remonté en larmes. Le passeur refuse de remettre sa barque à l’eau.',
   acquis: { f: { moz_plan: 'dit', moz_verre: 0, moz_rose: 1 }, inv: ['disque', 'boite'] },
   async intro() {
     music('lagune');
     await art('cine_10a', `N: Marsala, 26 juin 1939. Une lagune de deux mille hectares, et de l'eau jusqu'à la ceinture.
-N: Au milieu, l'île de Mozia. Une ville phénicienne, riche, bruyante, imprenable. Denys de Syracuse l'a prise maison par maison, en 397 avant notre ère. Personne ne l'a reconstruite.
+N: Au milieu, l'île de Mozia. En 397 avant notre ère, Denys de Syracuse a pris la ville phénicienne maison par maison. Personne ne l'a reconstruite.
 G: Les pêcheurs ne jettent pas leurs filets au centre. Ils ne disent pas que c'est dangereux. Ils disent que c'est impoli.
-G: Dans le registre de Kessler, il y a une croix au même endroit.`);
+G: Kessler a marqué cet endroit d'une croix dans son registre. Il me faut une barque.`);
     await go('eau_port', 'def');
   },
 };
@@ -115,8 +115,8 @@ Le basilic a un seau, la sœur a son basilic, et j'ai un casque avec de la terre
     fleurs: { n: 'le bougainvillier', p: [[220, 50], [560, 110], [830, 190], [850, 400], [780, 330], [620, 230], [250, 150]], look: 'Il a mangé la façade et il attaque le toit. Dans vingt ans, il tiendra la caisse.' },
     banc: { n: 'le banc de pierre', p: [[606, 690], [850, 682], [852, 710], [845, 770], [620, 790]], at: [780, 836, 'b'], look: 'Un banc de tuf. Le tuf d\'ici est plein de coquillages. On s\'assoit sur une ancienne plage.', use: 'Dix secondes. Je m\'étais promis dix secondes de vacances cette année. Voilà.', pensee: { use: 'M\'asseoir au bord de la lagune', look: 'Regarder la pierre du banc' } },
     santa: { n: 'la Santa Pazienza', p: [[835, 505], [1080, 430], [1232, 408], [1200, 560], [1150, 640], [960, 640], [835, 600]], at: [1130, 822, 'b'], look: tour('Onze mètres, coque noire, ventre rouge. Une barque de charge, large comme une cuisine. Sur le pont, sous une bâche, il y a la pompe du plongeur.', '« Perdue en mer », dit le registre. Elle en est restée très digne.'), use: () => mozLancer(), pensee: { use: 'Mettre la barque à l\'eau', look: 'Faire le tour de la Santa Pazienza' } },
-    cale: { n: 'la cale sous la proue', p: [[1130, 615], [1170, 610], [1202, 690], [1100, 698]], at: [1190, 822, 'b'], look: 'Une cale de chêne, forcée à la masse. Tout le poids de la barque s\'appuie dessus. C\'est la seule chose qui la retient, avec le caractère de son propriétaire.', use: 'À la main, je gagnerais une hernie et elle, rien.', on: { moz_barre: () => mozLancer(), moz_suif: 'Graisser la cale ? Alors elle partirait sans prévenir. Les rails d\'abord.', fouet: 'Le cuir contre le chêne. Le chêne gagne. Il me faut un levier.' }, pensee: { use: 'Faire sauter la cale', look: 'Regarder ce qui retient la barque' } },
-    rails: { n: 'les rails de mise à l\'eau', p: [[860, 668], [1220, 655], [1500, 660], [1700, 738], [1540, 738], [1130, 738]], at: [1440, 822, 'b'], look: () => D(F.moz_rails ? 'Du suif d\'un bout à l\'autre. Une mouche vient de s\'y poser. Elle est déjà dans l\'eau.' : 'Deux rails de bois, secs comme un sermon. La barque ne glissera pas là-dessus, elle s\'y assoira.'), on: { moz_suif: () => mozSuif('moz_rails', `*pose pousse
+    cale: { n: 'la cale sous la proue', p: [[1130, 615], [1170, 610], [1202, 690], [1100, 698]], at: [1190, 822, 'b'], look: 'Une cale en chêne sous la proue. Avec tout ce poids dessus, il va me falloir un levier.', use: 'À la main, je gagnerais une hernie et elle, rien.', on: { moz_barre: () => mozLancer(), moz_suif: 'Graisser la cale ? Alors elle partirait sans prévenir. Les rails d\'abord.', fouet: 'Le cuir contre le chêne. Le chêne gagne. Il me faut un levier.' }, pensee: { use: 'Faire sauter la cale', look: 'Regarder ce qui retient la barque' } },
+    rails: { n: 'les rails de mise à l\'eau', p: [[860, 668], [1220, 655], [1500, 660], [1700, 738], [1540, 738], [1130, 738]], at: [1440, 822, 'b'], look: () => D(F.moz_rails ? 'Du suif d\'un bout à l\'autre. Une mouche vient de s\'y poser. Elle est déjà dans l\'eau.' : 'Pas une trace de graisse sur ces rails. La quille va s\'y accrocher.'), on: { moz_suif: () => mozSuif('moz_rails', `*pose pousse
 *sfx zip
 Un rail, puis l'autre. Le geste est simple, l'odeur est inoubliable.
 PAS: Plus épais, vers le bas ! Elle a horreur de freiner !`) }, pensee: 'Passer la main sur les rails > Regarder les rails' },
@@ -163,8 +163,8 @@ Son carnet de fouilles. Des plans, des oiseaux, des signes, et un oiseau dans pr
 async function mozPasseur() {
   await tree('moz_pas', [
     { q: 'Il me faut votre grande barque.', a: `PAS: La Santa Pazienza. Elle est au sec depuis trois semaines, et elle y est bien.
-Dans un registre que j'ai lu, elle est louée par des messieurs en gris. Et « perdue en mer ».
-PAS: Louée, oui. Payée, non. Ils ont écrit qu'elle avait coulé, comme ça ils ne doivent rien.
+D'après les comptes de vos derniers clients, elle est au fond de la mer.
+PAS: Louée, oui. Payée, non. Sur le papier, elle a coulé. Ça leur épargne le prix de la location.
 PAS: Je la regarde tous les matins. Elle est très bien imitée.
 *set moz_louee` },
     { q: 'Que s\'est-il passé, il y a trois semaines ?', a: `PAS: Ils avaient un plongeur. Un Livournais, épais comme une porte. Les épaves, les noyés, les mines de l'autre guerre, il avait tout vu.
@@ -197,7 +197,7 @@ Et le prix ?
 PAS: Faites-la taire. Mes fils vont pêcher à Trapani, maintenant. Ils disent que c'est à cause du poisson.
 *set moz_accord
 *sfx bois
-PAS: Bon. Les rails sont secs, la cale est forcée, et la pompe fuit. À part ça, elle est prête.
+PAS: Graissez les rails et chassez la cale. Ah, et réparez la pompe. J'ai promis à ma sœur de rentrer sec.
 *pts moz_accord 5`) },
     { q: 'Comment la met-on à l\'eau ?', if: () => F.moz_accord, keep: 1, a: `PAS: Du suif sur les rails. Il y en a un pot devant le chai. Ensuite, vous faites sauter la cale, sous la proue, avec une barre.
 Et ensuite ?
@@ -660,7 +660,7 @@ async function mozFrise() {
   return mozFrise2();
 }
 async function mozFrise2() {
-  const ok = await essai('traduction', { titre: 'La frise des arcades', aide: 'Cliquez un signe, puis le mot. Le carnet de Whitaker et la stèle du fond disent presque tout.', phrase: ['colonne', 'oreille', 'vague', 'vague', 'main', 'masque', 'poisson', 'amphore', 'masque'], mots: { colonne: 'la pierre', oreille: 'écoute', vague: 'la mer', main: 'garde', masque: 'la voix', poisson: 'le silence', amphore: 'rend' }, leurres: ['demain', 'le roi', 'annonce'] });
+  const ok = await essai('traduction', { titre: 'La frise des arcades', aide: 'Cliquez sur un signe, puis le mot. Le carnet de Whitaker et la stèle du fond disent presque tout.', phrase: ['colonne', 'oreille', 'vague', 'vague', 'main', 'masque', 'poisson', 'amphore', 'masque'], mots: { colonne: 'la pierre', oreille: 'écoute', vague: 'la mer', main: 'garde', masque: 'la voix', poisson: 'le silence', amphore: 'rend' }, leurres: ['demain', 'le roi', 'annonce'] });
   if (!ok) return D(has('moz_notes') ? 'Je vais relire le carnet de Whitaker. Il a eu vingt ans pour se tromper, il a dû finir par y arriver.' : 'Il me manque le sens de deux ou trois images.');
   F.moz_lu = 1; await D(`« La pierre écoute la mer.
 La mer garde la voix.
@@ -772,7 +772,7 @@ Au milieu du bassin, l'eau s'écarte. Un coffre remonte, sans un clapotis.
 async function mozCoffre() {
   if (F.moz_disque) return D('Vide. J\'ai pris tout ce qu\'on m\'avait laissé.');
   if (!F.moz_lu) return D('Quatre anneaux, et des images que je ne sais pas encore lire. Ce sont celles de la frise, en bas, dans la grotte.\nJe ne force pas un coffre de vingt-cinq siècles sans avoir lu la notice.');
-  const ok = await essai('disque', { titre: 'Du plus lourd au plus léger', aide: 'Clic à droite ou à gauche du centre pour tourner un anneau. Du bord vers le centre, dans l\'ordre de la frise. Les deux grands anneaux en entraînent un autre.', anneaux: [['colonne', 'flamme', 'epi', 'tour', 'serpent', 'etoile'], ['vague', 'lune', 'galere', 'oeil', 'vent'], ['masque', 'main', 'taureau', 'coq', 'soleil'], ['poisson', 'oreille', 'rose', 'terre']], cible: ['colonne', 'vague', 'masque', 'poisson'], lies: [[3], [2]], centre: 'oreille' });
+  const ok = await essai('disque', { titre: 'Du plus lourd au plus léger', aide: 'Cliquez à gauche ou à droite du centre. Suivez la frise du bord vers le centre. Les deux grands anneaux en entraînent un autre.', anneaux: [['colonne', 'flamme', 'epi', 'tour', 'serpent', 'etoile'], ['vague', 'lune', 'galere', 'oeil', 'vent'], ['masque', 'main', 'taureau', 'coq', 'soleil'], ['poisson', 'oreille', 'rose', 'terre']], cible: ['colonne', 'vague', 'masque', 'poisson'], lies: [[3], [2]], centre: 'oreille' });
   if (!ok) return D('La pierre écoute, la mer garde, la voix est gardée, le silence la rend. Du plus lourd au plus léger. Reprenons.');
   F.moz_disque = 1; gagne('moz_disque', 20); await D('*sfx verrou\nLa pierre, la mer, la voix, le silence.\nLe couvercle se soulève tout seul. Il n\'attendait que d\'être compris. Je connais des doyens comme ça.');
   await art('cine_10b', `G: Un disque de bronze, posé sur du feutre neuf. Douze alvéoles autour. Une treizième au centre, creusée plus tard, à la main.
@@ -913,7 +913,7 @@ VOI: Schönes Lied. Was heißt das?
 LEI: C'est l'histoire d'un âne.
 *wait 400
 Merci pour l'âne. Bon. L'eau des larmes descend de la source jusqu'aux vasques. Il faut la faire monter. Les bouchons, derrière les vagues.`); }
-  const ok = await essai('tuyaux', { titre: 'La plomberie de la déesse', aide: 'Clic : tourner un conduit. Menez l\'eau de la source, à gauche, jusqu\'au puits du front, à droite.', nx: 8, ny: 4, graine: 11 });
+  const ok = await essai('tuyaux', { titre: 'La plomberie de la déesse', aide: 'Cliquez sur les conduits pour guider l’eau de la source, à gauche, jusqu’au puits du front, à droite.', nx: 8, ny: 4, graine: 11 });
   if (!ok) return D('*sfx eau\nL\'eau sort par l\'oreille gauche. La déesse ne s\'y attendait pas. Moi non plus.\nLEI: « L\'âne est bien lent, ce soir, mon petit professeur... »');
   await D(`*sfx mecanisme
 Tout est relié. Toute la source pousse derrière un seul bouchon, et le bouchon tremble dans ma main.

@@ -9,7 +9,7 @@ C('THO', 'Barnaby Thorne', '#b8d0f0', null); C('ODI', 'Odile Fauvel', '#f0b8d0',
 CH[16] = {
   titre: 'L\'homme qui vendait demain', lieu: 'Villa Malaspada, près de Catane', ville: 'Catane', date: '16 juillet 1939, 22 h 30', image: 'cine_16a', debut: 'vil_grille', entree: 'def', garde: ['ter_carton'],
   but: () => F.vil_parti ? 'Éteindre le soleil, et partir.' : F.vil_ordre ? 'Occuper quarante hommes en gris jusqu\'au matin, dans une gare qui n\'existe pas.' : F.vil_vale ? 'Sortir du laboratoire. Quarante hommes attendent derrière la porte.' : F.vil_verrou && G.s.room === 'vil_laboratoire' ? 'Vale est ici. Lui faire expliquer ce qu’il prépare avec Kessler.' : F.vil_verrou ? 'Trouver Vale, de l\'autre côté du miroir.' : F.vente ? 'Reprendre à l\'autre Jones la clé du miroir.' : F.vil_masques ? 'Apprendre ce que Kessler vend, exactement.' : G.s.seen['room:vil_cuisine'] ? 'Servir le champagne, et découvrir qui se cache sous quel masque.' : 'Entrer à la villa, sans être annoncé.',
-  resume: 'Dans une villa gardée par des monstres de pierre, cinq acheteurs masqués se disputent la nouvelle de demain. Kessler ne prédit rien : il promet, puis il fait livrer. Demain, à 23 h 57, sous l\'Etna, un orgue de pierre parlera avec des voix volées. Vale y travaille. Il a suivi la seule voix qu\'il voulait entendre.',
+  resume: 'Dans le coffre du directeur de la mine, une invitation à la villa Malaspada. Kessler y réunit ses acheteurs masqués. Leïla a ses entrées. Indy va devoir passer par les cuisines.',
   acquis: { f: { vente: 'accuse', vil_double: 'engage', vil_troupe: 1 }, inv: ['catalogue'] },
   async intro() { music('villa'); await go('vil_grille', 'def'); },
 };
@@ -185,7 +185,7 @@ Et vous restez ?
 CHAU: Je finis ma semaine. Jeudi, je prendrai l'autobus.` },
     { q: 'Quel masque porte votre patron ?', a: `CHAU: Je n'ai pas le droit de le dire.
 *wait 300
-CHAU: Quinze ans que je conduis pour lui. Il m'appelle Firmin. Je m'appelle Paul. Je le lui ai dit, les premières années. Mais j'étais assis à sa gauche.
+CHAU: Quinze ans que je le conduis. Il m'appelle toujours Firmin. Moi, c'est Paul. J'ai essayé de le lui dire, mais j'étais à sa gauche.
 Et alors ?
 CHAU: À gauche, il n'entend rien. C'est le métier qui veut ça. Ça fait du bruit, ce qu'il fabrique.
 *set vil_paul` },
@@ -302,10 +302,10 @@ async function vilPrendPlateau() {
   if (!F.vil_vetu) return D('PAT: Avec ce blouson ?! On va croire que je l\'ai fait livrer par la mine ! La veste !');
   if (!F.vil_service) return D('PAT: Qui vous a dit de prendre le plateau ? C\'est MOI qui dis de prendre le plateau ! Annoncez-vous !');
   F.vil_plateaupris = 1; give('vil_plateau'); gagne('vil_plateau', 5);
-  await art('cine_16a', `N: Par le passe-plat, on voyait arriver les invités. Des loups, des plumes, des becs. Ils se saluaient très bas, sans se nommer.
+  await art('cine_16a', `N: Par le passe-plat, je voyais défiler des masques à plumes. Les invités se saluaient bien bas, sans se nommer.
 N: Chacun était venu incognito, et chacun semblait un peu vexé qu'on ne le reconnaisse pas.
 G: Personne ne regarde un serveur. Si je l'avais su plus tôt, j'aurais économisé un genou et deux passeports.
-N: La veste a craqué dans le dos. Personne n'a regardé ça non plus.`);
+N: La veste a craqué. J'ai continué à servir.`);
 }
 async function vilVersSalon() {
   if (F.vil_plateaupris) return 'vil_vente';
@@ -414,7 +414,7 @@ LEI: Je ne sais pas lequel est sous quel masque. Fais-les parler. Moi, je suis u
   ]);
 }
 async function vilDeduit() {
-  const ok = await essai('deduction', { titre: 'Qui est sous quel masque ?', aide: 'Cliquez une case pour changer la réponse. Chaque métier ne sert qu\'une fois.', sujets: ['le Lion', 'le Renard', 'le Coq', 'la Chouette', 'le Bélier'], cases: ['le fabricant d\'obus', 'le ministre', 'le banquier', 'la patronne de journaux', 'l\'assureur'], bon: [2, 4, 0, 3, 1], indices: ['De gauche à droite : le Lion, le Renard, le Coq, la Chouette, le Bélier. Le sixième fauteuil est vide.', 'Le ministre a exigé le bout, côté porte.', 'Le Coq n\'entend que d\'une oreille. L\'autre est restée sur un champ de tir.', 'Le banquier ne s\'assoit jamais à côté du fabricant d\'obus.', 'La Chouette ne demande pas si c\'est vrai. Elle demande à quelle heure.'], non: 'LEI: Non. Relis ce qu\'a dit le pâtissier sur les voisins de table.' });
+  const ok = await essai('deduction', { titre: 'Qui est sous quel masque ?', aide: 'Cliquez sur une case pour changer la réponse. Chaque métier ne sert qu\'une fois.', sujets: ['le Lion', 'le Renard', 'le Coq', 'la Chouette', 'le Bélier'], cases: ['le fabricant d\'obus', 'le ministre', 'le banquier', 'la patronne de journaux', 'l\'assureur'], bon: [2, 4, 0, 3, 1], indices: ['De gauche à droite : le Lion, le Renard, le Coq, la Chouette, le Bélier. Le sixième fauteuil est vide.', 'Le ministre a exigé le bout, côté porte.', 'Le Coq n\'entend que d\'une oreille. L\'autre est restée sur un champ de tir.', 'Le banquier ne s\'assoit jamais à côté du fabricant d\'obus.', 'La Chouette ne demande pas si c\'est vrai. Elle demande à quelle heure.'], non: 'LEI: Non. Relis ce qu\'a dit le pâtissier sur les voisins de table.' });
   if (!ok) return D('LEI: Prends ton temps. J\'ai encore quatre vis.');
   F.vil_masques = 1; gagne('vil_masques', 20); music('mystere'); await D(`LEI: Un banquier, un assureur, des obus, un journal, un ministre. On dirait le début d'une histoire drôle.
 J'ai lu les cartons, sous les verres. Même jour, même heure. La Bourse ferme. La mer est calme. C'est la guerre. C'est la paix. C'est un incident.
@@ -505,14 +505,14 @@ KES: Et celui d'en face, croyez-vous qu'il attende ?
 Il a posé la question comme on propose un sucre.
 *set vil_heure` },
     { q: 'Où cela ?', a: `KES: Sous la montagne que vous voyez de la cuisine. Il y a là-dessous un instrument. Il a vingt-cinq siècles, et il est accordé.
-KES: Demain soir, toute la Méditerranée entendra des voix qu'elle connaît. Elles diront des choses différentes. Chacune aura l'air d'être la première.
+KES: Demain soir, chaque pays entendra ses propres ministres. Chacun apprendra que son voisin vient de tirer.
 Vous me racontez tout.
-KES: Je l'ai vendu, docteur. Ce n'est plus un secret, c'est une livraison.
+KES: Tout est vendu, docteur. Il ne me reste qu'à livrer.
 *set vil_lieu` },
-    { q: 'Vous voulez la guerre à ce point ?', a: `KES: Vous me prêtez une passion. Je n'en ai pas.
-KES: J'ai remarqué que les gens paient pour avoir peur un jour avant les autres. Alors j'ouvre un jour plus tôt.
+    { q: 'Vous voulez la guerre à ce point ?', a: `KES: La guerre ? Mes clients n'ont jamais commandé que quelques minutes d'avance.
+KES: Une minute pour acheter. Une autre pour vendre. À la troisième, la Bourse ferme.
 *wait 400
-KES: Regardez-les. Ils sont cinq, et ils ont chacun une raison raisonnable. J'ai cherché un méchant, au début, pour m'associer. Je n'en ai pas trouvé. Je n'en ai pas eu besoin.` },
+KES: Regardez ces cinq messieurs. Pas un ne veut commencer. Tous ont payé pour tirer les premiers.` },
     { q: 'Vous m\'aviez proposé un poste, à Berlin.', a: `KES: Expert en authenticité. Vous m'avez répondu avec une chaise.
 Elle était fausse.
 KES: Je le savais. C'est pour cela que je vous l'avais avancée.` },
@@ -839,7 +839,7 @@ Un miroir renvoie la lumière. Un comédien cligne des yeux.
 LEI: Alors c'est simple. Je tiens la lampe, tu fais pivoter les cadres. Et toi, là-bas, ne bouge pas, je fais le point.
 FJO: ... Je suis bien, là ?
 LEI: Tu es très bien.`); }
-  const ok = await essai('miroirs', { titre: 'Le seul qui cligne des yeux', aide: 'Clic : basculer un miroir. Amenez le rayon de Leïla jusqu\'à l\'autre Jones.', plan: ['..#.....', './\\/#.#.', '>..\\..//', '.#/..../', '..../*.\\'], but: 'masque' });
+  const ok = await essai('miroirs', { titre: 'Le seul qui cligne des yeux', aide: 'Cliquez sur les miroirs pour diriger le rayon de Leïla vers l’autre Jones.', plan: ['..#.....', './\\/#.#.', '>..\\..//', '.#/..../', '..../*.\\'], but: 'masque' });
   if (!ok) return D('LEI: Tu m\'éclaires, moi.\nTu es dans dix miroirs.\nLEI: Ce n\'est pas une raison. On reprend.').then(() => { F.vil_sombre = 0; });
   gagne('vil_equipe', 20); await D(`*sfx declic
 FJO: Aïe ! Par en dessous ! On n'éclaire pas quelqu'un par en dessous, on voit les raccords !
@@ -1127,7 +1127,7 @@ Une voiture démarre. Elle ne se presse pas. Il n'a jamais été aussi calme, et
 async function vilBlindee() {
   if (!F.vil_vale) { await D('VAL: Elle est fermée. Il n\'y a que des câbles, et une cave. Je n\'ai jamais demandé à voir.'); return null; }
   if (!F.vil_coffre) {
-    const ok = await essai('coffre', { titre: 'Le jour, l\'heure, la minute', aide: 'Trois nombres. Faites tourner le cadran à la souris ou aux flèches : le premier vers la droite, le deuxième vers la gauche, le troisième vers la droite. Le bon cran sonne plus sourd.', combi: [17, 23, 57] });
+    const ok = await essai('coffre', { titre: 'Le jour, l\'heure, la minute', aide: 'Tournez le cadran à la souris ou avec les flèches. Allez à droite, à gauche, puis à droite. Le bon cran produit un son plus sourd.', combi: [17, 23, 57] });
     if (!ok) { await D('LEI: Un homme qui n\'a qu\'une idée. Le jour, l\'heure, la minute. Il l\'a vendue à tout le monde, ce soir.'); return null; }
     F.vil_coffre = 1; gagne('vil_coffre', 15); await D(`*sfx verrou
 *sfx mecanisme

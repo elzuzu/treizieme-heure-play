@@ -5,19 +5,19 @@ C('ASSUN', 'Agata', '#e8c0b0', null); C('TURI', 'Vanni', '#e8d29a', null); C('PE
 
 CH[15] = {
   titre: 'La mine aux oiseaux', lieu: 'Pietrasorda, province de Caltanissetta', ville: 'Caltanissetta', date: '16 juillet 1939, 6 h', image: 'cine_15a', debut: 'ter_village', entree: 'def',
-  but: () => { const v = k => G.s.seen['room:' + k]; return v('ter_temple') ? 'Élargir la sortie pour Melo, avant que la nouvelle de demain ne devienne vraie.' : v('ter_sanctuaire') ? 'Quatre portes. Quatre hommes. Une seule bonne réponse.' : v('ter_puits') ? 'Rejoindre la quatrième galerie, celle qui n\'existe pas.' : F.ter_rocco ? 'Descendre au puits numéro trois malgré l\'homme en gris.' : 'Un village qui se tait, une enfant qui dessine des morts debout. Comprendre ce que tout le monde sait déjà.'; },
-  resume: 'Quatre mineurs ont percé un mur au fond d\'une soufrière et le mur s\'est mis à chanter. On les a déclarés morts. Leur contremaître les cachait, le village se taisait, une petite fille dessinait. Ils ont entendu, par un conduit antique qui va jusqu\'à l\'Etna, des voix célèbres répéter des nouvelles qui n\'ont pas encore eu lieu.',
+  but: () => { const v = k => G.s.seen['room:' + k]; return v('ter_temple') ? 'Élargir la sortie pour Melo, avant que la nouvelle de demain ne devienne vraie.' : v('ter_sanctuaire') ? 'Quatre portes. Quatre hommes. Une seule bonne réponse.' : v('ter_puits') ? 'Rejoindre la quatrième galerie, celle qui n\'existe pas.' : F.ter_rocco ? 'Descendre au puits numéro trois malgré l\'homme en gris.' : 'Les quatre hommes de l’ardoise sont peut-être vivants. Qui les a vus en dernier ?'; },
+  resume: 'Sur quatre disques, quatre mineurs annoncent leur propre mort. Leïla entend chaque fois la même respiration. À Pietrasorda, une petite fille a dessiné les quatre hommes debout sous la montagne.',
   acquis: { f: { ouvriers: 'blesse', ter_phrase: 1, ter_rose: 1 }, inv: ['ter_carton'] },
   async intro() {
     music('mine');
     await art('cine_15a', `N: Pietrasorda, province de Caltanissetta. Dimanche 16 juillet 1939, six heures du matin.
-G: Le train ne s'arrête pas ici. Nous, si. Un viaduc, un talus jaune, et au bout du talus, un village.
-G: Il y avait quatre disques, dans une petite caisse. Quatre mineurs qui annonçaient leur propre mort, avec une seule respiration pour les quatre.
-N: À l'entrée du village, un enfant nous attendait. Casquette trop grande, gilet d'un autre. Il n'a pas dit bonjour. Il a levé une ardoise.
+G: Le train a franchi le viaduc sans s'arrêter. Nous avons fini le voyage sur le talus, juste au-dessus du village.
+G: Dans le train, quatre mineurs annonçaient leur mort sur quatre disques. Leïla a reconnu le même souffle sur les quatre.
+N: À l'entrée du village, un enfant en casquette nous a barré le chemin. Sans un mot, il a levé une ardoise.
 N: Quatre bonshommes sous une montagne.
 LEI: Ils sont debout.
 G: Et alors ?
-LEI: Les morts, les enfants les dessinent couchés.
+LEI: Regarde leurs jambes, Jones. Ils attendent qu'on vienne les chercher.
 N: L'enfant m'a mis l'ardoise dans les mains et s'est sauvé. Sous la casquette, il y avait deux tresses.`);
     await enquete('craie');
     G.s.inv.push('ter_ardoise'); await go('ter_village', 'def');
@@ -54,7 +54,7 @@ X('ter_noyau', 'ter_ardoise', () => D('Quatre hommes debout, et des restes de re
 X('ter_entete', 'ter_carton', () => D('Deux beaux papiers. L\'un vend demain, l\'autre pourrait mentir sur hier.'));
 
 RELIQUE('ter_sifflet', 15, 'le sifflet du caruso', 'Un oiseau de terre cuite de Caltagirone, grand comme un pouce. Un enfant l\'a descendu au fond vers 1880 et l\'a caché au contremaître. Il siffle encore, un peu enroué.');
-RELIQUE('ter_drachme', 15, 'l\'aigle et le crabe', 'Une monnaie d\'argent d\'Akragas, l\'actuelle Agrigente. D\'un côté un aigle, de l\'autre un crabe. L\'un regarde ailleurs, l\'autre part de côté : une monnaie de diplomates.');
+RELIQUE('ter_drachme', 15, 'l\'aigle et le crabe', 'Une monnaie d\'argent d\'Akragas, l\'actuelle Agrigente. D\'un côté, un aigle. De l\'autre, un crabe. L\'un regarde ailleurs, l\'autre part de côté : une monnaie de diplomates.');
 COUPURE('ter_journal', 15, 'Le journal du 16 juillet 1939', 'Haut-Adige : les derniers touristes étrangers ont plié bagage. Rome parle de mesure provisoire. Berne proteste. Les hôteliers aussi, plus fort.\nÀ Londres, sir Oswald Mosley réunit ce soir ses partisans à Earls Court, au nom de la paix. On attend des dizaines de milliers de chaises.\nTour de France : repos à Royan. René Vietto garde le maillot jaune. Ni l\'Italie ni l\'Allemagne n\'ont envoyé d\'équipe.\nCuriosité : on peut désormais parier sur tout, y compris sur la date de la guerre. La cote change d\'heure en heure. On a remarqué que certains gros parieurs gagnent toujours, et toujours la veille.');
 
 /* ---------- objectifs et indices ---------- */
@@ -430,7 +430,7 @@ async function terFaux() {
   if (F.ter_ordrefait) return D('J\'ai déjà signé Lo Monaco une fois aujourd\'hui. Deux fois, ça devient une carrière.');
   if (!F.ter_ruse) return D('J\'ai l\'encre et la conscience tranquille. Il me manque une raison d\'écrire.');
   if (!has('ter_entete')) return D('Il me faut du papier de la maison. Il y en a sur le sous-main.');
-  const ok = await essai('faux', { titre: 'Un ordre de visite', aide: 'Cliquez chaque ligne pour changer la formule. L\'homme en gris lit mal l\'italien, mais il lit les dates.', entete: 'Direction des soufrières de Pietrasorda', signature: 'Lo Monaco', bouton: 'Signer Lo Monaco', lignes: [
+  const ok = await essai('faux', { titre: 'Un ordre de visite', aide: 'Cliquez sur chaque ligne pour changer la formule. L\'homme en gris lit mal l\'italien, mais il lit les dates.', entete: 'Direction des soufrières de Pietrasorda', signature: 'Lo Monaco', bouton: 'Signer Lo Monaco', lignes: [
     { nom: 'Objet de la visite', choix: ['Rouvrir la mine lundi', 'Constater les décès, pour l\'assurance', 'Curiosité scientifique'], bon: 1, non: 'Rouvrir ? S\'instruire ? Cet homme garde un puits fermé. Il n\'y a que l\'argent des morts qui passe les cadenas.' },
     { nom: 'Fait à Pietrasorda, le', choix: ['16 juillet', '22 juin', '13 juillet'], bon: 2, non: 'Le directeur est parti vendredi 14 au matin, avec trois valises. Et avant le 24 juin, il n\'y avait officiellement aucun mort.' },
     { nom: 'Lieu du constat', choix: ['La quatrième galerie', 'La troisième galerie', 'Partout où c\'est utile'], bon: 1, non: 'Les avis de deuil disent la troisième. Nommer la quatrième, c\'est avouer qu\'on sait.' },
@@ -927,7 +927,7 @@ LEI: Mais ici, au moins, personne ne me coupe la parole.` },
 }
 async function terTuyaux() {
   if (F.ter_air2) return D('L\'air passe. Je n\'y touche plus. J\'apprends.');
-  const ok = await essai('tuyaux', { titre: 'L\'air de la quatrième', aide: 'Clic : tourner un coude. L\'air entre par la gauche. Il doit ressortir par la droite, vers l\'éboulement.', nx: 8, ny: 4, graine: 15, son: 'souffle', couleur: '#cfe8dc' });
+  const ok = await essai('tuyaux', { titre: 'L\'air de la quatrième', aide: 'Cliquez sur les coudes pour les orienter. Guidez l’air de gauche à droite, vers l’éboulement.', nx: 8, ny: 4, graine: 15, son: 'souffle', couleur: '#cfe8dc' });
   if (!ok) return D('La flamme baisse encore. Un instant, je m\'assois. Deux instants.\nLEI: Debout. On recommence.');
   F.ter_air2 = 1; await D(`*sfx souffle
 *wait 400
@@ -1026,7 +1026,7 @@ TURI: Non. C'est vrai qu'elles sont grandes.`, '*': 'SARIN: Gardez, monsieur. On
 });
 async function terLeilaSalle() {
   await tree('ter_lei5', [
-    { q: 'Comment savoir derrière quelle porte ils sont ?', if: () => !F.ter_porte, a: () => D(F.ter_ecoute ? 'LEI: Ils l\'ont dit. Trois fer, un bois : ça, c\'est eux. Et après : deux fer, deux bois. Ce sont les choses qu\'ils ont autour d\'eux.\nLEI: Relis l\'ardoise, et regarde les seuils.' : 'LEI: Ici, les coups viennent de partout. Mais dans la galerie, le rail les porte tout droit. Va écouter le rail.') },
+    { q: 'Comment savoir derrière quelle porte ils sont ?', if: () => !F.ter_porte, a: () => D(F.ter_ecoute ? 'LEI: Trois coups sur le fer, un sur le bois. Ça, c\'est leur signature. Ensuite, deux sur le fer, deux sur le bois. Ils décrivent ce qui les entoure.\nLEI: Compare l\'ardoise aux seuils des portes.' : 'LEI: Ici, l\'écho me trompe. Dans la galerie, le rail conduit le son. Pose l\'oreille dessus.') },
     { q: 'Tu crois que Kessler est venu ici ?', a: `LEI: Il a envoyé quelqu'un mesurer. Regarde le mur, il y a des traits de crayon, avec des fréquences.
 LEI: Il a compris avant nous. Ce n'est pas une tombe, c'est un cornet acoustique.` },
     { q: 'Et si on restait un peu ?', if: () => F.ter_porte, a: `LEI: Dans une salle qui entend tout ce qui se dit à vingt lieues ?

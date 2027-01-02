@@ -7,14 +7,14 @@ const istDit = () => F.moz_plan !== 'tu', istTard = () => F.moz_plan === 'tu' &&
 CH[11] = {
   titre: 'Le treizième coup', lieu: 'Istanbul', ville: 'Istanbul', date: '2 juillet 1939, 6 h 40', image: 'cine_11a', debut: 'ist_quai', entree: 'def',
   but: () => F.ist_tu ? 'Décider à qui confier le disque.' : F.ist_aveu ? 'Faire taire le treizième coup, avant midi.' : F.ist_entre ? 'Parler à Vale. Seul à seul.' : F.ist_lettre ? 'Entrer dans la citerne. Vale y sera à onze heures et demie.' : has('ist_remontoir') || F.ist_horloge ? 'Fouiller l\'étage de « monsieur Rose », dans la tour de Galata.' : F.ist_adresse ? (G.s.seen['room:ist_tour'] ? 'Trouver « Telsiz », au Grand Bazar, et la clé de l\'horloge de la tour.' : 'Trouver « Telsiz », au Grand Bazar. Et voir de près la tour du dessin.') : 'Vale est vivant. Lui faire dire pourquoi.',
-  resume: 'Le professeur Vale est vivant. Il donne rendez-vous à Indy et à Leïla sur le quai de Galata, avec deux cafés. Des hommes en gris le surveillent. Ou l\'accompagnent.',
+  resume: 'Le dessin trouvé à Mozia fixait rendez-vous à Indy sur le pont de Galata. Après un mois de recherches, Vale est là, deux cafés à la main. Les hommes en gris se tiennent à portée de voix.',
   acquis: { f: { disque: 'leila', ist_poing: 'baisse' }, inv: [] },
   async intro() {
     music('istanbul');
-    await art('cine_11a', `N: Istanbul, dimanche 2 juillet 1939, six heures quarante. La brume descend le Bosphore et se trompe de pont.
+    await art('cine_11a', `N: Istanbul, dimanche 2 juillet 1939, six heures quarante. La brume cache encore la moitié du pont de Galata.
 G: Un mois que je cherche le professeur Vale. J'ai fouillé son bureau, ses cours, ses poubelles et une tombe.
-G: Il est au milieu du pont de Galata. Il tient deux cafés. Il n'en a pas renversé une goutte.
-G: J'avais préparé une phrase. Je l'ai oubliée. Il me reste le poing.`);
+G: Et le voilà sur le pont, avec deux cafés. Comme si j'avais cinq minutes de retard.
+G: J'avais préparé un petit discours. En le voyant, j'ai fermé le poing.`);
     await go('ist_quai', 'def');
   },
 };
@@ -120,7 +120,7 @@ ${F.moz_sbivu ? 'Je connais le modèle. Le dernier pêchait sans fil.' : 'À sa 
     journal: { img: 'pr_journal', x: 192, y: 802, h: 30, n: 'le journal sur la caisse', if: () => !connait('journal_ist'), at: [310, 905, 'l'], look: 'Un journal en français, l\'édition du matin. Istanbul en imprime trois. Les gens d\'ici aiment savoir ce qu\'on raconte sur eux.', take: async () => { await trouve('journal_ist'); await D('Je garde la page. Il y est question de machines et de romanciers. Aucun des deux ne paraît inquiet.'); }, pensee: 'Prendre le journal du matin|Lire les titres' },
   },
   hs: {
-    vapeur: { n: 'le vapeur', p: [[0, 330], [160, 180], [300, 180], [310, 340], [520, 430], [740, 545], [750, 650], [690, 750], [480, 690], [270, 780], [150, 790], [0, 670]], at: [340, 892, 'b'], look: 'Un vapeur du Bosphore. Il va en face en douze minutes, avec du thé. La vieille ville, les mosquées, le Grand Bazar : tout est en face. C\'est une ville où l\'on habite toujours du mauvais côté.', exit: () => istVapeur(), son: 0, pensee: 'Traverser vers la vieille ville|Regarder le vapeur' },
+    vapeur: { n: 'le vapeur', p: [[0, 330], [160, 180], [300, 180], [310, 340], [520, 430], [740, 545], [750, 650], [690, 750], [480, 690], [270, 780], [150, 790], [0, 670]], at: [340, 892, 'b'], look: 'Il faut douze minutes au vapeur pour me déposer du côté du Grand Bazar. Juste le temps de boire un thé.', exit: () => istVapeur(), son: 0, pensee: 'Prendre le vapeur pour le Grand Bazar|Regarder le vapeur' },
     cheminee: { n: 'la cheminée du vapeur', p: [[150, 185], [300, 185], [308, 360], [150, 350]], look: 'L\'emblème rouge de la compagnie. Les cheminées sont repeintes chaque printemps. Le reste attend l\'automne.' },
     mat: { n: 'le mât', r: [380, 0, 40, 395], look: 'Un mât, sur un bateau à vapeur. Personne n\'a osé dire au charpentier qu\'on n\'en avait plus besoin.' },
     bouees: { n: 'les bouées', p: [[215, 580], [285, 580], [290, 675], [215, 675]], look: 'Rouge et blanc. Il y en a une pour dix passagers. Les neuf autres se tiennent à la courtoisie.' },
@@ -166,12 +166,12 @@ VAL: Elle l'a vu ?
 Non.
 *wait 500
 VAL: Merci.
-Ne me remerciez pas. J'ai exactement la même tête que vous, en ce moment, et je n'aime pas ça.`) },
+Gardez vos remerciements. C'est la première fois que je lui mens pour vous.`) },
     { q: 'Pourquoi parlez-vous si bas ?', a: `VAL: L'homme au journal. Il a un microphone dans son œillet. Il entend tout, à dix mètres.
 Comment le savez-vous ?
 VAL: C'est moi qui l'ai réglé.
 *wait 600
-VAL: Il sifflait. Je ne supporte pas un appareil qui siffle. C'est ma grande faiblesse, Jones : je répare.` },
+VAL: Il sifflait. J'ai eu l'imprudence de le lui réparer.` },
     { q: 'Dites-moi tout. Maintenant.', end: 1, a: async () => {
         await D(`VAL: Ici ? Non. Ici, l'air a des oreilles.
 *wait 300
@@ -452,13 +452,13 @@ LEI: D'accord. Ne me dites rien. Mais marchez devant, que je voie où vous mette
 
 /* ================= LA TOUR ================= */
 R('ist_tour', {
-  ch: 11, name: 'L\'étage de monsieur Rose', bg: 'bg_east3', amb: 'vent', music: 'mystere', sc: [810, 270, 1000, 432],
+  ch: 11, name: 'La tour de Galata', bg: 'bg_east3', amb: 'vent', music: 'mystere', sc: [810, 270, 1000, 432],
   walk: [[348, 855], [402, 815], [690, 808], [832, 812], [1280, 808], [1400, 806], [1690, 818], [1835, 842], [1925, 878], [2100, 926], [2130, 960], [2130, 1040], [6, 1040], [6, 984], [150, 952], [182, 942], [192, 905], [342, 892]],
   obs: [rond(1010, 902, 150, 15)],
   fg: [{ z: 930, p: [[1905, 642], [1960, 600], [2130, 600], [2160, 640], [2160, 930], [2135, 928], [2132, 720], [1970, 716], [1968, 868], [1936, 870], [1940, 712], [1906, 706]] }],
   entry: { def: [30, 1012, 'r'], ist_quai: [30, 1012, 'r'] },
   first: () => D(`*walk 430 930 r
-Cent quarante-trois marches. ${F.ist_poste ? 'Les guetteurs du feu m\'ont montré l\'étage sans me poser de question. Ils surveillent la ville, pas les locataires.' : 'Un Anglais à cheveux blancs ? Les guetteurs du feu n\'ont pas réfléchi longtemps. « Monsieur Rose. En dessous. » Ils surveillent la ville, pas les locataires.'}
+Cent quarante-trois marches. ${F.ist_poste ? 'J\'ai demandé monsieur Rose aux guetteurs d\'incendie. Ils m\'ont indiqué l\'étage sans lever les yeux.' : 'J\'ai décrit Vale aux guetteurs d\'incendie. Pour eux, c\'est « monsieur Rose ». Il occupe l\'étage juste au-dessous du leur.'}
 *wait 400
 Il n'y a personne. Il y a une horloge grande comme un moulin, commandée par un sultan qui n'a jamais payé. Elle est arrêtée.
 Et au milieu de la pièce, deux chaises face à face. Une grande et une petite.`),
@@ -573,7 +573,7 @@ async function istFaux() {
   await D(`REP: Le garde lit le turc ?
 Non. Il lit les ordres.
 REP: Alors il faut que ça ressemble. Dictez.`);
-  const ok = await essai('faux', { titre: 'Un ordre de K.', aide: 'Cliquez chaque ligne pour changer de formule. L\'ordre de service trouvé dans la tour dit tout ce qu\'il faut savoir.', entete: 'ORDRE DE SERVICE', signature: 'K.', bouton: 'Signer et souffler dessus', lignes: [
+  const ok = await essai('faux', { titre: 'Un ordre de K.', aide: 'Cliquez sur chaque ligne pour changer de formule. L\'ordre de service trouvé dans la tour dit tout ce qu\'il faut savoir.', entete: 'ORDRE DE SERVICE', signature: 'K.', bouton: 'Signer et souffler dessus', lignes: [
     { nom: 'Objet', choix: ['Relève des douze pavillons', 'Relève des treize pavillons', 'Visite de la citerne'], bon: 0, non: 'REP: Il y en a douze en bas. Le treizième est sur mon comptoir.' },
     { nom: 'Heure', choix: ['midi juste', '11 h 30', '5 h 20, à la turque'], bon: 1, non: 'La relève est à onze heures et demie. À midi, nous n\'aurons plus besoin de papier.' },
     { nom: 'Consigne', choix: ['Rentrer. Se taire.', 'Vous pouvez disposer, merci.', 'Prière de bien vouloir rentrer.'], bon: 0, non: 'REP: Il dit merci, cet homme ?\nJamais. Recommençons.' },
@@ -938,7 +938,7 @@ async function istPavillons(d) {
 *sfx cloche
 Le diapason sur le bâti. Les douze pavillons se mettent à ronronner. Dans les mains de Vale, le disque répond, une seconde plus tard.
 LEI: Je l'ai. Je vois la note. Trois boutons : la force, la hauteur, le moment. Il me faut l'inverse exact. Jones, tournez. Moi, j'écoute.`); }
-  const ok = await essai('ondes', { mode: 'annule', titre: 'Le contre-chant', aide: 'La courbe orange est le treizième coup, la bleue est notre réponse. Réglez les trois boutons jusqu\'à ce que leur somme devienne une ligne plate.', cible: [6, 4, 7], depart: [3, 7, 2], noms: ['La force', 'La hauteur', 'Le moment'] });
+  const ok = await essai('ondes', { mode: 'annule', titre: 'Le contre-chant', aide: 'Annulez le treizième coup, en orange, avec l’onde bleue. Réglez les trois boutons jusqu’à obtenir une ligne plate.', cible: [6, 4, 7], depart: [3, 7, 2], noms: ['La force', 'La hauteur', 'Le moment'] });
   if (!ok) return D('LEI: Non. On l\'entend encore. Une ville entière s\'arrêterait pour moins que ça. Recommencez.');
   F.ist_chante = 1; await D(`LEI: Plate. Elle est plate. Ne bougez plus. Personne ne respire.
 VAL: Onze heures cinquante-neuf.

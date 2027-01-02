@@ -6,11 +6,15 @@ POSES.tient = POSES.reach; GESTES.tient = GESTEST.tient = 'donne'; MAIN0.tient =
 const epiFin = () => F.fin || 'silence', epiPar = o => o[epiFin()];
 CH[19] = {
   titre: `Le silence d'après`, lieu: `Une plage, au pied de l'Etna`, ville: 'Etna', date: `18 juillet 1939, à l'aube`, image: 'cine_19b', debut: 'epi_plage', entree: 'def', garde: [],
-  but: () => G.s.room === 'epi_musee' ? !F.epi_lu ? `Lire le courrier de l'été.` : !F.epi_vu ? `Regarder ce que nous avons rapporté.` : !F.epi_nuit ? `Éteindre le soleil.` : `Fermer la caisse.` : F.epi_ecoute ? `Dire au revoir, et prendre le chemin du village.` : F.epi_pile ? `Trouver l'endroit où personne ne parle.` : `Faire marcher le poste du bateau.`,
-  resume: `La treizième heure est passée. Kessler a suivi une voix dans le noir, et l'orgue s'est tu. Il ne reste qu'une plage, un matin, et des gens qui n'ont pas dormi.`,
+  but: () => G.s.room === 'epi_musee' ? epiTunis() ? `Lire la lettre de Leïla, postée à Tunis.` : !F.epi_lu ? `Lire le courrier de l'été.` : !F.epi_vu ? `Regarder ce que nous avons rapporté.` : !F.epi_nuit ? `Éteindre le soleil.` : `Fermer la caisse.` : F.epi_ecoute ? `Dire au revoir, et prendre le chemin du village.` : F.epi_pile ? `Retrouver la fréquence que Kessler se réservait.` : `Faire marcher le poste du bateau.`,
+  resume: 'Au matin, l’orgue de l’Etna s’est tu. Sur la plage, Leïla veut encore écouter la radio. Le poste du bateau n’a plus de pile.',
   acquis: {},
   async intro() {
-    if (!F.fin) F.fin = 'silence'; if (epiFin() !== 'silence' && !has('disque')) give('disque', 1); if (epiFin() !== 'preuves' && !has('cloche')) give('cloche', 1);
+    if (!F.fin) F.fin = 'silence';
+    if (epiFin() === 'silence') lose('disque');
+    else if (!has('disque')) give('disque', 1);
+    if (epiFin() === 'preuves') lose('cloche');
+    else if (!has('cloche')) give('cloche', 1);
     music('epilogue'); await go('epi_plage', 'def');
   },
 };
@@ -25,9 +29,9 @@ X('epi_cuirasse', 'epi_seau', () => D(`Un seau de zinc, une cuirasse de cuivre, 
 
 /* ---------- objectifs ---------- */
 OBJ(19, 'poste', 'Faire marcher le poste', () => F.epi_poste, () => F.epi_pile, [`La pile est morte. Leïla se contenterait d'un tout petit peu de courant.`, `Deux métaux différents, et de l'eau salée entre les deux. Il y a du zinc sur le sable, de l'eau plus qu'il n'en faut, et du cuivre sur le dos d'un chevalier.`, INDICE(() => `Prends le seau, remplis-le dans la mer. Parle à Nino pour emprunter la cuirasse de Roland${F.cale === 'cylindres' && !F.opr_excuse && !F.epi_excuse ? ` : il attend des excuses, et des vraies` : ''}. Mets la cuirasse dans le seau plein.`)]);
-OBJ(19, 'rien', `Trouver le silence`, () => F.epi_pile, () => F.epi_ecoute, [`Tout le monde parle, ce matin. Cherche la place vide.`, `Ce n'est pas une station. C'est l'endroit où il n'y en a pas.`, `Tourne l'aiguille vers le haut de la bande, après Daventry, là où il n'y a plus qu'un peu de souffle.`]);
+OBJ(19, 'rien', `Trouver le silence`, () => F.epi_pile, () => F.epi_ecoute, [`Tout le monde parle, ce matin. Cherche la place vide.`, `Cherche après le bulletin anglais, dans le haut de la bande.`, `Place l'aiguille sur la graduation 90, au-delà de Daventry, puis confirme.`]);
 OBJ(19, 'partir', 'Partir', () => F.epi_ecoute, () => F.epi_parti, [`Il y a des gens à saluer.`, `Vale et Nino sont encore là. Après, ce sera plus long.`, `Prends le chemin du village, au fond de la plage.`]);
-OBJ(19, 'courrier', 'Lire le courrier', () => G.s.seen['room:epi_musee'], () => F.epi_lu, [`Tout l'été est arrivé par la poste.`, `La pile de lettres est sur le banc, sous la fenêtre de droite.`, `Lis au moins quatre lettres. Celle de Tunis est au fond de la pile.`]);
+OBJ(19, 'courrier', 'Lire le courrier', () => G.s.seen['room:epi_musee'], () => F.epi_lu, [`Tout l'été est arrivé par la poste.`, `La pile de lettres est sur le banc, sous la fenêtre de droite.`, `Lis quatre envois, puis ouvre la lettre de Tunis qui apparaît en tête de liste.`]);
 OBJ(19, 'vitrine', 'Regarder la vitrine', () => G.s.seen['room:epi_musee'], () => F.epi_vu, [`Marcus a rangé tout ce que j'ai rapporté.`, `La grande vitrine du milieu a quatre rayons.`, `Regarde un des quatre rayons de la grande vitrine. Tu peux aussi l'ouvrir, pour voir chaque objet de près.`]);
 OBJ(19, 'nuit', 'Fermer la caisse', () => F.epi_lu && F.epi_vu, () => F.epi_nuit && F.epi_caisse, [`On ne range pas un secret en plein soleil.`, `Le soleil du musée est un projecteur, derrière la fenêtre.`, `Sers-toi de la grande fenêtre pour éteindre le soleil. Ensuite, sers-toi de la caisse.`]);
 
@@ -106,7 +110,7 @@ LEI: C'est ça que je voudrais vérifier. Il y a un poste, dans ce bateau. Viens
 ${epiPar({ preuves: `N: Un peu plus loin, Vale parlait avec un brigadier. Ils avaient l'air de chercher lequel des deux emmenait l'autre.`, silence: `N: Un peu plus loin, Vale regardait la mer. Il avait gardé une main dans sa poche. Celle où il n'y avait rien.`, rose: `N: Un peu plus loin, Vale tendait la main à la pluie. Il y avait eu trois gouttes. Il voulait être sûr de n'en manquer aucune.` })}`);
 }
 const epiLeila = () => tree('epi_lei', [
-  { q: 'Que faut-il à ce poste ?', if: () => !F.epi_pile, keep: 1, mute: 1, a: () => D(`*set epi_poste\nLEI: ${has('epi_mer') ? `Tu as le zinc et le sel. Il me manque du cuivre. Du beau, du rouge. ${has('epi_cuirasse') ? 'Et tu en as sous le bras.' : 'Il y a un chevalier, là-bas, qui en porte plus que nous.'}` : has('epi_seau') ? 'Du zinc. Bien. Remplis-le dans la mer, et trouve-moi du cuivre.' : 'Un volt. Un seul. Deux métaux différents, de l\'eau salée entre les deux, et le courant passe. Même les métaux ont besoin d\'un peu de larmes pour se parler.'}`) },
+  { q: 'Que faut-il à ce poste ?', if: () => !F.epi_pile, keep: 1, mute: 1, a: () => D(`*set epi_poste\nLEI: ${has('epi_mer') ? `Tu as le zinc et le sel. Il me manque du cuivre. Du beau, du rouge. ${has('epi_cuirasse') ? 'Et tu en as sous le bras.' : 'Il y a un chevalier, là-bas, qui en porte plus que nous.'}` : has('epi_seau') ? 'Du zinc. Bien. Remplis-le dans la mer, et trouve-moi du cuivre.' : 'Un volt suffira. Plonge deux métaux différents dans l\'eau salée, je te fais une pile.'}`) },
   { q: 'Tu n\'as pas dormi.', a: `LEI: J'ai essayé. Dès que je ferme les yeux, je compte les fréquences. Comme d'autres comptent des moutons. Les miens parlent tous.
 *wait 400
 Et ce matin ?
@@ -247,28 +251,28 @@ LEI: Un volt. Un tout petit volt.
 LEI: Pour écouter Rome, non. Pour ce que je cherche, oui.
 *wait 300
 *sfx radio
-LEI: Assieds-toi. Tourne doucement. Et ne t'arrête pas sur quelqu'un.
+LEI: Assieds-toi. Tu te souviens de la fréquence que Kessler se réservait, tout en haut de la bande ? Écoute.
 *pose assis_sol
 *wait 1400`);
 }
 async function epiRadio() {
   F.epi_poste = 1; if (!F.epi_pile) return D(`*sfx declic\nRien.\nLEI: C'est le mauvais rien. Celui-là, c'est la pile.\n*wait 300\nLEI: Trouve-moi du zinc, du cuivre et de l'eau salée. Je m'occupe du reste.`);
   if (F.epi_ecoute) return D(`Je l'ai laissé où il était. On ne déplace pas ce genre de choses.`);
-  G.hero.pose = 'assis_sol'; const ok = await essai('radio', { titre: 'La place vide', aide: `Faites glisser l'aiguille. Ce matin, on ne cherche personne.`, depart: 14, cible: 5, non: `LEI: Non, là, il y a quelqu'un. Laisse-le tranquille.`, bouton: `S'arrêter ici`, stations: [
+  G.hero.pose = 'assis_sol'; const ok = await essai('radio', { titre: 'La place vide', aide: `Retrouvez la fréquence de Kessler en haut de la bande, au-delà de Daventry.`, depart: 14, cible: 5, non: `LEI: Non, là, il y a quelqu'un. Laisse-le tranquille.`, entreStations: 'Entre deux fréquences. Cherchez au-delà de Daventry.', bouton: `S'arrêter ici`, stations: [
     { f: 22, nom: 'Radio-Rome', texte: 'Un, deux, un, deux. La gymnastique du matin. Le monsieur a passé une excellente nuit.' },
     { f: 36, nom: 'Radio-Marseille', texte: 'La criée. Le rouget est en hausse. Aucun navire n\'est signalé perdu.' },
     { f: 49, nom: 'Tunis', texte: 'Quelqu\'un accorde un oud. Derrière lui, un vrai coq, qui n\'a pas été invité.' },
     { f: 60, nom: 'Entre deux', texte: 'Huit personnes se disent bonne nuit. Aucune ne raccroche.' },
     { f: 74, nom: 'Daventry', texte: 'Le bulletin météorologique, pour les bateaux. Vent faible. Visibilité bonne. Répété deux fois.' },
-    { f: 90, nom: '', texte: 'Un peu de souffle. De la place.' }] });
-  if (!ok) return D(`LEI: Prends ton temps. Il ne va pas s'en aller. C'est même ce qu'il a de mieux.`);
+    { f: 90, nom: '', texte: 'La treizième fréquence. Aucune voix. Rien que le souffle régulier du poste.' }] });
+  if (!ok) return D(`LEI: Passe le bulletin anglais. Encore un peu vers la droite.`);
   F.epi_ecoute = 1; gagne('epi_ecoute', 20); music('emotion');
   await art('cine_19b', `*wait 900
 LEI: Là.
 *wait 1500
 N: Nous avons écouté.
 *wait 1200
-LEI: C'était la fréquence de Kessler. La treizième. Il l'avait gardée pour lui.
+LEI: La treizième. Il l'avait gardée pour lui tout seul.
 Et maintenant ?
 LEI: Maintenant, c'est libre.
 *wait 1200
@@ -436,7 +440,7 @@ R('epi_musee', {
     sandale: { img: 'it_etn_sandale', x: 108, y: 640, h: 34, z: 1, ombre: 0, if: () => F.etn_sandale === 'musee' },
     paquet: { img: 'pr_epi_paquet', x: 1470, y: 783, h: 34.7, z: 903, ombre: 0, if: () => epiFin() === 'silence' && !F.epi_paquet && !has('epi_platre') && !F.epi_caisse },
     caisse: { get img() { return epiCouvercle(); }, get x() { return epiCouvercle() === 'pr_epi_caisse' ? 1488 : 1470.8; }, y: 902, get h() { return epiCouvercle() === 'pr_epi_caisse' ? 165 : 147.7; }, n: 'la caisse', geste: 0, at: [1295, 912, 'r'], look: () => D(`Une caisse en bois blanc, de la paille, deux anneaux pour un cadenas. Aucune inscription. ${epiPar({ preuves: `Elle attend un disque qui a dit tout ce qu'il savait, une fois.`, silence: `Elle attend un disque en plâtre.`, rose: `Elle attend un plat de bronze qui n'a plus rien à dire.` })}`), use: () => epiCaisse(), on: { disque: () => epiCaisse(), epi_platre: () => epiCaisse(), cloche: `Pas là-dedans. Elle, je veux qu'on puisse la voir. Et vérifier qu'elle se tait.` }, pensee: { use: 'Ranger le disque dans la caisse', look: 'Examiner la caisse' } },
-    courrier: { img: 'pr_epi_courrier', x: 1500, y: 640, h: 34, z: 720, n: 'le courrier', at: [1500, 790, 'b'], near: 1, look: () => D(`Une pile de lettres, tenue par une ficelle. Des timbres de sept pays. Il y en a trois en guerre. On le voit aux enveloppes : quelqu'un les a ouvertes avant moi, et recollées de travers.`), use: () => epiCourrier(), take: () => epiCourrier(), open: () => epiCourrier(), pensee: { use: 'Lire le courrier > Lire une autre lettre', take: 'Prendre la pile de lettres', open: 'Ouvrir une enveloppe', look: 'Regarder la pile de lettres' } },
+    courrier: { img: 'pr_epi_courrier', x: 1500, y: 640, h: 34, z: 720, n: 'le courrier', at: [1500, 790, 'b'], near: 1, look: () => D(`Sept pays sur les timbres. Pour trois d'entre eux, la censure a eu l'amabilité de recoller les enveloppes.`), use: () => epiCourrier(), take: () => epiCourrier(), open: () => epiCourrier(), pensee: { use: () => epiTunis() ? 'Ouvrir la lettre de Tunis' : 'Lire le courrier > Lire une autre lettre', take: 'Prendre la pile de lettres', open: 'Ouvrir une enveloppe', look: 'Regarder la pile de lettres' } },
     combine: { img: 'pr_epi_combine', x: 1280.5, y: 618, h: 178, z: 836, ombre: 0, if: () => epiEnLigne() },
     tel: { get img() { return epiEnLigne() ? 'pr_epi_telsans' : 'pr_epi_tel'; }, get x() { return epiEnLigne() ? 1292.6 : 1294; }, y: 782, get h() { return epiEnLigne() ? 208.9 : 214; }, n: 'le téléphone', at: [1330, 835, 'l'], look: `Il est noir, il est lourd, et il a l'air de savoir quelque chose. Tous les téléphones ont cet air-là, depuis juin.`, use: () => D(F.epi_nuit ? `*set epi_ligne
 *pose chapeau
@@ -564,7 +568,12 @@ Comme une question.
 MAR: Et on n'a pas le droit de savoir laquelle.
 On n'a pas le droit de répondre. C'est pire.`); };
 /* ---------- le courrier ---------- */
-const epiLu = s => { F.epi_nl = (F.epi_nl || 0) + 1; return D('*sfx papier\n' + s); };
+const epiTunis = () => (F.epi_nl || 0) >= 4 && !F.epi_lu;
+const epiLu = s => {
+  F.epi_nl = (F.epi_nl || 0) + 1;
+  const tunis = F.epi_nl === 4 && !F.epi_lu ? `\nTiens. Le cachet de Tunis. Je reconnais l'écriture de Leïla.` : '';
+  return D('*sfx papier\n' + s + tunis);
+};
 const epiCourrier = () => tree('epi_lettres', [
   { q: 'Lisbonne.', mute: 1, a: () => epiLu(`REC: « Cher monsieur, j'ai dormi. Onze heures de suite. À mon réveil, il y avait la guerre, mais pas chez nous. Je me suis rendormi, par prudence. »
 ${F.police ? `REC: « La police vous remercie de votre appel du 1er juin. Elle vous interdit aussi le territoire. Les deux papiers étaient dans la même enveloppe. »` : `REC: « Votre affiche est toujours collée dans mon tram. La main est trop grande. Les enfants lui ont dessiné un parapluie. »`}
@@ -683,7 +692,7 @@ J'ai regardé une carte, ce matin. Trois de ces quatre pays touchent à l'Allema
 *wait 900
 MAR: ... Tu voudrais que j'écrive à quelqu'un ?
 J'ai écrit. À tout le monde. Je vais recommencer.` : `C'est drôle, un vieux journal. On sait déjà ce qu'ils ne savent pas, et on a envie de crier.`}`); } },
-  { q: 'La lettre de Tunis.', if: () => (F.epi_nl || 0) >= 4 && !F.epi_lu, a: async () => { F.epi_lu = 1; gagne('epi_lu', 10); await D(`*sfx papier
+  { q: 'La lettre de Tunis.', prioritaire: true, if: epiTunis, a: async () => { F.epi_lu = 1; gagne('epi_lu', 10); await D(`*sfx papier
 *wait 500
 LEI: « Indy. J'ai ouvert un atelier, rue de l'Ancienne-Douane. Réparation de radios. Au-dessus de la porte, j'ai peint : ON VÉRIFIE. Les gens croient que c'est mon nom de famille. »
 LEI: « Ma mère s'est installée dans la boutique. Elle demande à chaque client qui lui a dit ce qu'il raconte, et si ce monsieur l'avait vu. Le quartier est devenu extrêmement calme. »
@@ -705,7 +714,7 @@ N: J'ai vérifié. Un paquebot italien, attendu à New York le 1er octobre. C'é
 /* ---------- la nuit, la caisse, le téléphone ---------- */
 async function epiSoleil() {
   if (F.epi_nuit) return D(`Je pourrais le rallumer. Mais il est tard, même pour un projecteur.`);
-  if (!F.epi_lu || !F.epi_vu) return D(`MAR: Laisse-le encore un peu ! ${!F.epi_lu ? 'Tu n\'as pas fini ton courrier !' : 'Tu n\'as pas regardé ma vitrine !'}
+  if (!F.epi_lu || !F.epi_vu) return D(`MAR: Laisse-le encore un peu ! ${epiTunis() ? 'Tu as laissé la lettre de Tunis sur le banc !' : !F.epi_lu ? 'Il te reste du courrier sur le banc !' : 'Tu n\'as pas regardé ma vitrine !'}
 Il a raison. Ce n'est pas tous les soirs qu'il fait jour.`);
   if (await choose(['Éteindre le soleil.', 'Le laisser encore un peu.'])) return D(`MAR: Merci ! J'allais réussir le crépuscule !`);
   if (has('cloche')) await epiCloche();
@@ -722,6 +731,7 @@ N: Un interrupteur, et tout l'été s'est éteint.
 N: Derrière la toile, il y avait la vraie fenêtre, la vraie nuit, et une lune pleine qui attendait son tour.`);
 }
 async function epiCaisse() {
+  if (epiTunis()) return D(`MAR: Attends, Indy. Tu as oublié la lettre de Tunis, sur le banc.`);
   if (!F.epi_lu) return D(`MAR: Pas encore ! Lis d'abord ton courrier ! Après, tu seras de mauvaise humeur !`);
   if (!F.epi_vu) return D(`MAR: Et la vitrine ? J'y ai passé tout le mois d'août !`);
   if (!F.epi_nuit) return D(`MAR: En plein soleil ? On voit tout de la rue ! Éteins d'abord !

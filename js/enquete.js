@@ -52,7 +52,7 @@ const ecritPlan = q => typeof q==='function' ? q() : q;
     [a('Écarter la frange qui tremble','grille',3),a('Suivre les machinistes du regard','pas')],
     [2], 'Le ténor boit, sa voix continue','Les hommes en gris ont remballé la source du chant. La caisse va à la douane, puis au petit théâtre.');
   p('plomb',7,'Le départ des caisses','Teatro Massimo · côté cour','bg_pal_douane','pr_hot_caisse',[],
-    [a('Ramasser le demi-plomb du scellé','metal',4),a('Suivre les porteurs jusqu’au guichet','pas')],
+    [a('Lire le numéro sur le plomb brisé','metal',4),a('Suivre les porteurs jusqu’au guichet','pas')],
     [], 'Un pli diplomatique',i=>i===0?'Le plomb porte le numéro 19. Retrouver la caisse correspondante à la douane.':'Les porteurs l’ont déposée à la douane. Chercher son numéro dans les casiers ou auprès de l’inspecteur.');
   p('signature',8,'Au dos de la lune','Dans les coulisses · après la représentation','bg_pal_coulisses','it_photo pr_rou_pupi',[],
     [a('Comparer le relevé avec la photo de Lisbonne','papier',7),a('Montrer le poinçon à Nino','bois',14)],
@@ -60,18 +60,18 @@ const ecritPlan = q => typeof q==='function' ? q() : q;
   p('renaud',8,'Le théâtre ambulant','Garage de Nino · 26 juin, 8 h','bg_pal_garage','pr_rou_pupi it_photo',[8],
     [a('Faire pivoter la tête de Renaud','bois'),a('Appliquer le relevé du poinçon','papier',14)],
     ()=>[5,6,15,9,16,...(F.opr_glace&&F.hot_carte_trous?[10]:[])], 'Le cachet de Roccaviva',
-    ()=> 'Ceraulo travaillait sous le palais. Donna Assunta, au balcon de la ruelle, a suivi son enterrement. Il reçoit jusqu’à 11 h.'+(F.opr_glace&&F.hot_carte_trous?' La livraison de glace et la carte suggèrent Marsala. À vérifier.':''));
+    ()=> 'Ceraulo travaillait sous le palais. Donna Assunta, au balcon de la ruelle, a suivi son enterrement. Il reçoit jusqu’à 11 h.'+(F.opr_glace&&F.hot_carte_trous?' La carte et les livraisons de glace nous donnent une piste à Marsala.':''));
   p('chargement',8,'Le bon sous la corde','Palais Roccaviva · le chargement','bg_pal_palais','pr_cir_caisses',[],
     [a('Déplier le bon de livraison','papier')],()=>[11,...(!F.cir_camion?[13]:[])], 'Chargement à dix heures','Marsala. Les caisses partent à 10 h, avant la fin des visites à 11 h. Il faut sortir avec le graveur et ses preuves.');
   p('thon',8,'Le carnet incomplet','Retour au garage de Nino','bg_pal_garage','it_carnet_cire it_courroie_cir',[],
     [a('Relever l’adresse du comptable','papier'),a('Comparer la carte de Turi et le carnet','papier')],
-    ()=>[...(!F.cir_entenduTuri?[17,18]:[]),12], 'Les comptes du thon','Le carnet date les moulages. Il manque les dates des départs et les bateaux. Le registre est à la thonerie de Marsala. Turi y a été emmené. Nino tient à venir.');
+    ()=>[...(!F.cir_entenduTuri?[17,18]:[]),12], 'Les comptes du thon','Le carnet indique quand les visages ont été moulés. Sur quels bateaux sont-ils partis ? Le registre est à la thonerie de Marsala. Turi y a été emmené. Nino tient à venir.');
   p('enseigne',9,'La taverne des Salines','Marsala · 26 juin, 15 h','bg_eau_taverne','pr_ter_camion it_registre',[6],
     [a('Reconnaître le thon de l’enseigne','bois'),a('Confier le théâtre et la mule à Nino','pas')],
     [7,8], 'Le comptable de la thonerie','Le comptable déjeune ici. Nino garde le camion. Leïla vérifie la chaussée. Nous nous retrouverons aux salines.');
-  p('soupes',9,'La cuillère derrière la vitre','Taverne des Salines','bg_eau_taverne','it_cuillere',[0,1],
+  p('soupes',9,'La voix derrière la vitre','Taverne des Salines','bg_eau_taverne','it_cuillere',[0,1],
     [a('Suivre la cuillère derrière l’aquarium','eau'),a('Chercher les lunettes du second client','bois',2)],
-    [3,4,5],'Le second couvert','Le second client se cache derrière l’aquarium. Qu’est-ce qui le fait trembler ?');
+    [3,4,5],'Le second couvert','Le second client chuchote derrière l’aquarium. De qui se cache-t-il ?');
   p('gue',9,'La chaussée de Mozia','Salines · la marée monte','bg_eau_mozia','it_laissez_sel',[],
     [a('Sonder le gué avec la rame','eau',9),a('Comparer le niveau à la marque de sel','eau',11)],
     [10], 'La route submergée','Leïla a pu passer avant la montée de l’eau. Quaglia doit garder ses papiers au sec. Le brigadier surveille Bellafirma. Le passeur veut garder sa bonbonne.');

@@ -1,7 +1,7 @@
 'use strict';
 /* Ce que tous les chapitres partagent : pensées au survol, quotient d'aventure, voies, reliques, coupures, carte de voyage, passage d'un chapitre à l'autre. */
 const NOMVOIE = { ruse: 'la ruse', equipe: 'l\'équipe', action: 'l\'action' };
-const APROPOS = ['<b>Indiana Jones et la Treizième Heure</b> est une histoire de fan, faite à la maison, gratuite et sans but commercial. Elle n\'est ni faite ni approuvée par Lucasfilm ou Disney.', 'Le personnage d\'Indiana Jones appartient à Lucasfilm. Cette aventure se passe après <i>Fate of Atlantis</i>, pendant l\'été 1939. Le disque, ses lieux secrets et ses personnages sont inventés ; les pays, les frontières, les régimes et les nouvelles du jour, non.', 'Images dessinées avec Codex, à l\'encre et à la gouache numériques. Voix de synthèse, inventées pour ce jeu avec VoxCPM2 : personne n\'est imité. Musique écrite pour ce jeu et jouée par le modèle ACE Music V1 Flash. Générique joué par des instruments enregistrés : VSCO-2 (Versilian Studios) et Sonatina (Mattias Westlund), dans la salle Conrad Prebys (EchoThief). Polices libres : Jost, Alfa Slab One et Special Elite.', 'Rien n\'est envoyé ailleurs : la partie se sauvegarde seule, dans ce navigateur, à chaque action.'];
+const APROPOS = ['<b>Indiana Jones et la Treizième Heure</b> est une histoire de fan, faite à la maison, gratuite et sans but commercial. Elle n\'est ni faite ni approuvée par Lucasfilm ou Disney.', 'Le personnage d\'Indiana Jones appartient à Lucasfilm. Cette aventure se passe après <i>Fate of Atlantis</i>, pendant l\'été 1939. Le disque, ses lieux secrets et ses personnages sont inventés ; les pays, les frontières, les régimes et les nouvelles du jour, non.', 'Images dessinées avec Codex, à l\'encre et à la gouache numériques. Voix de synthèse, inventées pour ce jeu avec VoxCPM2 : personne n\'est imité. Musique écrite pour ce jeu et jouée par le modèle ACE Music V1 Flash. Générique joué par des instruments enregistrés : VSCO-2 (Versilian Studios) et Sonatina (Mattias Westlund), dans la salle Conrad Prebys (EchoThief). Polices libres : Jost, Alfa Slab One et Special Elite.', 'Votre partie est enregistrée automatiquement dans ce navigateur après chaque action.'];
 
 /* ---------- grammaire ---------- */
 const Maj = s => s ? s[0].toUpperCase() + s.slice(1) : s;
@@ -14,6 +14,7 @@ const VERBES = { look: n => 'Regarder ' + n, take: n => 'Prendre ' + n, use: n =
 const penseeBrute = t => t.pensee || null;
 function pensee(t, v) {
   const p = penseeBrute(t); let s; if (p && typeof p === 'object') s = p[v]; else if (p) { const [l, r] = p.split('|'); s = v === 'look' && actes(t)[0] !== 'look' ? r : l; }
+  if (typeof s === 'function') s = s();
   if (s == null || !s.trim()) return Maj((VERBES[v] || (n => n))(nameOf(t))); const e = s.split(' > '); return e[Math.min(fois(t, v), e.length - 1)].trim();
 }
 const epuise = (t, v) => { const h = t[v], n = fois(t, v); return !t.exit && n > 0 && (typeof h === 'string' || (Array.isArray(h) && n >= h.length)); };

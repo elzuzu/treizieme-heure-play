@@ -3,7 +3,7 @@
 CH[1] = {
   titre: 'Un négatif très positif', lieu: 'Paris', ville: 'Paris', date: '19 juin 1939, 6 h 10', image: 'cine_01a', debut: 'par_cafe', entree: 'def',
   but: () => !F.par_film_info ? 'Un autre Jones a eu mon rendez-vous. Vérifier qui est cette femme et ce qu’il lui voulait.' : F.par_photo ? 'La photo a été prise juste au-dessus de nous, dans la réserve. Il reste peut-être quelque chose du décor.' : has('film_cuve') ? 'Le film est dans sa cuve. Il me faut un bain, une lumière rouge et un peu de noir.' : F.par_ouvert ? 'Descendre à la chambre noire de Vale, sans réveiller le siffleur.' : 'Développer le film du faux Jones. La chambre noire de Vale est à l\'Institut de phonétique. Et l\'Institut est fermé.',
-  resume: 'À Paris, Leïla Mansour attend Indy dans un café. Un autre Indy est passé avant lui. Dans la poche de ce sosie, elle a pris un rouleau de film. Il faut le développer dans la chambre noire de Vale, à l\'Institut de phonétique, fermé la veille par des hommes en gris.',
+  resume: 'Vale a laissé une photographie impossible et un rendez-vous à Paris. Au café de l’Institut, Leïla Mansour affirme qu’elle vient de prendre un café avec le docteur Jones. Indy arrive à l’instant.',
   garde: [], acquis: { f: { par_photo: 1, par_decor: 1 }, inv: ['carnet_vale'] },
   async intro() {
     music('paris');
@@ -45,9 +45,9 @@ X('cuillere', 'mot_vale', () => D('Dans la cuillère, son écriture est à l\'en
 X('tirage', 'photo', () => D('Je pose la photo de Lisbonne sur l\'épreuve. La même image, au même format. Mais celle de l\'enveloppe est coupée de trois doigts, sur les quatre bords. C\'est dans ces trois doigts qu\'il faut chercher.'));
 X('tirage', 'cuillere', () => D('La cuillère grossit un coin de la photo, et déforme tout le reste. Comme un journal.'));
 
-RELIQUE('enseigne', 1, 'l\'enseigne de pèlerin', 'Un petit saint de plomb, grand comme un pouce, tombé d\'un chapeau au quinzième siècle. Les pèlerins les jetaient dans la Seine en rentrant. Celui-ci est ressorti dans un sac de sable.');
+RELIQUE('enseigne', 1, 'l\'enseigne de pèlerin', 'Au quinzième siècle, les pèlerins portaient au chapeau de petits saints de plomb. Au retour, ils les jetaient dans la Seine. Celui-ci est ressorti dans un sac de sable.');
 RELIQUE('deburau', 1, 'le disque du mime Deburau', 'Trois minutes de silence, attribuées au mime Deburau, mort trente et un ans avant l\'invention du phonographe. À la fin, quelqu\'un tousse. Vale, sans doute.');
-COUPURE('journal_par', 1, 'Le journal du 19 juin 1939', 'Le paquebot Saint-Louis a enfin touché un port : Anvers, samedi. Ses neuf cents réfugiés seront partagés entre quatre pays. Boulogne attend les siens demain.\nAu Mans, Wimille et Veyron ont tourné vingt-quatre heures en Bugatti. 3 354 kilomètres, pour revenir au point de départ.\nAu Louvre, « L\'Indifférent » de Watteau reste introuvable. On l\'a décroché un dimanche, en plein jour, et personne n\'a rien vu. Un lecteur propose de laisser une échelle de déménageurs sous la fenêtre : la prochaine fois, on gagnera du temps.');
+COUPURE('journal_par', 1, 'Le journal du 19 juin 1939', 'Le Saint-Louis a enfin accosté, samedi, à Anvers. Quatre pays ont accepté d\'accueillir les réfugiés du paquebot. Deux cent vingt-quatre d\'entre eux sont attendus demain à Boulogne.\nAu Mans, Wimille et Veyron ont tourné vingt-quatre heures en Bugatti. 3 354 kilomètres, pour revenir au point de départ.\nAu Louvre, « L\'Indifférent » de Watteau reste introuvable. On l\'a décroché un dimanche, en plein jour, et personne n\'a rien vu. Un lecteur propose de laisser une échelle de déménageurs sous la fenêtre : la prochaine fois, on gagnera du temps.');
 
 /* ---------- objectifs et indices ---------- */
 OBJ(1, 'p1_cuillere', 'Apprendre ce que Leïla sait de l\'autre Jones', () => 1, () => has('cle_trefle') || F.par_double, ['Leïla a commandé deux cafés. Et trois cuillères.', 'Elle se sert de la troisième pour surveiller la salle. Je pourrais en faire autant avec la rue.', 'Demande à Leïla à quoi sert la troisième cuillère, puis sers-t\'en devant la grande vitre. Ensuite, choisis comment attraper l\'homme au chapeau.']);
@@ -83,7 +83,7 @@ R('par_cafe', {
     journal: { img: 'pr_journal_par', x: 905, y: 466, h: 56, n: 'le journal sur sa baguette', at: [905, 668, 'b'], if: () => !connait('journal_par'), look: 'Le journal du matin, sur sa baguette de bois. Le café le prête. Le café a tort.', take: async () => { await trouve('journal_par'); await D('Je laisse la baguette. Un voleur doit savoir s\'arrêter.'); }, pensee: 'Détacher la page du journal|Lire les titres d\'ici' },
   },
   hs: {
-    porte: { n: 'la porte du quai', r: [100, 100, 165, 610], at: [190, 760, 'l'], exit: () => F.par_dehors ? 'par_quai' : D(F.par_double ? 'LEI: Attendez. Nous n\'avons pas encore le film, et je ne sors pas sans lui.' : 'LEI: Si vous sortez maintenant, il vous verra venir. Et nous aurons deux Jones sous la pluie, ce qui n\'aide personne.').then(() => null), son: 'porte', look: 'La rampe de laiton a été tordue par trente ans de clients qui avaient soif.', pensee: 'Sortir sur le quai|Regarder la porte' },
+    porte: { n: 'la porte du quai', r: [100, 100, 165, 610], at: [190, 760, 'l'], exit: () => F.par_dehors ? 'par_quai' : D(F.par_double ? !F.par_film_info ? 'LEI: Une minute, Jones. Votre ami a oublié quelque chose ici.' : 'LEI: Attendez. Nous n\'avons pas encore le film, et je ne sors pas sans lui.' : 'LEI: Si vous sortez maintenant, il vous verra venir. Et nous aurons deux Jones sous la pluie, ce qui n\'aide personne.').then(() => null), son: 'porte', look: 'La rampe de laiton a été tordue par trente ans de clients qui avaient soif.', pensee: 'Sortir sur le quai|Regarder la porte' },
     vitre: { geste: 0, n: 'la grande vitre', p: [[455, 0], [912, 20], [912, 390], [455, 390]], at: [790, 660, 'f'], near: 0, look: () => D(F.par_double ? 'Il n\'y a plus que la pluie. Et un nez dessiné par la buée, à la hauteur exacte du mien.' : p1Reflet()), use: () => D(F.par_double ? 'Plus personne à surprendre.' : 'Si je me retourne d\'un coup, il se sauve. Il me faudrait voir derrière moi sans en avoir l\'air.'), on: { cuillere: () => p1SurprendreDouble() }, pensee: { use: 'Me retourner vers la vitre', look: 'Regarder le reflet du coin de l\'œil' } },
     applique: { n: 'l\'applique', r: [380, 118, 92, 130], look: 'Les lampes sont allumées à six heures du matin, en juin. Paris a commencé la journée par la fin.' },
     banquette: { n: 'la banquette rouge', p: [[470, 405], [980, 405], [985, 505], [850, 520], [760, 520], [500, 555], [470, 540]], at: [790, 660, 'b'], look: tour('Du velours. Quelqu\'un l\'a fouillé avant moi : les coussins sont remis à l\'envers.', 'Des amateurs. Un vrai fouilleur de banquettes laisse toujours l\'endroit plus propre qu\'il ne l\'a trouvé.'), use: 'Je glisse la main entre les coussins. Un bouton, une épingle à cheveux, et la conviction que les hommes en gris sont déjà passés.', pensee: { use: 'Glisser la main entre les coussins', look: 'Examiner le velours' } },
@@ -142,15 +142,15 @@ LEI: De dos, vous avez l'air honnête. Prenez-la. Et allez donc tourner le dos �
 *geste LEI 3
 *set par_cuillere
 *give cuillere` },
-    { q: 'Que voulait-il, l\'autre ?', a: `LEI: Savoir ce qu'ouvre une petite clé. Il ne m'a pas montré la clé. Il m'a demandé si le professeur avait « un coffre, une malle, un placard ». Il répétait le mot « placard » avec beaucoup d'espoir.
-LEI: Il l'avait donc dans sa poche. Et dans l'autre poche, il y avait plus intéressant.` },
-    { q: 'Qu\'y avait-il dans l\'autre poche ?', if: () => G.s.seen['par_lei:2'], a: `LEI: Il s'est penché pour me baiser la main. Il se regardait dans la glace pendant ce temps-là. J'ai soudé des lampes plus étroites que cette poche.
+    { q: 'Qu\'est-ce qu\'il vous voulait, mon double ?', a: `LEI: Il cherchait la serrure d'une petite clé. Il voulait savoir si Vale avait un coffre. Puis une malle. À la fin, il se serait contenté d'un placard.
+LEI: Il tapotait sa poche à chaque question. J'ai préféré l'autre poche.` },
+    { q: 'Qu\'y avait-il dans l\'autre poche ?', if: () => G.s.seen['par_lei:2'], a: `LEI: Il m'a baisé la main en s'admirant dans la glace. Il aurait mieux fait de surveiller mon autre main.
 Vous lui avez fait les poches.
 LEI: Une seule. J'y ai trouvé un rouleau de film. Il est revenu le chercher deux minutes après, avec un grand monsieur en gris. Ils ont retourné les banquettes.
 LEI: Ils cherchaient sur moi. Je l'avais confié au seul habitué de ce café qui reçoit tous les coups et n'en rend jamais.
 *set par_film_info` },
-    { q: 'Où peut-on développer un film ?', a: `LEI: Vale a une chambre noire à l'Institut de phonétique. C'est la grande porte, sur le quai. J'y ai travaillé un an.
-LEI: Hier soir, on y a posé des scellés, des affiches et du ruban sur toutes les vitres. Quand on ferme aussi soigneusement un bâtiment où il n'y a que des voix, c'est qu'il y en a une de trop.
+    { q: 'Où peut-on développer un film ?', if: () => F.par_film_info, a: `LEI: Vale a une chambre noire à l'Institut de phonétique. C'est la grande porte, sur le quai. J'y ai travaillé un an.
+LEI: Depuis hier soir, les portes sont sous scellés. J'aimerais bien savoir ce que la police cherche dans nos enregistrements.
 *set par_institut_info` },
     { q: 'Vous travailliez pour Vale ?', a: `LEI: Il voulait savoir ce qui fait qu'une voix est quelqu'un. Je lui ai construit des filtres, des amplificateurs, des têtes de gravure. Il me remerciait par écrit, trois semaines après.
 À quoi servaient ces machines ?
@@ -161,7 +161,7 @@ LEI: J'aurais dû lui demander lesquelles.` },
 Et il marchait ?
 LEI: Il marchait tellement que l'armée est venue prendre le thé.` },
     { q: 'Avez-vous déjà cru à une prophétie ?', a: `LEI: Une fois. Une femme m'a dit que j'allais perdre de l'argent. Elle a demandé cinq francs.` },
-    { q: 'Et maintenant ?', keep: 1, a: () => D(!F.par_double ? 'LEI: Quelqu\'un nous regarde par la vitre depuis que vous êtes entré. Il faudrait savoir qui, sans qu\'il sache que nous savons.' : !F.par_film_pris ? 'LEI: Le film est toujours chez notre ami qui prend les coups. Il ne faudrait pas faire attendre la police.' : 'LEI: Sortons. Je préfère les endroits où l\'on peut courir.') },
+    { q: 'Et maintenant ?', keep: 1, a: () => D(!F.par_double ? 'LEI: On nous observe à travers la vitre. Vous pourriez voir qui, sans vous retourner ?' : !F.par_film_info ? 'LEI: Vous ne voulez pas savoir ce que votre double cherchait ici ?' : !F.par_film_pris ? 'LEI: Le film est toujours chez notre ami qui prend les coups. Il ne faudrait pas faire attendre la police.' : 'LEI: Sortons. Je préfère les endroits où l\'on peut courir.') },
     { q: 'Je reviens.', end: 1 },
   ]);
 }
@@ -295,7 +295,7 @@ LEI: Alors ? De près ?
 De près, il a peur. Une chevalière fait une bosse sous son gant, et il sent la colle à postiche.`); await p1SortirDuCafe();
 }
 async function p1SortirDuCafe() {
-  if (!F.par_double || !F.par_film_pris) return; await D(`LEI: Une clé qui n'ouvre rien, un film qu'on ne peut pas voir. C'est un bon début de lundi.
+  if (!F.par_double || !F.par_film_pris) return; await D(`LEI: Il tenait trop à ce film pour que je le laisse à la police. Voyons ce qu'il a photographié.
 LEI: Je vous attends sur le quai. La pluie s'arrête, et j'ai envie de savoir qui nous a vus sortir.
 *sort LEI porte`); F.par_dehors = 1; Object.assign(G.room.actors.lei, { x: 965, y: 724 });
 }
@@ -767,7 +767,7 @@ async function p1Developper() {
 La septième marche bouge. Nous voilà en haut.`); P1N.lum = G.time; await D(`*sfx declic
 LEI: J'allume la lanterne. Voilà. Tout le monde a l'air d'avoir couru.
 Le bidon contient dix décilitres. L'éprouvette, sept. Le gobelet, trois. Et Vale a gravé « cinq » sur la cuve.`); }
-  const ok = await essai('verse', { titre: 'Le bain de révélateur', aide: 'Cliquez un récipient, puis celui où le vider. La cuve de Vale veut exactement cinq décilitres.', cap: [10, 7, 3], depart: [10, 0, 0], cible: 5, noms: ['le bidon', 'l\'éprouvette', 'le gobelet'], couleur: 'rgba(168,60,40,.8)' });
+  const ok = await essai('verse', { titre: 'Le bain de révélateur', aide: 'Cliquez sur le récipient à vider, puis sur celui à remplir. Il faut cinq décilitres pour la cuve de Vale.', cap: [10, 7, 3], depart: [10, 0, 0], cible: 5, noms: ['le bidon', 'l\'éprouvette', 'le gobelet'], couleur: 'rgba(168,60,40,.8)' });
   if (!ok) return D('LEI: On ne devine pas, en chimie. On recommence, ou on repeint.');
   F.par_developpe = 1; await D(`*sfx eau
 *lose film_cuve revelateur lanterne
@@ -785,7 +785,7 @@ async function p1ExaminerPhoto() {
   await D(`*tend tirage
 La salle du Trésor, à Lisbonne. Moi, de dos, la main sur la vitrine. La même photo que dans l'enveloppe, mais entière : personne n'a encore coupé les bords.
 « Ne regardez pas ce qu'ils montrent. Regardez ce qu'ils ont oublié de cacher. »`);
-  const ok = await essai('deduction', { titre: 'Ce qu\'ils ont oublié de cacher', aide: 'Cliquez une case pour changer la réponse. Chaque détail de la photo trahit une chose différente.', sujets: ['La lune, au carreau', 'Les ombres de la vitrine', 'Le bas du mur', 'Le reflet dans le verre', 'La main sur la vitrine'], cases: ['Un monte-charge', 'Une retouche au pinceau', 'Deux projecteurs', 'Une toile peinte', 'Un fournisseur parisien'], bon: [3, 2, 4, 0, 1], indices: ['Le soir du 1er juin, la lune était pleine. Ici, elle est en croissant.', 'Une seule lampe fait une seule ombre. La vitrine en a deux.', 'Une prise de porcelaine, avec un nom de rue gravé dessus : « Fg St-Denis ».', 'Derrière le photographe, des barreaux en losange, qui se plient.', 'Un, deux, trois, quatre, cinq... six doigts.'], non: 'LEI: Non. Reprenez les détails un par un, et demandez-vous d\'où ils sortent.' });
+  const ok = await essai('deduction', { titre: 'Ce qu\'ils ont oublié de cacher', aide: 'Cliquez sur une case pour changer la réponse. Chaque détail de la photo trahit une chose différente.', sujets: ['La lune, au carreau', 'Les ombres de la vitrine', 'Le bas du mur', 'Le reflet dans le verre', 'La main sur la vitrine'], cases: ['Un monte-charge', 'Une retouche au pinceau', 'Deux projecteurs', 'Une toile peinte', 'Un fournisseur parisien'], bon: [3, 2, 4, 0, 1], indices: ['Le soir du 1er juin, la lune était pleine. Ici, elle est en croissant.', 'Une seule lampe fait une seule ombre. La vitrine en a deux.', 'Une prise de porcelaine, avec un nom de rue gravé dessus : « Fg St-Denis ».', 'Derrière le photographe, des barreaux en losange, qui se plient.', 'Un, deux, trois, quatre, cinq... six doigts.'], non: 'LEI: Non. Reprenez les détails un par un, et demandez-vous d\'où ils sortent.' });
   if (!ok) return D('LEI: Gardez l\'épreuve. Vous la regarderez mieux dans cinq minutes. Moi, je commence toujours par ce qui me gêne.');
   F.par_photo = 1; await D(`Six doigts.
 LEI: Montrez.

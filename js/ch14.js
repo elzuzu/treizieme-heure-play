@@ -5,14 +5,14 @@
 CH[14] = {
   titre: 'Le train des ombres', lieu: 'Messine et la ligne de Catane', ville: 'Messine', date: '15 juillet 1939', image: 'cine_14a', debut: 'rou_couvent', entree: 'def',
   but: () => F.rou_tu ? 'Voir ce que ce train transporte, et en descendre vivants.' : F.rou_voie ? 'Monter, cette nuit, dans un train qui n\'existe pas.' : F.train ? 'Libérer la voie 2 de la petite gare, sans que le chef s\'en mêle.' : 'Rejoindre la gare de Fiumelento sans être reconnu.',
-  resume: 'Indy est recherché dans toute la Sicile, avec un portrait raté. Un moine musicien le fait passer pour un violoncelliste. Chaque nuit, un train sans horaire quitte Messine pour l\'Etna. Vale est peut-être dedans.',
+  resume: 'Deux inspecteurs attendent Indy à Messine. Frère Angelo peut lui faire une place parmi ses musiciens. Il reste à retrouver un train qui circule toutes les nuits et ne figure sur aucun horaire.',
   acquis: { f: { train: 'registre', rou_tu: 1, rou_etiquettes: 1, rou_amiral: 0, rou_mineurs: 1 }, inv: [] },
   async intro() {
     music('gare');
     await art('cine_14a', `N: Messine, 15 juillet 1939, quatre heures et demie du matin. Le passeur nous a déposés sur le quai et il est reparti sans éteindre son moteur. Il a dit que c'était la dernière fois. Il l'a dit deux fois.
 *sfx train
 N: Sur un mur de la gare, une affiche. Mille lires de récompense.
-G: Ils ont ma sacoche, mon chapeau et mon fouet. Le reste appartient à quelqu'un d'autre.
+G: Ils ont réussi le chapeau. Pour le visage, ils offrent mille lires à qui trouvera mieux.
 LEI: On a dû dicter votre signalement au téléphone.
 G: À qui ?
 LEI: À un enfant. Pressé.
@@ -39,9 +39,9 @@ const rouHeure = () => F.train === 'imite' ? '23 h 49' : '23 h 57';
 X('rou_partition', 'rou_etui', () => D('Je glisse l\'œuvre dans l\'étui. Je la ressors. Sans elle, je suis un homme avec une boîte.'));
 X('rou_affiche', 'rou_orange', () => D('Côte à côte, la ressemblance est meilleure qu\'avec moi.'));
 
-RELIQUE('tari', 14, 'le tarì du roi Roger', 'Une piécette d\'or frappée à Messine vers 1140, sous un roi normand. D\'un côté une croix, de l\'autre de l\'arabe. À l\'époque, on trouvait plus simple d\'écrire dans toutes les langues que d\'en interdire une.');
+RELIQUE('tari', 14, 'le tarì du roi Roger', 'Une piécette d\'or frappée à Messine vers 1140, sous un roi normand. D\'un côté, une croix. De l\'autre, une inscription en arabe. À l\'époque, on trouvait plus simple d\'écrire dans toutes les langues que d\'en interdire une.');
 RELIQUE('gantelet', 14, 'le gantelet de Roland', 'Une main de laiton, longue comme un pouce, perdue par une marionnette sicilienne. Elle tient encore quelque chose. L\'épée est partie avec un enfant de Taormine.');
-COUPURE('journal_mes', 14, 'Le journal du 15 juillet 1939', 'Paris a fêté hier les cent cinquante ans de la Bastille. Des soldats anglais ont défilé sur les Champs-Élysées. On les a applaudis pour le pas et pour l\'intention.\nLe comte Ciano visite l\'Espagne. Il y aura des taureaux.\nLe peintre Alphonse Mucha est mort à Prague. Il laisse des saisons, des fleurs et des dames qui n\'ont jamais été pressées.\nÀ l\'Exposition de New York, une maison d\'automobiles promet que, vers 1960, les voitures se conduiront toutes seules. Le conducteur pourra lire. On ne dit pas quoi.');
+COUPURE('journal_mes', 14, 'Le journal du 15 juillet 1939', 'Paris a fêté hier le cent cinquantième anniversaire de la prise de la Bastille. Des soldats anglais ont défilé sur les Champs-Élysées. On les a applaudis pour le pas et pour l\'intention.\nLe comte Ciano visite l\'Espagne. Il y aura des taureaux.\nLe peintre Alphonse Mucha est mort à Prague. Il laisse des saisons, des fleurs et des dames qui n\'ont jamais été pressées.\nÀ l\'Exposition de New York, une maison d\'automobiles promet que, vers 1960, les voitures se conduiront toutes seules. Le conducteur pourra lire. On ne dit pas quoi.');
 
 /* ---------- objectifs et indices ---------- */
 OBJ(14, 'etui', 'Récupérer l\'étui du violoncelle', () => 1, () => F.rou_nid, ['L\'étui est resté ouvert sous les arcades. Il est habité.', 'Perpétue couve tout ce qui est rond, et elle préfère toujours le plus gros. Frère Angelo la connaît bien.', 'Décroche la plus grosse orange avec le fouet, puis pose-la dans le panier de paille. Perpétue déménagera.']);
@@ -74,7 +74,7 @@ ANG: C'est le lit de Calogero. Il s'en plaignait aussi.
 *set rou_siffle
 En arrivant, j'avais laissé l'étui ouvert sous les arcades, pour l'aérer. Maintenant, il me regarde.`,
   actors: {
-    ang: { c: 'ANG', x: 445, y: 905, manies: [6], talk: () => rouAngelo(), look: tour('Frère Angelo. Soixante-dix ans, des sandales, un violon. Il a menti à deux inspecteurs avec une douceur que j\'ai mis vingt ans à ne pas acquérir.', 'Il accorde son violon avant de jouer. Ça ne change rien, mais ça montre du respect.'), pensee: 'Parler à frère Angelo|Observer frère Angelo', on: { rou_petite: 'ANG: Celles de l\'arbre du fond sont meilleures. Celles-ci sont surtout décoratives.', rou_orange: 'ANG: La Présidente ! Vous avez décroché la Présidente ! ... Non, non, c\'est très bien. Elle allait finir par tuer quelqu\'un.', rou_etui: 'ANG: Portez-le comme on porte un oncle endormi. Avec affection, et loin des portes.', rou_partition: 'ANG: Je ne peux pas vous aider. Chacun doit trouver son tempo.', '*': 'ANG: Vous êtes bien aimable. J\'ai fait vœu de ne rien posséder, et ma cellule est déjà pleine.' } },
+    ang: { c: 'ANG', x: 445, y: 905, manies: [6], talk: () => rouAngelo(), look: tour('Frère Angelo. Soixante-dix ans, des sandales, un violon. Je mens depuis vingt ans. Je donnerais cher pour savoir le faire avec cette douceur.', 'Il accorde son violon avant de jouer. Ça ne change rien, mais ça montre du respect.'), pensee: 'Parler à frère Angelo|Observer frère Angelo', on: { rou_petite: 'ANG: Celles de l\'arbre du fond sont meilleures. Celles-ci sont surtout décoratives.', rou_orange: 'ANG: La Présidente ! Vous avez décroché la Présidente ! ... Non, non, c\'est très bien. Elle allait finir par tuer quelqu\'un.', rou_etui: 'ANG: Portez-le comme on porte un oncle endormi. Avec affection, et loin des portes.', rou_partition: 'ANG: Je ne peux pas vous aider. Chacun doit trouver son tempo.', '*': 'ANG: Vous êtes bien aimable. J\'ai fait vœu de ne rien posséder, et ma cellule est déjà pleine.' } },
     lei: { c: 'LEI', x: 2130, y: 880, flip: true, pose: 6, if: () => !F.train, talk: () => rouLeila(), look: 'Leïla a accroché son antenne à un cyprès. Le cyprès se tient droit. Il n\'a jamais eu autant de conversation.', pensee: 'Parler à Leïla|Regarder Leïla écouter le ciel', on: { rou_orange: 'LEI: C\'est une orange, ou vous avez décroché le soleil ?', rou_partition: 'LEI: Je la connais. C\'est ce que donne la radio de Rome quand on coupe le son.', '*': 'LEI: Après. Je suis en train d\'écouter quelqu\'un respirer.' } },
   },
   props: {
@@ -199,10 +199,10 @@ LEI: Je connais même sa voix. Un long, deux courts, un long. Puis deux coups de
     { q: 'Vale est dedans ?', a: `LEI: Cette nuit, quelqu'un a essayé un micro sur leur fréquence. « Un, deux, trois. »
 *wait 400
 LEI: C'était lui.
-Il avait l'air forcé ?
-LEI: Il avait l'air précis.
+On le forçait à parler ?
+LEI: Il a fait recommencer le technicien. Deux fois.
 *wait 500
-LEI: J'aurais préféré forcé.` },
+LEI: C'est lui qui donnait les ordres.` },
     { q: 'Comment passerez-vous le barrage ?', a: `*set rou_vignes
 LEI: Par les vignes, avec un panier. Je mets le poste au fond et une courgette par-dessus.
 Et si on vous arrête ?
@@ -263,7 +263,7 @@ CAR: C'est toute la question, monsieur.`,
 });
 async function rouCarabinier() {
   if (F.train) return tree('rou_car2', [
-    { q: 'Vous dormirez, ce soir ?', a: () => D(F.train === 'imite' ? 'CAR: J\'ai levé la barrière pour un train qui n\'est pas venu. J\'ai obéi à quelque chose de joli. Ça ne m\'était pas arrivé.' : 'CAR: Comme un enfant. Demain, j\'irai voir le capitaine. Je lui jouerai la page trois.') },
+    { q: 'Vous dormirez, ce soir ?', a: () => D(F.train === 'imite' ? 'CAR: Je vais rêver d\'un train qui siffle avec un accent américain. Je n\'ai encore jamais fait ce rêve-là.' : 'CAR: Comme un enfant. Demain, j\'irai voir le capitaine. Je lui jouerai la page trois.') },
     { q: 'Et la chèvre ?', a: () => D(F.train === 'imite' ? 'CAR: Évadée. Complicité ferroviaire. Elle est partie vers la gare.' : 'CAR: Relaxée. Elle vous a suivi du regard. À votre place, je tiendrais mes papiers.\nElle mange vraiment n\'importe quoi ?\nCAR: Non, monsieur. Du papier timbré. J\'ai essayé le foin, elle s\'est sentie insultée.\n*set rou_timbre') },
     { q: 'Bon courage.', end: 1 },
   ]);
@@ -290,7 +290,7 @@ CAR: J'en ai arrêté un jeudi. Il n'a rien dit. Il a fallu le relâcher, on l'a
 CAR: C'est Rome qui envoie les portraits. Le dessinateur n'a jamais vu personne. On lui lit « homme, chapeau, dangereux », et il en fait quarante dans l'heure.
 CAR: Vous lui ressemblez un peu. Mais vous, vous avez des genoux.` },
     { q: 'Je suis musicien.', if: () => !F.rou_concert, keep: 1, a: () => rouConcert() },
-    { q: 'Il doit bien y avoir une sortie, à vos deux ordres.', if: () => F.rou_concert, keep: 1, a: () => rouImpasse() },
+    { q: 'Il doit bien y avoir une sortie, à vos deux ordres.', if: () => F.rou_concert, keep: 1, a: () => rouImpasse(), do: () => F.train ? 'end' : null },
     { q: 'Je reviens.', end: 1 },
   ]);
 }
@@ -349,7 +349,7 @@ async function rouImite() {
 *walk 2110 720 b
 Quatre murs nus, un toit de tuiles. Là-dedans, une toux devient une locomotive.
 J'ai une chaire, à Barnett. Il faudra que je m'en souvienne après.`);
-  const ok = await essai('melodie', { titre: 'Faire la locomotive', aide: 'Écoutez le train dans votre souvenir, puis refaites-le. Avec dignité, si possible.', inst: 'orgue', tempo: 480, touches: [{ n: 45, nom: 'Ouuuh' }, { n: 52, nom: 'Ou' }, { n: 40, nom: 'Tchh' }, { n: 64, nom: 'Hiii' }], suite: [0, 1, 1, 0, 2, 2, 3], non: 'La chèvre a relevé la tête. Elle connaît des trains, elle.' });
+  const ok = await essai('melodie', { titre: 'Faire la locomotive', aide: 'Écoutez la locomotive, puis imitez-la. Avec dignité, si possible.', inst: 'orgue', tempo: 480, touches: [{ n: 45, nom: 'Ouuuh' }, { n: 52, nom: 'Ou' }, { n: 40, nom: 'Tchh' }, { n: 64, nom: 'Hiii' }], suite: [0, 1, 1, 0, 2, 2, 3], non: 'La chèvre a relevé la tête. Elle connaît des trains, elle.' });
   if (!ok) { tourne(car); await D('*vers CAR 1470 790'); return D('CAR: Vous avez mal quelque part ?\nC\'est une toux.\nCAR: On aurait presque dit un train. Un train souffrant.'); }
   await D(`Ouuuuh. Ou, ou. Ouuuuh. Tchh. Tchh. Hiii.
 *wait 500
@@ -371,7 +371,7 @@ CAR: Il ne vient pas.
 Et loin derrière la colline, une vraie locomotive répond. Un long, deux courts, un long.
 CAR: ... Il vous a répondu.
 Il m'a répondu.
-CAR: Quand on lui répond, c'est que la voie est libre. Il va partir plus tôt. Il aura huit minutes d'avance.
+CAR: Vous venez de lui donner la voie libre ! Il part maintenant. Il passera à la gare huit minutes plus tôt que prévu.
 *wait 500
 CAR: Le chef de gare va mourir.
 Je baisse les mains. Je crois que je viens de changer l'horaire d'un train fantôme avec la bouche.`); F.train = 'imite'; gagne('rou_train', 15);
@@ -475,7 +475,7 @@ J'ai donné un concert.`);
     tour: { n: 'le château d\'eau', p: [[1625, 200], [1710, 170], [1800, 200], [1805, 365], [1800, 580], [1610, 580], [1620, 370], [1535, 420], [1535, 365], [1620, 370]], at: [1690, 790, 'b'], look: 'Un réservoir de fonte sur une tour de pierre. Le bras de cuivre pivote au-dessus de la voie 2. Il y a une échelle, à droite. Je remarque toujours les échelles.', use: () => rouAction(), geste: 0, pensee: { use: 'Grimper au château d\'eau', look: 'Examiner le château d\'eau' } },
     laurier: { n: 'les lauriers-roses', p: [[1750, 560], [1800, 500], [1900, 495], [1920, 600], [1760, 595]], look: 'Très jolis, très toxiques. Le chef de gare les arrose à 6 h 10.' },
     route: { n: 'la route du barrage', p: [[208, 795], [340, 765], [345, 850], [260, 960], [215, 940]], at: [280, 868, 'l'], exit: async () => { if (F.rou_nuit) { await D('Ce n\'est plus le moment de s\'en aller.'); return; } return 'rou_barrage'; }, pensee: 'Retourner au barrage' },
-    camp: { n: 'le chemin des oliviers', p: [[1650, 740], [1800, 778], [1800, 850], [1700, 878], [1640, 820]], at: [1730, 832, 'r'], exit: async () => { if (F.rou_nuit) { await D('Le feu est éteint, le camion est là. On ne recule plus.'); return; } if (!F.rou_voie) { await D('Des oliviers, et un endroit parfait pour attendre la nuit. Mais la nuit ne servira à rien si la voie 2 est pleine d\'oranges.'); return; } if (voie('ruse') && !(F.rou_num && F.rou_article)) { await D('Après, il fera nuit. Avant, j\'ai deux choses à demander au chef de gare : le numéro du prochain train, et ce qu\'il faudrait à l\'autre pour exister.'); return; } return 'rou_camp'; }, pensee: 'Rejoindre le camion d\'Angelo|Suivre le chemin des yeux' },
+    camp: { n: 'le chemin des oliviers', p: [[1650, 740], [1800, 778], [1800, 850], [1700, 878], [1640, 820]], at: [1730, 832, 'r'], exit: async () => { if (F.rou_nuit) { await D('Le feu est éteint, le camion est là. On ne recule plus.'); return; } if (!F.rou_voie) { await D('Des oliviers, et un endroit parfait pour attendre la nuit. Mais la nuit ne servira à rien si la voie 2 est pleine d\'oranges.'); return; } if (voie('ruse') && !(F.rou_num && F.rou_article)) { await D('Après, il fera nuit. Avant, j\'ai deux choses à demander au chef de gare : le numéro du prochain train, et ce qu\'il faudrait à l\'autre pour exister.'); return; } return 'rou_camp'; }, pensee: 'Suivre le chemin des oliviers|Chercher où attendre la nuit' },
   },
 });
 async function rouChef() {
@@ -582,7 +582,7 @@ async function rouLevier() {
   if (F.rou_voie) return D('La voie 2 est libre. J\'ai laissé l\'aiguille sur la voie 1, pour ne pas lui faire de peine avant ce soir.');
   if (!has('rou_cle')) return D(F.rou_cheparti ? 'Un cadenas carré. La clé est dans son bureau. Et il n\'est plus devant.' : 'CHE: On ne touche pas à l\'aiguille !\nJe m\'appuyais.\nCHE: On ne s\'appuie pas sur l\'aiguille !');
   if (!F.rou_manoeuvre) { F.rou_manoeuvre = 1; await D('*sfx verrou\nLe cadenas cède. Quatre wagons d\'oranges, un wagon de citrons, un fourgon vide, et tout ce monde sur trois bouts de rails.\nLEI: C\'est comme ranger une valise.\nLes valises ne pèsent pas douze tonnes.\nLEI: Vous n\'avez jamais porté la mienne.'); }
-  const ok = await essai('glissiere', { titre: 'La gare de triage', aide: 'Faites glisser les wagons sur leurs rails. Le fourgon vide, clair, doit sortir à droite.', plan: ['....CG', '.FFFCG', 'AA..C.', '..II..', 'D.HEEB', 'D.H..B'], noms: { A: 'fourgon', F: 'oranges', C: 'oranges', G: 'citrons', I: 'oranges', D: 'butoir', H: 'outils', E: 'oranges', B: 'sable' }, son: 'metal' });
+  const ok = await essai('glissiere', { titre: 'La gare de triage', aide: 'Faites glisser les wagons sur les rails. Dégagez le passage du fourgon clair jusqu’à la sortie de droite.', plan: ['....CG', '.FFFCG', 'AA..C.', '..II..', 'D.HEEB', 'D.H..B'], noms: { A: 'fourgon', F: 'oranges', C: 'oranges', G: 'citrons', I: 'oranges', D: 'butoir', H: 'outils', E: 'oranges', B: 'sable' }, son: 'metal' });
   if (!ok) return D('*sfx metal\nDeux wagons se sont embrassés. Il en coule quelque chose d\'orange. Recommençons.');
   await D('*noir\n*enleve rou_affiche'); F.rou_voie = 1; F.rou_cheparti = 0; const che = ROOMS.rou_gare.actors.che; [che.x, che.y] = [1960, 735]; gagne('rou_voie', 15); await D(`*sfx train
 *lose rou_cle -
@@ -749,11 +749,11 @@ async function rouImprime() {
   if (!voie('ruse')) return D('« Ce soir, la mort de Roland. Apportez votre chaise. » Il a oublié l\'heure. Personne ne sera en retard.');
   if (has('rou_supplement')) return D('Un train par soir. Je ne voudrais pas désorganiser le royaume.');
   if (!F.rou_papier) return D('J\'ai l\'encre, j\'ai la presse. Il me faudrait un papier que le chef de gare respecte. Frère Angelo doit avoir ça.');
-  if (!F.rou_num || !F.rou_article) return D('Je sais faire un faux. Encore faut-il qu\'il soit exact. Le numéro du train, la voie, la durée de l\'arrêt. Le chef de gare m\'aurait tout dit, si je lui avais demandé.\nIl est encore sur son quai. Il est toujours sur son quai.\n*set rou_retourne');
-  if (!F.rou_vert1) { F.rou_vert1 = 1; await D(`Papier vert, encre noire. Quatre cases à remplir. Je fais un faux pour un homme honnête, à propos d'un vrai train conduit par des menteurs. Il y a un métier, là-dedans, et ce n'est pas le mien.
-${F.train === 'imite' ? 'LEI: N\'oubliez pas que vous l\'avez fait partir plus tôt, votre train. Huit minutes.' : 'LEI: 23 h 57. Il n\'a jamais varié.'}`); }
-  const ok = await essai('roues', { titre: 'Supplément à l\'horaire', aide: 'Composez la ligne avec les roues à chiffres : numéro, passage, voie, arrêt. Le chef de gare vous a tout dit.', roues: [['910', '911', '912', '913', '914'], ['23h41', '23h49', '23h57', '00h05'], ['1', '2', '3'], ['7 min', '8 min', '9 min', '40 min']], cible: ['913', F.train === 'imite' ? '23h49' : '23h57', '2', '8 min'], depart: [1, 0, 0, 3], noms: ['train', 'passage', 'voie', 'arrêt'], non: 'LEI: Il le lira au compas, vous savez. Une erreur, et il appelle Rome.' });
-  if (!ok) return D('Je froisse, je recommence. Les impairs descendent. Un arrêt de contrôle, ce n\'est ni sept ni neuf. Et la voie, je l\'ai vidée moi-même.');
+  if (!F.rou_num || !F.rou_article) return D('Je ne peux pas inventer le règlement. Le chef de gare connaît le numéro du train, la voie et la durée du contrôle.\nJe vais lui poser la question sur le quai.\n*set rou_retourne');
+  if (!F.rou_vert1) { F.rou_vert1 = 1; await D(`Quatre cases. Pour une fois qu'on me demande un faux, il faut qu'il soit rigoureusement exact.
+${F.train === 'imite' ? 'LEI: Il devait passer à 23 h 57. Votre coup de sifflet lui a donné huit minutes d\'avance. La durée du contrôle, elle, ne change pas.' : 'LEI: Il passe à 23 h 57. Pour l\'arrêt, fiez-vous au règlement du chef de gare.'}`); }
+  const ok = await essai('roues', { titre: 'Supplément à l\'horaire', aide: F.train === 'imite' ? 'Avancez le passage de huit minutes par rapport à 23 h 57. Gardez la durée du contrôle prévue par le règlement.' : 'Réglez le numéro, le passage à 23 h 57, la voie et la durée du contrôle indiquée par le chef de gare.', roues: [['910', '911', '912', '913', '914'], ['23h41', '23h49', '23h57', '00h05'], ['1', '2', '3'], ['7 min', '8 min', '9 min', '40 min']], cible: ['913', F.train === 'imite' ? '23h49' : '23h57', '2', '8 min'], depart: [1, 0, 0, 3], noms: ['train', 'passage', 'voie', 'arrêt'], non: 'LEI: Il le lira au compas, vous savez. Une erreur, et il appelle Rome.' });
+  if (!ok) return D('Autant de papier gâché. Le numéro est impair, j\'ai dégagé la bonne voie et l\'article quarante fixe la durée de l\'arrêt.');
   F.rou_vert = 1; gagne('rou_vert', 10); await D('*sfx papier\n*sfx tampon\n*give rou_supplement\nANG: Il me restait le tampon des confréries. De loin, on dirait un ministère.\nLEI: Et de près ?\nANG: De près, c\'est saint Christophe. Patron des voyageurs. Il n\'y verra que du feu, et il aura raison.');
 }
 async function rouRampe() {
@@ -836,7 +836,7 @@ async function rouEquipe() {
   if (!F.rou_mir0) { F.rou_mir0 = 1; await D(`LEI: Le fanal est au vert. Reste à le montrer au mécanicien. Il sera là-bas, dans la courbe, derrière les cyprès.
 Un miroir sur la marquise, un sur la cheminée, un sur le wagon de citrons...
 LEI: Et un dans les mains de frère Bonifacio, qui tremble. Il faudra en tenir compte.`); }
-  const ok = await essai('miroirs', { titre: 'Un feu vert dans la courbe', aide: 'Clic : basculer un miroir. Portez la lumière du fanal, à gauche, jusqu\'à l\'œil du mécanicien.', but: 'oeil', plan: ['.#....\\.\\', '..#..\\..\\', '>..\\\\\\...', '.........', '...\\\\#...', '.....#.#*'] });
+  const ok = await essai('miroirs', { titre: 'Un feu vert dans la courbe', aide: 'Cliquez sur les miroirs pour renvoyer la lumière du fanal vers le mécanicien.', but: 'oeil', plan: ['.#....\\.\\', '..#..\\..\\', '>..\\\\\\...', '.........', '...\\\\#...', '.....#.#*'] });
   if (!ok) return D('*sfx oiseaux\nJ\'ai éclairé une chouette. Elle a très bien vu le feu vert. Elle est partie.');
   F.rou_vertmir = 1; await D(`*lose rou_miroirs -
 *sfx declic
@@ -1146,17 +1146,17 @@ async function rouLeila3() {
   await tree('rou_lei3', [
     { q: 'Tu avais peur, hier soir ?', a: `LEI: Oui.
 Moi aussi.
-LEI: Je sais. Tu m'as serré la main bien après que je sois montée.` },
+LEI: Je sais. J'étais déjà en haut et tu me serrais encore la main.` },
     { q: 'On ne pourra pas tout emporter.', if: () => F.rou_weiss && !F.rou_etiquettes, a: () => rouEtiquettes() },
     { q: 'On pourrait arrêter le train, tout de suite.', if: () => F.rou_weiss, a: `LEI: Avec trente-neuf hommes derrière ? Et demain, ils en graveraient d'autres. Ils ont les moules.
 LEI: Je veux savoir où ça parle. Pas seulement ce que ça dit.` },
     { q: 'Comment descend-on de là ?', if: () => F.rou_weiss, a: `LEI: Le mécanicien est sourd comme sa chaudière. Il ne croit que ses yeux.
 Alors il faut lui montrer quelque chose.
 LEI: Quelque chose qu'on lui a appris à craindre quand il avait quinze ans.` },
-    { q: 'Tu crois que Vale a aidé à tout ça ?', a: `LEI: Il a inventé la machine. Il est venu cette nuit retirer un seul nom.
+    { q: 'Tu crois que Vale a aidé à tout ça ?', a: `LEI: Il a construit la machine. Si tu pouvais en effacer une voix, une seule, tu choisirais laquelle ?
 *wait 500
-LEI: C'est peu. C'est aussi ce que j'aurais fait en premier.` },
-    { q: 'Continue l\'appel.', end: 1 },
+LEI: Moi, je sais laquelle il choisirait.` },
+    { q: 'Je te laisse écouter.', end: 1 },
   ]);
 }
 async function rouEtiquettes() {

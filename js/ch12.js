@@ -10,15 +10,15 @@ const alxJoue = (ms, f) => new Promise(r => { if (presse()) { f(1); return r(); 
 CH[12] = {
   titre: 'La bibliothèque des absents', lieu: 'Alexandrie', ville: 'Alexandrie', date: '7 juillet 1939, au matin', image: 'cine_12a', debut: 'alx_terrasse', entree: 'def',
   but: () => F.alx_carteok ? 'Décider du sort des tablettes.' : G.s.seen['room:alx_hypogee'] ? 'Rendre la lumière au soleil de pierre, avant que l\'autre se couche.' : F.alx_innocent ? 'Descendre sous la dalle avant le coucher du soleil.' : F.alx_fahparti ? 'Rejoindre Fahmy sur son chantier.' : F.alx_ouvert ? 'Trouver, chez Fahmy, une carte qu\'il ne sait pas avoir.' : 'Obtenir la confiance d\'un homme à qui on n\'a jamais rien rendu.',
-  resume: 'Vale parle d\'une carte des orgues de pierre, à Alexandrie. Elle est chez le docteur Fahmy, qui tient la liste de tous ceux qui lui ont emprunté quelque chose. Vale est sur la liste. Indy aussi.',
+  resume: 'Pour retrouver les autres orgues de pierre, Vale a recommandé la bibliothèque du docteur Fahmy. Le bibliothécaire tient un registre des emprunts en retard. Indy y occupe la page quarante et un.',
   acquis: { f: { archive: 'alexandrie' }, inv: [] },
   async intro() {
     music('alexandrie');
     await art('cine_12a', `N: Alexandrie, vendredi 7 juillet 1939. La ville a possédé tous les livres du monde. Elle a gardé la vue sur la mer.
-G: Le docteur Fahmy surveille ses caisses lui-même, une main dessus. Il paraît qu'ici, une caisse qu'on quitte des yeux finit dans un musée étranger, avec un joli éclairage.
+G: En me voyant arriver, le docteur Fahmy pose une main sur ses caisses. De l'autre, il me fait signe d'approcher.
 FAH: Vos mains, docteur Jones.
-G: Je les montre. Vides, des deux côtés.
-FAH: C'est aussi ce que disait le précédent.`);
+G: Vous voyez bien que je n'ai rien pris.
+FAH: Je m'en doutais. J'espérais que vous rapportiez quelque chose.`);
     await go('alx_terrasse', 'def');
   },
 };
@@ -109,7 +109,7 @@ FAH: « Jones, H. Une lampe à huile, époque ptolémaïque, un canard sur le ma
 *wait 500
 FAH: Je vous écoute.
 C'est-à-dire...
-FAH: Non. Prenez votre temps. J'en ai pris trois ans.
+FAH: Prenez votre temps. J'attends depuis trois ans.
 *set alx_lampe` },
     { q: 'Nous cherchons une carte.', a: `FAH: La dernière fois, c'était un obélisque.
 Il est où ?
@@ -395,11 +395,11 @@ Si. Deux hommes en gris, près de la dalle.
 FAH: N'avancez pas, docteur Jones.
 Qu'est-ce qui se passe ?
 *geste FAH 3
-FAH: Je vous ai donné une carte de lecteur. Je vous ai donné mon papyrus. Vous m'avez donné deux heures.
-FAH: Et puis vous avez téléphoné.`,
+FAH: Je vous ai confié mon papyrus contre votre parole. Vous m'aviez demandé deux heures.
+FAH: Et puis vous m'avez téléphoné. Je connais votre voix, docteur.`,
   actors: {
     fah: { c: 'FAH', x: 905, y: 862, flip: true, manies: [7], talk: () => alxFahmy3(), look: () => D(F.alx_innocent ? 'Il tient le registre contre lui. Il a ajouté une colonne, tout à droite. Elle s\'appelle « Excuses présentées par moi-même ».' : 'Il a rouvert le registre à la page quarante et un. Il a repris son crayon. Ça me fait plus de peine que je ne l\'aurais cru.'), pensee: 'Parler à Fahmy > Reparler à Fahmy|Regarder Fahmy', on: { alx_appel: () => alxPreuve(), alx_carte: () => alxPreuve(), '*': 'FAH: Pas maintenant.' } },
-    lei: { c: 'LEI', x: 462, y: 874, manies: [7], talk: () => alxLeila3(), look: 'Elle a déjà ouvert la boîte du téléphone de campagne. Elle renifle les fils. Elle dit qu\'on sent quand une ligne a menti.', pensee: 'Parler à Leïla|Regarder Leïla', on: { alx_appel: 'LEI: « Sans reprendre son souffle. » Montrez cette phrase au docteur. C\'est la seule qui ne soit pas de vous.', '*': 'LEI: Le soleil descend, Jones.' } },
+    lei: { c: 'LEI', x: 462, y: 874, manies: [7], talk: () => alxLeila3(), look: 'Leïla a ouvert le téléphone de campagne. Elle suit les fils du doigt, de la borne au combiné.', pensee: 'Parler à Leïla|Regarder Leïla', on: { alx_appel: 'LEI: « Sans reprendre son souffle. » Montrez cette phrase au docteur. C\'est la seule qui ne soit pas de vous.', '*': 'LEI: Le soleil descend, Jones.' } },
     s1: { c: 'SBI', x: 1640, y: 872, flip: true, if: () => !F.alx_dalle || ALX.vol, talk: () => alxGarde(), look: 'Un guide touristique dépasse de sa poche. Le marque-page est à « Pyramides ». Personne ne lui a dit qu\'elles étaient à deux cents kilomètres.', pensee: 'Parler au lecteur du guide|Observer le lecteur du guide' },
     s2: { c: 'SBR', x: 1795, y: 908, flip: true, manies: [], if: () => !F.alx_dalle || ALX.vol, talk: () => alxGarde(), look: 'Un homme en gris, les mains toutes propres. Il a été ouvrier pendant une heure et demie, et il trouve que c\'est bien assez.', pensee: 'Parler aux hommes en gris > Leur ordonner de partir|Observer les hommes en gris' },
     val: { c: 'VAL', x: 262, y: 968, manies: [7], deco: 1, look: 0, if: () => F.alx_eq1 && !F.alx_dalle },   // voie équipe : il a fini par sortir de derrière son palmier
@@ -499,7 +499,7 @@ async function alxFeuille() {
 async function alxPreuve() {
   if (F.alx_innocent) return D('FAH: J\'ai dit que je vous croyais. Je ne le dirai pas trois fois.');
   if (!has('alx_appel')) return D('FAH: « Je n\'ai pas téléphoné » n\'est pas une preuve. C\'est une phrase. Il me faut des détails, docteur Jones. Je suis archéologue.\nLe chef de chantier a pris des notes, à côté du téléphone.');
-  const ok = await essai('deduction', { titre: 'La voix qui n\'était pas la mienne', aide: 'Cinq détails de l\'appel, cinq explications. Cliquez une case pour changer la réponse.', sujets: ['L\'heure : 16 h 20', 'Il ne respire jamais', 'On tousse derrière lui', '« Parlate, Catania »', '« Je vous rendrai tout »'], cases: ['L\'appel vient de Sicile', 'C\'est une machine', 'J\'ai avoué le contraire', 'Ma carte est tamponnée', 'Mon cours à la Sorbonne'], bon: [3, 1, 4, 0, 2], indices: ['La pointeuse de la bibliothèque est réglée sur le soleil.', 'Deux minutes de phrases, d\'un seul trait.', 'Le 20 juin, j\'ai parlé devant huit cents personnes, à Paris.', 'Les opératrices italiennes annoncent toujours la ville.', 'Ce matin, au sujet d\'un canard, je n\'ai rien promis.'], non: 'FAH: Il y a un détail qui ne va pas avec son explication. Je ne corrige pas les copies à moitié justes.' });
+  const ok = await essai('deduction', { titre: 'La voix qui n\'était pas la mienne', aide: 'Cinq détails de l\'appel, cinq explications. Cliquez sur une case pour changer la réponse.', sujets: ['L\'heure : 16 h 20', 'Il ne respire jamais', 'On tousse derrière lui', '« Parlate, Catania »', '« Je vous rendrai tout »'], cases: ['L\'appel vient de Sicile', 'C\'est une machine', 'J\'ai avoué le contraire', 'Ma carte est tamponnée', 'Mon cours à la Sorbonne'], bon: [3, 1, 4, 0, 2], indices: ['La pointeuse de la bibliothèque est réglée sur le soleil.', 'Deux minutes de phrases, d\'un seul trait.', 'Le 20 juin, j\'ai parlé devant huit cents personnes, à Paris.', 'Les opératrices italiennes annoncent toujours la ville.', 'Ce matin, au sujet d\'un canard, je n\'ai rien promis.'], non: 'FAH: Il y a un détail qui ne va pas avec son explication. Je ne corrige pas les copies à moitié justes.' });
   if (!ok) return;
   F.alx_innocent = 1; await D(`*lose alx_appel
 FAH: « Seize heures vingt. » Votre carte aussi. Vous étiez devant ma pointeuse.
@@ -634,7 +634,7 @@ VAL: Je peux nager.
 FAH: Non !
 LEI: Non !
 Ils sont donc d'accord sur un point.`); }
-  const ok = await essai('traversee', { titre: 'La barque des gens fâchés', aide: 'Cliquez un passager pour l\'embarquer ou le débarquer, puis traversez. Vale ne peut rester seul ni avec Fahmy, ni avec Leïla.', passagers: ['Vale', 'Fahmy', 'Leïla'], conflits: [[0, 1, 'FAH: Page cent douze, professeur. Parlons-en. Jones ! Revenez !'], [0, 2, 'LEI: Je ne reste pas seule avec lui. Pas encore.']], places: 1, rives: ['La plage', 'La cale'] });
+  const ok = await essai('traversee', { titre: 'La barque des gens fâchés', aide: 'Cliquez sur un passager pour le faire monter ou descendre. Ne laissez Vale seul ni avec Fahmy ni avec Leïla.', passagers: ['Vale', 'Fahmy', 'Leïla'], conflits: [[0, 1, 'FAH: Page cent douze, professeur. Parlons-en. Jones ! Revenez !'], [0, 2, 'LEI: Je ne reste pas seule avec lui. Pas encore.']], places: 1, rives: ['La plage', 'La cale'] });
   if (!ok) return D('FAH: Nous n\'allons pas passer la soirée sur l\'eau. Le soleil descend, et moi, je m\'échauffe.');
   /* les sept passages, vus du muret : la barque sort à gauche, disparaît derrière les rochers à droite, et revient */
   await D('*noir'); const h = G.hero, { s1, s2, val, fah, lei } = G.room.actors, vues = !presse(); h.cache = 1; for (const a of [val, fah, lei]) a.parti = 1; [h.x, h.y] = [880, 850];
@@ -691,7 +691,7 @@ async function alxGrue() {
   if (F.alx_dalle) return D('Elle a fait sa journée.');
   if (!voie('action')) return D(`Lâcher deux tonnes de pierre sur un chantier de fouilles, devant l'archéologue ? ${voie('ruse') ? 'J\'ai une voix toute neuve au téléphone. Essayons d\'abord de m\'obéir.' : 'Fahmy vient à peine de me pardonner un canard. Demandons-lui plutôt s\'il existe un autre chemin.'}`);
   await D('Le fouet jusqu\'au crochet. Le crochet jusqu\'au bloc. Le bloc jusqu\'au bord de la dalle. Et moi, quelque part au milieu.\nFAH: Vous n\'allez pas faire ça.\nSi.\nFAH: J\'ai une assurance contre l\'incendie, contre le vol et contre les consuls. Je n\'ai rien contre vous.');
-  const ok = await essai('lance', { titre: 'Deux tonnes, à la main', aide: 'Cliquez (ou espace) quand l\'aiguille passe dans la zone claire : attraper le crochet, se balancer, lâcher.', cible: .7, large: .15, vitesse: 1.9, n: 3, non: 'Le bloc passe au-dessus de tout le monde, dit bonjour et revient. On recommence.' });
+  const ok = await essai('lance', { titre: 'Deux tonnes, à la main', aide: 'Cliquez ou appuyez sur Espace quand l\'aiguille passe dans la zone claire : attraper le crochet, se balancer, lâcher.', cible: .7, large: .15, vitesse: 1.9, n: 3, non: 'Le bloc passe au-dessus de tout le monde, dit bonjour et revient. On recommence.' });
   if (!ok) return D('SBI: Was macht er da oben?\nIls me regardent avec intérêt. L\'un des deux propose un avis.');
   F.alx_bloc = 1; alxPend(0); const h = G.hero, { s1, s2, lei, fah } = G.room.actors, vu = !presse(); if (!HEADLESS) loadAll(['hi_lancer', 'hi_elingue', 'hi_tombe', 'pj_sbire_lit', 'pj_sbire_air', 'pj_sbire2_air', 'ab_sbire', 'ab_sbire2'].flatMap(sheetNames)); await Promise.all([walkTo(1296, 872, 'r', true), vers('SBI', 1878, 884), vers('SBR', 1985, 880)]);
   for (const a of [s1, s2]) { a.fixe = 1; a.flip = false; a.colle = 1; } if (vu) { s1.img = 'pj_sbire_lit'; s1.pose = 0; }   // ils sont revenus à leur poste, derrière la dalle ; ils nous tournent le dos, et l'un a rouvert son guide
@@ -790,7 +790,7 @@ async function alxFahmy5() {
   await tree('alx_fah5', [
     { q: 'Vous allez bien ?', a: `FAH: J'ai creusé quatorze étés au-dessus de cette pièce. J'ai mangé mes sandwichs dessus.
 *wait 500
-FAH: Je vais très bien, docteur Jones. Je suis seulement un peu vexé.` },
+FAH: Rien de cassé, docteur Jones. À part mon opinion de moi-même.` },
     { q: 'Que disent les signes ?', if: () => !F.alx_mots, a: `FAH: L'ibis, l'œil, la flamme : j'ai les fiches. Vous les avez lues, j'espère. Vous étiez là pour ça.
 FAH: Les autres sont sur ma tour. La main qui donne. Le phare. Et le soleil, qui veut toujours dire la même chose.` },
     { q: 'Qui a construit ça ?', a: `FAH: Des bibliothécaires.
@@ -810,7 +810,7 @@ LEI: Moi aussi, vous me direz.` },
 }
 async function alxMots() {
   if (F.alx_mots) return D('« Le livre a brûlé. Lis la lumière. Le phare donne la lumière. »');
-  const ok = await essai('traduction', { titre: 'Pour ceux qui n\'ont plus de livres', aide: 'Cliquez un signe, puis le mot. Les fiches de Fahmy en donnent trois, le relief de la tour donne les autres.', phrase: ['ibis', 'flamme', 'oeil', 'soleil', 'tour', 'main', 'soleil'], mots: { ibis: 'le livre', flamme: 'a brûlé', oeil: 'lis', soleil: 'la lumière', tour: 'le phare', main: 'donne' }, leurres: ['le roi', 'cache', 'la mort'] });
+  const ok = await essai('traduction', { titre: 'Pour ceux qui n\'ont plus de livres', aide: 'Cliquez sur un signe, puis le mot. Les fiches de Fahmy en donnent trois, le relief de la tour donne les autres.', phrase: ['ibis', 'flamme', 'oeil', 'soleil', 'tour', 'main', 'soleil'], mots: { ibis: 'le livre', flamme: 'a brûlé', oeil: 'lis', soleil: 'la lumière', tour: 'le phare', main: 'donne' }, leurres: ['le roi', 'cache', 'la mort'] });
   if (!ok) return D('FAH: L\'ibis, c\'est Thot. Thot, c\'est l\'écriture. Et la main ouverte donne, docteur Jones. Elle donne. Je sais que c\'est un mot difficile pour vous.');
   F.alx_mots = 1; await D(`« Le livre a brûlé.
 Lis la lumière.
@@ -826,7 +826,7 @@ Il cherche ses lunettes. Elles sont sur son nez. Elles sont mouillées.
 async function alxMiroirs() {
   if (F.alx_carteok) return D('Le soleil est couché. Il a tout dit.');
   if (!F.alx_mots) return D('Je peux les faire tourner. Mais vers quoi ? La réponse est sûrement écrite quelque part. C\'est une bibliothèque, après tout. Il y a un lutrin.');
-  const ok = await essai('miroirs', { titre: 'Le dernier rayon', aide: 'Clic : basculer un miroir. Le rayon entre par le haut. Amenez-le jusqu\'au soleil de bronze, au centre.', plan: ['.v.\\../..#.', '....#...#..', '#/\\.......\\', '.\\....*....', '../\\..\\....', '..#../...#\\', '....\\......'], but: 'soleil' });
+  const ok = await essai('miroirs', { titre: 'Le dernier rayon', aide: 'Cliquez sur les miroirs pour guider le rayon du haut jusqu’au soleil de bronze, au centre.', plan: ['.v.\\../..#.', '....#...#..', '#/\\.......\\', '.\\....*....', '../\\..\\....', '..#../...#\\', '....\\......'], but: 'soleil' });
   if (!ok) return D('LEI: Le vrai soleil touche l\'eau, Jones. Suivez le rayon depuis le début. Un miroir à la fois.');
   F.alx_carteok = 1; gagne('alx_lumiere', 25); await D(`*sfx declic
 Le rayon saute d'un miroir à l'autre. Il fait le tour de la salle, il hésite, il entre dans la boule de bronze.
@@ -986,5 +986,6 @@ La felouque est trop petite pour nous trois. Leïla s'assoit à l'avant. Vale re
 *wait 500
 C'est une barque de quatre mètres. Ils n'ont pas pu se mettre plus loin l'un de l'autre. C'est déjà beaucoup plus près qu'hier.`);
   lose('alx_releve', 'alx_carte', 'alx_papyrus');
-  await suivant(`G: ${F.archive === 'alexandrie' ? 'Fahmy est resté sur le quai, avec sa lanterne. Il ne faisait pas signe. Il comptait ce que nous emportions. Il a fini par sourire : le compte était juste.' : 'Fahmy est resté sur le quai, avec sa lanterne et son registre. Il a noté l\'heure de notre départ. Je crois que c\'était de l\'affection.'} Le passeur de Mozia nous attendait à Marsala. Il avait juré de ne plus jamais nous conduire nulle part. Il avait déjà défait l'amarre.`);
+  const quai = F.archive === 'alexandrie' ? 'Fahmy est resté sur le quai, avec sa lanterne. Il ne faisait pas signe. Il comptait ce que nous emportions. Il a fini par sourire : le compte était juste.' : 'Fahmy est resté sur le quai, avec sa lanterne et son registre. Il a noté l\'heure de notre départ. Je crois que c\'était de l\'affection.';
+  await suivant('G: ' + quai + ` Le passeur de Mozia nous attendait à Marsala. Il avait juré de ne plus jamais nous conduire nulle part. Il avait déjà défait l'amarre.`);
 }

@@ -5,20 +5,20 @@
 CH[13] = {
   titre: 'Le fondeur de voix', lieu: 'Stromboli', ville: 'Stromboli', date: '13 juillet 1939', image: 'cine_13a', debut: 'feu_quai', entree: 'def',
   but: () => F.feu_fini ? 'Vale a disparu. Comprendre comment, puis quitter l\'île.' : F.feu_liste ? 'Rendre à Pietro du métal, du souffle et une voix, pour qu\'il fonde la treizième pièce.' : 'Trouver Pietro, le fondeur, sur une île où personne ne parle.',
-  resume: 'Au centre du disque, il manque une pièce : une petite cloche, que seul un fondeur de Stromboli sait couler, d\'après une voix. Kessler fait sauter le ponton. Pietro réclame du métal, du souffle, et une voix que quelqu\'un attend. Vale en possède une.',
+  resume: 'La carte d’Alexandrie conduit à Stromboli, où un fondeur sait fabriquer la cloche qui manque au disque. Indy et Leïla ont à peine débarqué que le ponton saute.',
   acquis: { f: { feu_promis: 1, feu_midi: 1, rose_veillee: 1, vale_parti: 1 }, inv: ['cloche'] },
   async intro() {
     music('danger');
     await art('cine_13a', `N: Stromboli, trois heures du matin. Depuis deux mille ans, ce volcan explose tous les quarts d'heure. Les marins l'appellent le phare de la Méditerranée.
 N: C'est le seul phare qui jette des pierres.
-G: Au centre du disque, il y a un trou. Sur la carte de Fahmy, ce trou porte un nom d'île et un dessin de cloche.
+G: Sur la carte de Fahmy, une petite cloche occupe la place du trou au centre du disque. Juste ici, à Stromboli.
 LEI: Vous sentez cette odeur de poudre ?
 G: C'est le volcan.
 LEI: Les volcans sentent le soufre. La poudre, ce sont les gens.
 *sfx boom
 *plan b
-N: Le ponton saute à la seconde où nous revenons sur nos pas. Vale dormait encore, au fond de la barque. Nous lui avons atterri dessus.
-G: Être en retard, chez cet homme, c'est une méthode de survie.`);
+N: Le ponton saute. Nous retombons dans la barque, sur le professeur Vale, qui dormait encore.
+G: Pour une fois, je suis content qu'il ne se soit pas levé.`);
     await go('feu_quai', 'def');
   },
 };
@@ -42,7 +42,7 @@ X('cloche', 'boite', async () => {
 });
 
 RELIQUE('oreille', 13, 'l\'oreille d\'argent', 'Un ex-voto en forme d\'oreille, offert à saint Vincent par un sourd guéri. Ou par quelqu\'un qui voulait que le saint écoute mieux.');
-RELIQUE('obsidienne', 13, 'la lame d\'obsidienne', 'Du verre de volcan taillé à Lipari il y a six mille ans. À l\'époque, on venait de toute la Méditerranée pour en acheter. Elle coupe encore, et elle ne réclame pas d\'entretien.');
+RELIQUE('obsidienne', 13, 'la lame d\'obsidienne', 'Cette lame de verre volcanique a été taillée à Lipari il y a six mille ans. On venait de toute la Méditerranée pour en acheter. Je confirme qu\'elle coupe encore.');
 COUPURE('journal_str', 13, 'Le journal du 13 juillet 1939', 'Rome rappelle son ambassadeur à Londres, le comte Grandi. À Londres, on l\'a appris par les journaux.\nLes étrangers doivent quitter la province de Bolzano, touristes compris. Raisons politiques et militaires. Les montagnes, elles, peuvent rester.\nÀ Washington, une commission du Sénat refuse de toucher à la loi de neutralité. Douze voix contre onze. L\'Europe tient à une voix.\nLe temps : chaleur exceptionnelle. On n\'avait pas vu ça depuis l\'été dernier.');
 
 /* ---------- objectifs et indices ---------- */
@@ -74,11 +74,11 @@ R('feu_quai', {
   entry: { def: [1440, 930, 'f'], feu_auberge: [600, 872, 'f'], feu_sentier: [2520, 838, 'f'] },
   async first() {
     await D(`J'ai dormi six heures sur un filet de pêche. J'ai le dos en losanges.
-LEI: Toutes les portes se sont fermées à notre passage. Poliment.
-Une île où on ne claque pas la porte. On la pose.
+LEI: J'ai fait le tour du port. Dès que je parle de la cloche, on me ferme la porte au nez.
+Essayons le seul homme qui n'a pas de porte.
 *face l
 Qui fond les cloches de l'île ?
-PAS: Pietro. Et si vous voulez qu'on vous ouvre une porte, ici, dites « celui d'en haut ».`);
+PAS: Pietro. Prenez les marches tout à droite du quai, vers l'église. Si on vous arrête, demandez « celui d'en haut ».`);
   },
   async enter() { if (F.feu_soir) F.feu_nuit = 1; if (F.feu_fini && !F.feu_reveil) { F.feu_reveil = 1; await feuReveil(); } },
   actors: {
@@ -113,7 +113,7 @@ SBI: Le café est dans un panier. C'est écrit. « Dans son panier. »`, fouet: 
     traces: { n: 'les traces de pas', if: () => F.feu_fini, r: [1180, 935, 420, 90], at: [1390, 930, 'f'], near: 1, look: tour(`Trois hommes ont longé l'eau, sur le sable noir. Deux en bottes. Un en souliers de ville, trop grands d'une pointure.
 *set feu_vutraces
 Celui du milieu n'a pas traîné les pieds. Il n'a pas couru non plus.`, 'Au milieu, il y a un rectangle bien net : une serviette de cuir, posée debout. Il s\'est arrêté là. Il a regardé l\'auberge, ou la mer. Puis il a continué.'), pensee: 'Lire les traces dans le sable > Relire les traces' },
-    escalier: { n: 'l\'escalier de la montagne', p: [[2300, 790], [2440, 690], [2440, 560], [2540, 430], [2690, 440], [2600, 600], [2700, 720], [2690, 800]], at: [2540, 832, 'b'], look: 'Des marches de lave, polies par des ânes. Il monte vers une église, puis vers des ennuis.', exit: async () => { if (F.feu_fini) { await D('Il n\'y a plus rien à demander à la montagne. Ce qui manque est en bas.'); return; } if (!F.feu_garde) { await D('*set feu_vugarde\nSBI: Halt. Personne ne monte.'); return; } return 'feu_sentier'; }, pensee: 'Monter vers l\'église|Regarder où mène l\'escalier' },
+    escalier: { n: 'l\'escalier de la montagne', p: [[2300, 790], [2440, 690], [2440, 560], [2540, 430], [2690, 440], [2600, 600], [2700, 720], [2690, 800]], at: [2540, 832, 'b'], look: 'Les marches montent jusqu\'à l\'église. À en juger par les traces, tout le monde sauf moi a loué un âne.', exit: async () => { if (F.feu_fini) { await D('Il n\'y a plus rien à demander à la montagne. Ce qui manque est en bas.'); return; } if (!F.feu_garde) { await D('*set feu_vugarde\nSBI: Halt. Personne ne monte.'); return; } return 'feu_sentier'; }, pensee: 'Monter vers l\'église|Regarder où mène l\'escalier' },
   },
 });
 
@@ -570,7 +570,7 @@ VAL: Moi, si.
 VAL: Il me faisait venir tous les jeudis. Il parlait, j'écoutais. Je suis incapable de reconnaître son visage dans une gare. Mais je sais où il respire.
 VAL: Écrivez-moi le texte, Jones. Je n'ai jamais su inventer. J'ai seulement su imiter.`); }
   const ok = await essai('faux', {
-    titre: 'L\'ordre de monsieur Kessler', aide: 'Quatre phrases, et pas une que Kessler ne dirait pas. Cliquez une ligne pour changer de formule.', entete: 'À dire au téléphone, sans hausser le ton', bouton: 'Donner la feuille à Vale', lignes: [
+    titre: 'L\'ordre de monsieur Kessler', aide: 'Quatre phrases, et pas une que Kessler ne dirait pas. Cliquez sur une ligne pour changer de formule.', entete: 'À dire au téléphone, sans hausser le ton', bouton: 'Donner la feuille à Vale', lignes: [
       { nom: 'Pour commencer', choix: ['« Bonsoir, mon brave. »', '« C\'est l\'heure. »', '« Allô ? Qui est à l\'appareil ? »'], bon: 1, non: 'Kessler ne salue personne. Le guetteur l\'a dit.' },
       { nom: 'L\'heure', choix: ['« Il est dix heures du soir. »', '« J\'ai oublié ma montre. »', '« Il est treize heures. »'], bon: 2, non: 'Il donne toujours une heure, et jamais la bonne.' },
       { nom: 'L\'ordre', choix: ['« Descendez vos disques à la vedette. Laissez le couvercle. »', '« Rentrez chez vous, il est tard. »', '« Confiez tout au professeur Jones. »'], bon: 0, non: 'Le guetteur se méfierait. Il faut un ordre qui ressemble à du travail.' },
@@ -612,7 +612,7 @@ LEI: Et sauf si, pendant ce temps, sa machine continue d'enregistrer un volcan. 
 VAL: Un trou de deux heures dans un volcan, cela s'entend très bien.
 LEI: Il nous faut quatre personnes. Et un signal que tout le monde connaisse.`); }
   const ok = await essai('deduction', {
-    titre: 'Quatre personnes, un volcan', aide: 'Qui fait quoi ? Cliquez une case pour changer la réponse. Chaque tâche ne sert qu\'une fois.', sujets: ['Leïla', 'Vale', 'Le passeur', 'Donna Carmela'], cases: ['donner le signal', 'faire la montagne', 'perdre la vedette', 'rendre la ligne muette'], bon: [3, 1, 2, 0],
+    titre: 'Quatre personnes, un volcan', aide: 'Qui fait quoi ? Cliquez sur une case pour changer la réponse. Chaque tâche ne sert qu\'une fois.', sujets: ['Leïla', 'Vale', 'Le passeur', 'Donna Carmela'], cases: ['donner le signal', 'faire la montagne', 'perdre la vedette', 'rendre la ligne muette'], bon: [3, 1, 2, 0],
     indices: ['Donna Carmela ne quittera pas son étage. Mais ce qu\'elle a au mur s\'entend jusqu\'à l\'église.', 'Le passeur n\'approchera pas de la montagne. La mer, il en fait son affaire.', 'Vale casse tout ce qui a des fils. En revanche, aucun bruit ne lui a jamais résisté.', 'Celui ou celle qui touche au fil ne doit pas laisser de trace.'], non: 'Quelqu\'un, dans cette liste, va faire une bêtise. Relisons ce qu\'on sait d\'eux.' });
   if (!ok) return D('LEI: Il y a un nom qui n\'est pas à sa place. Avec quatre personnes, ça fait un quart de catastrophe.');
   F.feu_verrou = 'equipe'; gagne('feu_verrou', 20); await feuVale();
@@ -1052,7 +1052,7 @@ Et la flûte est bouchée.`,
 });
 async function feuOrgue() {
   if (F.feu_souffle) return D('L\'air passe. Je n\'y touche plus. J\'ai appris à ne pas améliorer ce qui respire.');
-  const ok = await essai('tuyaux', { titre: 'Les registres de pierre', aide: 'Clic : tourner un conduit. Menez l\'air de la mer, à gauche, jusqu\'à la forge, à droite.', nx: 8, ny: 4, graine: 5, couleur: '#bfeee0', son: 'souffle' });
+  const ok = await essai('tuyaux', { titre: 'Les registres de pierre', aide: 'Cliquez sur les conduits pour amener l’air de la mer, à gauche, jusqu’à la forge, à droite.', nx: 8, ny: 4, graine: 5, couleur: '#bfeee0', son: 'souffle' });
   if (!ok) return D('Un gargouillis, quelque part dans la roche. L\'air a pris le mauvais couloir et il s\'est assis.');
   F.feu_souffle = 1; gagne('feu_souffle', 15); await D(`*sfx pierre
 *wait 300

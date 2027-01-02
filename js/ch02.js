@@ -3,8 +3,8 @@
 C('DOY', 'Le doyen', '#e6d3a8', null); C('CTR', 'Un confrère du premier rang', '#e8b49c', null); C('ETU', 'Une étudiante', '#bfe0b0', null); C('CYL', 'Le cylindre', '#ffc48a', null);
 CH[2] = {
   titre: 'Le cours de demain', lieu: 'Paris', ville: 'Paris', date: '20 juin 1939, 9 h 04', image: 'cine_02a', debut: 'par_amphi', entree: 'def',
-  but: () => !F.cours_fini ? 'Une machine donne mon cours à ma place. Il faut la faire taire, puis faire mieux.' : !F.p2_drouot_ok ? 'Le bureau de Vale d\'un côté, l\'hôtel Drouot de l\'autre. Dans l\'un, ce qu\'il a caché. Dans l\'autre, ce qu\'on vend. Je commence par où je veux.' : !F.p2_vendu ? 'Acheter le lot 57 à l\'hôtel Drouot, avec quatre cents francs et de la patience.' : !F.p2_message ? 'Écouter le cylindre dans l\'autre sens, à l\'atelier de Leïla.' : 'Décider avec Leïla comment nous allons nous y prendre.',
-  resume: 'À la Sorbonne, huit cents personnes attendent le cours du professeur Vale, « prononcé par le docteur Jones ». Un phonographe a commencé sans lui. Vale a caché une preuve dans un cylindre de cire. L\'après-midi, ses affaires seront vendues aux enchères, et des hommes en gris ont de l\'argent.',
+  but: () => !F.cours_fini ? 'Une machine donne mon cours à ma place. Il faut la faire taire, puis faire mieux.' : !F.p2_drouot_ok ? 'Fouiller le bureau de Vale et examiner ses affaires à Drouot avant la vente. Dans quel ordre ? À moi de voir.' : !F.p2_vendu ? 'Acheter le lot 57 à l\'hôtel Drouot, avec quatre cents francs et de la patience.' : !F.p2_message ? 'Écouter le cylindre dans l\'autre sens, à l\'atelier de Leïla.' : 'Décider avec Leïla comment nous allons nous y prendre.',
+  resume: 'Huit cents personnes sont venues écouter Indy à la Sorbonne. Il s’entend très bien depuis le couloir. Cet après-midi, les hommes qui lui ont emprunté sa voix seront à la vente des affaires de Vale.',
   garde: [], acquis: { f: { cours_fini: 1, p2_vendu: 1, p2_message: 1, dette: 0, voie: 'equipe' }, inv: ['cylindre'] },
   async intro() {
     music('paris');
@@ -12,11 +12,11 @@ CH[2] = {
 G: J'avais prévu d'arriver avant moi. J'ai perdu dix minutes à convaincre l'appariteur que je n'étais pas déjà entré.
 N: À la porte, un homme me tend des lunettes et se met à serrer mon nœud papillon.
 LEI: Vous portez des lunettes ?
-G: Et un nœud papillon. C'est fou ce que les gens écoutent un nœud papillon.
+G: Et un nœud papillon. Sans ça, personne ne croira que je suis professeur.
 CYL: « ... Car les villes ne meurent pas, mesdames et messieurs. Elles attendent leur tour. »
 *enquete cours
 N: Huit cents personnes dans l'amphithéâtre. Des étudiants, des professeurs, deux généraux et une dame avec un tricot.
-N: Personne à la chaire. Un phonographe tournait tout seul sur le bureau. Dans le pavillon, il y avait ma voix.
+N: La chaire est vide. Sur le bureau, un cylindre tourne dans un phonographe. C'est ma voix.
 G: C'est une bonne phrase. J'aurais préféré la trouver moi-même.
 LEI: L'autre n'a pas osé revenir. Ils ont envoyé sa voix.
 G: Alors, il reste une place pour moi.`);
@@ -44,7 +44,7 @@ X('bouton', 'bourse', () => D('Quatre cents francs et un bouton. On a vu des dot
 
 RELIQUE('lot58', 2, 'le lot 58, sous son drap', 'Vendu sans être montré, selon le règlement. Personne n\'a jamais soulevé le drap. Le musée non plus. C\'est la seule pièce de la collection dont nous soyons sûrs qu\'elle ne décevra pas.');
 RELIQUE('suie', 2, 'la feuille de suie', 'Une feuille de papier noircie à la fumée, où une pointe a tracé la voix d\'un homme. Avril 1860, dix-sept ans avant Edison. Il chantait « Au clair de la lune ». Personne ne sait encore relire ce sillon. Il faudra bien que quelqu\'un essaie, un jour.');
-COUPURE('journal_par2', 2, 'Le journal du 20 juin 1939', 'Boulogne-sur-Mer accueille aujourd\'hui deux cent vingt-quatre passagers du Saint-Louis. Ils ont vu Cuba et la Floride du haut d\'un pont, sans avoir le droit de descendre.\nÀ Versailles, la foule a loué des balcons, samedi, pour voir exécuter Weidmann. Quelqu\'un aurait même tourné un film. On s\'indigne des photographies, et on les publie, pour que chacun puisse s\'indigner.\nEn Chine, les Japonais bloquent toujours la concession anglaise de Tien-Tsin.');
+COUPURE('journal_par2', 2, 'Le journal du 20 juin 1939', 'Boulogne-sur-Mer accueille aujourd\'hui deux cent vingt-quatre passagers du Saint-Louis. De Cuba et de la Floride, ils n\'avaient vu que ce qu\'on aperçoit du pont d\'un navire.\nÀ Versailles, la foule a loué des balcons, samedi, pour voir exécuter Weidmann. Quelqu\'un aurait même tourné un film. On s\'indigne des photographies, et on les publie, pour que chacun puisse s\'indigner.\nEn Chine, les Japonais bloquent toujours la concession anglaise de Tientsin.');
 
 /* ---------- objectifs et indices ---------- */
 OBJ(2, 'p2_cours', 'Couper la parole à la machine', () => 1, () => F.p2_cyl_stop, ['Il y a un docteur Jones de trop dans cette salle. L\'autre a un pavillon à la place du visage.', 'La voix sort du phonographe, sur le long bureau.', 'Va au phonographe et sers-t\'en pour l\'arrêter.']);
@@ -105,12 +105,12 @@ async function p2ParlerAmphi() {
   await tree('p2_amphi_lei', [
     { q: 'Qui a apporté cette machine ?', if: () => !F.cours_fini, a: `LEI: Deux hommes en gris, à huit heures et demie. Ils ont dit à l'appariteur que vous étiez enroué.
 LEI: Le troisième est resté au fond. Je crois qu'il compte les gens qui prennent des notes.` },
-    { q: 'Comment font-ils ma voix ?', a: `LEI: Vale avait enregistré une de vos conférences, l'an dernier. Je l'ai filtrée moi-même. Il m'a dit que c'était un cadeau pour vous.
+    { q: 'Où ont-ils pris ma voix ?', a: `LEI: Vale avait enregistré une de vos conférences, l'an dernier. Je l'ai filtrée moi-même. Il m'a dit que c'était un cadeau pour vous.
 Je ne l'ai jamais reçu.
 LEI: Vous le recevez.
 *wait 400
-LEI: Il faut deux heures de travail pour vous faire dire une phrase. J'ai compté. Pour ce cours, quelqu'un a travaillé tout l'hiver.` },
-    { q: 'Que dois-je leur raconter ?', if: () => !F.cours_fini, keep: 1, a: () => D(!F.p2_cyl_stop ? 'LEI: Commencez par arrêter l\'autre. On ne vous écoutera pas à deux.' : !F.p2_plaque_ok ? 'LEI: Vale a tout écrit dans son carnet. Il commence toujours par une image. Les gens croient leurs yeux, ils sont comme ça.' : !F.p2_salle_ok ? 'LEI: Le diapason. Il le posait quelque part et la salle entière se taisait. Lisez ce qu\'il a mis au tableau.' : 'LEI: Il reste la barbiche du premier rang. Il a une question depuis dix minutes, et ce n\'est pas une question.') },
+LEI: Je mettrais deux heures à raccorder une seule phrase. Votre professeur de remplacement y a passé l'hiver.` },
+    { q: 'Que dois-je leur raconter ?', if: () => !F.cours_fini, keep: 1, a: () => D(!F.p2_cyl_stop ? 'LEI: Commencez par arrêter l\'autre. On ne vous écoutera pas à deux.' : !F.p2_plaque_ok ? 'LEI: Vale commençait par une projection. Regardez dans son carnet, il y notait l\'ordre des plaques.' : !F.p2_salle_ok ? 'LEI: Le diapason. Il le posait quelque part et la salle entière se taisait. Lisez ce qu\'il a mis au tableau.' : 'LEI: Il reste la barbiche du premier rang. Il a une question depuis dix minutes, et ce n\'est pas une question.') },
     { q: 'Vous étiez dans cette salle, étudiante ?', a: `LEI: Tout en haut, contre le mur. J'étais la seule femme, et la seule à avoir apporté un fer à souder.
 Pour quoi faire ?
 LEI: Le micro de la chaire grésillait. Au bout d'un mois, je n'ai plus supporté.` },
@@ -629,7 +629,7 @@ LEI: Attention à la troisième marche. Elle est en plâtre.
 *sfx bois
 Des têtes, des mains, des dieux grecs de la semaine dernière. On se croirait dans la salle d'attente d'un musée.
 LEI: Monsieur Blaise dîne chez sa sœur le mardi. Nous avons l'établi pour nous.
-LEI: Posez le cylindre sur le phonographe. Je veux entendre ce qu'il a derrière la voix.`,
+LEI: Posez le cylindre sur le phonographe. Je veux écouter ce bruit derrière votre voix.`,
   actors: { lei: { c: 'LEI', x: 1500, y: 895, flip: true, talk: () => p2ParlerAtelier(), look: 'Elle est chez elle. Elle parle moins bas et elle marche plus vite.', on: { cylindre: 'LEI: Sur le phonographe. Doucement. C\'est de la cire, pas un gourdin.', courroie: 'LEI: Il faut la passer entre le moteur et le phonographe. Réfléchissez au sens.', bouton: 'LEI: Le compteur ne sait pas lire. Il sait seulement si c\'est rond.', '*': 'LEI: Posez ça là. Non, là. Enfin, posez.' } } },
   props: {
     forge: { img: 'pr_par_forge_basse', x: 274, y: 590, h: 166, z: 1, ombre: 0, if: () => F.p2_courroie_prise },   // la soufflerie sans courroie, le feu couché
@@ -712,7 +712,7 @@ LEI: Votre voix le couvre. Donnez-moi trois boutons et une minute. Je vais fabri
 }
 async function p2EcouterEnvers() {
   if (F.p2_message) return;
-  const ok = await essai('ondes', { titre: 'Faire taire le faux Jones', aide: 'Une vague et son contraire s\'annulent. Réglez les trois boutons jusqu\'à ce que la ligne soit plate.', mode: 'annule', cible: [6, 3, 7], noms: ['La force', 'La hauteur', 'Le décalage'] });
+  const ok = await essai('ondes', { titre: 'Faire taire le faux Jones', aide: 'Réglez les trois boutons pour que les deux ondes s’annulent. La ligne doit devenir plate.', mode: 'annule', cible: [6, 3, 7], noms: ['La force', 'La hauteur', 'Le décalage'] });
   if (!ok) return D('LEI: Il parle encore. Presque plus fort, d\'ailleurs. Reprenez quand vous voudrez, le compteur tourne, mais il tourne lentement.');
   F.p2_message = 1; await D(`*wait 400
 Ma voix s'amincit. Elle devient un fil. Et puis il n'y a plus de fil.

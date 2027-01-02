@@ -4,16 +4,16 @@ C('TEN', 'Fausto', '#f3cdb8', null, { h: 1 });
 CH[7] = {
   titre: 'Un ténor de trop', lieu: 'Palerme', ville: 'Palerme', date: '25 juin 1939, fin de journée', image: 'cine_07a', debut: 'pal_douane', entree: 'def',
   but: () => F.opr_soir ? 'Le spectacle commence. Il faut décrocher la lune avant la fin du premier air.' : F.opr_cle ? 'Tout préparer dans les coulisses, puis attendre sept heures.' : F.opr_tano ? 'Rendre à Bianca la malle de Tano. Elle paie bien, et en réponses.' : avecPlan('plomb') !== 0 && !F.opr_caisse ? 'Retrouver à la douane la caisse du ténor. Qui l’a enregistrée ?' : 'Suivre la caisse numéro 19 et trouver d\'où sort la voix du ténor.',
-  resume: 'À Palerme, le plus beau ténor d\'Italie chante la bouche fermée. Sa voix sort d\'une machine de Kessler, et elle appartient à un mort. Le journal de demain annonce qu\'Indy volera cette machine ce soir. Il s\'en voudrait de faire mentir la presse.',
+  resume: 'Le vol annoncé a changé d’adresse. Au Teatro Massimo, la voix du ténor continue de monter jusque dans les loges alors qu’il a fermé la bouche. Les hommes en gris se chargent de la mettre en caisse.',
   garde: [], acquis: { f: { tano: 'preuve' }, inv: [] },
   async intro() {
     music('opera');
     await art('cine_07a', `N: Palerme, dimanche 25 juin 1939, cinq heures. Répétition générale au Teatro Massimo.
-N: Fausto Bellarosa est le plus beau ténor d'Italie. Il ouvre les bras, et sa voix monte jusqu'aux dernières loges.
+N: Fausto Bellarosa ouvre les bras. Sa voix monte jusqu'aux dernières loges du Massimo.
 N: Puis il ferme la bouche.
 *enquete massimo
-G: Derrière le rideau, à un mètre de moi, un pavillon de cuivre. Il chante très bien. Il ne salue pas.
-G: Le journal de demain m'accuse d'un vol, ce soir, au théâtre. Je me demandais quoi. Je crois que j'ai trouvé.
+G: Derrière le rideau, je suis nez à nez avec le véritable ténor. Un pavillon de cuivre.
+G: D'après le journal de demain, je vole quelque chose au théâtre ce soir. Je commence à être tenté.
 N: Avant les rappels, des hommes en gris ont remballé la machine. À sept heures, le ténor chante en privé pour le préfet. Pas ici. Dans le plus petit théâtre de la ville.
 G: La caisse voyage sous scellés diplomatiques. Et dans ce port, même les scellés passent par la douane.`);
     await enquete('plomb');
@@ -73,7 +73,7 @@ INS: Alors ça ira vite. Suivant !`,
   props: {
     bloc: { get img() { return F.opr_bloc ? 'pr_opr_bloc' : 'pr_bloc_douane'; }, x: 742, y: 549, h: 38, z: 765, n: 'le bloc de bordereaux', at: [742, 800, 'b'], near: 1, look: () => D(F.opr_bloc ? 'En blanc sur rouge : une lune de cuivre, une trompe, neuf mètres de tuyau. Et trente-huit kilos.' : 'La première feuille est blanche, mais creusée. Celui qui a écrit sur la précédente avait un compte à régler.'), use: () => D(F.opr_bloc ? 'Il a dit tout ce qu\'il savait.' : 'Les creux gardent les mots. Il faudrait une poudre fine, bien colorée, qui s\'y dépose.'), on: { paprika_pal: () => oprBloc(), citron_amer: 'Du jus de citron sur un bloc officiel ? On accuserait un espion.', '*': 'Ça ne révélera rien. Il faut une poudre, et qui se voie.' }, pensee: { use: 'Chercher ce que le bloc a retenu', look: 'Examiner la feuille creusée' } },
     tampons: { img: 'pr_tampons_douane', x: 1225, y: 549, h: 82, z: 765, n: 'le manège à tampons', at: [1225, 800, 'b'], look: 'Entré, sorti, saisi, relâché, payé, perdu. La vie entière tient sur un manège.', use: tour('INS: Reposez ça. C\'est chargé.', 'INS: Docteur. On commence par un petit tampon, et on finit ministre.'), pensee: { use: 'Emprunter un tampon', look: 'Lire les tampons' } },
-    malle: { img: 'pr_malle', x: 552, y: 818, h: 153, n: 'la vieille malle', if: () => !F.opr_malle, at: [715, 850, 'l'], near: 1, look: tour('Une malle de théâtre. Étiquettes de Naples, de Malte, de Tripoli. Un plomb de douane sur le fermoir, et deux ans de poussière.\n*set opr_vumalle', 'Deux lettres peintes sur le couvercle : G. M. Quelqu\'un a dessiné une petite lyre entre les deux.'), open: 'INS: Le destinataire ouvre. Le destinataire seul. Écartez-vous du destinataire.', push: 'Lourde. Des vêtements, des livres, et le poids de l\'administration.', pensee: { open: 'Faire sauter ce plomb', look: 'Lire les étiquettes de la malle' } },
+    malle: { img: 'pr_malle', x: 552, y: 818, h: 153, n: 'la vieille malle', if: () => !F.opr_malle, at: [715, 850, 'l'], near: 1, look: tour('Naples, Malte, Tripoli. Sous la poussière, le fermoir porte encore son plomb de douane.\n*set opr_vumalle', 'Deux lettres peintes sur le couvercle : G. M. Quelqu\'un a dessiné une petite lyre entre les deux.'), open: 'INS: Le destinataire ouvre. Le destinataire seul. Écartez-vous du destinataire.', push: 'Lourde. Des vêtements, des livres, et le poids de l\'administration.', pensee: { open: 'Faire sauter ce plomb', look: 'Lire les étiquettes de la malle' } },
   },
   hs: {
     cellule: { n: 'la cellule', r: [62, 165, 290, 590], at: [240, 835, 'b'], look: tour('La cellule des fraudeurs. Fraîche, propre, vue sur cour. J\'ai payé plus cher pour moins bien.', 'Sur le mur, quelqu\'un a gravé « innocent ». Juste en dessous, une autre main : « moi aussi ».'), open: 'INS: Vous n\'avez encore rien fait. Un peu de patience.', pensee: { open: 'Entrer dans la cellule', look: 'Visiter la cellule du regard' } },
@@ -241,7 +241,7 @@ async function oprTimbres() {
   if (F.opr_timbres) return D('J\'ai mes cinq timbres. N\'éveillons pas les autres.');
   if (!has('bulletin_pal')) return D('Quatre cents tampons et pas de formulaire. Je pourrais me déclarer PAYÉ, BÉTAIL et VEUVE. Je m\'abstiens.');
   if (!F.opr_d1 && !F.opr_d2 && !F.opr_d3) await D('Cinq dessins, quatre cents mots. Les vieux dossiers portent les mêmes dessins. Je ferais mieux d\'en lire quelques-uns.');
-  const ok = await essai('traduction', { titre: 'Le bulletin vingt-deux bis', aide: 'Cinq dessins, cinq timbres. Cliquez un dessin, puis le timbre qui lui correspond. Les vieux dossiers et la machine pneumatique savent.', phrase: ['oeil', 'lune', 'masque', 'rose', 'main'], mots: { oeil: 'VU', lune: 'DÉFUNT', masque: 'ARTISTE', rose: 'VEUVE', main: 'RENDRE' }, leurres: ['NAVIRE', 'RÉCOLTE', 'BÉTAIL', 'REFUSER', 'TAXER'] });
+  const ok = await essai('traduction', { titre: 'Le bulletin vingt-deux bis', aide: 'Cliquez sur un dessin, puis sur le timbre correspondant. Consultez les anciens dossiers et la machine pneumatique.', phrase: ['oeil', 'lune', 'masque', 'rose', 'main'], mots: { oeil: 'VU', lune: 'DÉFUNT', masque: 'ARTISTE', rose: 'VEUVE', main: 'RENDRE' }, leurres: ['NAVIRE', 'RÉCOLTE', 'BÉTAIL', 'REFUSER', 'TAXER'] });
   if (!ok) return D('Je range tout. À peu près. Ascoli va en entendre parler.');
   await D(`*sfx tampon
 *wait 200
@@ -323,7 +323,7 @@ NIN: Je dirai que c'est un tabouret de musicien.
 async function oprNino() {
   if (!F.opr_nino) { F.opr_nino = 1; await D(F.cale === 'nino' ? `NIN: Dottore ! Regardez. Deux chevilles, et les deux sont à moi !
 Tu as traversé la mer plus vite que nous.
-NIN: On va plus vite sans chaîne. Je vous avais dit derrière les marionnettes, mais on nous a mis dehors. Alors je suis derrière les antiquités de mon oncle.` : `NIN: Tiens. L'homme qui préfère les cylindres.
+NIN: On nage mieux sans chaîne. On nous a chassés du théâtre des marionnettes. Mon oncle me laisse travailler ici, derrière ses antiquités.` : `NIN: Tiens. L'homme qui préfère les cylindres.
 Nino.
 NIN: J'ai nagé un mille, dottore. C'est long, un mille. J'ai eu le temps de penser à vous.`); }
   await tree('opr_nin', [
@@ -340,7 +340,7 @@ Je suis désolé, Nino.
 NIN: Moi aussi. J'avais des chaussures neuves.
 *set opr_excuse`); gagne('opr_excuse', 5); } },
     { q: 'Ce théâtre, c\'est celui de ton frère ?', a: `NIN: Mon grand-père l'a fondé, mon père l'a ruiné, et Turi le fait marcher. Il est mécanicien. Les orages, les trappes, le cheval de Roland, c'est lui.
-NIN: Il y a un mois, des messieurs en gris ont loué la salle. Il paraît que c'est un honneur. Turi a demandé s'il pouvait refuser l'honneur.
+NIN: Les hommes en gris ont loué la salle il y a un mois. Turi a voulu savoir s'il pouvait refuser.
 Et ?
 NIN: Il est en vacances. À Trapani, chez une tante que nous n'avons pas.
 Et sa voix, dans la caisse, à Tunis ?
@@ -669,7 +669,7 @@ On se sent tout de suite chez soi, quand on fait mon métier.`,
     renaud: { n: 'Renaud', r: [236, 258, 96, 302], look: 'Renaud de Montauban. Il s\'est fâché avec tout le monde, sauf avec son cheval.' },
     trio: { n: 'les Francs', r: [396, 288, 170, 245], look: 'Trois Francs, de face. Retournés, ce sont trois Sarrasins. Turi les change de camp à l\'entracte.' },
     petits: { n: 'les petits chevaliers', r: [590, 300, 155, 425], look: 'L\'armée au loin. Plus on est petit, plus on est nombreux. Ça se vérifie hors du théâtre.' },
-    toiles: { n: 'les toiles roulées', r: [742, 335, 255, 390], at: [880, 770, 'b'], look: 'Un temple, un désert, une plage. Et la dernière : un ciel d\'orage, avec un vrai éclair en zinc, cousu à la main.', pull: () => D(voie('action') ? 'L\'orage se déplie sur un cadre de bois, avec une nacelle derrière. On y asseyait Jupiter, pour le faire descendre.\nElle tient à trois cordes, qui filent sous le plancher. Il y a un treuil, là-dessous.\n*set opr_orage' : 'Je déroule un mètre d\'orage. Il sent la colle et le tonnerre. Je le renroule, il pourrait servir.'), pensee: { pull: 'Dérouler le ciel d\'orage', look: 'Regarder les décors roulés' } },
+    toiles: { n: 'les toiles roulées', r: [742, 335, 255, 390], at: [880, 770, 'b'], look: 'Un temple, un désert, une plage. Et la dernière : un ciel d\'orage, avec un vrai éclair en zinc, cousu à la main.', pull: () => D(voie('action') ? 'L\'orage se déplie sur un cadre de bois, avec une nacelle derrière. On y asseyait Jupiter, pour le faire descendre.\nElle tient à trois cordes, qui filent sous le plancher. Il y a un treuil, là-dessous.\n*set opr_orage' : 'Je déroule un mètre d\'orage. Il sent la colle et le tonnerre. Je l\'enroule. On ne sait jamais.'), pensee: { pull: 'Dérouler le ciel d\'orage', look: 'Regarder les décors roulés' } },
     trappe: { n: 'la trappe', r: [1112, 714, 324, 70], at: [1265, 815, 'b'], look: () => D(F.opr_trappe ? 'Déverrouillée. Une échelle de meunier, du noir, une odeur de souris et d\'électricité.' : 'Une trappe, un gros anneau, une serrure en forme de coquille.'), open: () => oprTrappe(), on: { cle_souffleur: () => oprTrappe(), manivelle_pal: () => oprTreuil(), cornet_pal: () => oprBrancher(), fouet: 'L\'anneau tient bon. La serrure aussi. Il faudrait la clé.' }, pensee: { open: 'Ouvrir la trappe > Redescendre sous la scène', look: 'Examiner la trappe' } },
     echelle: { n: 'l\'échelle', p: [[1575, 170], [1655, 170], [1560, 762], [1440, 755]], at: [1590, 812, 'l'], look: 'Elle monte à la passerelle. Le bois est blanc au milieu des barreaux : on grimpe ici tous les jours.', use: () => D(voie('action') ? 'Je monte de trois barreaux. L\'homme en gris tousse. Je redescends de trois barreaux. Ce soir, la musique couvrira le bruit.' : 'L\'homme en gris est assis en haut, à côté de sa machine. Une échelle, c\'est l\'endroit où l\'on discute le moins bien.'), pensee: { use: 'Grimper à la passerelle', look: 'Suivre l\'échelle des yeux' } },
     passerelle: { n: 'la passerelle', r: [715, 145, 425, 145], look: () => D('Dans l\'ombre, derrière la rambarde, un homme en gris. Il est assis devant quatre petites lampes, avec un casse-croûte. Il ne regarde jamais la scène.\nPersonne n\'a dû lui dire que c\'était beau.') },
@@ -722,7 +722,7 @@ async function oprBrancher() {
   await D(`*pose crouch
 *sfx metal
 *lose cornet_pal
-Je cale le pavillon contre le tuyau de plomb. J'envoie un gamin chercher Leïla. Elle arrive avant lui.
+Je cale le pavillon contre le tuyau de plomb. Un gamin va chercher Leïla. Je l'entends déjà lui réclamer une pince.
 *dehors lei
 *set opr_prep
 *entre LEI 1475 838 l sortie
@@ -915,7 +915,7 @@ async function oprAction() {
 L'échelle, la passerelle. L'homme en gris a le dos tourné. Il bat la mesure avec un cornichon.
 Entre la lune et moi, quatre mètres de vide et un orage en toile peinte.
 Deux gestes. Le fouet sur la poutre, puis moi sur le nuage.`);
-  const ok = await essai('lance', { titre: 'Au-dessus de l\'orage', aide: 'Cliquez (ou espace) quand l\'aiguille passe dans la zone claire : d\'abord la poutre, puis le nuage.', n: 2, cible: .66, large: .15, non: 'La lanière siffle dans le vide. Le cornichon s\'arrête. Il repart.' });
+  const ok = await essai('lance', { titre: 'Au-dessus de l\'orage', aide: 'Cliquez ou appuyez sur Espace quand l\'aiguille passe dans la zone claire : d\'abord la poutre, puis le nuage.', n: 2, cible: .66, large: .15, non: 'La lanière siffle dans le vide. Le cornichon s\'arrête. Il repart.' });
   if (!ok) { await D('*noir'); F.opr_haut = 0; vanish('sbj'); SCENE.zoom = null; await D('*place 420 900 r\n*jour\n*pose chute\n*sfx bois\n*shake 12\nJe tombe sur douze Sarrasins. Ils amortissent bien, pour des gens qu\'on n\'a pas prévenus.'); return false; }
   await oprVole(); const S = actorOf('SBI');
   await D(`La poutre tient. L'orage tient. Moi, je tiens à l'orage.`); F.opr_haut = 2; if (S) { S.flip = false; S.pose = 5; }

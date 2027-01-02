@@ -3,22 +3,22 @@
 CH[0] = {
   titre: 'Le mort du dernier tram', lieu: 'Lisbonne', ville: 'Lisbonne', date: '1er juin 1939, 23 h 57', xy: [232, 640], image: 'cine_00a', debut: 'lis_tram', entree: 'def',
   but: () => G.s.room === 'lis_tram' ? 'Un billet à mon nom, daté de demain. Comment le faire accepter ce soir ?' : F.lis_radio ? 'Descendre vers le dépôt. Leïla m’attend à Paris le 19 juin.' : F.lis_photo ? 'Sortir d\'ici avec la photo.' : 'Trouver ce que Vale a caché au musée, avant les hommes en gris.',
-  resume: 'Le professeur Vale, spécialiste des sons anciens, donne rendez-vous à Indy dans un musée fermé. Quand Indy arrive, Vale a disparu. Dans une vitrine que personne n\'avait ouverte depuis un siècle, une photo montre Indy en train d\'ouvrir cette vitrine.',
+  resume: 'Pour retrouver le professeur Vale au musée, Indy doit prendre le dernier tram de Lisbonne. Il a déjà son billet. Le receveur lui fait remarquer qu’il est valable à partir de demain.',
   garde: ['billet'], acquis: { f: { police: 0, lis_photo: 1 }, inv: ['photo'] },
   async intro() {
     music('mystere');
     await art('cine_00a', `N: Lisbonne, 1er juin 1939. Vingt-trois heures cinquante-sept.
-G: Ce matin, un enfant m'a remis un billet de tram. Mon nom était écrit dessus. La date aussi. Celle de demain.
-G: Le professeur Vale étudie les sons d'autrefois. Il est distrait, brillant, et il ne paie jamais ses verres.
-G: Il n'a jamais été en avance de sa vie. Alors en avance d'un jour...
+G: Ce matin, un gamin m'a apporté un billet pour le dernier tram. À mon nom. Pour demain.
+G: J'ai reconnu l'écriture de Vale. Le professeur peut dater une cloche à dix ans près.
+G: Pour un rendez-vous, il lui faut à peu près la même marge.
 *plan b
-N: Derrière le tram, une voiture grise monte la rue. Elle a oublié d'allumer ses phares.`);
+N: Derrière le tram, une voiture grise monte tous feux éteints.`);
     G.s.inv.push('billet'); await go('lis_tram', 'def');
   },
 };
 
 /* ---------- objets ---------- */
-I('billet', 'le billet de Vale', { look: () => D(F.lis_valide ? 'Un trou en forme de lune, bien net. Me voilà officiellement en règle avec demain.' : `« Dr Jones. Dernier tram. » La date est celle du 2 juin. Nous sommes encore le premier.
+I('billet', 'le billet de Vale', { look: () => D(F.lis_valide ? 'Un trou en forme de lune, bien net. Mes papiers sont en règle. Dès demain.' : `« Dr Jones. Dernier tram. » La date est celle du 2 juin. Nous sommes encore le premier.
 Un croissant de lune est dessiné en pointillé, là où le receveur doit poinçonner.`) });
 I('pince', 'la pince du receveur', { look: 'Elle fait un trou en forme de lune. Enfin un métier où l\'on sait ce qu\'on produit.', use: 'Clac. Un confetti en forme de lune. J\'arrête, c\'est amusant et c\'est comme ça que ça commence.' });
 I('reveil', 'le réveil de Vale', { look: () => D(F.lis_reveil ? 'Un réveil ouvert. Il s\'est arrêté à minuit moins trois. Je n\'aime pas les réveils qui ont le sens du théâtre.' : `Un gros réveil de voyage. Il fait tic-tac deux fois plus fort qu'un réveil honnête.
@@ -33,17 +33,17 @@ X('billet', 'pince', () => D('Je pourrais le poinçonner moi-même. Mais le rece
 
 RELIQUE('jeton_tram', 0, 'le jeton du premier tram', 'Un jeton de 1901, année où les tramways de Lisbonne sont devenus électriques. Les mules, dit-on, ont fêté ça.');
 RELIQUE('azulejo', 0, 'le carreau rescapé', 'Un azulejo bleu, fendu en deux et recollé. Au dos, une date à la pointe : 1755. Il a survécu au tremblement de terre et à trois ménages.');
-COUPURE('journal_lis', 0, 'Le journal du 1er juin 1939', 'À La Havane, le paquebot Saint-Louis attend toujours au large. Ses neuf cents passagers ont fui l\'Allemagne. Aucun port ne veut signer.\nLe Danemark signe avec Berlin un pacte de non-agression. Copenhague se dit rassurée. La Norvège et la Suède ont préféré ne pas l\'être.\nCuriosité : à New York, une machine parle avec une voix fabriquée. Elle répond à tout avec aplomb. Les visiteurs assurent qu\'elle se trompe avec beaucoup de politesse.');
+COUPURE('journal_lis', 0, 'Le journal du 1er juin 1939', 'Le paquebot Saint-Louis attend toujours au large de La Havane. Ses neuf cents passagers ont fui l\'Allemagne. Ils n\'ont pas obtenu l\'autorisation de débarquer.\nLe Danemark signe avec Berlin un pacte de non-agression. Copenhague se dit rassurée. La Norvège et la Suède ont préféré ne pas l\'être.\nCuriosité : à New York, une machine parle avec une voix fabriquée. Elle répond à tout avec aplomb. Les visiteurs assurent qu\'elle se trompe avec beaucoup de politesse.');
 
 /* ---------- objectifs et indices ---------- */
-OBJ(0, 'billet', 'Faire valider un billet de demain', () => 1, () => F.lis_valide, ['Le receveur ne discute pas avec le règlement, mais il est prêt à croire ce qu\'il entend.', 'Pour lui, demain commence aux douze coups de la cathédrale. Elle est en retard. Le tram, lui, a une cloche. Encore faut-il que le receveur soit loin.', 'Dans l\'ordre : dis au receveur qu\'une voiture nous suit sans phares, il sortira noter son numéro. Appuie sur la pédale de la cloche et choisis douze coups. Ramasse la pince sous la grande banquette et rends-la-lui. Donne-lui enfin le billet.']);
-OBJ(0, 'arret', 'Descendre au musée', () => F.lis_valide, () => G.s.seen['room:lis_verriere'], ['Le musée n\'est pas un arrêt. Un tram peut quand même s\'arrêter.', 'Il y a un frein, et quelqu\'un qui a envie de se débarrasser de moi.', 'Demande l\'arrêt au receveur, ou tourne toi-même le volant du frein.']);
+OBJ(0, 'billet', 'Faire accepter le billet daté de demain', () => 1, () => F.lis_valide, ['Le receveur ne discute pas avec le règlement, mais il est prêt à croire ce qu\'il entend.', 'Pour lui, demain commence aux douze coups de la cathédrale. Elle est en retard. Le tram, lui, a une cloche. Encore faut-il que le receveur soit loin.', 'Dans l\'ordre : dis au receveur qu\'une voiture nous suit sans phares, il sortira noter son numéro. Appuie sur la pédale de la cloche et choisis douze coups. Ramasse la pince sous la grande banquette et rends-la-lui. Donne-lui enfin le billet.']);
+OBJ(0, 'arret', 'Descendre au musée', () => F.lis_valide, () => G.s.seen['room:lis_verriere'], ['Le musée n\'est pas un arrêt. Un tram peut quand même s\'arrêter.', 'Le tram a un frein. Et le receveur a très envie de se débarrasser de moi.', 'Demande l\'arrêt au receveur, ou tourne toi-même le volant du frein.']);
 OBJ(0, 'vestiaire', 'Trouver ce que Vale a laissé au vestiaire', () => G.s.seen['room:lis_verriere'], () => has('crochet') || F.lis_manteau, ['Ce réveil est bien lourd pour un réveil.', 'La clé est cachée dans le réveil.', 'Ouvre le réveil dans la sacoche, puis sers-toi de la clé 13 sur les casiers.']);
 OBJ(0, 'tresor', 'Entrer dans la salle du Trésor', () => has('crochet') || F.lis_manteau, () => G.s.seen['room:lis_tresor'], ['Le vestiaire est vide, maintenant. Et de la lumière passe sous une porte.', 'Un musée se visite dans l\'ordre : le hall, la galerie, le Trésor.', 'Ramasse le câble des monteurs, dans le hall. Passe la porte de la galerie, traverse la galerie jusqu\'au bout, à droite, et entre dans la salle du Trésor.']);
 OBJ(0, 'cadran', 'Atteindre ce qui se cache derrière le soleil', () => G.s.seen['room:lis_tresor'], () => F.lis_soleil, ['Le disque du soleil est trop haut pour moi. Pas pour un outil.', 'Un crochet dans le manteau de Vale, un câble oublié par les monteurs.', 'Assemble le crochet et le câble, puis lance le grappin sur le disque du soleil.']);
 OBJ(0, 'ronde', 'Trouver l\'ordre du cadran', () => F.lis_soleil, () => F.lis_ouvert, ['Les statues de la galerie veillent. Enfin, pas toutes.', 'Celles qui baissent les yeux dorment : il ne faut pas les compter. Le gardien connaît la comptine.', 'De gauche à droite : le soleil, la lune, le coq. Et la dernière répète la première : le soleil.']);
 OBJ(0, 'enveloppe', 'Prendre ce que protège la vitrine', () => F.lis_ouvert, () => F.lis_photo, ['La vitrine est posée sur une balance. Ce qu\'on prend d\'un côté, il faut le rendre de l\'autre.', 'Il faut le poids d\'une brique. J\'ai un réveil bien lourd dans la sacoche.', 'Pose le réveil de Vale sur les plateaux de la balance, puis prends l\'enveloppe dans la vitrine. On peut aussi la prendre sans contrepoids, à condition de courir.']);
-OBJ(0, 'fuite', 'Quitter le musée par les toits', () => F.lis_photo, () => F.lis_sbire, ['Il est grand, il est fort, et il regarde ses pieds.', 'La corde à linge, la planche ou les poings : chacun son style.', 'Un coup de fouet sur le drap, ou l\'attirer sur la passerelle de planches, ou se battre.']);
+OBJ(0, 'fuite', 'Quitter le musée par les toits', () => F.lis_photo, () => F.lis_sbire, ['Il est grand, il est fort, et il regarde ses pieds.', 'La corde à linge, la planche ou les poings : chacun son style.', 'Fais tomber le drap avec le fouet, attire l\'homme sur les planches ou affronte-le.']);
 OBJ(0, 'radio', 'Écouter la voix des toits', () => F.lis_sbire, () => F.lis_radio, ['Quelqu\'un parle, là-haut, et il vient de dire mon nom.', 'La voix sort de la lucarne éclairée.', 'Approche-toi de la lucarne éclairée et pousse la fenêtre : le poste est derrière.']);
 OBJ(0, 'depot', 'Redescendre des toits', () => F.lis_radio, () => false, ['J\'en ai assez entendu. La rue est en bas, et moi en haut.', 'Il y a une échelle, tout au bout des toits.', 'Prends l\'échelle de fer, à droite : elle descend vers le dépôt des tramways.']);
 
@@ -56,9 +56,9 @@ R('lis_tram', {
   entry: { def: [860, 880, 'r'] },
   first: () => F.lis_valide ? null : D(`*face l
 *wait 500
-La voiture grise est toujours là. Elle garde ses distances, comme un créancier.
+Troisième virage. Toujours la même voiture.
 *face r`),
-  actors: { rec: { c: 'REC', x: 1420, y: 812, flip: true, if: () => !F.lis_regarde, talk: () => parlerReceveur(), look: 'Il regarde sa montre toutes les dix secondes. Soit il est en retard, soit il attend quelque chose.', pensee: 'Discuter horaires avec le receveur > Insister auprès du receveur|Observer le receveur', on: { pince: () => D(`*pose reach
+  actors: { rec: { c: 'REC', x: 1420, y: 812, flip: true, if: () => !F.lis_regarde, talk: () => parlerReceveur(), look: 'Il consulte sa montre, puis il tend l\'oreille du côté de la cathédrale.', pensee: 'Discuter horaires avec le receveur > Insister auprès du receveur|Observer le receveur', on: { pince: () => D(`*pose reach
 *lose pince
 REC: Ma pince ! Dix-neuf ans qu'on travaille ensemble.
 *set lis_pince
@@ -78,7 +78,7 @@ Dans cette ville, il y a deux sortes de gens qui roulent la nuit sans lumière. 
     plafonnier: { n: 'le plafonnier', r: [1440, 0, 160, 85], look: 'Il baisse chaque fois qu\'on monte. La montagne ou la lumière : il faut choisir.' },
     barre: { n: 'la barre de laiton', p: [[720, 0], [1420, 195], [1420, 225], [700, 20]], look: 'Polie par quarante ans de mains inquiètes.' },
     rue: { n: 'la rue devant nous', r: [1560, 205, 225, 245], look: 'La rue monte si raide que les maisons ont l\'air de s\'accrocher les unes aux autres. Le musée est là-haut, après le deuxième virage.' },
-    frein: { n: 'le volant du frein', r: [1608, 438, 135, 145], at: [1790, 792, 'l'], look: 'Le frein à main. Un volant de bronze, et entre lui et le bas de la colline, toute la confiance du monde.', use: () => descendre('frein'), pensee: { use: 'Tourner le frein moi-même', look: 'Regarder ce qui nous retient de redescendre' } },
+    frein: { n: 'le volant du frein', r: [1608, 438, 135, 145], at: [1790, 792, 'l'], look: 'Un volant de bronze pour arrêter dix tonnes de ferraille. Voyons si je me souviens du sens.', use: () => descendre('frein'), pensee: { use: 'Tourner le frein moi-même', look: 'Regarder ce qui nous retient de redescendre' } },
     manette: { n: 'la manette de vitesse', r: [1755, 420, 85, 330], at: [1740, 800, 'r'], look: 'Deux positions : lent, et très lent.', use: () => D(F.lis_regarde ? 'Deux positions : lent, et très lent.' : 'REC: On ne touche pas ! La dernière fois, nous sommes arrivés à l\'heure. J\'ai dû écrire un rapport.') },
     pedale: { n: 'la pédale de la cloche', r: [1660, 640, 75, 92], at: [1650, 806, 'r'], look: 'La cloche du tram. On appuie du pied, et tout le quartier sait que vous existez. Elle a un son grave, presque digne.', use: () => sonner(), geste: 'crouch', pensee: 'Appuyer sur la pédale de la cloche|Regarder la pédale' },
     arriere: { n: 'la plate-forme arrière', if: () => F.lis_regarde, r: [0, 230, 110, 650], at: [200, 930, 'l'], look: 'Il est dehors, porte fermée, avec le vent et les roues. Il n\'entendrait pas un orchestre. Une cloche, peut-être. Mais laquelle ?', use: 'Le rappeler maintenant ? Pour une fois que personne ne garde la cloche...', pensee: 'Rappeler le receveur|Regarder ce que fait le receveur' },
@@ -107,7 +107,7 @@ REC: Continuez sans moi. Ne touchez à rien. Surtout pas à la cloche.
 *sort REC -190,960
 *set lis_regarde
 *sfx porte
-On devrait toujours m'expliquer précisément ce que je ne dois pas faire.`) },
+La cloche. Merci du conseil.`) },
     { q: 'Pourquoi regardez-vous l\'heure sans arrêt ?', if: () => !F.lis_minuit, a: `REC: Ma montre retarde. Celle du dépôt avance. Alors je me fie aux douze coups de la cathédrale.
 REC: Douze coups, c'est demain. Tant qu'ils n'ont pas sonné, c'est encore aujourd'hui. C'est simple.
 Et si la cathédrale se trompe ?
@@ -118,7 +118,7 @@ REC: Des messieurs en gabardine qui posent des questions, oui. Ma sœur a répon
 *wait 400
 REC: Je n'ai rien dit.
 Et je n'ai rien entendu.` },
-    { q: 'Vous pouvez m\'arrêter au musée ?', if: () => F.lis_valide, a: () => descendre('demande') },
+    { q: 'Vous me déposez au musée ?', if: () => F.lis_valide, a: () => descendre('demande'), end: 1 },
     { q: 'Je vous laisse travailler.', end: 1, s: 'Je vous laisse travailler.' },
   ]);
 }
@@ -178,7 +178,7 @@ REC: ... Arrêt facultatif ! Tout le monde descend !
 REC: Je croyais que c'était de l'humour anglais.`);
   await art('cine_00c', `*sfx cloche
 G: Un musée fermé, une porte ouverte. Je n'aime pas qu'on me facilite le travail.
-G: La voiture grise n'a pas pris le tram. Elle est garée devant, tous feux éteints, comme chez elle.`);
+G: La voiture grise m'a devancé. J'aurais dû leur demander de me conduire.`);
   await go('lis_verriere', 'def');
 }
 
@@ -420,7 +420,7 @@ Le fléau descend d'un cheveu et s'arrête. Cette fois, je n'ai pas lésiné.
 async function ouvrirCadran() {
   if (F.lis_ouvert) return D('Le cadran a dit ce qu\'il avait à dire.');
   if (!F.lis_v1 && !F.lis_comptine) await D('Quatre tambours, cinq signes. Six cent vingt-cinq combinaisons. Les statues de la galerie portaient des signes, elles aussi.');
-  const S = ['etoile', 'soleil', 'vague', 'lune', 'coq'], ok = await essai('roues', { titre: 'La ronde de nuit', aide: 'Quatre signes, dans l\'ordre de la ronde. Faites tourner les tambours, puis essayez.', roues: [S, S, S, S], cible: ['soleil', 'lune', 'coq', 'soleil'], depart: [0, 2, 0, 4], non: 'Le cadran revient en arrière. Une des dames dormait.' });
+  const S = ['etoile', 'soleil', 'vague', 'lune', 'coq'], ok = await essai('roues', { titre: 'La ronde de nuit', aide: 'Tournez les quatre tambours dans l’ordre de la comptine du gardien, puis vérifiez.', roues: [S, S, S, S], cible: ['soleil', 'lune', 'coq', 'soleil'], depart: [0, 2, 0, 4], non: 'Le cadran revient en arrière. Une des dames dormait.' });
   if (!ok) return; gagne('lis_cadran', 15); await D('*sfx mecanisme\nSoleil, lune, coq, soleil. Une nuit complète.\n*walk 846 868 r\n*gros 980 520 1.7\n*fond enveloppe 0 1\n*bouge enveloppe 0 34 1\n*bouge vitre 136 0 1\n*pivote vitre .04 1\n*set lis_ouvert\n*sfx declic'); anime('vitre', { dx: 0, sx: 1 }, 700); await D('*wait 450\n*fond enveloppe 1 200\n*bouge enveloppe 0 0 700\nLe socle de la vitrine s\'ouvre. Une enveloppe monte sur le coussin, toute seule, comme un plat sous cloche.\n*large');
 }
 async function prendreEnveloppe() {

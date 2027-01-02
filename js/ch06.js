@@ -7,7 +7,7 @@ const hotSelon = o => ({ toString: () => parVoie(o) });
 CH[6] = {
   titre: 'Chambre avec vue sur alibi', lieu: 'Palerme', ville: 'Palerme', date: '25 juin 1939, au petit matin', image: 'cine_06a', debut: 'pal_chambre', entree: 'def',
   but: () => F.hot_messe ? 'La première messe sonne. Monter sur les toits avec le soulier.' : F.hot_dedans ? 'Trouver la vraie photographie, et faire démentir le journal de demain.' : hotPret() ? 'Entrer dans la suite 23.' : F.hot_temoins ? 'Savoir qui a perdu ce soulier, et qui l\'attend.' : 'Savoir où j\'étais hier soir, à neuf heures.',
-  resume: 'À Palerme, on glisse sous la porte d\'Indy le journal du lendemain. Il y est accusé d\'un vol qu\'il commettra ce soir, dans la suite 23. Cinq témoins l\'ont vu préparer son coup, à la même heure, dans cinq endroits différents. Lui, il dormait.',
+  resume: 'Les ordres reçus à Tunis venaient de la suite 23 du Grand Hôtel. Sous la porte d’Indy, le journal du lendemain raconte le vol qu’il y commettra ce soir. Cinq témoins sont déjà prêts à déposer.',
   garde: [], acquis: { f: { bobine: 'paladin' }, inv: [] },
   async intro() {
     music('mystere');
@@ -318,7 +318,7 @@ CON: Après, monsieur, je ne l'aurai jamais aimé.` },
 async function hotDeduction() {
   await D(`CON: Cinq, monsieur ? Je n'en ai que deux, et c'était déjà trop.
 Il pose sa plume. Je ne savais pas qu'elle se posait.`);
-  const ok = await essai('deduction', { titre: 'Neuf heures, cinq fois', aide: 'Cliquez une case pour changer la réponse. Aucun témoin ne ment. Mais qu\'a-t-il vraiment vu ?', sujets: ['Le concierge', 'La baronne', 'Leïla', 'Le monsieur', 'Le typographe'], cases: ['Moi', 'Une photographie', 'Mon sosie', 'Un mannequin', 'Le reflet du sosie'], bon: [3, 2, 4, 0, 1], indices: ['Dans le hall : une heure sans un geste. Un café plein, un crin de cheval.', 'À table : il a mangé pour quatre. Sa moustache sentait le miel.', 'Depuis la porte : la sacoche et la montre du mauvais côté.', 'Au 17 : il dort, il a gardé son chapeau, il ronfle.', 'Sur le quai : treize centimètres sur dix-huit, un peu sombre à gauche.'], non: 'CON: Monsieur, l\'un d\'eux ne tient pas dans sa case. Je le sens aux coutures.' });
+  const ok = await essai('deduction', { titre: 'Neuf heures, cinq fois', aide: 'Cliquez sur une case pour changer la réponse. Aucun témoin ne ment. Mais qu\'a-t-il vraiment vu ?', sujets: ['Le concierge', 'La baronne', 'Leïla', 'Le monsieur', 'Le typographe'], cases: ['Moi', 'Une photographie', 'Mon sosie', 'Un mannequin', 'Le reflet du sosie'], bon: [3, 2, 4, 0, 1], indices: ['Dans le hall : une heure sans un geste. Un café plein, un crin de cheval.', 'À table : il a mangé pour quatre. Sa moustache sentait le miel.', 'Depuis la porte : la sacoche et la montre du mauvais côté.', 'Au 17 : il dort, il a gardé son chapeau, il ronfle.', 'Sur le quai : treize centimètres sur dix-huit, un peu sombre à gauche.'], non: 'CON: Monsieur, l\'un d\'eux ne tient pas dans sa case. Je le sens aux coutures.' });
   if (!ok) return D('CON: Reprenons, monsieur. J\'ai toute la nuit, et la nuit est finie.');
   await D(`CON: Un client. Son reflet. Une plaque de verre. Un mannequin.
 *wait 400
@@ -426,7 +426,7 @@ CON: Je comprends. C'est la première fois que je comprends quelque chose à cet
 CON: Le professeur Jones de la suite 23 désire donc descendre au 17, avec ses bagages. Il me faut sa demande, sur papier. S'il connaît sa propre fiche, je n'ai aucune raison de douter de lui.
 Et s'il se trompe ?
 CON: J'aurais un doute, monsieur. Chez moi, ça dure des semaines.`); }
-  const ok = await essai('faux', { titre: 'Une demande de monsieur', aide: 'Cliquez chaque ligne pour la changer. Il faut répondre comme l\'autre professeur Jones, celui de la suite 23.', entete: 'GRAND HÔTEL, CHANGEMENT DE CHAMBRE', signature: 'Pr. H. Jones', bouton: 'Remettre au concierge', lignes: [
+  const ok = await essai('faux', { titre: 'Une demande de monsieur', aide: 'Cliquez sur les lignes pour répondre comme le professeur Jones de la suite 23.', entete: 'GRAND HÔTEL, CHANGEMENT DE CHAMBRE', signature: 'Pr. H. Jones', bouton: 'Remettre au concierge', lignes: [
     { nom: 'Arrivée', choix: ['Hier, à huit heures du soir', 'Hier, à midi', 'Demain matin'], bon: 1, non: 'CON: Monsieur confond avec monsieur. L\'autre est arrivé le premier.' },
     { nom: 'Pointure', choix: ['41', '42', '44, à cause du voyage'], bon: 1, non: 'CON: Nos souliers disent autre chose, monsieur. Ils le disent sous la semelle.' },
     { nom: 'Vue demandée', choix: ['La mer, si elle est calme', 'Le lac de Côme', 'L\'Etna, avec de la fumée'], bon: 2, non: 'CON: Cette vue-là est dans une autre pièce, monsieur. La 23 regarde un volcan.' },
@@ -861,7 +861,7 @@ La porte était gardée.
 FJO: Il est à deux cents lires, ce volcan ! C'est moi qu'on va accuser !
 C'est un peu l'idée générale.`);
   else await D(`La double porte donne dans le dos d'une armoire. J'écarte des manteaux.
-Au milieu de la pièce, un homme à chapeau bâille. Il s'arrête. Il rebâille, avec un bras de plus.
+Au milieu de la pièce, un homme en chapeau bâille. Au deuxième bâillement, il a trois bras.
 FJO: « Jones se réveille. » Non. « Jones se réveille, mais il n'a pas dormi. » Voilà. Voilà, c'est ça !
 Je laisse retomber les manteaux.
 *geste FJO 5
@@ -877,7 +877,7 @@ async function hotSosie() {
     { q: 'Que faites-vous, ce soir à dix heures ?', a: `FJO: Une très belle scène. Je prends la caisse. Je passe devant la fenêtre, un quart de tour, l'air coupable. Puis le balcon. Puis les toits, à contre-jour.
 Et après les toits ?
 FJO: J'ai demandé. On m'a dit : « Vous verrez. »
-C'est quoi, la distance, d'un toit à l'autre ?
+Et vous avez mesuré l'écart entre les deux toits ?
 FJO: ... On m'a dit que ce serait éclairé.` },
     { q: 'Et mon dîner d\'hier, il était bon ?', a: `FJO: La baronne est délicieuse. Mais son ouvrage a bougé. Je suis monté sur la chaise. Je vous assure que c'est venu tout seul.
 FJO: Six semaines que je travaille votre rôle. J'ai pris votre genou, votre mauvaise humeur, et maintenant j'ai peur des serpents. Avant, j'aimais bien les bêtes.
@@ -892,7 +892,7 @@ FJO: Ne l'ouvrez pas ici. Ne l'ouvrez pas devant eux. Et s'il m'arrive quelque c
     { q: 'À qui sont toutes ces cartes ?', a: `FJO: Des accessoires. Si quelqu'un monte, nous cherchons du soufre. J'ai deux phrases sur le soufre.
 FJO: Le producteur ne vient que le soir. Il tourne la chaise vers le volcan, et il ne parle à personne. Un jour, il a dit : « On l'entendra de partout. » J'ai cru qu'il parlait de moi.
 *pts hot_partout 3` },
-    { q: 'Vous avez lu la fin de l\'article ?', if: () => !F.hot_p8, keep: 1, a: () => hotFinArticle() },
+    { q: 'Vous avez lu la fin de l\'article ?', if: () => !F.hot_p8, keep: 1, a: () => hotFinArticle(), end: 1 },
     { q: 'Continuez votre réveil.', end: 1 },
   ]);
 }
@@ -912,7 +912,7 @@ FJO: J'ai pleuré, monsieur. En pleine rue. Sans oignon.
 FJO: Alors j'ai photographié leur livre de comptes, page par page. Pour que quelqu'un sache combien ça coûte, cent douze personnes.` : `FJO: Ils me doivent quatre jours. Alors, l'autre nuit, j'ai photographié leur livre de comptes. Pour les prud'hommes. Il y avait mon nom, et une somme. Et en face, il était écrit : « Dernier versement. »
 FJO: J'ai cru que c'était une augmentation.`}
 C'est ce qu'il y a dans le talon.
-FJO: Je n'ai rien dit ! C'est mon pied qui a parlé.
+FJO: Je proteste. Ce pied n'a pas de texte.
 *sfx cloche
 *wait 200
 *sfx cloche
@@ -947,7 +947,7 @@ Sans saluer.
 *wait 500
 FJO: C'est la chose la plus dure qu'on m'ait demandée de toute ma carrière.`);
   await D(`Il ôte sa moustache. Il la plie dans un mouchoir.
-FJO: Dans l'armoire, il y a un couloir, au fond. C'est par là qu'on me range.
+FJO: Le fond de l'armoire donne sur le couloir. C'est par là qu'on me range.
 FJO: La bonne photographie, c'est la troisième sur le fil. Les autres ont trop de points. Et le soulier... gardez-le. Si on ne retrouve qu'un chapeau, vous saurez pourquoi.
 Où irez-vous ?
 FJO: À Catane. C'est mon seul autre engagement. Je sais, c'est chez eux. Mais là-bas, au moins, j'ai une réplique jusqu'au bout.
@@ -961,7 +961,7 @@ Il ouvre l'armoire, il écarte les manteaux.
 *sort FJO armoire
 *set hot_parti
 *pts hot_sosie 15`);
-  await D('Il est parti sur la pointe d\'un soulier et d\'une pantoufle. De dos, il me ressemblait vraiment.');
+  await D('Avec une pantoufle et un soulier, il réussit encore à imiter ma démarche.');
 }
 async function hotPrendCliche() {
   if (has('hot_cliche') || F.hot_messe) return D('J\'ai pris la nette. Les autres peuvent sécher en paix.');

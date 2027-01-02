@@ -79,7 +79,7 @@ const verifSignes = L => { for (const n of L) if (String(n).length > 6 && !SIGNE
 
 /* ---------- 1. disque : anneaux concentriques à aligner sous l'aiguille. anneaux [[signes]…] du dehors au dedans, cible [signe…] ---------- */
 JEUX.disque = o => jeu('disque', {
-  titre: o.titre || 'Le disque de bronze', aide: o.aide || 'Tournez les anneaux : clic à droite ou à gauche du centre. Alignez les signes sous l\'aiguille.', imgs: ['jeu_disque', 'jeu_bois'],
+  titre: o.titre || 'Le disque de bronze', aide: o.aide || 'Cliquez à gauche ou à droite du centre pour tourner les anneaux. Alignez les signes sous l\'aiguille.', imgs: ['jeu_disque', 'jeu_bois'],
   verifie() { verifSignes(o.anneaux.flat()); o.cible.forEach((s, i) => { if (!o.anneaux[i].includes(s)) throw new Error('disque : ' + s + ' absent de l\'anneau ' + i); }); },
   init(S) { S.r = o.anneaux.map((a, i) => o.depart ? o.depart[i] : (a.indexOf(o.cible[i]) + 2 + i * 3) % a.length || 1); S.v = S.r.slice(); S.R = o.anneaux.map((_, i) => 380 - i * (290 / o.anneaux.length)); },
   clic(S, x, y) { const d = D2(x, y, 960, 560), i = S.R.findIndex((R, k) => d <= R && d > (S.R[k + 1] || 60)); if (i < 0) return; const n = o.anneaux[i].length, s = x > 960 ? 1 : -1; S.r[i] += s; sfx('pierre'); (o.lies && o.lies[i] || []).forEach(j => S.r[j] += s); const A = S.r.map((r, k) => o.anneaux[k][((-r % o.anneaux[k].length) + o.anneaux[k].length) % o.anneaux[k].length]); if (A.every((a, k) => a === o.cible[k])) S.finir(true, 1500); },
@@ -111,12 +111,12 @@ JEUX.radio = o => jeu('radio', {
   titre: o.titre || 'Les ondes', aide: o.aide || 'Faites glisser l\'aiguille. Quand vous tenez la bonne station, notez-la.', imgs: ['jeu_bois'],
   verifie() { if (!o.stations[o.cible]) throw new Error('radio : cible'); }, init(S) { S.f = o.depart ?? 50; },
   tire(S, x, y) { if (y > 250 && y < 560) S.f = B((x - 460) / 10, 0, 100); }, clic(S, x, y) { this.tire(S, x, y); sfx('radio'); }, touche(S, k) { if (k === 'ArrowLeft') S.f = B(S.f - .7, 0, 100); if (k === 'ArrowRight') S.f = B(S.f + .7, 0, 100); },
-  boutons: [[o.bouton || 'C\'est celle-là', S => { const i = o.stations.findIndex(s => Math.abs(s.f - S.f) < 1.6); i === o.cible ? S.finir(true) : S.rate(i < 0 ? 'Il n\'y a que du souffle, ici.' : o.non || 'Une vraie station. Pas la bonne.'); }]],
+  boutons: [[o.bouton || 'C\'est celle-là', S => { const i = o.stations.findIndex(s => Math.abs(s.f - S.f) < 1.6); i === o.cible ? S.finir(true) : S.rate(i < 0 ? o.entreStations || 'Il n\'y a que du souffle, ici.' : o.non || 'Une vraie station. Pas la bonne.'); }]],
   dessine(c, S) { matiere(c, 'jeu_bois', 380, 200, 1160, 660); rr(c, 440, 260, 1040, 220, 20); const g = c.createLinearGradient(0, 260, 0, 480); g.addColorStop(0, '#ffe7a8'); g.addColorStop(1, '#d99b3e'); c.fillStyle = g; c.fill(); c.lineWidth = 6; c.strokeStyle = PAL.encre; c.stroke(); for (let i = 0; i <= 100; i += 2) { c.fillStyle = PAL.encre; c.fillRect(459 + i * 10, 300, 3, i % 10 ? 22 : 44); if (i % 10 === 0 && i && i < 100) plume(c, 500 + i * 11, 460 + i * 10, 384, 26); } c.fillStyle = PAL.rouge; c.fillRect(457 + S.f * 10, 272, 7, 196); let prox = 0, st = null; for (const s of o.stations) { const d = Math.abs(s.f - S.f), p = B(1 - d / 5, 0, 1); if (p > prox) { prox = p; st = s; } } rr(c, 440, 520, 1040, 290, 16); c.fillStyle = '#1a0f08'; c.fill(); c.lineWidth = 5; c.strokeStyle = PAL.or; c.stroke(); c.save(); c.clip(); c.strokeStyle = `rgba(255,200,110,${.25 + .5 * prox})`; c.lineWidth = 3; c.beginPath(); for (let x = 0; x <= 1040; x += 6) { const y = 600 + (Math.random() - .5) * 90 * (1 - prox) + Math.sin(x * .03 + S.t * 8) * 46 * prox * Math.sin(x * .007 + S.t * 2); c.lineTo(440 + x, y); } c.stroke(); if (st) { const T = st.texte, vu = prox > .7; c.font = `28px ${FONT}`; const M = coupe(c, T, 960); M.forEach((l, i) => ecris(c, vu ? l : l.replace(/[^ ]/g, q => Math.random() < prox ? q : '·'), 960, 690 + i * 38, 28, '#ffe0a0')); if (vu && st.nom) ecris(c, st.nom, 960, 790, 24, PAL.or); } else ecris(c, '· · ·  souffle  · · ·', 960, 700, 28, '#8a6a42'); c.restore(); },
 });
 /* ---------- 5. gonio : deux ou trois postes, on oriente chaque cadre, puis on pointe l'émetteur. postes [{x,y,nom}], cible [x,y] dans la carte 0-1000 × 0-600 ; carte = image ---------- */
 JEUX.gonio = o => jeu('gonio', {
-  titre: o.titre || 'Radiogoniométrie', aide: o.aide || 'Orientez chaque antenne vers le signal le plus fort (barre pleine), puis cliquez au croisement des faisceaux.', imgs: [o.carte || 'jeu_papier'],
+  titre: o.titre || 'Radiogoniométrie', aide: o.aide || 'Tournez chaque antenne jusqu\'à remplir sa jauge. Cliquez ensuite au croisement des faisceaux.', imgs: [o.carte || 'jeu_papier'],
   verifie() { if (!o.postes || o.postes.length < 2) throw new Error('gonio : deux postes au moins'); },
   init(S) { S.a = o.postes.map((_, i) => i * 2 + .7); S.X = x => 340 + x * 1.24; S.Y = y => 160 + y * 1.2; }, vise(S, i) { const p = o.postes[i], b = Math.atan2(o.cible[1] * 1.2 - p.y * 1.2, (o.cible[0] - p.x) * 1.24); return Math.max(0, Math.cos(S.a[i] - b)) ** 14; },
   clic(S, x, y) { S.i = o.postes.findIndex(p => D2(x, y, S.X(p.x), S.Y(p.y)) < 90); if (S.i < 0) { if (o.postes.some((_, i) => this.vise(S, i) < .93)) return S.dit('Réglez d\'abord toutes les antennes.'); D2(x, y, S.X(o.cible[0]), S.Y(o.cible[1])) < 48 ? S.finir(true) : S.rate('Les faisceaux ne se croisent pas là.'); S.p = [x, y]; } else this.tire(S, x, y); },
@@ -173,7 +173,7 @@ JEUX.balance = o => jeu('balance', {
 });
 /* ---------- 11. faux : composer un document. lignes [{ choix: [...], bon: i, non: 'pourquoi ça cloche' }], entete, signature ---------- */
 JEUX.faux = o => jeu('faux', {
-  titre: o.titre || 'Un faux honnête', aide: o.aide || 'Cliquez chaque ligne pour changer de formule. Un faux réussit quand rien n\'attire l\'œil.', imgs: ['jeu_papier'],
+  titre: o.titre || 'Un faux honnête', aide: o.aide || 'Cliquez sur chaque ligne pour en changer la formule. Un bon faux passe inaperçu.', imgs: ['jeu_papier'],
   verifie() { for (const l of o.lignes) if (!l.choix[l.bon]) throw new Error('faux : bon'); }, init(S) { S.v = o.lignes.map((l, i) => (l.bon + 1 + i) % l.choix.length); S.m = {}; }, Y: i => 330 + i * Math.min(100, 470 / o.lignes.length),
   clic(S, x, y) { const h = Math.min(100, 470 / o.lignes.length), i = o.lignes.findIndex((_, k) => Math.abs(y - this.Y(k) + 10) < h / 2); if (i < 0 || x < 420 || x > 1500) return; S.v[i] = (S.v[i] + 1) % o.lignes[i].choix.length; delete S.m[i]; sfx('papier'); },
   boutons: [[o.bouton || 'Signer et sécher', S => { const k = o.lignes.findIndex((l, i) => l.bon !== S.v[i]); if (k < 0) { sfx('tampon'); return S.finir(true, 1300); } S.m[k] = 1; S.rate(o.lignes[k].non || 'Quelque chose cloche dans cette phrase.'); }]],
@@ -181,7 +181,7 @@ JEUX.faux = o => jeu('faux', {
 });
 /* ---------- 12. traduction : donner un mot à chaque signe. phrase [signes…], mots { signe: 'mot juste' }, leurres ['mot'…] ; sens : lecture finale ---------- */
 JEUX.traduction = o => jeu('traduction', {
-  titre: o.titre || 'L\'inscription', aide: o.aide || 'Cliquez un signe, puis le mot que vous lui donnez. Le même signe garde toujours le même sens.', imgs: ['jeu_pierre'], patience: 4,
+  titre: o.titre || 'L\'inscription', aide: o.aide || 'Cliquez sur un signe, puis sur le mot qui lui correspond. Un signe garde toujours le même sens.', imgs: ['jeu_pierre'], patience: 4,
   verifie() { verifSignes(o.phrase); for (const s of o.phrase) if (!o.mots[s]) throw new Error('traduction : mot manquant pour ' + s); },
   init(S) { S.g = [...new Set(o.phrase)]; S.m = [...new Set([...Object.values(o.mots), ...(o.leurres || [])])].sort((a, b) => hz(a.length * 3 + a.charCodeAt(0), 4) - hz(b.length * 3 + b.charCodeAt(0), 4)); S.v = { ...(o.connus || {}) }; S.s = S.g.find(q => !S.v[q]); },
   P(i) { const n = Math.min(o.phrase.length, 9), l = Math.floor(i / n), k = Math.min(n, o.phrase.length - l * n); return [960 + (i % n - (k - 1) / 2) * 140, 300 + l * 190]; }, M(S, i) { const n = 5, l = Math.floor(i / n), k = Math.min(n, S.m.length - l * n); return [960 + (i % n - (k - 1) / 2) * 262, 700 + l * 70]; },
@@ -199,7 +199,7 @@ JEUX.branche = o => jeu('branche', {
 });
 /* ---------- 14. traversee : le loup, la chèvre et le chou. passagers ['…'], conflits [[i, j]…] (ne pas laisser seuls), places (hors Indy) ---------- */
 JEUX.traversee = o => jeu('traversee', {
-  titre: o.titre || 'La traversée', aide: o.aide || 'Cliquez un passager pour l\'embarquer ou le débarquer, puis traversez. Certains ne doivent pas rester seuls ensemble.', imgs: [o.fond || 'jeu_papier', 'jeu_papier', 'jeu_bois'],
+  titre: o.titre || 'La traversée', aide: o.aide || 'Cliquez sur les passagers pour les faire monter ou descendre, puis traversez. Certains passagers ne doivent jamais rester seuls ensemble.', imgs: [o.fond || 'jeu_papier', 'jeu_papier', 'jeu_bois'],
   verifie() { const n = o.passagers.length, sur = b => !o.conflits.some(([i, j]) => b >> i & 1 && b >> j & 1), F0 = [[(1 << n) - 1, 0]], vu = new Set(['0' + ((1 << n) - 1)]), tout = (1 << n) - 1; while (F0.length) { const [g, c] = F0.shift(); if (!g && c) return; const ici = c ? tout & ~g : g; for (let k = 0; k <= tout; k++) { if ((k & ici) !== k) continue; let q = 0; for (let i = 0; i < n; i++) q += k >> i & 1; if (q > (o.places || 1) || !sur(ici & ~k)) continue; const g2 = c ? g | k : g & ~k, cle = (c ? '0' : '1') + g2; if (!vu.has(cle)) { vu.add(cle); F0.push([g2, 1 - c]); } } } throw new Error('traversee : insoluble'); },
   init(S) { S.r = o.passagers.map(() => 0); S.rive = 0; S.u = 0; S.n = 0; }, clic(S, x, y) { if (S.va) return; const i = o.passagers.findIndex((_, k) => { const [a, b] = this.P(S, k); return Math.abs(x - a) < 90 && Math.abs(y - b) < 60; }); if (i < 0) return; if (S.r[i] === 2) S.r[i] = S.rive; else if (S.r[i] === S.rive) { if (S.r.filter(v => v === 2).length >= (o.places || 1)) return S.dit('Plus de place à bord.'); S.r[i] = 2; } sfx('bois'); if (S.rive === 1 && S.r.every(v => v === 1)) S.finir(true); },
   P(S, k) { const v = S.r[k]; if (v === 2) { const L = S.r.map((q, i) => q === 2 ? i : -1).filter(i => i >= 0); return [this.bx(S) + (L.indexOf(k) - (L.length - 1) / 2) * 170, 520]; } return [v ? 1480 : 440, 306 + k * Math.min(120, 540 / o.passagers.length)]; }, bx: S => 780 + S.u * 360,
@@ -225,7 +225,7 @@ JEUX.deduction = o => jeu('deduction', {
 });
 /* ---------- 17. ondes : reproduire ou annuler un son. cible [amplitude, fréquence, phase] de 1 à 9 ; mode 'copie' ou 'annule' ---------- */
 JEUX.ondes = o => jeu('ondes', {
-  titre: o.titre || (o.mode === 'annule' ? 'Le contre-chant' : 'Le portrait d\'une voix'), aide: o.aide || (o.mode === 'annule' ? 'Réglez les trois boutons jusqu\'au silence : la somme des deux ondes doit devenir plate.' : 'Réglez les trois boutons jusqu\'à ce que les deux tracés se confondent.'), imgs: ['jeu_bronze'],
+  titre: o.titre || (o.mode === 'annule' ? 'Le contre-chant' : 'Le portrait d\'une voix'), aide: o.aide || (o.mode === 'annule' ? 'Réglez les trois boutons pour que les deux ondes s\'annulent. La ligne doit devenir plate.' : 'Réglez les trois boutons jusqu\'à ce que les deux tracés se confondent.'), imgs: ['jeu_bronze'],
   verifie() { if (o.cible.some(v => v < 1 || v > 9)) throw new Error('ondes : 1 à 9'); }, init(S) { S.v = o.depart ? o.depart.slice() : [5, 5, 5].map((v, i) => v === o.cible[i] ? v - 3 : v); S.bon = 0; }, K: i => [610 + i * 350, 730],
   regle(S, i, d) { S.v[i] = B(S.v[i] + d, 1, 9); sfx('click'); note(48 + S.v[1] * 3, .25, 'sinus'); }, clic(S, x, y, b) { const i = [0, 1, 2].find(k => D2(x, y, ...this.K(k)) < 92); if (i != null) this.regle(S, i, x > this.K(i)[0] ? 1 : -1); },
   f: (v, x, t) => v[0] * 9 * Math.sin(x * .004 * (v[1] + 1.5) + v[2] * .7 + t) * (.75 + .25 * Math.sin(x * .002 * v[1])),
@@ -233,7 +233,7 @@ JEUX.ondes = o => jeu('ondes', {
 });
 /* ---------- 18. glissiere : dégager la pièce marquée A jusqu'à la sortie de droite. plan = lignes de texte, lettres = blocs, '.' = vide ---------- */
 JEUX.glissiere = o => jeu('glissiere', {
-  titre: o.titre || 'Le dégagement', aide: o.aide || 'Faites glisser les pièces dans leur longueur. Amenez la pièce claire à la sortie, à droite.', imgs: ['jeu_bois'],
+  titre: o.titre || 'Le dégagement', aide: o.aide || 'Faites glisser chaque pièce dans le sens de sa longueur. Sortez la pièce claire par la droite.', imgs: ['jeu_bois'],
   lit() { const P = {}; o.plan.forEach((l, y) => [...l].forEach((q, x) => { if (q === '.') return; const p = P[q] ||= { q, x, y, w: 0, h: 0 }; p.w = Math.max(p.w, x - p.x + 1); p.h = Math.max(p.h, y - p.y + 1); })); return Object.values(P); },
   libre(L, p, dx, dy) { const nx = o.plan[0].length, ny = o.plan.length, x = p.x + dx, y = p.y + dy; if (x < 0 || y < 0 || y + p.h > ny || x + p.w > nx) return false; return !L.some(b => b !== p && x < b.x + b.w && x + p.w > b.x && y < b.y + b.h && y + p.h > b.y); },
   verifie() { const nx = o.plan[0].length, L0 = this.lit(), cle = L => L.map(p => p.x + ',' + p.y).join('|'); let F0 = [L0], vu = new Set([cle(L0)]), n = 0; while (F0.length && vu.size < 200000) { const N = []; for (const L of F0) { const a = L.find(p => p.q === 'A'); if (a.x + a.w === nx) { if (!n) throw new Error('glissiere : déjà résolue'); return n; } L.forEach((p, i) => { for (const d of [-1, 1]) { const dx = p.w > p.h ? d : 0, dy = p.w > p.h ? 0 : d; if (this.libre(L, p, dx, dy)) { const M = L.map((b, k) => k === i ? { ...b, x: b.x + dx, y: b.y + dy } : b), k = cle(M); if (!vu.has(k)) { vu.add(k); N.push(M); } } } }); } F0 = N; n++; } throw new Error('glissiere : insoluble'); },
@@ -243,7 +243,7 @@ JEUX.glissiere = o => jeu('glissiere', {
 });
 /* ---------- 19. barque : naviguer case par case avec les courants. plan : '.' eau, '#' roche, '>' '<' '^' 'v' courant, 'D' départ, 'A' arrivée ; coups : maximum ---------- */
 JEUX.barque = o => jeu('barque', {
-  titre: o.titre || 'La passe', aide: o.aide || 'Flèches ou clic : avancer d\'une case. Les courants vous emportent. Évitez les rochers.', imgs: [o.fond || 'jeu_carte'], patience: 3,
+  titre: o.titre || 'La passe', aide: o.aide || 'Avancez d\'une case avec les flèches ou d\'un clic. Tenez compte des courants pour éviter les rochers.', imgs: [o.fond || 'jeu_carte'], patience: 3,
   pas(P, x, y, dx, dy) { const V = { '>': [1, 0], '<': [-1, 0], '^': [0, -1], v: [0, 1] }; const T = []; let a = x + dx, b = y + dy; for (let n = 0; n < 30; n++) { const q = P[b] && P[b][a]; if (q == null) return n ? { x: a - dx, y: b - dy, T } : null; T.push([a, b]); if (q === '#') return { x: a, y: b, T, mort: 1 }; if (!V[q]) return { x: a, y: b, T, bon: q === 'A' }; [dx, dy] = V[q]; a += dx; b += dy; } return { x: a, y: b, T, mort: 1 }; },
   D() { for (let y = 0; y < o.plan.length; y++) { const x = o.plan[y].indexOf('D'); if (x >= 0) return [x, y]; } throw new Error('barque : départ'); },
   verifie() { const [x0, y0] = this.D(); let F0 = [[x0, y0]], n = 0; const vu = new Set([x0 + ',' + y0]); while (F0.length) { const N = []; n++; for (const [x, y] of F0) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const r = this.pas(o.plan, x, y, dx, dy); if (!r || r.mort) continue; if (r.bon) { if (o.coups && n > o.coups) throw new Error('barque : trop peu de coups, il en faut ' + n); return; } const k = r.x + ',' + r.y; if (!vu.has(k)) { vu.add(k); N.push([r.x, r.y]); } } F0 = N; } throw new Error('barque : insoluble'); },
@@ -279,7 +279,7 @@ function cadreCourse(o) {
 }
 /* ---------- 20. bagarre : à trois hauteurs. adv (planche 'ab_xxx'), nom, pv, force 1-3, fond (décor d'une salle, obligatoire), x (milieu du combat dans ce décor) ---------- */
 JEUX.bagarre = o => jeu('bagarre', {   // o.miroir : l'adversaire est à gauche (scene.js le décide d'après la place des deux hommes)
-  titre: o.titre || 'Bagarre', aide: `Z ou ↑ : à la tête. ${o.miroir ? 'Q ou ←' : 'D ou →'} : au corps. S ou ↓ : esquiver. ${o.miroir ? 'D ou →' : 'Q ou ←'} : parer. À la souris : cliquez la tête ou le corps ; clic droit pour parer. Frappez juste après avoir paré.`, imgs: [...sheetNames(o.adv || 'ab_sbire'), ...sheetNames('ha_bagarre')], patience: 1, renonce: o.renonce ?? 'Lever les mains', verifie() { cadreBagarre(o); },
+  titre: o.titre || 'Bagarre', aide: `Z ou ↑ : à la tête. ${o.miroir ? 'Q ou ←' : 'D ou →'} : au corps. S ou ↓ : esquiver. ${o.miroir ? 'D ou →' : 'Q ou ←'} : parer. À la souris : visez la tête ou le corps. Parez d'un clic droit. Frappez juste après avoir paré.`, imgs: [...sheetNames(o.adv || 'ab_sbire'), ...sheetNames('ha_bagarre')], patience: 1, renonce: o.renonce ?? 'Lever les mains', verifie() { cadreBagarre(o); },
   init(S) { const C = S.cad = o.cadre || cadreBagarre(o); filmCharge('ha_bagarre'); filmCharge(o.adv || 'ab_sbire'); const f = o.force || 1; S.f = f; S.h = { pv: 100, p: 0, t: 0, x: 960 - C.dec }; S.a = { pv: o.pv || 60 + f * 20, p: 0, t: 0, x: 960 + C.dec }; S.pvA = S.a.pv; S.pr = 1.4; S.ouv = 0; S.part = []; S.h.dx = S.a.dx = 0; S.gel = S.sec = 0; music(o.musique || 'bagarre'); },
   /* le coup porte : les deux hommes se figent un instant, la vue tremble, celui qui encaisse recule */
   choc(S, q, fort) { S.gel = fort ? .11 : .06; S.sec = fort ? 15 : 7; q.recul = (q.recul || 0) + (fort ? 46 : 20); },

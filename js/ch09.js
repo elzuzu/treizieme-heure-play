@@ -3,8 +3,8 @@
 C('QUA', 'Le comptable', '#c8d8b0', null); C('OST', 'La patronne', '#f0c0a0', null); C('TUN', 'Turi', '#f6d890', null);
 CH[9] = {
   titre: 'Le prix du passage', lieu: 'Lagune de Marsala', ville: 'Marsala', date: '26 juin 1939, trois heures de l\'après-midi', image: 'cine_09a', debut: 'eau_taverne', entree: 'def',
-  but: () => has('registre') ? 'Sortir de la thonerie avec le registre, et avec Turi.' : G.s.seen['room:eau_tonnara'] ? 'Trouver le registre de Kessler, sous les comptes du thon.' : F.sel_pass ? 'Traverser. Tout le monde. Dans une barque de trois places.' : 'Rejoindre la thonerie fermée, au bord de la lagune. Il faut un guide, une barque et une permission.',
-  resume: 'Les visages de cire partent pour une thonerie abandonnée, sur la lagune de Marsala. Kessler y cache son registre des transports : tout ce qu\'il a payé, et à qui.',
+  but: () => has('registre') ? 'Ramener Turi et le registre à la barque.' : G.s.seen['room:eau_tonnara'] ? 'Trouver le registre de Kessler, sous les comptes du thon.' : F.sel_pass ? 'Faire passer tout le monde aux salines dans une barque de trois places.' : 'Rejoindre la thonerie fermée, au bord de la lagune. Il faut un guide, une barque et une permission.',
+  resume: 'Les caisses de visages en cire partent pour une thonerie désaffectée. Turi, le frère de Nino, y a été conduit. À la taverne des Salines, le comptable de la maison a commandé une soupe.',
   garde: ['registre'], acquis: { f: { page: 'entiere' }, inv: ['registre'] },
   async intro() {
     music('lagune');
@@ -27,8 +27,8 @@ X('avis_sel', 'laissez_sel', () => D('Côte à côte, ils sont de la même famil
 X('avis_sel', 'bonbonne_sel', () => D('Une bonbonne qui a menti toute sa vie, et un ministère qui ne sait pas écrire. Ils s\'entendraient bien.'));
 
 RELIQUE('hamecon_sel', 9, 'l\'hameçon de Mozia', 'Bronze phénicien, vingt-six siècles. Le sel l\'a gardé. Il pique encore, et je suis bien placé pour le dire.');
-RELIQUE('medaille_rais', 9, 'la médaille du raïs', 'Saint Antoine, en étain, usé au pouce. Le chef des pêcheurs de thon la clouait sous l\'ancre avant la saison. Le poisson n\'a jamais été consulté.');
-COUPURE('journal_sel', 9, 'Le journal du soir, 26 juin 1939', 'Les Japonais tiennent le port chinois de Swatow, pris la semaine dernière. Les étrangers sont priés de partir. Les Chinois, on ne sait pas où.\nÀ New York, le joueur de base-ball Lou Gehrig quitte le terrain à trente-six ans, malade. Il n\'avait pas manqué une partie en quatorze ans. Il a demandé lui-même à sortir.\nCuriosité : une taxe sur les paniers, annoncée lundi, retirée mardi, doublée mercredi. Les vanniers ont demandé à être prévenus le jeudi.');
+RELIQUE('medaille_rais', 9, 'la médaille du raïs', 'Avant chaque saison de pêche, le raïs clouait cette médaille d\'étain sous l\'ancre. À force de la frotter du pouce, il a presque effacé le visage de saint Antoine. Le thon n\'a jamais été consulté.');
+COUPURE('journal_sel', 9, 'Le journal du soir, 26 juin 1939', 'Les Japonais tiennent le port chinois de Swatow, pris la semaine dernière. On demande aux étrangers de partir. Pour les habitants, le communiqué ne prévoit rien.\nÀ New York, le joueur de base-ball Lou Gehrig quitte le terrain à trente-six ans, malade. Il n\'avait pas manqué une partie en quatorze ans. Il a demandé lui-même à sortir.\nCuriosité : une taxe sur les paniers, annoncée lundi, retirée mardi, doublée mercredi. Les vanniers ont demandé à être prévenus le jeudi.');
 
 /* ---------- objectifs ---------- */
 OBJ(9, 'comptable', 'Décider quelqu\'un qui connaît la thonerie', () => 1, () => F.sel_vient, ['La patronne dit qu\'il y a deux clients. Je n\'en vois qu\'un.', 'Il n\'y a pas de poisson dans l\'aquarium. Il y a pourtant quelque chose qui regarde.', 'Regarde l\'aquarium, puis parle aux lunettes. Le comptable veut des chiffres justes : il y a cinq bateaux au mur et trois tonneaux. Une fois sorti, demande-lui s\'il tient le registre de Kessler, puis invite-le.']);
@@ -69,7 +69,7 @@ R('eau_taverne', {
     table1: { n: 'la grande table', r: [492, 548, 280, 165], at: [640, 770, 'b'], look: 'Une nappe à carreaux. On a dessiné un profil dans chaque carreau blanc. Dans chaque carreau rouge aussi, mais c\'est moins net.' },
     table2: { n: 'l\'autre table', r: [780, 545, 215, 130], look: 'Une assiette vide, un verre plein, une addition signée. L\'homme au panama mange avant de boire, et ne paie qu\'à moitié.' },
     tonneaux: { n: 'les trois tonneaux', p: [[1222, 458], [1318, 455], [1330, 440], [1448, 445], [1450, 538], [1480, 542], [1475, 695], [1385, 690], [1375, 662], [1238, 652]], at: [1330, 735, 'b'], near: 1, look: '« Maison fondée en 1858, sous le roi des Deux-Siciles. Fournisseur du royaume d\'Italie depuis le 17 mars 1861, jour de sa naissance. »\nIls n\'ont pas perdu une matinée.\n*set sel_roy', pensee: 'Lire l\'inscription des tonneaux' },
-    aquarium: { n: 'l\'aquarium', p: [[1492, 240], [1620, 170], [1920, 100], [1920, 640], [1500, 602]], at: [1610, 825, 'b'], look: () => selAquarium(), talk: () => F.sel_vu ? selLunettes() : D('Je parle à des algues. Elles ondulent. J\'ai connu des assemblées plus fermées.'), pensee: { talk: 'Parler à travers l\'aquarium', look: 'Chercher le poisson > Regarder les lunettes' } },
+    aquarium: { n: 'l\'aquarium', p: [[1492, 240], [1620, 170], [1920, 100], [1920, 640], [1500, 602]], at: [1610, 825, 'b'], look: () => selAquarium(), talk: async () => { if (!F.sel_vu) await selAquarium(); await selLunettes(); }, pensee: { talk: 'Parler à travers l\'aquarium', look: 'Chercher le second client > Regarder les lunettes' } },
     muret: { n: 'le muret', r: [1460, 602, 440, 185], look: 'De la pierre de la lagune, pleine de coquillages. L\'aquarium est posé sur ses propres ancêtres.' },
     voute: { n: 'la voûte', r: [560, 0, 900, 110], look: 'Un ancien chai. Le vin l\'a quitté il y a vingt ans. L\'odeur a gardé la place.' },
     porte: { n: 'la porte bleue', r: [1020, 268, 162, 325], at: [1095, 695, 'b'], exit: 'eau_mozia', look: 'Bleue contre les mouches, dit-on. J\'en vois quatre, posées dessus. Elles ne sont pas d\'ici.', pensee: 'Sortir vers la lagune' },
@@ -78,12 +78,12 @@ R('eau_taverne', {
 async function selAquarium() {
   if (F.sel_sorti) return D('Des algues, de l\'eau verte. C\'est un aquarium qui a perdu son seul intérêt.');
   if (F.sel_vu) return D('Les lunettes reculent d\'un pas. Les algues ne suffisent plus à les cacher.');
-  F.sel_vu = 1; await D(`De l'eau verte, des algues, des rochers. Pas un poisson.
+  F.sel_vu = 1; await D(`La voix vient de derrière cette vitre. Je ne vois que des algues.
 *wait 500
-Si. Au fond, à droite. Deux gros yeux ronds. Ils me regardent. Ils sont embués.
+Tiens, au fond à droite. Deux gros yeux ronds. Couverts de buée.
 *wait 700
 Les poissons ne portent pas de lunettes.
-Il y a quelqu'un derrière.`);
+Monsieur, je vois vos lunettes.`);
 }
 async function selLunettes() {
   if (F.sel_sorti) return D('Il n\'y a plus que des algues. Et elles n\'ont pas d\'opinion.');
@@ -91,8 +91,8 @@ async function selLunettes() {
 C'est ce que je dirais aussi.
 QUA: Vous êtes en gris ?
 En cuir. Et je transpire.
-QUA: Je ne peux pas sortir, monsieur. J'ai perdu le compte. Quand j'ai peur, je compte, et d'ici je ne vois rien de juste.
-QUA: Donnez-moi un chiffre. Un vrai. Il n'y a que ça qui me calme.
+QUA: Je sortirai quand le compte sera juste. À travers cette vitre, monsieur, je vois tout en double.
+QUA: Les bateaux, là, au mur. Combien en voyez-vous de votre côté ?
 *set sel_calcul`);
   if (await choose(['Il y a quatre bateaux au mur.', 'Il y a cinq bateaux au mur.', 'Il y a six bateaux au mur.']) !== 1) return D('QUA: Non. Non, non. On m\'a dit un autre nombre, quand je suis entré. Ne me dites pas à peu près, monsieur ! C\'est avec des à-peu-près qu\'on enterre les gens !');
   await D('QUA: Cinq. Oui. Deux et trois. C\'est bien, cinq. ... Et des tonneaux ?');
@@ -114,7 +114,7 @@ QUA: Ragionier Quaglia. Comptable du thon.
 async function selComptable() {
   await tree('sel_qua', [
     { q: 'De quoi avez-vous peur ?', a: `QUA: De vendredi.
-QUA: Ils me dictent, monsieur, et j'écris. Des lampes, des bateaux, des dates. Samedi, monsieur Kessler a dicté : « Quaglia, R., comptable. Décès, 30 juin. Couronne : quarante lires. »
+QUA: Je tiens les comptes de monsieur Kessler. Samedi, au milieu des frais de transport, il m'a dicté : « Quaglia, R., comptable. Décès, 30 juin. Couronne : quarante lires. »
 Et vous avez écrit ?
 QUA: ... Dans la colonne de droite.
 *wait 500
@@ -238,7 +238,7 @@ On la corrige ?
 FAU: Malheureux ! La machine la corrigerait ! C'est à ça qu'on la reconnaît : elle n'a jamais honte.
 FAU: Un faux ne doit pas être juste. Il doit être aussi faux que le vrai. Dictez, professeur. Moi, je fais les pleins et les déliés.
 *set sel_essai`);
-  const ok = await essai('faux', { titre: 'À la manière de Rome', aide: 'Cliquez chaque ligne pour changer de formule. Tout ce que Rome aime est dans l\'avis de fermeture.', entete: 'MINISTÈRE DES FINANCES', signature: 'Buonocore', bouton: 'Sécher et sceller', lignes: [
+  const ok = await essai('faux', { titre: 'À la manière de Rome', aide: 'Cliquez sur chaque ligne pour changer de formule. Tout ce que Rome aime est dans l\'avis de fermeture.', entete: 'MINISTÈRE DES FINANCES', signature: 'Buonocore', bouton: 'Sécher et sceller', lignes: [
     { nom: 'Rome, le', choix: ['26 juin 1939, an XVIII', '26 juin 1939, an XVII', '26 juin, vers trois heures'], bon: 1, non: 'FAU: Lundi dernier, ils étaient en l\'an XVII. On ne vieillit pas si vite, même là-bas.' },
     { nom: 'Formule', choix: ['Il est ordonné à ces messieurs', 'Nous serions heureux que ces messieurs', 'Prière à ces messieurs'], bon: 0, non: 'FAU: Un ministère heureux ! On vous arrêterait pour moins que ça.' },
     { nom: 'Mission', choix: ['d\'aller admirer la vue', 'de procéder à l\'inventaire du thon', 'de fouiller partout'], bon: 1, non: 'FAU: Relisez les exceptions. Il y a le sel, et il y a autre chose.' },
@@ -420,7 +420,7 @@ LEI: Je passe à pied pendant que l’eau est basse. Prenez le comptable et retr
 *geste LEI 3
 Leïla est déjà partie à pied, par la chaussée. Elle fait signe que c'est par là.`);
   await enquete('gue');
-  const ok = await essai('traversee', { titre: 'Trois places', aide: 'Deux passagers à la fois, plus Indy. Cliquez pour embarquer ou débarquer. Attention à qui reste avec qui.', passagers: ['Quaglia', 'Bellafirma', 'le brigadier', 'la bonbonne'], conflits: [[0, 2, 'Quaglia a déjà avoué une dette de 1911. Il ne faut pas le laisser avec l\'uniforme.'], [1, 2, 'Le brigadier sort ses menottes. Bellafirma lui propose de les refaire en mieux.'], [0, 3, 'Quaglia compte les gorgées. Il en est à quatre.'], [2, 3, 'Le brigadier souffle dans le goulot pour avoir un la. On nous entendrait jusqu\'à Trapani.']], places: 2, rives: ['Les salines', 'La thonerie'] });
+  const ok = await essai('traversee', { titre: 'Trois places', aide: 'Cliquez sur les passagers pour les faire monter ou descendre. Indy peut en emmener deux. Surveillez les deux rives.', passagers: ['Quaglia', 'Bellafirma', 'le brigadier', 'la bonbonne'], conflits: [[0, 2, 'Quaglia a déjà avoué une dette de 1911. Il ne faut pas le laisser avec l\'uniforme.'], [1, 2, 'Le brigadier sort ses menottes. Bellafirma lui propose de les refaire en mieux.'], [0, 3, 'Quaglia compte les gorgées. Il en est à quatre.'], [2, 3, 'Le brigadier souffle dans le goulot pour avoir un la. On nous entendrait jusqu\'à Trapani.']], places: 2, rives: ['Les salines', 'La thonerie'] });
   if (!ok) return D('PAS: Revenez quand vous serez d\'accord entre vous.');
   /* le dernier voyage : tout le monde est à bord, le brigadier devant, le dos tourné au panama */
   await D('*noir'); F.sel_noye = 4; selDoubles(1, [['PAS', 'pas'], ['DOU', 'dou'], ['FAU', 'fau']]); for (const [c, x, y, o] of [['PAS', 345, 599, { pose: 6 }], ['FAU', 398, 598, { manies: [] }], ['DOU', 604, 588, { manies: [6] }]]) Object.assign(G.tmpActors['_' + c], { x, y, flip: false, fixe: 1, ...o });
@@ -621,7 +621,7 @@ PAS: Les bouches.`); await v; v = selVogue(-90, 14, 380).then(() => selVogue(60,
 *shake 8
 Le courant nous prend par le travers. Ce n'est plus la peine de discuter.`); await v;
   music('poursuite');
-  const ok = await essai('barque', { titre: 'Les bouches de la lagune', aide: 'Flèches ou clic : avancer d\'une case. Les courants vous emportent. Évitez les pieux.', plan: ['...#...v.#..', '#..v>>>..>.v', '..<..#<.#^.A', 'D.>....<.#.>', '.#..v..>^...', '^>v#..#v^#.<', '...#...#.^.>'], fond: 'jeu_carte', but: 'tour' });
+  const ok = await essai('barque', { titre: 'Les bouches de la lagune', aide: 'Utilisez les flèches ou cliquez pour avancer d’une case. Tenez compte du courant pour éviter les pieux.', plan: ['...#...v.#..', '#..v>>>..>.v', '..<..#<.#^.A', 'D.>....<.#.>', '.#..v..>^...', '^>v#..#v^#.<', '...#...#.^.>'], fond: 'jeu_carte', but: 'tour' });
   // la barque s'est arrêtée au large ; le brigadier n'est plus dedans
   F.sel_noye = 2; Object.assign(pas, { x: 545, y: 574, flip: false, pose: ok ? 6 : null }); G.hero.x = 612; G.hero.y = 578; G.hero.dir = 'r'; Object.assign(bri, { x: 1010, y: 596, z: 0, h: 60, cache: 1, fixe: 1 }); G.room.props.coque.fx = G.room.props.bord.fx = selFx(70, -18); G.room.props.casquette.fx = { dx: { v0: 60, v1: -70, t: G.time, d: 40 } }; vue(760, 540, 1);
   await D(ok ? `*sfx splash
@@ -914,7 +914,7 @@ LEI: Arrêtez ! Elle est sous pression ! Si vous ouvrez, on vous retrouvera à T
 Et si on éteint ?
 LEI: Il faudrait deux heures. On va plutôt la contourner. J'envoie la vapeur tout droit dans la machine à glace. Aidez-moi à tourner les coudes.
 *set sel_purge`);
-  const ok = await essai('tuyaux', { titre: 'La vapeur contourne', aide: 'Clic : tourner un tuyau. Menez la vapeur de la petite chaudière, à gauche, jusqu\'à la machine à glace, à droite.', nx: 7, ny: 5, graine: 23, couleur: '#f3e6d0', son: 'vapeur' });
+  const ok = await essai('tuyaux', { titre: 'La vapeur contourne', aide: 'Cliquez sur les tuyaux pour conduire la vapeur de la petite chaudière à la machine à glace, à droite.', nx: 7, ny: 5, graine: 23, couleur: '#f3e6d0', son: 'vapeur' });
   if (!ok) { await D('*sfx vapeur\n*poussiere 440 470\nLEI: Ça revient vers nous. Fermez, fermez !\nOn a perdu un joint et la moitié de mes cils. On recommencera.'); return; }
   await D(`*sfx vapeur
 *wait 300

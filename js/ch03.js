@@ -3,18 +3,18 @@
 C('KIO', 'La marchande de journaux', '#f0c0a0', null); C('TLA', 'La dame du 1', '#e8b8e0', null); C('TGA', 'Le monsieur du 2', '#e8d090', null); C('TPR', 'La demoiselle du 3', '#b8d8f0', null); C('TCO', 'Le perroquet', '#a8f0a0', null);
 CH[3] = {
   titre: 'Le rapide de Marseille', lieu: 'Gare de Lyon', ville: 'Paris', date: '21 juin 1939, 20 h 52', image: 'cine_03a', debut: 'par_gare', entree: 'def',
-  but: () => G.s.room === 'par_gare' ? (F.p3_ouverte ? 'Monter dans le train de Marseille. Le bon, de préférence.' : 'Un inconnu m\'a rendu une valise qui n\'est pas à moi. Elle fait tic-tac.') : !F.p3_liste ? 'Il est dans cette voiture. Quatre portes. Savoir qui dort derrière chacune.' : !F.p3_fuite ? 'Le faux Jones est au compartiment 4. Il faut l\'en faire sortir.' : 'Il est sur le toit, avec la valise. Naturellement.',
-  resume: 'Un bateau doit couler à La Goulette, à l\'aube du 23. Indy et Leïla prennent le rapide de Marseille, puis l\'hydravion de Tunis. À la gare, un monsieur très poli a pris Indy pour son sosie, et lui a confié une valise.',
+  but: () => G.s.room === 'par_gare' ? (F.p3_ouverte ? 'Monter dans le train de Marseille. Le bon, de préférence.' : 'Un inconnu m\'a rendu une valise qui n\'est pas à moi. Elle fait tic-tac.') : !F.p3_liste ? 'Le faux Jones est dans cette voiture. Qui occupe les quatre compartiments ?' : !F.p3_fuite ? 'Le faux Jones est au compartiment 4. Il faut l\'en faire sortir.' : 'Il est sur le toit, avec la valise. Naturellement.',
+  resume: 'Le message de Vale annonce un naufrage vendredi à La Goulette. Pour arriver à temps, Indy et Leïla doivent attraper le rapide de Marseille. Quelqu’un vient de confier à Indy les bagages de son double.',
   garde: [], acquis: { f: { fjo_doute: 1, temoin: 'regarde', p3_fin: 1 }, inv: [] },
   async intro() {
     music('gare');
     await art('cine_03a', `G: Gare de Lyon, mercredi 21 juin 1939. Vingt heures cinquante-deux, si l'on en croit ma voisine de quai.
-G: Un monsieur vient de me rendre ma valise, avec beaucoup de politesse. « Vous l'aviez oubliée, docteur. Bonne représentation. »
-G: Le problème, c'est que je tiens encore la mienne.
+G: Un monsieur vient de me rendre ma valise. « Vous l'aviez oubliée, docteur. Bonne représentation. »
+G: J'ai dû poser la mienne pour lui serrer la main.
 LEI: Ouvrez-la.
 G: J'aimerais d'abord qu'elle arrête de faire du bruit.
-LEI: Il vous a pris pour l'autre. Donc l'autre voyage ce soir.
-G: Dans le même train que nous. J'espère au moins qu'il a une place assise.`);
+LEI: Il attendait votre double sur le quai du rapide de Marseille.
+G: Pourvu qu'on ne nous ait pas vendu la même place.`);
     await go('par_gare', 'def');
   },
 };
@@ -31,7 +31,7 @@ X('gl_stylo', 'gl_role', () => p3PageSept());
 X('gl_moustache', 'gl_role', () => D('Bourru, chapeau, moustache. Le compte y est.'));
 
 RELIQUE('aiguille_gare', 3, 'la petite aiguille de la gare de Lyon', 'Elle est tombée de la grande horloge un soir de juin 1939. Pendant onze jours, la gare a su qu\'il était dix, vingt ou moins le quart, sans savoir de quoi. Les trains sont partis à l\'heure quand même. Personne n\'a compris.');
-RELIQUE('air_paris', 3, 'l\'ampoule d\'air de Paris', 'Cinquante centimètres cubes d\'air de Paris, dans du verre soufflé. Un artiste en a rapporté une à un ami de New York, en 1919. L\'ami avait déjà tout le reste. Celle-ci n\'a jamais été ouverte. C\'est de l\'air de juin 1939.');
+RELIQUE('air_paris', 3, 'l\'ampoule d\'air de Paris', 'En 1919, un artiste a offert une ampoule d\'air de Paris à un ami de New York. L\'ami avait déjà tout le reste. Celle du musée contient cinquante centimètres cubes de la récolte de juin 1939.');
 COUPURE('journal_par3', 3, 'Le journal du 21 juin 1939', 'La Pan American ouvrira dans une semaine la première ligne régulière de voyageurs entre New York et Marseille. Vingt-deux passagers, trois cent soixante-quinze dollars, un lit au-dessus de l\'océan.\nLe Tour de France partira le 10 juillet, sans les Italiens et sans les Allemands. Les Belges se disent favoris. Les Belges le disent tous les ans.\nCuriosité : une compagnie de chemin de fer essaie des billets dont le prix change selon l\'heure, l\'affluence et le chapeau du voyageur.');
 
 /* ---------- objectifs et indices ---------- */
@@ -68,7 +68,7 @@ LEI: Il faut l'ouvrir avant de monter. S'il y a une bombe, je préfère être en
     globe: { n: 'le globe du mur', r: [150, 205, 95, 190], look: 'Il éclaire une affiche d\'avant la fusion des chemins de fer. Le nom de l\'ancienne compagnie a été barré à la main. La même personne a écrit en dessous : « Ça ira mieux. »' },
     trainA: { n: 'le train de gauche', p: [[755, 500], [830, 460], [1138, 540], [1138, 645], [880, 655], [775, 600]], at: [960, 712, 'b'], exit: () => p3TrainA(), son: 'vapeur', look: () => D(`Pas de pancarte. Mais on charge des sacs postaux, une dame pleure dans un gilet, et le mécanicien mange un œuf. C'est très convaincant.`), pensee: 'Monter dans le train de gauche|Regarder le train de gauche' },
     trainC: { n: 'le train de droite', p: [[2170, 545], [2360, 480], [2450, 465], [2560, 520], [2560, 660], [2170, 640]], at: [2370, 716, 'b'], exit: () => p3TrainC(), son: 0, look: () => D(F.p3_fauxtrain ? 'Il est revenu à sa place. Les silhouettes de carton font toujours semblant de lire.' : 'Une pancarte toute neuve : « Marseille ». La peinture colle encore. Les fenêtres sont allumées. Les voyageurs sont déjà assis, et ils lisent tous la même page.'), pensee: 'Monter dans le train de droite|Regarder le train de droite' },
-    mallesA: { n: 'les malles de gauche', p: [[672, 552], [755, 552], [870, 600], [870, 700], [670, 708]], at: [800, 780, 'b'], look: 'De vraies étiquettes, collées les unes sur les autres. Dijon, Lyon, Marseille, « Fragile », « Très fragile », « Trop tard ». Une malle qui a voyagé, ça ne s\'invente pas.' },
+    mallesA: { n: 'les malles de gauche', p: [[672, 552], [755, 552], [870, 600], [870, 700], [670, 708]], at: [800, 780, 'b'], look: 'Dijon, Lyon, Marseille. Trois étiquettes par-dessus. « Fragile », « Très fragile », « Trop tard ».' },
     mallesB: { n: 'les malles du milieu', p: [[1210, 510], [1355, 505], [1480, 545], [1480, 690], [1235, 698], [1205, 560]], at: [1350, 740, 'b'], look: tour('Un couvercle ferme mal. Dessous, des chemises, un réchaud, et un poulet en caoutchouc avec une poulie au milieu. Le propriétaire doit avoir ses raisons.', 'Entre deux malles, il y a quelque chose de long, de noir et de pointu. Ce n\'est pas un parapluie.'), take: async () => { if (await trouve('aiguille_gare')) await D('*pose tire\n*sfx metal\nUne aiguille d\'horloge, longue comme mon bras. Elle s\'est décrochée, elle est tombée, et tout le monde a continué à regarder là-haut.\nEMP: Gardez-la ! Si on la remet, les gens vont savoir de combien ils sont en retard !'); else await D('Il reste le poulet. Je lui laisse sa poulie.'); }, pensee: { take: 'Tirer sur la chose pointue > Fouiller encore les malles', look: 'Regarder les malles > Regarder entre les malles' } },
     mallesC: { n: 'les malles de droite', p: [[1912, 530], [2110, 502], [2165, 550], [2170, 680], [1905, 690]], at: [2060, 745, 'b'], look: () => D(F.p3_malles ? 'Du cuir verni, et du vide dedans. Location au mois.' : 'De très belles malles. Trop belles. Aucune n\'a jamais été jetée par un porteur.'), push: () => D('*pose pousse\nElle glisse toute seule. Elle est vide. Les autres aussi.\n« Accessoires de théâtre, faubourg Saint-Denis. Location au mois. »\nLEI: Encore eux. Ils ont un compte ?\n*set p3_malles\n*pts p3_malles 5'), pensee: { push: 'Pousser une malle', look: 'Regarder les malles de droite' } },
     pile: { n: 'la grande pile de bagages', p: [[2570, 560], [2690, 475], [2830, 530], [2840, 700], [2565, 715]], at: [2650, 790, 'b'], look: tour('Derrière les malles, un Américain en chemise tachée attend l\'Orient-Express. Depuis vingt-cinq ans, me dit-il.', 'Je lui ai dit que ce n\'était pas la bonne gare. Il m\'a répondu que ce n\'était pas la bonne époque non plus, et qu\'il avait l\'habitude.') },
@@ -111,7 +111,7 @@ Et quelle heure est-il ?
 *wait 300
 EMP: Voilà. Voilà le problème.
 *geste EMP 3
-EMP: L'horloge dit « dix ». Tant que je n'ai pas l'heure, je ne peux pas siffler. Et tant que je n'ai pas sifflé, personne ne monte. C'est le règlement. J'ai une montre. Elle est aux objets trouvés.
+EMP: L'horloge marque dix. Dix de quelle heure ? Sans l'heure, pas de coup de sifflet. Personne ne monte. Ma montre est aux objets trouvés.
 Et les objets trouvés...
 EMP: C'est moi. Mais c'est fermé.` },
     { q: 'Où est le contrôleur ?', a: 'EMP: Pour votre billet, courez après le contrôleur. Pour votre contrôleur, courez après le train.\nEt pour le train ?\nEMP: Là, il faut un billet.' },
@@ -126,7 +126,7 @@ async function p3DonnerHeure() {
   F.p3_heure = 1; await D(`Tenez. Il est à l'heure. C'est à peu près sa seule qualité.
 *geste EMP 4
 EMP: Vingt heures cinquante-neuf... Vingt heures cinquante-neuf !
-EMP: Mais alors, je suis en avance ! Je ne sais pas quoi faire ! Ça ne m'est jamais arrivé !
+EMP: Onze minutes d'avance. Il n'y a rien dans le règlement pour ça !
 Vous pourriez vous asseoir.
 EMP: ... Non. Non, il ne faut pas commencer.
 Une chose. Il sonnera à minuit moins trois. Ne l'écoutez pas.
@@ -306,7 +306,7 @@ EMP: Il dure à peu près quatre secondes. Après, quelqu'un me demande les toil
 async function p3Fiches() {
   const vus = [1, 2, 3, 4].filter(i => F['p3_k' + i] || F['p3_s' + i]).length;
   if (vus < 4) return D(vus ? `EMP: Si vous voulez. Moi, on ne me répond plus. Frappez, écoutez, et regardez les chaussures. Les gens mentent, mais pas par les pieds.` : 'EMP: Oh oui ! Je n\'ose plus frapper. La dernière fois, on m\'a demandé un sandwich, et j\'ai pleuré.\nEMP: Regardez les chaussures. Les gens mentent, mais pas par les pieds.');
-  const ok = await essai('deduction', { titre: 'Quatre fiches pour Dijon', aide: 'Cliquez une case pour changer la réponse. Il y a une profession de trop.', sujets: ['Compartiment 1', 'Compartiment 2', 'Compartiment 3', 'Compartiment 4'], cases: ['Un placier en apéritifs', 'Un ministre', 'Une institutrice et son oiseau', 'Un acteur', 'Un témoin de profession'], bon: [4, 0, 2, 3], indices: ['Au 1, on n\'a « rien vu, enfin, pas encore ». Et on revient de Lisbonne.', 'Au 2, on parle de l\'eau comme d\'un sujet délicat.', 'Au 3, il y a deux voix, de la craie, et des coups de bec.', 'Au 4, on répète la même phrase, de plus en plus grave, dans des souliers neufs.', 'Aucun ministre ne laisse ses chaussures à la porte. Il aurait peur qu\'on les lui prenne.'], non: 'EMP: Non, là, le 2 va se plaindre. Le 2 se plaint toujours.' });
+  const ok = await essai('deduction', { titre: 'Quatre fiches pour Dijon', aide: 'Cliquez sur une case pour changer la réponse. Il y a une profession de trop.', sujets: ['Compartiment 1', 'Compartiment 2', 'Compartiment 3', 'Compartiment 4'], cases: ['Un placier en apéritifs', 'Un ministre', 'Une institutrice et son oiseau', 'Un acteur', 'Un témoin de profession'], bon: [4, 0, 2, 3], indices: ['Au 1, on n\'a « rien vu, enfin, pas encore ». Et on revient de Lisbonne.', 'Au 2, on parle de l\'eau comme d\'un sujet délicat.', 'Au 3, il y a deux voix, de la craie, et des coups de bec.', 'Au 4, on répète la même phrase, de plus en plus grave, dans des souliers neufs.', 'Aucun ministre ne laisse ses chaussures à la porte. Il aurait peur qu\'on les lui prenne.'], non: 'EMP: Non, là, le 2 va se plaindre. Le 2 se plaint toujours.' });
   if (!ok) return D('EMP: Ce n\'est pas grave. Réécoutez. Moi, j\'ai les toilettes du fond à déboucher.');
   F.p3_liste = 1; await D(`EMP: « Témoin de profession. » C'est un métier, ça ?
 Depuis Lisbonne, oui. Et au 4, vous avez un acteur.
@@ -399,7 +399,7 @@ LEI: Il y a un tableau de sonnettes au bout du couloir. Quatre fils arrachés. V
 LEI: Le tableau est tout près du 4. Donc le fil du 4 est le plus court, et celui du 1 est le plus long. L'électricité est une chose honnête.`,
       action: `LEI: Sa porte est fermée. Je suppose que vous pensez à la fenêtre.
 Je pense toujours à la fenêtre.
-LEI: Le toit passe au-dessus de tous les compartiments. Il est humide, il est bombé, et il va à cent dix à l'heure.
+LEI: Par le toit, vous pouvez gagner n'importe quel compartiment. Vous tenez debout sur du zinc mouillé à cent dix à l'heure ?
 Vous essayez de me décourager ?
 LEI: Je vous décris le toit.` })) },
     { q: 'Et s\'il n\'était pas seul ?', a: 'LEI: J\'ai écouté la cloison. Une respiration, un miroir, et beaucoup d\'adjectifs. Il est seul.' },
@@ -448,7 +448,7 @@ Six pages. Et la dernière s'arrête au milieu d'une phrase.
 }
 async function p3PageSept() {
   if (F.p3_page) return D('La page sept existe déjà. Une page huit, ce serait de la vanité. La mienne.');
-  const ok = await essai('faux', { titre: 'La page sept', aide: 'Écrivez-lui une scène à laquelle il ne puisse pas résister. Cliquez une ligne pour la changer.', entete: 'Page sept. Scène du toit.', signature: 'La Direction', bouton: 'Sécher l\'encre',
+  const ok = await essai('faux', { titre: 'La page sept', aide: 'Cliquez sur chaque ligne pour composer une scène que le faux Jones ne pourra pas refuser.', entete: 'Page sept. Scène du toit.', signature: 'La Direction', bouton: 'Sécher l\'encre',
     lignes: [{ nom: 'Décor', choix: ['Un salon bourgeois.', 'Le toit du wagon, la nuit.', 'Un désert.'], bon: 1, non: 'Il n\'y a ni salon ni désert dans ce train. Je veux qu\'il sorte.' },
       { nom: 'Costume', choix: ['En pyjama.', 'Blouson, chapeau, mains vides.', 'Blouson, chapeau, et la valise.'], bon: 2, non: 'Et la valise ? C\'est elle que je veux voir dehors.' },
       { nom: 'Action', choix: ['Il attend, de profil, dans le vent.', 'Il range ses affaires.', 'Il saute du train.'], bon: 0, non: 'Il faut qu\'il ait envie de la jouer, cette scène. Et qu\'il y survive.' },
@@ -498,7 +498,7 @@ async function p3Sonnettes(pose) {
 *set p3_reveilPose
 *geste LEI 3
 Je cale un réveil sur le tableau. Leïla dénude les fils avec les dents.
-LEI: Le marteau du réveil ferme le circuit. Le circuit fait sonner les quatre compartiments. Et tout le monde croit que c'est l'heure.
+LEI: Le marteau fait contact ici. Les quatre sonneries partent ensemble. Qui va vérifier sa montre ?
 LEI: Le tableau est tout près du 4. Alors regardez la longueur des fils. Le plus court va au plus proche.
 Et si je me trompe ?
 LEI: Alors c'est vous qui sonnez.`); }

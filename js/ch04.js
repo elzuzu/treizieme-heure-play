@@ -7,16 +7,16 @@ C('APM', 'Un monsieur en bretelles', '#e8d8b8', null); C('APD', 'Une dame au cha
 
 CH[4] = {
   titre: 'Cent douze billets', lieu: 'Tunis et La Goulette', ville: 'Tunis', date: 'du 22 au 23 juin 1939', image: 'cine_04a', debut: 'air_tunis', entree: 'def',
-  but: () => G.s.room === 'air_ferry' ? (F.air_vide ? 'Ouvrir la cale, avant six heures cinquante-sept.' : 'Vider ce bac, avec ou sans l\'accord des gens que je sauve.') : 'Trouver de quoi vider un bateau que personne ne croit menacé. Il part demain à l\'aube.',
-  resume: 'Le cylindre annonçait un naufrage le 23 juin, cent douze billets. À Tunis, un seul bateau correspond : le vapeur de Malte, que tout le monde appelle le bac. Il part demain à l\'aube, et personne ne veut croire Indy.',
+  but: () => G.s.room === 'air_ferry' ? (F.air_vide ? 'Ouvrir la cale, avant six heures cinquante-sept.' : 'Faire descendre les cent douze passagers avant l’explosion.') : 'Le bac part demain à l’aube. Il me faut une raison de le faire évacuer.',
+  resume: 'Cent douze billets pour le 23 juin. Un seul départ correspond, celui du bac de Malte à l’aube. Pour empêcher le naufrage, il faut d’abord convaincre un capitaine qui n’a jamais quitté le quai à l’heure.',
   acquis: { f: { cale: 'nino' }, inv: [] },
   async intro() {
     music('medina');
     await art('cine_04a', `N: Tunis, jeudi 22 juin 1939. Cinq heures du soir, à peu près.
 N: Le cylindre de Vale annonce un naufrage. « Le 23. Cent douze billets. » C'est demain.
-G: L'hydravion nous a posés à trois heures. J'ai demandé l'heure à trois passants. J'ai eu trois réponses.
-LEI: En avril, la Résidence a avancé toutes les montres du pays. Tunis a une heure d'avance sur Paris, sur Rome et sur Berlin. Personne ne s'en est remis.
-N: Au port, un seul bateau prend des passagers à l'aube : le vapeur de Malte. Ici, on dit « le bac ». Cent douze places. Toutes prises.`);
+G: Depuis que l'hydravion nous a déposés, j'ai remis ma montre à l'heure trois fois.
+LEI: Gardez l'heure de Paris et ajoutez une heure. La Résidence a avancé les pendules en avril. Les horlogers en discutent encore.
+N: À l'aube, un seul bateau embarque des passagers à La Goulette. Le bac de Malte. Ses cent douze places sont vendues.`);
     await enquete('quai');
     await go('air_tunis', 'def');
   },
@@ -42,7 +42,7 @@ X('formulaire_sante', 'tampon_ancre', () => airFaux());
 X('horloge_bord', 'remontoir', () => D('Elle est remontée pour huit jours. Elle n\'en vivra peut-être qu\'un.'));
 X('gants_gauches', 'plan_vapeur', () => D('« Tourner à droite », dit le croquis. Avec deux mains gauches. Leïla va trouver ça drôle.'));
 
-RELIQUE('sicle_tanit', 4, 'la monnaie au cheval', 'Une pièce de Carthage. D\'un côté, une déesse. De l\'autre, un cheval devant un palmier. Un parfumeur s\'en servait pour peser le safran, ce qui est plus utile que ce que nous faisons des nôtres.');
+RELIQUE('sicle_tanit', 4, 'la monnaie au cheval', 'Une pièce de Carthage. D\'un côté, une déesse. De l\'autre, un cheval devant un palmier. Un parfumeur s\'en servait pour peser le safran. Au musée, nous avons pesé la pièce.');
 RELIQUE('exvoto_bac', 4, 'l\'ex-voto du bac', 'Un petit bateau d\'argent, cloué sous un banc. « Merci. 1919. » C\'est tout ce qui reste de la Concetta.');
 COUPURE('journal_tunis', 4, 'Le journal du 22 juin 1939', 'Trois sous-marins perdus en moins d\'un mois : le Squalus devant la Nouvelle-Angleterre, le Thetis à Liverpool, le Phénix en Indochine. Les amirautés parlent de coïncidence.\nAstronomie : l\'été commence aujourd\'hui, un peu avant dix heures. À Tunis, la chaleur ne l\'a pas attendu.\nCuriosité : une compagnie de bateaux vend désormais le droit de monter à bord le premier. Tout le monde l\'ayant acheté, on embarque par ordre alphabétique.');
 
@@ -189,7 +189,7 @@ HOR: Dites-moi à qui est chacune. ${F.air_clef_ok ? '' : 'Et retrouvez ma clef 
 async function airEtiquettes() {
   if (F.air_etiq) return D('Tout est en ordre. Je n\'ose plus éternuer.'); if (!F.air_clients) return D('Cinq étiquettes : boulanger, coiffeur, notaire, veuve Zerbib, bac de Malte. Je ne sais rien de ces gens. L\'horloger, si.');
   if (![1, 2, 3, 4, 5].every(i => F['air_h' + i])) return D('Je n\'ai pas encore regardé toutes les horloges de près. On ne date pas un objet de l\'autre bout de la table.');
-  const ok = await essai('deduction', { titre: 'Cinq horloges, cinq maisons', aide: 'Cliquez une case pour changer de propriétaire. Une horloge garde toujours la trace de la maison où elle vit.', sujets: ['La pendule noire', 'Le gros réveil', 'L\'horloge de laiton', 'Le cartel doré', 'La pendulette'], cases: ['le boulanger', 'le coiffeur', 'le notaire', 'la veuve Zerbib', 'le bac de Malte'], bon: [3, 0, 4, 1, 2],
+  const ok = await essai('deduction', { titre: 'Cinq horloges, cinq maisons', aide: 'Cliquez sur les cases pour rendre chaque horloge à son propriétaire. Cherchez les traces laissées par le métier de chacun.', sujets: ['La pendule noire', 'Le gros réveil', 'L\'horloge de laiton', 'Le cartel doré', 'La pendulette'], cases: ['le boulanger', 'le coiffeur', 'le notaire', 'la veuve Zerbib', 'le bac de Malte'], bon: [3, 0, 4, 1, 2],
     indices: ['Deux horloges avancent : le réveil et le laiton. Une retarde : le cartel. Une est juste, une est arrêtée.', 'Le boulanger avance la sienne pour réveiller son apprenti.', 'Le coiffeur retarde la sienne pour garder ses clients.', 'Celle du bac vit en mer. On vient de l\'avancer.', 'Le notaire paie pour l\'heure juste.', 'La veuve a arrêté la sienne un soir.', 'Farine, sel, lavande, encre : tout laisse des traces.'], non: 'L\'horloger tousse. Une de ces étiquettes le peine.' });
   if (!ok) return; await D('*pose crouch\n*sfx papier\n*wait 700'); F.air_etiq = 1; gagne('air_etiq', 15); await D(`*pose reach
 *sfx papier
@@ -319,7 +319,7 @@ J'ai été retenu par un parfum.`,
     lettre_jones: `LEI: Votre signature ?
 En mieux.
 LEI: Alors quelqu'un, à Paris, s'entraîne à être vous. C'est un métier ingrat.`, depeche_demain: `LEI: Six heures cinquante-sept. Trois minutes avant sept heures. À Lisbonne, c'était trois minutes avant minuit.
-LEI: Il aime cet intervalle. C'est le temps qu'il lui faut pour avoir eu raison.`, horloge_bord: 'LEI: Vingt minutes d\'avance. Celui qui a fait ça connaît la mer, les gens, et l\'habitude qu\'ils ont d\'être en retard.', bleu_methylene: 'LEI: Du bleu de méthylène ? J\'en ai bu un verre par erreur, en deuxième année. Je n\'en dirai pas plus.', tampon_ancre: 'LEI: L\'ancre est à l\'envers. Personne ne vérifie jamais un tampon. On vérifie qu\'il y en a un.', gants_gauches: 'LEI: Deux mains gauches. Vous n\'aviez pas besoin d\'aide pour ça.', '*': 'LEI: Rangez ça. J\'essaie d\'entendre la mer.' } } },
+LEI: Il aime cet intervalle. C'est le temps qu'il lui faut pour avoir eu raison.`, horloge_bord: 'LEI: Vingt minutes d\'avance. Même en partant en retard, Zammit serait en mer au moment de l\'explosion.', bleu_methylene: 'LEI: Du bleu de méthylène ? J\'en ai bu un verre par erreur, en deuxième année. Je n\'en dirai pas plus.', tampon_ancre: 'LEI: L\'ancre est à l\'envers. Personne ne vérifie jamais un tampon. On vérifie qu\'il y en a un.', gants_gauches: 'LEI: Deux mains gauches. Vous n\'aviez pas besoin d\'aide pour ça.', '*': 'LEI: Rangez ça. J\'essaie d\'entendre la mer.' } } },
   props: {
     appareil: { img: 'pr_air_enregistreur', x: 1290, y: 864, h: 150, n: 'l\'appareil de Leïla', at: [1290, 905, 'b'], look: tour('Un graveur de disques portatif. Douze kilos, « portatif » étant un mot d\'ingénieur.', 'Elle grave le vent. Elle dit qu\'il faut toujours avoir l\'original de quelque chose.'), use: () => D('LEI: Ne touchez pas au bras.\nJe n\'allais pas...\nLEI: Vous alliez.'), pensee: { use: 'Toucher au graveur de Leïla', look: 'Examiner le graveur de disques' } },
     affiche: { img: 'pr_air_affiche', x: 262, y: 632, z: 703, h: 74, n: 'le règlement de la Compagnie', at: [255, 805, 'b'], near: 1, look: tour(`« Compagnie des Bacs. Article 7. Si le bac n'a pas quitté le quai à sept heures du matin, HEURE DE LA TOUR, le prix du billet est remboursé en espèces au guichet du quai, pendant un quart d'heure. »
@@ -399,7 +399,7 @@ Je suis docteur.
 LEI: C'est bien ce que je dis.
 Il faut aussi un symptôme. Quelque chose qu'ils voient sur leur voisin, et qu'ils craignent sur eux. Une langue bleue, par exemple.
 LEI: Vous avez déjà fait ça ?
-J'enseigne à des première année.
+J'enseigne en première année.
 Un formulaire, un tampon, du bleu. Le parfumeur du souk doit s'y connaître en couleurs.`);
   if (airV() === 'equipe') return D(`LEI: Vous avez lu le règlement affiché là-bas ? Article sept. Si le bac n'est pas parti à sept heures, la Compagnie rembourse.
 Et alors ?
@@ -639,9 +639,9 @@ CAP: Et modeste, avec ça ! Il veut annuler son cadeau !`); if (!F.air_billets) 
 async function airCapitaine() {
   if (F.air_vide && !F.air_cale) return D('CAP: Trente ans qu\'elle ne m\'avait pas paru aussi grande. Ouvrez ce panneau, monsieur Jones. Au diable les plombs.');
   await tree('air_cap', [
-    { q: 'Ce bateau va sauter à six heures cinquante-sept.', a: `CAP: Impossible. À six heures cinquante-sept, je ne serai pas encore parti !
-Vous partez à la demie.
-CAP: C'est ce que dit l'affiche. Moi, je pars quand le dernier arrive.` },
+    { q: 'Ce bateau va sauter à six heures cinquante-sept.', a: `CAP: Impossible. À six heures cinquante-sept, je serai encore à quai !
+L'affiche dit six heures et demie.
+CAP: L'affiche, elle, peut partir. Moi, j'attends le dernier passager.` },
     { q: 'Pourquoi partez-vous toujours en retard ?', a: `CAP: Parce qu'il y a toujours quelqu'un qui court. Les autres capitaines regardent leur montre, et ils le laissent courir. Moi, je l'attends.
 CAP: En trente ans, j'ai attendu deux mariées, un dentiste et un chien. Le chien venait dire au revoir.` },
     { q: 'Quelqu\'un est descendu aux machines, récemment ?', a: `CAP: Hier. Deux messieurs des assurances. Une heure en bas ! Et puis dans la cale, avec une caisse. Ils ont mis des plombs sur le panneau.
@@ -760,7 +760,7 @@ CAP: Alors laissez-le là-haut. Il ne ment à personne, et tout le monde se trom
 }
 
 /* ---------- la ruse : la fièvre bleue ---------- */
-I('certificat', 'le certificat de la fièvre bleue', { look: '« Fièvre bleue des ports. Évacuation immédiate. » Papier vrai, tampon vrai, docteur vrai. Il n\'y a que la maladie d\'inventée.', use: 'Il ne me manque qu\'un capitaine pour le lire à voix haute.' });
+I('certificat', 'le certificat de la fièvre bleue', { look: '« Fièvre bleue des ports. Évacuation immédiate. » Papier vrai, tampon vrai, docteur vrai. J\'ai seulement inventé la maladie.', use: 'Il ne me manque qu\'un capitaine pour le lire à voix haute.' });
 async function airVerse() {
   if (!F.air_foule) return D('Pas avant d\'avoir essayé la vérité. On ne sait jamais, ça a marché une fois, en 1936.');
   await D(`*pose reach
@@ -778,7 +778,7 @@ En dix minutes, il ne reste plus un verre propre.
 }
 async function airFaux() {
   if (has('certificat')) return D('Il est parfait. N\'y ajoutons pas de fautes.'); if (!has('tampon_ancre')) return D('CAP: C\'est joli, ce vert. Il n\'y a rien d\'écrit.\nPas encore.'); if (G.s.room !== 'air_ferry') return D('Je le remplirai à bord. Un faux se rédige toujours au dernier moment : la date est plus fraîche.');
-  const ok = await essai('faux', { titre: 'Un certificat irréprochable', aide: 'Cliquez chaque ligne pour changer de formule. Un seul détail faux, et cent douze personnes retournent à leurs cartes.', entete: 'RÉGENCE DE TUNIS, SANTÉ MARITIME', signature: 'Dr H. Jones', bouton: 'Tamponner', lignes: [
+  const ok = await essai('faux', { titre: 'Un certificat irréprochable', aide: 'Cliquez sur chaque ligne pour changer de formule. Un seul détail faux, et cent douze personnes retournent à leurs cartes.', entete: 'RÉGENCE DE TUNIS, SANTÉ MARITIME', signature: 'Dr H. Jones', bouton: 'Tamponner', lignes: [
     { nom: 'Constaté par', choix: ['l\'Institut Pasteur de Tunis', 'la Préfecture de Tunis', 'le Ministère, à Paris'], bon: 0, non: 'Il n\'y a pas de préfet ici : c\'est un protectorat. Et Paris n\'a jamais rien constaté avant midi.' },
     { nom: 'Le mal', choix: ['fièvre de Malte', 'fièvre bleue des ports', 'mal de mer'], bon: 1, non: 'La fièvre de Malte existe. Ce capitaine l\'a eue. Elle vient du lait de chèvre, pas du voisin.' },
     { nom: 'Signe certain', choix: ['langue verte', 'grande gaieté', 'langue bleue'], bon: 2, non: 'Il faut un signe qu\'ils aient tous, et qu\'on ne puisse pas discuter.' },
@@ -846,7 +846,7 @@ Il est cinq heures à ma montre. Là-haut, un vieil homme retient son souffle.`)
 APM: Six... sept ! Sept heures ? Il fait nuit noire !
 APD: Ils ont encore changé l'heure !
 APM: En avril ils nous en ont pris une. Voilà qu'ils en prennent deux !
-CAP: Sept heures ? Mais je ne suis pas parti ! Je suis TOUJOURS parti à sept heures !
+CAP: Sept heures ? D'habitude, à sept heures, je viens juste de larguer les amarres !
 *cam x
 Ils hésitent. Il leur faut une voix officielle. Vite, le carillon.
 *pts air_sonne 10`);
@@ -926,7 +926,7 @@ Le fouet autour du col de la manche, un gant gauche à chaque main. Et je descen
 *noir
 *sfx vapeur`); G.hero.hidden = true; await airEnBas(); await D(`En bas, il fait cinquante degrés. Trois chaudières, neuf vannes, et l'odeur d'un dimanche en enfer.
 D'après le croquis, il suffit d'envoyer la vapeur dans les manches à air plutôt que dans la machine. « Suffit » est souligné.`);
-  const ok = await essai('tuyaux', { titre: 'La vapeur vers le pont', aide: 'Clic : tourner une vanne. Reliez la chaudière, à gauche, aux manches à air du pont, à droite.', nx: 8, ny: 5, graine: 11, son: 'vapeur', couleur: '#eef4f2' }); if (!ok) { G.hero.hidden = false; return D('*sfx vapeur\n*jour\nTrop chaud. Je remonte respirer. La chaudière m\'attendra, elle n\'a pas de jambes.'); }
+  const ok = await essai('tuyaux', { titre: 'La vapeur vers le pont', aide: 'Cliquez sur les vannes pour relier la chaudière de gauche aux manches à air du pont, à droite.', nx: 8, ny: 5, graine: 11, son: 'vapeur', couleur: '#eef4f2' }); if (!ok) { G.hero.hidden = false; return D('*sfx vapeur\n*jour\nTrop chaud. Je remonte respirer. La chaudière m\'attendra, elle n\'a pas de jambes.'); }
   F.air_vapeur = 1; await D(`*cam 1250
 *sfx vapeur
 *jour

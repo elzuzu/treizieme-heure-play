@@ -3,8 +3,8 @@
 C('PLE', 'Donna Assunta', '#e8c8d8', null);
 CH[8] = {
   titre: 'Les saints sans visage', lieu: 'Palerme', ville: 'Palerme', date: '26 juin 1939, au matin', image: 'cine_08a', debut: 'pal_garage', entree: 'def',
-  but: () => F.cir_carnet ? 'Quitter la crypte avant dix heures, avec un mort, un carnet et mon visage.' : F.cir_niche ? 'Ouvrir le cabinet des visages, dans la crypte.' : G.s.seen['room:pal_catacombes'] ? 'Rendre leurs noms aux morts des catacombes. La porte du graveur est à ce prix.' : F.cir_bon ? 'Trouver Ceraulo avant le départ des caisses à dix heures.' : 'Passer par la ruelle et retrouver le graveur sous le palais Roccaviva. Fin des visites à onze heures.',
-  resume: 'Le poinçon de la lune de cuivre mène à Maestro Ceraulo, graveur et cirier, officiellement mort depuis samedi. Il fabrique les visages des faux morts de Kessler. Il en a fait deux de Jones : un pour porter, l\'autre pour enterrer.',
+  but: () => F.cir_carnet ? 'Quitter la crypte avant dix heures, avec un mort, un carnet et mon visage.' : F.cir_niche ? 'Ouvrir le cabinet des visages, dans la crypte.' : G.s.seen['room:pal_catacombes'] ? 'Retrouver les noms sur les tombes pour ouvrir le passage du graveur.' : F.cir_bon ? 'Trouver Ceraulo avant le départ des caisses à dix heures.' : 'Passer par la ruelle et retrouver le graveur sous le palais Roccaviva. Fin des visites à onze heures.',
+  resume: 'Sur la lune de cuivre, Nino a reconnu la marque du graveur Ceraulo. Le même poinçon se retrouve derrière l’oreille d’un chevalier de son théâtre. Le graveur, lui, a déjà eu droit à son enterrement.',
   garde: [], acquis: { f: { cire: 'mort' }, inv: [] },
   async intro() {
     music('crypte');
@@ -29,7 +29,7 @@ X('carnet_cire', 'plaques_cir', () => D('Des noms de vrais morts d\'un côté, d
 
 RELIQUE('de_prince', 8, 'le dé du prince', 'Ivoire et plomb, vers 1780. Il tombe toujours sur le six. Le prince a quand même perdu le palais : il pariait sur le cinq.');
 RELIQUE('dent_dragon', 8, 'la dent de dragon', 'Achetée une fortune en 1761 par le prince. C\'est une dent de cachalot. On le lui a dit. Il a payé le savant, et gardé l\'étiquette.');
-COUPURE('journal_pal26', 8, 'Le journal du 26 juin 1939', 'Le roi et la reine d\'Angleterre sont rentrés jeudi à Southampton. En Amérique, le président Roosevelt leur a fait servir des saucisses dans du pain. Londres parle d\'une amitié solide. On ne dit rien de la moutarde.\nÀ New York, mercredi, Joe Louis remet son titre en jeu contre Tony Galento, cafetier, qui ne cache pas son goût pour la bière.\nCuriosité : un milliardaire achète un quotidien, pour que la vérité y soit enfin dite. Il a commencé par la rubrique des milliardaires.');
+COUPURE('journal_pal26', 8, 'Le journal du 26 juin 1939', 'Le roi et la reine d\'Angleterre sont rentrés jeudi à Southampton. En Amérique, le président Roosevelt leur a fait servir des saucisses dans du pain. Londres parle d\'une amitié solide. On ne dit rien de la moutarde.\nÀ New York, mercredi, Joe Louis remet son titre en jeu contre Tony Galento, cafetier, qui ne cache pas son goût pour la bière.\nCuriosité : un milliardaire achète un quotidien pour que la vérité y soit enfin dite. Il a commencé par la rubrique des milliardaires.');
 
 /* ---------- objectifs ---------- */
 OBJ(8, 'camion', 'Réparer le camion de Nino', () => F.cir_bon || F.cir_carnet, () => F.cir_camion, ['Le moteur a perdu une courroie. Nino connaît un marchand, à cent kilomètres.', 'Il faut du cuir long et solide. Tout un mur du garage en est couvert.', 'Prends une sangle parmi les harnais, sur le mur de gauche, et mets-la sur le moteur du camion.']);
@@ -157,7 +157,7 @@ async function cirLeila() {
   await tree('cir_lei', [
     { q: 'Vous savez réparer un camion ?', a: `LEI: Je répare des montres. Une montre, c'est un camion qui arrive à l'heure.` },
     { q: 'Que cherchez-vous chez ce graveur ?', a: `LEI: Le poinçon de la lune. Un visage sans yeux. J'ai trouvé le même au dos de votre photo de Lisbonne.
-LEI: Quelqu'un fabrique les voix, quelqu'un fabrique les images. Il manquait quelqu'un pour les corps.` },
+LEI: On avait la voix et la photographie. Ceraulo leur fournit le corps.` },
     { q: 'Vous avez dormi ?', a: () => D(F.tano === 'rendue' ? `LEI: J'ai relevé le sillon jusqu'à trois heures. Ensuite, j'ai rendu le disque.
 LEI: Elle l'a emporté dans une couverture. Je lui ai tenu la porte. Je n'ai rien trouvé d'autre à faire.` : `LEI: J'ai caché votre preuve chez un marchand de couvercles, au milieu de deux cents couvercles.
 LEI: Il l'a mise en vitrine. Il dit que c'est le plus beau.`) },
@@ -330,7 +330,7 @@ Au fond, sous l'escalier, un homme en gris monte la garde. Il nous a vus. Il ne 
   hs: {
     clavecin: { n: 'le clavecin', p: [[128, 640], [160, 630], [415, 485], [500, 495], [488, 650], [548, 655], [548, 725], [530, 820], [130, 830]], at: [410, 905, 'b'], look: 'Un clavecin de 1740, laque noire et chinoiseries. Le prince accompagnait ses créanciers jusqu\'à la porte en musique.', use: () => D(F.cir_plaques ? '*sfx applaudir\nUn menuet, presque entier. Leïla ferme les yeux. À la fin, elle les rouvre un peu vite.\nLEI: Vous avez d\'autres qualités, Jones.' : `*sfx faux
 Je tente un menuet. Cinq notes ne répondent pas. Un petit choc, et rien.
-LEI: Elles ne sont pas cassées. Elles sont retenues. Il y a quelque chose sur les cordes.
+LEI: Les touches remontent à peine. Quelque chose bloque les cordes.
 *set cir_muettes`), open: () => cirClavecin(), pensee: { use: 'Jouer un menuet > Rejouer un peu', open: 'Regarder à l\'intérieur du clavecin', look: 'Admirer le clavecin' } },
     cadre1: { n: 'le premier tableau disparu', r: [200, 165, 290, 330], at: [470, 895, 'b'], near: 1, look: () => D('*set cir_v1\nUn grand rectangle pâle. Le tableau est parti, le titre est resté, peint à même le mur.\n« I. Le feu dort sous la montagne. »'), pensee: 'Lire le titre du premier tableau > Relire le premier titre' },
     cadre2: { n: 'le deuxième tableau disparu', r: [1692, 435, 108, 165], at: [1735, 815, 'b'], near: 1, look: () => D('*set cir_v2\nEncore un tableau vendu. Le titre, lui, n\'a pas trouvé d\'acheteur.\n« II. La montagne arrête le nuage. »'), pensee: 'Lire le titre du deuxième tableau > Relire le deuxième titre' },
@@ -371,9 +371,9 @@ Je vous propose cent lires, et nous regardons ailleurs tous les deux.
 Une goutte lui tombe du nez. Elle est rose. Elle durcit sur le revers.
 *wait 700
 J'ai négocié un quart d'heure avec une bougie.
-LEI: Je me demandais quand vous vous en rendriez compte.
+LEI: J'allais vous laisser conclure l'affaire.
 Vous le saviez ?
-LEI: Il ne respire pas. J'ai l'oreille. Mais vous étiez si convaincant.
+LEI: Vous avez repris votre souffle douze fois. Lui, jamais.
 *pts cir_otto 5`);
 }
 async function cirClavecin() {
@@ -417,7 +417,7 @@ Il manque des plaques. Cinq d'entre eux n'ont plus de nom.`,
   },
   hs: {
     m1: { n: 'le moine au capuchon', r: [560, 175, 180, 570], at: [650, 905, 'b'], near: 1, look: '« Frà Benedetto, portier. Il ouvrait à tout le monde. » Sa plaque est encore là. Il se tient un peu penché, comme pour demander qui est là.', pensee: 'Saluer le moine portier' },
-    m2: cirMort({ n: 'la dame en rouge', r: [785, 190, 165, 550], at: [868, 885, 'b'], voir: 'Saluer la dame en rouge', look: () => D(F.cir_niche ? '« Agata Spadaro. Elle aimait les roses. Elle choisissait toujours la première. »\nElle a de nouveau l\'air de le savoir.' : 'Une dame en rouge, avec trois roses au chapeau. Le velours a tenu, la couleur aussi. Ce devait être le plus cher de la boutique.') }),
+    m2: cirMort({ n: 'la dame en rouge', r: [785, 190, 165, 550], at: [868, 885, 'b'], voir: 'Saluer la dame en rouge', look: () => D(F.cir_niche ? '« Agata Spadaro. Elle aimait les roses. Elle choisissait toujours la première. »\nElle a de nouveau l\'air de le savoir.' : 'Trois roses au chapeau et pas un pli dans le velours. Je vais prendre l\'adresse de son chapelier.') }),
     m3: cirMort({ n: 'le monsieur en haut-de-forme', r: [1000, 200, 150, 535], at: [1070, 870, 'b'], voir: 'Saluer le monsieur en haut-de-forme', look: () => D(F.cir_niche ? '« Corrado Filangeri. Il n\'a manqué aucune première. Il est mort à l\'entracte. »\nPersonne ne lui a raconté la fin.' : 'Haut-de-forme, nœud papillon, gilet doré. On ne s\'habille ainsi que pour un seul endroit, et on y paie sa place.') }),
     niche: { n: 'la niche vide', r: [1240, 205, 175, 535], at: [1330, 852, 'b'], exit: () => cirNiche(), look: () => D(F.cir_niche ? 'Le fond de la niche a pivoté. Derrière, un passage, de la lumière, et quelqu\'un qui se plaint.' : tourOnce('cir_nichelook', 'Une niche vide, balayée ce matin. Une carte de visite est punaisée à hauteur d\'œil.\n« Maestro S. Ceraulo, graveur et cirier. Décédé. Reçoit jusqu\'à onze heures. »', 'Le plâtre du fond sonne creux. Et il vient de soupirer.')), talk: () => cirVoix(), pensee: 'Entrer dans la niche|Examiner la niche vide', on: { plaques_cir: () => cirPlaques(), brioche_cir: () => D(F.cir_niche ? 'Autant la lui donner en main propre.' : 'GRA: C\'est de la brioche ? Je sens de la brioche. J\'étais très sensible à la brioche.\nLa fente est trop étroite. Il faut d\'abord ouvrir.') } },
     m4: cirMort({ n: 'l\'officier', r: [1475, 235, 145, 475], at: [1545, 845, 'b'], voir: 'Saluer l\'officier', look: () => D(F.cir_niche ? '« Ruggero Amato. On lui demandait des ordres. Il consultait le ciel. »\nLe ciel n\'a pas l\'air d\'avoir répondu.' : 'Un officier à épaulettes d\'or. Il ne regarde pas devant lui, comme les autres. Il a le nez en l\'air, l\'air d\'attendre une dépêche.') }),
@@ -457,7 +457,7 @@ GRA: Ces messieurs en gris ont pris cinq noms pour leurs papiers. Et moi, je sui
 async function cirPlaques() {
   if (F.cir_niche) return; if (!F.cir_voix) await D('Cinq plaques, cinq crochets. Reste à savoir qui est qui. Je n\'aimerais pas me tromper de personne.');
   const ok = await essai('deduction', {
-    titre: 'À chacun son nom', aide: 'Cinq noms, cinq défunts. Cliquez une case pour changer la réponse, et regardez bien comment chacun se tient.', sujets: ['Ruggero Amato', 'Agata Spadaro', 'Pippo Riso', 'Concetta Vasile', 'Corrado Filangeri'], cases: ['la dame en rouge', 'le haut-de-forme', 'l\'officier', 'la dame voilée', 'le canotier'], bon: [2, 0, 4, 3, 1],
+    titre: 'À chacun son nom', aide: 'Cinq noms, cinq défunts. Cliquez sur une case pour changer la réponse, et regardez bien comment chacun se tient.', sujets: ['Ruggero Amato', 'Agata Spadaro', 'Pippo Riso', 'Concetta Vasile', 'Corrado Filangeri'], cases: ['la dame en rouge', 'le haut-de-forme', 'l\'officier', 'la dame voilée', 'le canotier'], bon: [2, 0, 4, 3, 1],
     indices: ['Ruggero. On lui demandait des ordres. Il consultait le ciel.', 'Agata. Elle aimait les roses. Elle choisissait toujours la première.', 'Pippo. Il devait aller à la plage dimanche.', 'Concetta. Trois maris en neuf ans. Elle n\'avait plus le temps de se changer.', 'Corrado. Il n\'a manqué aucune première. Il est mort à l\'entracte.'], non: 'La porte ne bouge pas. J\'ai dû vexer quelqu\'un.' });
   if (!ok) return D('Je reprends les plaques. Mieux vaut pas de nom qu\'un faux. Il y en a déjà trop en circulation.');
   await D(`*pose mur
@@ -556,7 +556,7 @@ async function cirCabinet() {
 GRA: Je travaillais avec le soleil. Il tombe du puits. Avec les miroirs du prince et les miens, je l'emmenais où je voulais.
 GRA: Mais ces messieurs les ont tous tournés vers le mur. Ils n'aimaient pas se voir.
 *set cir_mir`);
-  const ok = await essai('miroirs', { titre: 'Du soleil pour quarante personnes', aide: 'Clic : basculer un miroir. Le soleil tombe du puits, en haut. Conduisez-le jusqu\'au fond du cabinet.', but: 'masque', plan: ['.....v.....', '..\\.....#..', '...#./...\\.', '..\\...\\.\\..', '#....#.....', '.#..../..\\.', '*.\\.#...\\.#'] });
+  const ok = await essai('miroirs', { titre: 'Du soleil pour quarante personnes', aide: 'Cliquez sur les miroirs pour diriger la lumière du puits jusqu’au fond du cabinet.', but: 'masque', plan: ['.....v.....', '..\\.....#..', '...#./...\\.', '..\\...\\.\\..', '#....#.....', '.#..../..\\.', '*.\\.#...\\.#'] });
   if (!ok) return D('Le rayon finit dans mon œil. Je remets les miroirs à plat. Enfin, à peu près.');
   await D(`*sfx declic
 *wait 400
@@ -961,7 +961,7 @@ Alors, à Marsala. Je veux savoir où ils expédient ces visages.
 LEI: Et lui ? Que fait-on de lui ?
 *wait 500
 Ceraulo lisse sa blouse. Il attend, comme un homme dont on a déjà décidé une fois.
-LEI: C'est un témoin, Jones. Le seul qui puisse dire comment ils font. Mais le jour où il parle, il n'est plus mort. Et ils reviendront pour de bon.`);
+LEI: Il peut témoigner, Jones. Lui seul a vu comment ils s'y prennent. S'il signe, Kessler saura qu'il est vivant.`);
   const i = await choose(['Revenez parmi nous, Maestro. Dites ce que vous savez, et signez.', 'Restez mort, Maestro. Vous l\'avez assez payé.']); F.cire = i === 0 ? 'vivant' : 'mort'; gagne('cir_choix', 10);
   await D(i === 0 ? `*wait 700
 GRA: Signer.

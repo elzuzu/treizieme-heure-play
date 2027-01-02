@@ -97,6 +97,9 @@ async function tree(id, nodes, o = {}) {
   for (; ;) {
     const av = nodes.filter(n => { n._k = id + ':' + n.k; return (!n.if || n.if()) && (n.keep || n.end || !G.s.seen[n._k]); });
     if (!av.length) return;
+    // Ne déplace que le choix affiché, les clés de sauvegarde restent celles de l'arbre.
+    const priorite = av.findIndex(n => n.prioritaire);
+    if (priorite > 0) av.unshift(av.splice(priorite, 1)[0]);
     if (av.length === 1 && av[0].end && o.auto) { return; }
     const i = await choose(av.map(n => n.q)); const n = av[i]; G.s.seen[n._k] = 1;
     if (!n.mute) await say('G', n.s || n.q);
@@ -363,8 +366,16 @@ function drawFx(dt) {
   for (const f of G.room.fx || []) { if (f[0] === 'flick' || f[0] === 'glow') { const a = f[0] === 'glow' ? .16 + Math.sin(G.time * 2 + f[1]) * .05 : (Math.sin(G.time * 13 + f[1]) + Math.sin(G.time * 29)) > 1.55 ? 0 : .2; const gr = cx.createRadialGradient(f[1], f[2], 0, f[1], f[2], f[3]); gr.addColorStop(0, f[4]); gr.addColorStop(1, 'rgba(0,0,0,0)'); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = a; cx.fillStyle = gr; cx.fillRect(f[1] - f[3], f[2] - f[3], f[3] * 2, f[3] * 2); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; } if (f[0] === 'static') { cx.globalAlpha = .5; for (let i = 0; i < 26; i++) { const v = Math.random() * 255 | 0; cx.fillStyle = `rgb(${v},${v},${v + 20})`; cx.fillRect(f[1] + Math.random() * f[3], f[2] + Math.random() * f[4], 12 + Math.random() * 30, 3); } cx.globalAlpha = 1; } }
   for (const p of parts) { if (p.k === 'dust') { p.p += dt; p.x += Math.sin(p.p * .4) * 14 * dt; p.y -= p.v * 9 * dt; if (p.y < -5) p.y = 850; cx.fillStyle = `rgba(${p.c},${.14 + .13 * Math.sin(p.p)})`; cx.beginPath(); cx.arc(p.x, p.y, 2.6, 0, 7); cx.fill(); } else if (p.k === 'snow') { p.p += dt; p.y += p.v * dt; p.x += Math.sin(p.p) * 24 * dt - 20 * dt; if (p.y > H) { p.y = -5; p.x = Math.random() * (W + 200); } cx.fillStyle = 'rgba(240,255,250,.75)'; cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, 7); cx.fill(); } else if (p.k === 'sand') { p.x += p.v * dt; if (p.x > W) { p.x = -20; p.y = 500 + Math.random() * 400; } cx.fillStyle = 'rgba(255,205,130,.35)'; cx.fillRect(p.x, p.y, 22, 2); } else if (p.k === 'steam') { p.a += dt * .28; if (p.a > 1) p.a -= 1; const a = p.a; cx.fillStyle = `rgba(${p.c},${.16 * (1 - a) * Math.min(1, a * 6)})`; cx.beginPath(); cx.arc(p.x0 + Math.sin(a * 7 + p.x0) * 16 * a, p.y0 - a * 150, 8 + a * 30, 0, 7); cx.fill(); } else if (p.k === 'ember') { p.a += dt * .4; if (p.a > 1) { p.a -= 1; p.p = Math.random() * 9; } cx.fillStyle = `rgba(255,${150 + 80 * Math.sin(p.p) | 0},60,${1 - p.a})`; cx.fillRect(p.x0 + Math.sin(p.p + p.a * 6) * 34 * p.a, p.y0 - p.a * 190, 4, 4); } }
 }
-/* un guillemet ou un « ? » ne commence jamais une ligne */
-const colle = t => String(t).replace(/ ([»?!:;…])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+// Typographie réservée à l'affichage. Les prises et les sauvegardes utilisent le texte source.
+function colle(t) {
+  return String(t)
+    .replace(/(\p{L})'(?=\p{L})/gu, '$1’')
+    .replace(/\.{3}/g, '…')
+    .replace(/ ([»?!:;…])/g, '\u00a0$1').replace(/« /g, '«\u00a0')
+    .replace(/(\d) h\b(?: (\d{2})\b)?/g, (s, n, m) => n + '\u00a0h' + (m ? '\u00a0' + m : ''))
+    .replace(/(\d) (?=(?:min|kg|heures?)\b)/g, '$1\u00a0')
+    .replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0');
+}
 function wrap(t, mw) { const ws = colle(t).split(' '), L = []; let l = ''; for (const w of ws) { const n = l ? l + ' ' + w : w; if (cx.measureText(n).width > mw && l) { L.push(l); l = w; } else l = n; } if (l) L.push(l); return L; }
 /* polices d'époque embarquées (assets/fonts, @font-face dans index.html) : Jost pour lire, Alfa Slab pour les titres, Special Elite pour ce qui est tapé ou écrit */
 const FONT = 'Jost,"Trebuchet MS","Segoe UI",Verdana,sans-serif', FTITRE = '"Alfa Slab One","Rockwell Extra Bold",Rockwell,Georgia,serif', FPLUME = '"Special Elite",Georgia,serif', plumeF = (s, it) => `${it ? 'italic ' : ''}${(s * .87).toFixed(1)}px ${FPLUME}`;
