@@ -1,12 +1,14 @@
 # La Treizième Heure
 
-**[Jouer à La Treizième Heure](https://elzuzu.github.io/treizieme-heure-play/)** sur ordinateur, avec Edge ou Chrome.
+**[Jouer à La Treizième Heure](https://elzuzu.github.io/treizieme-heure-play/)** sur ordinateur, tablette ou téléphone.
 
 Lisbonne, le 1er juin 1939. Dans le dernier tram, Indy découvre un billet pour demain. Un vieil ami lui a donné rendez-vous dans un musée fermé.
 
 L’aventure se joue en français, avec sous-titres et doublage. En gros plan, clique sur les repères ou utilise les touches `1` et `2`. Le carnet conserve les pièces découvertes. Ouvre-le avec `T` ou `L` pour retrouver le fil de l’enquête.
 
-Le clic gauche exécute l’action proposée. Le clic droit donne une seconde idée à Indy. Utilise `I` pour la sacoche, `Tab` pour les objets utilisables, `H` pour un indice, `V` pour les voix et `Échap` pour passer une scène. La partie se sauvegarde automatiquement dans le navigateur.
+Sur écran tactile, touche un élément pour voir les actions ou maintiens le doigt pour l’examiner. Le bouton **Repères** donne accès aux petites cibles. Dans la sacoche, touche un objet puis **Prendre en main**. Touche ensuite sa cible ou rouvre la sacoche pour associer deux objets. Le jeu suit la rotation de l’écran. Dans les énigmes, **Agrandir** permet d’inspecter un détail et un appui long tient lieu de clic droit.
+
+À la souris, le clic gauche exécute l’action proposée. Le clic droit donne une seconde idée à Indy. Utilise `I` pour la sacoche, `Tab` pour les objets utilisables, `H` pour un indice, `V` pour les voix et `Échap` pour passer une scène. La partie se sauvegarde automatiquement dans le navigateur.
 
 ## Histoire de fan
 

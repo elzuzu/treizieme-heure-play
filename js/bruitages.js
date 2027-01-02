@@ -24,7 +24,15 @@ const solDe = (x, y) => { const s = SOLS[bruLieu()]; return (typeof s === 'funct
 /* ---------- lecteurs ---------- */
 function bruLecteur(nom) {   // un élément Audio de plus pour ce fichier
   const g = BRU.f[nom] || (BRU.f[nom] = { l: [], ko: 0, att: null }), a = new Audio(); a.preload = 'auto'; a.preservesPitch = false;
-  a.onerror = () => { g.ko = 1; const s = nom.replace(/_\d+$/, ''); if (!BRU.dit[s]) { BRU.dit[s] = 1; console.warn('bruitage absent, son calculé à la place : ' + nom); } const n = g.att; g.att = null; if (n) sfxCalcule(n); };
+  let reprise = false;
+  a.onerror = () => {
+    if (!reprise && location.protocol === 'https:') {
+      reprise = true;
+      if (g.att) { const s = g.att; g.att = null; sfxCalcule(s); }
+      setTimeout(() => { a.src = `assets/bruitages/${nom}.m4a?reprise=1`; }, 600);
+      return;
+    }
+    g.ko = 1; const s = nom.replace(/_\d+$/, ''); if (!BRU.dit[s]) { BRU.dit[s] = 1; console.warn('bruitage absent, son calculé à la place : ' + nom); } const n = g.att; g.att = null; if (n) sfxCalcule(n); };
   a.src = `assets/bruitages/${nom}.m4a`; BRU.lecteurs++; g.l.push(a); return a;
 }
 const bruLibre = a => a.paused || a.ended;
@@ -79,5 +87,7 @@ function pasHeros(h, dt, court) {
 if (!HEADLESS && typeof Audio !== 'undefined') addEventListener('load', () => {
   const d = ['pas_', 'click', 'declic', 'papier', 'bois', 'metal', 'mecanisme', 'coup', 'porte_bois', 'fouet', 'pierre', 'verrou', 'pick', 'sacoche', 'juste', 'faux', 'cloche', 'tampon', 'eau', 'goutte'], rang = s => { const i = d.findIndex(q => s.startsWith(q)); return i < 0 ? 99 : i; }, L = [];
   for (const s of Object.keys(VOLS).sort((a, b) => rang(a) - rang(b))) for (let i = 1; i <= VOLS[s][0]; i++) L.push(s + '_' + i);
+  // Sur écran tactile, charger les effets à la demande et limiter la concurrence avec le premier décor.
+  if (G.tactile) return;
   const suite = () => { for (const n of L.splice(0, 4)) if (!BRU.f[n]) bruLecteur(n); if (L.length) setTimeout(suite, 120); }; setTimeout(suite, 600);
 });

@@ -29,7 +29,14 @@ function lose(...ids) { G.s.inv = G.s.inv.filter(i => !ids.includes(i)); if (ids
 
 /* ---------- images ---------- */
 const IMG = {};
-function img(n) { if (!IMG[n]) { if (HEADLESS) return IMG[n] = { width: 100, height: 100, ok: true, ready: Promise.resolve() }; const i = new Image(); i.ready = new Promise(r => { i.onload = () => { i.ok = true; r(); }; i.onerror = () => { i.bad = true; console.warn('image manquante', n); r(); }; }); i.src = 'assets/' + n + '.webp'; IMG[n] = i; } return IMG[n]; }
+function img(n) { if (!IMG[n]) { if (HEADLESS) return IMG[n] = { width: 100, height: 100, ok: true, ready: Promise.resolve() }; const i = new Image(); i.ready = new Promise(r => { i.onload = () => { i.ok = true; r(); }; i.onerror = () => {
+    if (!i.reessai && location.protocol === 'https:') {
+      i.reessai = true;
+      setTimeout(() => { i.src = 'assets/' + n + '.webp?reprise=1'; }, 400);
+      return;
+    }
+    i.bad = true; console.warn('image manquante', n); r();
+  }; }); i.src = 'assets/' + n + '.webp'; IMG[n] = i; } return IMG[n]; }
 const loadAll = names => Promise.all([...new Set(names)].map(n => img(n).ready));
 const frames = base => (typeof META !== 'undefined' && META[base]) || null;
 const HEROIMGS = ['hm', 'hm_face', 'hm_dos', 'ha_face', 'ha_cote', 'ha_dos', 'ha_course', 'ha_fouet', 'hi_assis', 'hi_prof_assis'];
@@ -381,7 +388,7 @@ function wrap(t, mw) { const ws = colle(t).split(' '), L = []; let l = ''; for (
 const FONT = 'Jost,"Trebuchet MS","Segoe UI",Verdana,sans-serif', FTITRE = '"Alfa Slab One","Rockwell Extra Bold",Rockwell,Georgia,serif', FPLUME = '"Special Elite",Georgia,serif', plumeF = (s, it) => `${it ? 'italic ' : ''}${(s * .87).toFixed(1)}px ${FPLUME}`;
 if (!HEADLESS && document.fonts) for (const f of ['bold 30px Jost', '400 30px "Alfa Slab One"', '30px "Special Elite"']) document.fonts.load(f, 'Éà');
 function drawTalk() {
-  const t = G.talk; if (!t) return; const c = CHARS[t.code], K = G.opts.txt || 1, FT = `bold ${Math.round(37 * K)}px ${FONT}`, FN = `bold ${Math.round(26 * Math.sqrt(K))}px ${FONT}`, plein = G.opts.fond ? '#0d0603' : null; cx.font = FT; cx.textAlign = 'center'; cx.lineJoin = 'round'; let x, y, mw = 760 * Math.min(1.35, K); const L0 = wrap(t.text, mw); const lh = 45 * K, hn = 74 + 6 * (K - 1);
+  const t = G.talk; if (!t || G.lectureEcran) return; const c = CHARS[t.code], K = G.opts.txt || 1, FT = `bold ${Math.round(37 * K)}px ${FONT}`, FN = `bold ${Math.round(26 * Math.sqrt(K))}px ${FONT}`, plein = G.opts.fond ? '#0d0603' : null; cx.font = FT; cx.textAlign = 'center'; cx.lineJoin = 'round'; let x, y, mw = 760 * Math.min(1.35, K); const L0 = wrap(t.text, mw); const lh = 45 * K, hn = 74 + 6 * (K - 1);
   if (G.art || G.card || G.plan) { mw = 1500; let L = wrap(t.text, mw); if (L.length > 1) { const n = L.length, w = cx.measureText(t.text).width / n; for (let q = w + 10; q < mw; q += 40) { const M = wrap(t.text, q); if (M.length === n) { L = M; break; } } } const hh = L.length * lh + 70; cx.fillStyle = plein || 'rgba(20,10,5,.74)'; cx.fillRect(0, H - hh - 34, W, hh + 34); cx.font = FN; cx.fillStyle = c.col; cx.globalAlpha = .85; if (t.code !== 'N') cx.fillText(t.nom || c.n, W / 2, H - hh + 2); cx.globalAlpha = 1; cx.font = FT; y = H - hh + 48 + 34 * (K - 1); for (const l of L) { txt(l, W / 2, y, c.col); y += lh; } return; }
   if (t.code === 'N') { const L = wrap(t.text, 1300); const hh = L.length * lh + 34; cx.fillStyle = plein || 'rgba(20,10,5,.8)'; round(W / 2 - 700, 40, 1400, hh, 16); cx.fill(); y = 40 + 14 + 36 * K; for (const l of L) { txt(l, W / 2, y, c.col); y += lh; } return; }
   if (t.code !== 'G' && !t.actor) { const mw0 = 1300, L = wrap(t.text, mw0), hh = L.length * lh + hn; cx.fillStyle = plein || 'rgba(28,15,8,.88)'; round(W / 2 - 700, 40, 1400, hh, 16); cx.fill(); cx.strokeStyle = c.col; cx.lineWidth = 3; cx.stroke(); cx.font = FN; cx.fillStyle = c.col; cx.fillText(t.nom || c.n, W / 2, 76); cx.font = FT; y = 86 + 36 * K; for (const l of L) { txt(l, W / 2, y, c.col); y += lh; } return; }
@@ -407,7 +414,7 @@ function frame(ts) {
   const ent = []; for (const k in G.room.props) { const p = G.room.props[k]; if (vis(p) && p.img) ent.push([p.z || p.y, () => { const i = img(p.img), r = rectOf(p); if (!i.ok) return; if (p.ombre !== 0 && (p.ombre || G.room.walk && inPoly(G.room.walk, p.x, p.y - 1))) ombreObjet(placeProp(r, p)); dessineProp(i, r, p); }]); }
   for (const src of [G.room.actors, G.tmpActors]) for (const k in src) { const a = src[k]; if (vis(a)) ent.push([a.z || a.y, () => drawActor(a)]); } ent.push([G.hero.z || G.hero.y, drawHero], ...sceneObjets()); for (const f of G.room.fg || []) if (f.img) ent.push([f.z, () => { const i = img(f.img); if (i.ok) cx.drawImage(i, f.x, f.y); }, 1]); else if (bg.ok) ent.push([f.z, () => { cx.save(); cx.beginPath(); for (const p of [f.p, ...(f.t || [])]) { p.forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.closePath(); } cx.clip('evenodd'); cx.drawImage(bg, 0, 0, roomW(), H); cx.restore(); }, 1]); const TE = teinteDuLieu(); if (TE) for (const e of ent) if (!e[2]) { const g = e[1]; e[1] = () => { cx.save(); cx.filter = TE; g(); cx.restore(); }; } ent.sort((a, b) => a[0] - b[0]); for (const e of ent) e[1]();
   if (G.room.draw) G.room.draw(cx); sceneDessus(cx); drawFx(dt); if (G.debug) debug();
-  if (G.showHS && !G.busy) { for (const t of targets()) { const r = rectOf(t); cx.font = 'bold 24px ' + FONT; cx.textAlign = 'center'; cx.fillStyle = t.exit ? '#ffd24a' : '#7ff'; cx.beginPath(); cx.arc(r[0] + r[2] / 2, r[1] + r[3] / 2, 9, 0, 7); cx.fill(); const lg = cx.measureText(nameOf(t)).width / 2 + 14, mx = r[0] + r[2] / 2; txt(nameOf(t), mx < G.cam || mx > G.cam + W ? mx : Math.max(G.cam + lg, Math.min(G.cam + W - lg, mx)), r[1] + r[3] / 2 - 18, t.exit ? '#ffd24a' : '#bff'); } }
+  if (G.showHS && !G.busy) { for (const t of targets()) { const r = rectOf(t); cx.font = 'bold 24px ' + FONT; cx.textAlign = 'center'; cx.fillStyle = t.exit ? '#ffd24a' : '#7ff'; cx.beginPath(); cx.arc(r[0] + r[2] / 2, r[1] + r[3] / 2, G.tactile ? 16 : 9, 0, 7); cx.fill(); if (G.tactile) { cx.lineWidth = 4; cx.strokeStyle = "#271508"; cx.stroke(); continue; } const lg = cx.measureText(nameOf(t)).width / 2 + 14, mx = r[0] + r[2] / 2; txt(nameOf(t), mx < G.cam || mx > G.cam + W ? mx : Math.max(G.cam + lg, Math.min(G.cam + W - lg, mx)), r[1] + r[3] / 2 - 18, t.exit ? '#ffd24a' : '#bff'); } }
   cx.restore(); dessineLieu(cx); drawTalk(); fadeDraw();
 }
 /* vue d'atelier (tests/vue.py) : zone de marche en vert, obstacles en rouge, premiers plans en bleu, cibles nommées, silhouettes d'Indy à plusieurs profondeurs */

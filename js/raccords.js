@@ -239,6 +239,7 @@ function dessineLieu(c) {
   }
   const t = G.time - l.t, fin = l.note ? 6.8 : 3.8;
   if (t >= fin) { G.lieuDit = null; return; }
+  if (G.lectureEcran) return;
   const k = Math.min(1.25, G.opts.txt || 1), x = 78;
   // La deuxième ligne reste fixe. À grande taille, remonter le lieu pour
   // séparer les jambages du nom et les majuscules accentuées de la note.

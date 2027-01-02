@@ -15,13 +15,39 @@ function jeu(nom, def) {
     S.rate = m => { S.essais++; S.msg = m || 'Ce n\'est pas ça.'; S.msgT = S.t; sfx('faux'); if (S.essais >= (def.patience || 3) && !passe) passe = B1('Passer l\'épreuve', () => S.finir(true, 200), 'pt'); };
     S.dit = m => { S.msg = m; S.msgT = S.t; };
     for (const [t, f] of def.boutons || []) B1(t, () => { if (!S.fini) f(S); }); if (def.renonce !== 0) B1(def.renonce || 'Laisser', () => S.finir(false, 100), 'pt'); if (EASY()) passe = B1('Passer l\'épreuve', () => S.finir(true, 200), 'pt');
-    cv.onpointerdown = e => { audioStart(); [S.x, S.y] = pos(e); S.bas = 1; S.b = e.button; if (!S.fini && def.clic) def.clic(S, S.x, S.y, e.button); }; cv.onpointermove = e => { [S.x, S.y] = pos(e); if (S.bas && !S.fini && def.tire) def.tire(S, S.x, S.y); }; cv.onpointerup = cv.onpointerleave = e => { if (!S.bas) return; S.bas = 0; if (!S.fini && def.lache) def.lache(S, S.x, S.y); }; cv.oncontextmenu = e => e.preventDefault();
+    cv.onpointerdown = e => {
+      if (e.isPrimary === false || S.fini) return;
+      audioStart(); [S.x, S.y] = pos(e); S.bas = 1; S.b = e.button;
+      if (ADAPT.tactile(e)) {
+        cv.setPointerCapture(e.pointerId);
+        if (def.alternatif) { S.appui = { debut:performance.now(), x:S.x, y:S.y }; return; }
+      }
+      if (def.clic) def.clic(S, S.x, S.y, e.button);
+    };
+    cv.onpointermove = e => {
+      if (e.isPrimary === false) return;
+      [S.x, S.y] = pos(e);
+      if (S.bas && !S.fini && def.tire) def.tire(S, S.x, S.y);
+    };
+    cv.onpointerup = cv.onpointerleave = e => {
+      if (!S.bas || e.isPrimary === false) return;
+      S.bas = 0;
+      if (e.type === 'pointerup') [S.x, S.y] = pos(e);
+      if (S.appui && !S.fini) {
+        const a = S.appui; S.appui = null;
+        def.clic(S, a.x, a.y, performance.now()-a.debut >= 450 ? 2 : 0);
+      }
+      if (!S.fini && def.lache) def.lache(S, S.x, S.y);
+    };
+    cv.onpointercancel = () => { S.bas = 0; S.appui = null; };
+    cv.oncontextmenu = e => e.preventDefault();
     S.k = {}; const touche = e => { e.stopPropagation(); if (e.key === 'Escape' && def.renonce !== 0) return S.finir(false, 100); if (/^Arrow|^ $/.test(e.key)) e.preventDefault(); if (!S.k[e.key] && !S.fini && def.touche) def.touche(S, e.key); S.k[e.key] = 1; }, relevee = e => { delete S.k[e.key]; if (def.relache) def.relache(S, e.key); }; addEventListener('keydown', touche, true); addEventListener('keyup', relevee, true);
     if (def.init) def.init(S); if (def.imgs) loadAll(def.imgs);
+    ADAPT.epreuve(nom, S, cv, bas);
     (function trame() {
       if (mort) return; requestAnimationFrame(trame); const n = performance.now(), dt = Math.min(.05, (n - der) / 1000); der = n; S.t += dt; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = c.lineCap = 'round';
       if (def.fond) def.fond(c, S, dt); else { c.clearRect(0, 0, 1920, 1080); c.fillStyle = 'rgba(12,6,3,.78)'; c.fillRect(0, 0, 1920, 1080); }
-      def.dessine(c, S, dt); if (def.titre) { const a = typeof def.aide === 'function' ? def.aide(S) : def.aide; bandeau(c, a); ecris(c, def.titre, 960, 64, 42, PAL.orc, FTITRE); if (a) lignes(c, a, 960, 110, 27, '#f0e0b8', 1560); }
+      def.dessine(c, S, dt); if (G.lectureEcran) { S.consigne(); return; } if (def.titre) { const a = typeof def.aide === 'function' ? def.aide(S) : def.aide; bandeau(c, a); ecris(c, def.titre, 960, 64, 42, PAL.orc, FTITRE); if (a) lignes(c, a, 960, 110, 27, '#f0e0b8', 1560); }
       if (S.msg && S.t - S.msgT < 4) { c.globalAlpha = B((4 - S.t + S.msgT) * 2, 0, 1); const w = Math.min(1500, 80 + S.msg.length * 16); planche(c, 960 - w / 2, 886, w, 62, PAL.encre, PAL.or); ecris(c, S.msg, 960, 927, 28, '#fff0cc'); c.globalAlpha = 1; }
     })();
   });
@@ -138,6 +164,7 @@ JEUX.melodie = o => jeu('melodie', {
 });
 /* ---------- 7. tuyaux : faire tourner les pièces pour relier la source (gauche) à la sortie (droite). nx, ny, graine ---------- */
 JEUX.tuyaux = o => jeu('tuyaux', {
+  alternatif: 'tourner dans l’autre sens',
   titre: o.titre || 'La tuyauterie', aide: o.aide || 'Clic : tourner une pièce. Reliez l\'arrivée, à gauche, à la sortie, à droite.', imgs: ['jeu_pierre'],
   init(S) { const nx = S.nx = o.nx || 7, ny = S.ny = o.ny || 4, R = k => hz(k, (o.graine || 3) * 7.1); S.ye = Math.floor(R(1) * ny); const P = [[0, S.ye]]; let x = 0, y = S.ye, q = 2, dv = 0; while (x < nx - 1) { const v = R(q++); if (v < .5 || (P.length > nx * 2.4)) { x++; dv = 0; } else { const d = dv || (R(q++) < .5 ? -1 : 1); if (y + d < 0 || y + d >= ny) { x++; dv = 0; } else { y += d; dv = d; } } P.push([x, y]); } S.ys = y; S.g = Array.from({ length: nx * ny }, (_, i) => R(i + 50) < .45 ? 5 : 3); for (let i = 0; i < P.length; i++) { const [a, b] = P[i], u = P[i - 1] || [-1, b], v = P[i + 1] || [nx, b], bit = ([m, n]) => m > a ? 2 : m < a ? 8 : n > b ? 4 : 1; S.g[b * nx + a] = bit(u) | bit(v); } S.g = S.g.map((v, i) => { for (let k = Math.floor(R(i + 90) * 4); k > 0; k--) v = ((v << 1) | (v >> 3)) & 15; return v; }); S.a = S.g.map(() => 0); S.c = Math.min(150, 1300 / nx, 640 / ny); S.x0 = 960 - S.c * nx / 2; S.y0 = 530 - S.c * ny / 2; this.flux(S); },
   flux(S) { const { nx, ny } = S, vu = new Set(), F0 = [[0, S.ye, 8]]; while (F0.length) { const [x, y, d] = F0.pop(); if (x < 0 || y < 0 || x >= nx || y >= ny) continue; const k = y * nx + x; if (vu.has(k) || !(S.g[k] & d)) continue; vu.add(k); const v = S.g[k]; if (v & 1) F0.push([x, y - 1, 4]); if (v & 2) F0.push([x + 1, y, 8]); if (v & 4) F0.push([x, y + 1, 1]); if (v & 8) F0.push([x - 1, y, 2]); } S.vu = vu; const k = S.ys * nx + nx - 1; return vu.has(k) && !!(S.g[k] & 2); },
@@ -155,6 +182,7 @@ JEUX.miroirs = o => jeu('miroirs', {
 });
 /* ---------- 9. mosaique : remettre une image en ordre. img, r [x,y,w,h] dans l'image à 1080 de haut (ou rien = tout), n colonnes, m lignes, tourne : 1 pour que les pièces pivotent aussi ---------- */
 JEUX.mosaique = o => jeu('mosaique', {
+  alternatif: o.tourne && 'faire pivoter une pièce',
   titre: o.titre || 'Les fragments', aide: o.aide || (o.tourne ? 'Clic : prendre puis échanger deux pièces. Clic droit : tourner.' : 'Cliquez deux pièces pour les échanger.'), imgs: [o.img, 'jeu_bois'],
   init(S) { const n = S.n = o.n || 4, m = S.m = o.m || 3; S.p = Array.from({ length: n * m }, (_, i) => i); for (let i = S.p.length - 1; i > 0; i--) { const j = Math.floor(hz(i, o.graine || 5) * (i + 1));[S.p[i], S.p[j]] = [S.p[j], S.p[i]]; } S.q = S.p.map((_, i) => o.tourne ? Math.floor(hz(i, 77) * 4) : 0); S.s = -1; },
   geo(S) { const i = img(o.img), k = 1080 / (i.height || 1080), r = o.r || [0, 0, (i.width || 1920) * k, 1080], z = Math.min(1360 / r[2], 700 / r[3]); return { i, k, r, z, w: r[2] * z / S.n, h: r[3] * z / S.m, x: 960 - r[2] * z / 2, y: 525 - r[3] * z / 2 }; },
@@ -163,6 +191,7 @@ JEUX.mosaique = o => jeu('mosaique', {
 });
 /* ---------- 10. balance : trouver l'objet ou la somme juste. poids [{ nom, p }], cible (poids à égaler), ou intrus : indice du plus lourd avec pesees limitées ---------- */
 JEUX.balance = o => jeu('balance', {
+  alternatif: o.intrus != null && 'poser un poids à droite',
   titre: o.titre || 'La balance', aide: o.aide || (o.intrus != null ? `Clic gauche : plateau de gauche. Clic droit : plateau de droite. ${o.pesees} pesées, pas une de plus. Puis désignez le bon.` : 'Posez les poids sur le plateau de droite jusqu\'à l\'équilibre.'), imgs: ['jeu_bois'],
   verifie() { if (o.intrus == null) { const n = o.poids.length; let ok = 0; for (let k = 1; k < 1 << n; k++) if (o.poids.reduce((s, p, i) => s + (k >> i & 1 ? p.p : 0), 0) === o.cible) ok = 1; if (!ok) throw new Error('balance : insoluble'); } }, init(S) { S.c = o.poids.map(() => 0); S.a = 0; S.n = o.pesees || 0; S.but = 0; },
   somme(S, k) { return o.poids.reduce((s, p, i) => s + (S.c[i] === k ? p.p : 0), 0); }, pas: Math.min(190, 1250 / o.poids.length), X(i) { return 960 + (i - (o.poids.length - 1) / 2) * this.pas; },
@@ -217,6 +246,7 @@ JEUX.verse = o => jeu('verse', {
 });
 /* ---------- 16. deduction : qui va avec quoi. sujets ['…'], cases ['…'], bon [indice de case], indices ['…'] ---------- */
 JEUX.deduction = o => jeu('deduction', {
+  alternatif: 'revenir à la réponse précédente',
   titre: o.titre || 'Mettre de l\'ordre', aide: o.aide || 'Cliquez une case pour changer la réponse. Chaque réponse ne sert qu\'une fois.', imgs: ['jeu_papier'],
   verifie() { if (o.bon.length !== o.sujets.length || o.bon.some(i => !o.cases[i])) throw new Error('deduction : bon'); }, init(S) { S.v = o.sujets.map(() => -1); }, Y: i => 270 + (i + .5) * Math.min(96, 590 / o.sujets.length),
   clic(S, x, y, b) { const i = o.sujets.findIndex((_, k) => Math.abs(y - this.Y(k)) < Math.min(46, 290 / o.sujets.length)); if (i < 0 || x > 1010) return; S.v[i] = (S.v[i] + (b === 2 ? -1 : 1) + 1 + o.cases.length + 1) % (o.cases.length + 1) - 1; sfx('papier'); },
@@ -288,7 +318,11 @@ JEUX.bagarre = o => jeu('bagarre', {   // o.miroir : l'adversaire est à gauche 
   porte(S, k, fort) { const h = S.h, a = S.a, garde = a.garde === (k === 'tete' ? 1 : 2) && !fort; if (garde) { sfx('rate'); S.dit('Il pare.'); return; } const d = (fort ? 17 : 7) + Math.random() * 3; a.pv -= d; a.p = 6; a.t = fort ? .55 : .3; S.arme = 0; sfx('coup'); this.choc(S, a, fort); S.part.push({ x: S.a.x - 70, y: this.Y(S, k === 'tete' ? .84 : .58), t: S.t, g: fort }); a.garde = k === 'tete' ? 1 : 2; if (a.pv <= 0) { a.p = 7; a.ko = S.t || .01; a.recul = 90; h.p = fort ? 3 : h.p; h.t = .6; S.gel = .16; S.sec = 20; setTimeout(() => sfx('bois'), 620); music(o.apres || (G.room && (typeof G.room.music === 'function' ? G.room.music() : G.room.music))); S.finir(true, 2300); } },
   touche(S, k) { const m = { ArrowUp: 'tete', z: 'tete', w: 'tete', ArrowRight: 'corps', d: 'corps', ArrowDown: 'esq', s: 'esq', ArrowLeft: 'pare', q: 'pare', a: 'pare', ' ': 'pare' }[k.length > 1 ? k : k.toLowerCase()]; if (m) this.coup(S, o.miroir && !['s', 'z', 'w', ' ', 'ArrowUp', 'ArrowDown', 'S', 'Z', 'W'].includes(k) ? m === 'corps' ? 'pare' : 'corps' : m); }, Y: (S, u) => S.cad.y - S.cad.debout * u,   // hauteur à l'écran d'une fraction de la taille d'Indy (0 : les pieds, 1 : le chapeau)
   clic(S, x, y, b) { if (o.miroir) x = 1920 - x; if (b === 2 || x < 860) return this.coup(S, y > this.Y(S, .53) && x < 860 ? 'esq' : 'pare'); this.coup(S, y < this.Y(S, .73) ? 'tete' : 'corps'); },
-  fond(c, S, dt) { const b = o.vivant ? {} : decor(o.fond), C = S.cad; if (o.vivant) c.clearRect(0, 0, 1920, 1080); S.sec *= Math.pow(.002, dt); S.ox = S.sec > .4 ? Math.sin(S.t * 91) * S.sec : 0; S.oy = S.sec > .4 ? Math.cos(S.t * 77) * S.sec * .6 : 0; if (o.vivant) SCENE.secousse = [S.ox, S.oy]; if (b.ok) c.drawImage(b, C.sx, C.sy, 1920 / C.k, 1080 / C.k, S.ox - S.sec, S.oy - S.sec, 1920 + 2 * S.sec, 1080 + 2 * S.sec); c.fillStyle = `rgba(15,7,3,${(.34 * Math.min(1, S.t * 2.5) * (S.a.ko ? B(1 - (S.t - S.a.ko - 1.5) / .6, 0, 1) : 1)).toFixed(3)})`; c.fillRect(0, 0, 1920, 1080); },
+  fond(c, S, dt) { const b = o.vivant ? {} : decor(o.fond), C = S.cad; if (o.vivant) {
+      // Le combat et le décor ont deux tailles d'affichage sur les écrans compacts.
+      if (G.lectureEcran) c.drawImage(document.getElementById('cv'), 0, 0);
+      else c.clearRect(0, 0, 1920, 1080);
+    } S.sec *= Math.pow(.002, dt); S.ox = S.sec > .4 ? Math.sin(S.t * 91) * S.sec : 0; S.oy = S.sec > .4 ? Math.cos(S.t * 77) * S.sec * .6 : 0; if (o.vivant) SCENE.secousse = [S.ox, S.oy]; if (b.ok) c.drawImage(b, C.sx, C.sy, 1920 / C.k, 1080 / C.k, S.ox - S.sec, S.oy - S.sec, 1920 + 2 * S.sec, 1080 + 2 * S.sec); c.fillStyle = `rgba(15,7,3,${(.34 * Math.min(1, S.t * 2.5) * (S.a.ko ? B(1 - (S.t - S.a.ko - 1.5) / .6, 0, 1) : 1)).toFixed(3)})`; c.fillRect(0, 0, 1920, 1080); },
   dessine(c, S, dt) {
     const h = S.h, a = S.a, dt0 = dt; if (S.gel > 0) { S.gel -= dt; dt = 0; } h.t -= dt; a.t -= dt; S.ouv -= dt; if (S.lance && (S.lance.t -= dt) <= 0) { const l = S.lance; S.lance = null; if (!S.fini && h.p < 4) this.porte(S, l.k, l.fort); } if (h.t <= 0 && !h.ko) { h.p = 0; h.garde = 0; } if (a.t <= 0 && !a.ko && !S.arme) a.p = 0;
     if (!S.fini) { S.pr -= dt; if (S.arme) { S.arme -= dt; if (S.arme <= 0) { S.arme = 0; const bon = S.haut ? 1 : 2; a.p = S.haut ? 1 : 2; a.t = .36; S.pr = 1.5 - S.f * .22 + Math.random() * 1.1; if (h.garde === bon || (h.garde === 2 && S.haut)) { sfx('rate'); S.ouv = 1.05; S.dit(h.garde === 1 ? 'Paré ! À vous.' : 'Esquivé ! À vous.'); } else { h.pv -= (EASY() ? 6 : 10) + S.f * 2; h.p = 6; h.t = .5; sfx('coup'); this.choc(S, h, S.f > 1); S.part.push({ x: S.h.x + 60, y: this.Y(S, S.haut ? .8 : .57), t: S.t }); if (h.pv <= 0) { h.p = 7; h.ko = S.t || .01; h.recul = 90; S.gel = .16; S.sec = 20; setTimeout(() => sfx('bois'), 620); S.finir(false, 2300); } } } } else if (S.pr <= 0 && a.t <= 0) { S.haut = Math.random() < .55; S.arme = .72 - S.f * .1; a.garde = 0; a.p = S.haut ? 3 : 5; } }

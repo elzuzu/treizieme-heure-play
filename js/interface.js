@@ -9,8 +9,8 @@ if (!HEADLESS) UI = (() => {
   window.lisible = () => { G.opts.txt = Math.max(.8, Math.min(1.6, +G.opts.txt || 1)); stage && stage.style.setProperty('--txt', G.opts.txt); document.body.classList.toggle('fond', !!G.opts.fond); };
   const icone = id => (ITEMS[id] && ITEMS[id].img) || id;
   let stage, scale = 1, mx = 960, my = 500, sacOn = false, press = null, sol = false, solT = 0, lastClick = 0, focusT = null, onClose = null, passe = 0;
-  function fit() { const w = innerWidth, h = innerHeight; scale = Math.min(w / W, h / H); stage.style.transform = `translate(${(w - W * scale) / 2}px,${(h - H * scale) / 2}px) scale(${scale})`; }
-  const pos = e => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; };
+  function fit() { scale = ADAPT.fit(); }
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; };
   const libre = () => !G.busy && G.started && G.room && !panneau(), panneau = () => $('#menu').style.display === 'flex' || !!G.jeu;
 
   /* ---------- la pensée au bout du curseur ---------- */
@@ -32,7 +32,7 @@ if (!HEADLESS) UI = (() => {
   }
   /* comme dans Return to Monkey Island : un objet qui n'a rien à faire là est barré, et l'essayer ne coûte ni marche ni réplique. Toute réponse écrite (on: { objet, '*' }) compte comme possible. */
   const compatible = (id, t) => isItem(t) ? !!COMBOS[id + '+' + t.id] : !!(t.on && (t.on[id] || t.on['*']));
-  function refuse(garde) { sfx('click'); if (!garde) return poser(); $('#held').animate([{ marginLeft: 0 }, { marginLeft: '-12px' }, { marginLeft: '12px' }, { marginLeft: 0 }], 180); sentence(); }
+  function refuse(garde) { sfx('click'); if (G.tactile) toast('Ces objets ne vont pas ensemble.'); if (!garde) return poser(); $('#held').animate([{ marginLeft: 0 }, { marginLeft: '-12px' }, { marginLeft: '12px' }, { marginLeft: 0 }], 180); sentence(); }
 
   /* ---------- objet en main ---------- */
   function prendre(id) { G.held = id; sfx('click'); hold(); sentence(); }
@@ -41,46 +41,57 @@ if (!HEADLESS) UI = (() => {
 
   /* ---------- scène ---------- */
   const passer = () => { passe = performance.now(); skipLine(); }; // un clic de trop à la fin d'un dialogue ne doit pas en relancer un
-  async function clicScene(dbl, droite, lache) {
+  async function clicScene(dbl, droite, lache, cible) {
     if (performance.now() - passe < 260) return;
-    const t = G.pad && focusT ? focusT : hit(mx, my), h = G.hero; sol = false; if (sacOn) { sac(false); if (!t && !G.held) return; }
+    const t = cible || (G.pad && focusT ? focusT : hit(mx, my)), h = G.hero; sol = false; if (sacOn) { sac(false); if (!t && !G.held) return; }
     if (G.approach) { const c = G.cur; stopWalk(); await c; if (G.pad && t) focusT = t; } if (G.busy) return; // à la manette, insister pendant la marche garde la même cible
     if (G.held) { const it = G.held; if (t && !compatible(it, t)) return refuse(!lache); poser(); if (t) return perform('use', t, it); return; }
     if (!t) { if (droite) return; sol = true; solT = 0; walkTo(mx + G.cam, my); if (dbl) h.run = true; return; }
     const A = actes(t), v = droite && A[1] || A[0]; if (!v) return; stopWalk(); G.hover = null; const p = perform(v, t, null, { vite: dbl && v === 'go' }); if (dbl) h.run = true; await p; survol();
   }
-  function survol() { if (G.busy || panneau()) { G.hover = null; sentence(); return; } const sous = sacOn && dansSac(mx, my); const t = sous ? null : G.pad ? focusT && targets().includes(focusT) ? focusT : null : hit(mx, my); if (t !== G.hover) G.hover = t; cv.style.cursor = G.held ? 'none' : t ? 'pointer' : 'default'; sentence(); }
+  function survol() { if (G.tactile || G.busy || panneau()) { G.hover = null; sentence(); return; } const sous = sacOn && dansSac(mx, my); const t = sous ? null : G.pad ? focusT && targets().includes(focusT) ? focusT : null : hit(mx, my); if (t !== G.hover) G.hover = t; cv.style.cursor = G.held ? 'none' : t ? 'pointer' : 'default'; sentence(); }
 
   /* ---------- le sac ---------- */
-  const dansSac = (x, y) => { const r = $('#sac').getBoundingClientRect(), s = stage.getBoundingClientRect(); const a = (r.left - s.left) / scale, b = (r.top - s.top) / scale; return x >= a && x <= a + r.width / scale && y >= b && y <= b + r.height / scale; };
+  const dansSac = (x, y) => { const r = $('#sac').getBoundingClientRect(), s = cv.getBoundingClientRect(); const a = (r.left - s.left) / scale, b = (r.top - s.top) / scale; return x >= a && x <= a + r.width / scale && y >= b && y <= b + r.height / scale; };
   function sac(on) { if (on && (G.busy || !G.started || panneau() || $('#ui').style.display === 'none')) return; if (on === sacOn) return; sacOn = on; $('#sac').classList.toggle('on', on); $('#sacb').classList.toggle('on', on); if (on) { sfx('zip'); inv(); if (G.pad) focusSlot($$('.slot[data-i]')[0]); } else { if (G.s && !G.held) G.s.nv = []; G.hoverItem = null; $('#sacb i').style.display = 'none'; } sentence(); }
   function inv() {
     const b = $('#cases'); if (!b || !G.s) return; b.innerHTML = ''; const L = [...permanents(), ...G.s.inv], n = Math.max(16, Math.ceil(L.length / 8) * 8), nv = G.s.nv || []; $('#sacb i').style.display = nv.length && !sacOn ? 'block' : 'none';
-    for (let i = 0; i < n; i++) { const id = L[i], s = el('div', 'slot' + (id ? '' : ' vide') + (id && nv.includes(id) ? ' nv' : '')); if (id) { s.dataset.i = id; s.innerHTML = `<div style="background-image:url(assets/it_${icone(id)}.webp)"></div>`; s.onpointerdown = e => { e.preventDefault(); audioStart(); [mx, my] = pos(e); if (G.busy || G.held) return; press = { id, x: mx, y: my, b: e.button }; if (s.releasePointerCapture) try { s.releasePointerCapture(e.pointerId); } catch (_) { } }; s.oncontextmenu = e => e.preventDefault(); s.onpointerenter = () => { if (!G.pad) { G.hoverItem = id; sentence(); } }; s.onpointerleave = () => { if (G.hoverItem === id) { G.hoverItem = null; sentence(); } }; } b.append(s); }
+    for (let i = 0; i < n; i++) { const id = L[i], s = el('div', 'slot' + (id ? '' : ' vide') + (id && nv.includes(id) ? ' nv' : '')); if (id) { s.dataset.i = id; s.setAttribute('aria-label', nomObjet(id)); s.innerHTML = `<div style="background-image:url(assets/it_${icone(id)}.webp)"></div>`; s.onpointerdown = e => { e.preventDefault(); audioStart(); [mx, my] = pos(e); if (G.busy || G.held || !e.isPrimary) return; press = { id, x: mx, y: my, b: e.button }; if (!ADAPT.tactile(e) && s.releasePointerCapture) try { s.releasePointerCapture(e.pointerId); } catch (_) { } }; s.oncontextmenu = e => e.preventDefault(); s.onpointerenter = () => { if (!G.pad) { G.hoverItem = id; sentence(); } }; s.onpointerleave = () => { if (G.hoverItem === id) { G.hoverItem = null; sentence(); } }; } b.append(s); }
   }
   async function objet(id, i) { const it = ITEMS[id], A = actes(it), v = A[i] || A[0]; if (!v || G.busy) return; if (!i && it.tenir) { sac(false); return prendre(id); } const r = G.s.room; sac(false); await perform(v, it); if (G.s && G.s.room === r && !G.busy && !panneau() && v === 'look') sac(true); }
   async function marier(a, b, lache) { if (a !== b && !compatible(a, ITEMS[b])) return refuse(!lache); poser(); if (a === b) return; const r = G.s.room; sac(false); await perform('use', ITEMS[b], a); if (G.s && G.s.room === r && !G.busy && !panneau()) sac(true); }
   function relache(e) {
-    [mx, my] = pos(e); sol = false; const p = press; press = null; const c = document.elementFromPoint(e.clientX, e.clientY), s = c && c.closest && c.closest('.slot[data-i]');
+    if (e.isPrimary === false) return;
+    [mx, my] = pos(e); sol = false;
+    if (ADAPT.lache(e, mx, my)) { sol = false; return; }
+    const p = press; press = null; const c = document.elementFromPoint(e.clientX, e.clientY), s = c && c.closest && c.closest('.slot[data-i]');
     if (G.held && c && c.closest && c.closest('#sacb')) return poser(); if (G.held && p && p.tire) { if (sacOn && s) return marier(G.held, s.dataset.i, true); if (sacOn && dansSac(mx, my)) return poser(); return clicScene(false, false, true); }
     if (G.held && !p) { if (sacOn && s) return marier(G.held, s.dataset.i); return; }
-    if (p && s && s.dataset.i === p.id) { if (p.b === 2) return objet(p.id, 1); if (G.opts.clicPrise) { prendre(p.id); s.classList.add('on'); return; } return objet(p.id, 0); }
+    if (p && s && s.dataset.i === p.id) { if (ADAPT.tactile(e)) return ADAPT.article(p.id); if (p.b === 2) return objet(p.id, 1); if (G.opts.clicPrise) { prendre(p.id); s.classList.add('on'); return; } return objet(p.id, 0); }
   }
   function bouge(e) {
+    if (ADAPT.tactile(e) && (!press || !e.isPrimary)) return;
     [mx, my] = pos(e); if (G.pad) { G.pad = false; document.body.classList.remove('manette'); focusT = null; }
     if (G.enCours) { G.enCours.sur = ciblePlan(mx, my); return; }
-    if (press && !press.tire && !G.held && press.b === 0 && Math.hypot(mx - press.x, my - press.y) > 12) { press.tire = true; prendre(press.id); }
+    if (press && !press.tire && !G.held && press.b === 0 && Math.hypot(mx - press.x, my - press.y) > (G.tactile ? 12 / scale : 12)) { press.tire = true; prendre(press.id); }
     if (G.held && sacOn && !dansSac(mx, my)) sac(false); if (G.held) hold(); survol();
   }
-  function fly(id) { const f = el('div', 'vol'); f.style.backgroundImage = `url(assets/it_${icone(id)}.webp)`; $('#stage').append(f); const hh = depthH(G.hero.y), hx = G.hero.x - G.cam, g = G.hero.dir === 'l' ? hx > hh * .45 + 200 : hx > W - hh * .45 - 200, x = Math.max(20, Math.min(W - 180, hx - 80 + (g ? -1 : 1) * (hh * .3 + 80))), y = Math.max(80, G.hero.y - hh * .62 - 40);   // à côté de lui, jamais devant son visage
+  function fly(id) { const f = el('div', 'vol'); f.style.backgroundImage = `url(assets/it_${icone(id)}.webp)`; $('#plateau').append(f); const hh = depthH(G.hero.y), hx = G.hero.x - G.cam, g = G.hero.dir === 'l' ? hx > hh * .45 + 200 : hx > W - hh * .45 - 200, x = Math.max(20, Math.min(W - 180, hx - 80 + (g ? -1 : 1) * (hh * .3 + 80))), y = Math.max(80, G.hero.y - hh * .62 - 40);   // à côté de lui, jamais devant son visage
     f.animate([{ transform: `translate(${x}px,${y}px) scale(.3)`, opacity: 0 }, { transform: `translate(${x}px,${y - 20}px) scale(1.05)`, opacity: 1, offset: .3 }, { transform: `translate(${x}px,${y - 20}px) scale(1)`, opacity: 1, offset: .6 }, { transform: 'translate(1738px,890px) scale(.35)', opacity: .9 }], { duration: 1150, easing: 'ease-in-out' }).onfinish = () => { f.remove(); $('#sacb').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22) rotate(-6deg)' }, { transform: 'scale(1)' }], 260); }; }
 
   /* ---------- branchements ---------- */
   function init() {
-    stage = $('#stage'); cv = $('#cv'); cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; fit(); addEventListener('resize', fit); requestAnimationFrame(frame);
-    addEventListener('pointermove', bouge); addEventListener('pointerup', relache); addEventListener('pointercancel', () => { sol = false; poser(); });
-    cv.addEventListener('contextmenu', e => { e.preventDefault(); [mx, my] = pos(e); if (G.held) return poser(); if (G.busy && !G.approach) { passer(); return; } if (G.room && G.started) clicScene(false, true); });
-    cv.addEventListener('pointerdown', e => { if (e.button) return; audioStart(); [mx, my] = pos(e); if (G.enCours?.prendre) { G.enCours.prendre(ciblePlan(mx,my)); return; } if (G.busy && !G.approach) { if (G.plan && !G.enCours && G.passY && mx > W - 360 && Math.abs(my - G.passY) < 60) skipScene(); else passer(); return; } if (!G.room || !G.started) return; const d = performance.now() - lastClick < 350; lastClick = performance.now(); clicScene(d); });
+    stage = $('#stage'); cv = $('#cv'); cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high';
+    ADAPT.init({
+      fit, passer, prendre, poser, compatible, objet, sac, menu, carnet, panneau,
+      sacOn: () => sacOn, uiVisible: () => $('#ui').style.display === 'block',
+      action: (t, i) => clicScene(false, i === 1, false, t),
+      sol: dbl => clicScene(dbl), relire: () => logv(() => menu(false))
+    });
+    fit(); addEventListener('resize', fit); requestAnimationFrame(frame);
+    addEventListener('pointermove', bouge); addEventListener('pointerup', relache); addEventListener('pointercancel', () => { sol = false; ADAPT.annule(); if (press?.tire) poser(); press = null; });
+    cv.addEventListener('contextmenu', e => { e.preventDefault(); if (ADAPT.tactile(e) || G.tactile) return; [mx, my] = pos(e); if (G.held) return poser(); if (G.busy && !G.approach) { passer(); return; } if (G.room && G.started) clicScene(false, true); });
+    cv.addEventListener('pointerdown', e => { if (e.button || e.isPrimary === false) return; audioStart(); [mx, my] = pos(e); if (G.enCours?.prendre) { G.enCours.prendre(ciblePlan(mx,my)); return; } if (G.busy && !G.approach) { if (G.plan && !G.enCours && G.passY && mx > W - 360 && Math.abs(my - G.passY) < 60) skipScene(); else passer(); return; } if (!G.room || !G.started || ADAPT.toucheScene(e)) return; const d = performance.now() - lastClick < 350; lastClick = performance.now(); clicScene(d); });
     addEventListener('wheel', e => { if (!libre()) return; if (e.deltaY < 0 && !sacOn) sac(true); else if (e.deltaY > 0 && sacOn) sac(false); }, { passive: true });
     addEventListener('keydown', key); addEventListener('keyup', e => { if (e.key === 'Tab') G.showHS = false; delete touches[e.key]; }); addEventListener('blur', () => { touches = {}; sol = false; G.showHS = false; });
     $('#sacb').onclick = () => { audioStart(); if (G.held) return poser(); sac(!sacOn); }; $('#gear').onclick = () => { if (G.busy && !G.approach) return; menu(true); }; $('#vx').onclick = () => { audioStart(); voixBascule(); $('#vx').blur(); }; voix();
@@ -98,7 +109,13 @@ if (!HEADLESS) UI = (() => {
   }
   function rapide() { if (!libre()) return toast('Attendez la fin de la scène.'); LS.set('rapide', snapshot()); toast('Partie sauvegardée'); }
   function rappel() { const s = LS.get('rapide'); if (!s) return toast('Aucune sauvegarde rapide'); if (G.busy) return toast('Attendez la fin de la scène.'); loadState(s); }
-  const fs = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); };
+  const fs = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+      else toast('Le plein écran est indisponible dans ce navigateur.');
+    } catch (_) { toast('Ce navigateur a refusé le plein écran.'); }
+  };
 
   /* ---------- manette ---------- */
   let pb = [], rep = 0, axN = 0, montre = 0;
@@ -118,8 +135,10 @@ if (!HEADLESS) UI = (() => {
     if (G.busy && !G.approach) { if (i === 0 || i === 1) passer(); return; } if (i === 0) { if (focusT) clicScene(false); } else if (i === 2) { if (focusT && !G.held) clicScene(false, true); } else if (i === 1) { if (G.held) poser(); } else if (i === 3) sac(true); else if (i === 4 || i === 5) { montre = G.time + 1.6; cycle(i === 4 ? -1 : 1); } else if (i === 8) carnet();
   }
   function tick(dt) {
+    ADAPT.tick();
     if (sol && !G.busy && (solT += dt) > .28) { solT = .16; const r = G.hero.run; if (!hit(mx, my)) { walkTo(mx + G.cam, my); G.hero.run = r; } }
     let vx = (touches.ArrowRight || 0) - (touches.ArrowLeft || 0), vy = (touches.ArrowDown || 0) - (touches.ArrowUp || 0), court = false; const g = (navigator.getGamepads ? [...navigator.getGamepads()] : []).find(q => q && q.connected);
+    if (!g && G.pad) { G.pad = false; focusT = null; }
     if (g) {
       const p = g.buttons.map(b => b.pressed), ax = g.axes[0] || 0, ay = g.axes[1] || 0; if ((p.some(Boolean) || Math.hypot(ax, ay) > .4) && !G.pad) { G.pad = true; document.body.classList.add('manette'); lastHtml = ''; if (!focusT && G.room && G.started && !G.busy) proche(); audioStart(); }
       if (G.pad) { p.forEach((v, i) => { if (v && !pb[i] && i < 12 && i !== 6 && i !== 7) bouton(i); }); G.showHS = G.time < montre && !G.busy; if (p[14] && !pb[14] && !sacOn && !panneau() && (G.choosing || libre())) { logv(() => menu(false)); pb = p; return; } const menuOuvert = visibles().length || sacOn; let dx = (p[15] ? 1 : 0) - (p[14] ? 1 : 0), dy = (p[13] ? 1 : 0) - (p[12] ? 1 : 0); const rx = g.axes[2] || 0; if (menuOuvert) { if (!dx && Math.abs(ax) > .6) dx = Math.sign(ax); if (!dy && Math.abs(ay) > .6) dy = Math.sign(ay); } else if (!dx && Math.abs(rx) > .6) dx = Math.sign(rx); if (dx || dy) { if ((rep -= dt) <= 0) { dir(dx, dy); rep = axN++ ? .14 : .38; } } else { rep = 0; axN = 0; } if (!menuOuvert && Math.hypot(ax, ay) > .25) { vx = ax; vy = ay; court = !!(p[6] || p[7]); } }
@@ -163,15 +182,28 @@ if (!HEADLESS) UI = (() => {
       bas('Fond des sous-titres', () => G.opts.fond ? 'opaque' : 'transparent', () => { G.opts.fond = G.opts.fond ? 0 : 1; LS.set('opts', G.opts); montre2(); });
       p.append(btn('', () => { const v = G.opts.voix; voixBascule(); if (v !== G.opts.voix) options(); }, 'bvoix'));
       bas('La musique', () => G.opts.imuse !== 0 ? 'suit l\'action' : 'change par fondu', () => { G.opts.imuse = G.opts.imuse !== 0 ? 0 : 1; LS.set('opts', G.opts); });
-      bas('Les répliques', () => G.opts.manuel ? 'avancent au clic' : 'défilent automatiquement', () => { G.opts.manuel = G.opts.manuel ? 0 : 1; LS.set('opts', G.opts); });
-      bas('Se servir d\'un objet', () => G.opts.clicPrise ? 'un clic pour le prendre, un clic pour l\'utiliser' : 'en le faisant glisser', () => { G.opts.clicPrise = G.opts.clicPrise ? 0 : 1; LS.set('opts', G.opts); });
+      bas('Les répliques', () => G.opts.manuel ? 'avancent à votre rythme' : 'défilent automatiquement', () => { G.opts.manuel = G.opts.manuel ? 0 : 1; LS.set('opts', G.opts); });
+      if (!G.tactile) bas('Se servir d\'un objet', () => G.opts.clicPrise ? 'un clic pour le prendre, un clic pour l\'utiliser' : 'en le faisant glisser', () => { G.opts.clicPrise = G.opts.clicPrise ? 0 : 1; LS.set('opts', G.opts); });
       bas('Décors animés', () => anim() ? 'oui' : 'non', () => { const a = anim(); vieLente = false; vieN = vieMoy = 0; G.opts.vie = a ? 0 : 1; LS.set('opts', G.opts); });
       if (G.started && G.s) bas('Difficulté', () => EASY() ? 'Explorateur' : 'Archéologue', () => { G.s.mode = EASY() ? 'c' : 't'; });
       bas('Chapitres', () => G.opts.tout ? 'tous ouverts' : 's\'ouvrent au fil de l\'aventure', () => { G.opts.tout = G.opts.tout ? 0 : 1; LS.set('opts', G.opts); });
-      p.append(btn('Plein écran', fs), btn('Commandes', commandes), btn('Retour', () => G.started ? menu(true) : menu(false)), essai); montre2(); voix();
+      if (document.fullscreenEnabled && document.documentElement.requestFullscreen) p.append(btn('Plein écran', fs));
+      p.append(btn('Commandes', commandes), btn('Retour', () => G.started ? menu(true) : menu(false)), essai); montre2(); voix();
     }, 'opts');
   }
-  function commandes() { panel('Commandes', p => { p.append(el('div', 'tab', [['Survoler', 'lire ce qu\'Indy a en tête'], ['Clic gauche', 'effectuer la première action affichée'], ['Clic droit', 'effectuer la seconde action affichée'], ['Clic gauche maintenu', 'marcher vers le curseur'], ['Double-clic', 'courir ou franchir aussitôt une sortie'], ['Sacoche (I ou molette)', 'glisser un objet sur un autre ou dans le décor. Un symbole barré indique une action impossible'], ['Flèches', 'marcher'], ['Tab', 'repérer les éléments interactifs'], ['T', 'ce qu\'il reste à faire'], ['H', 'chercher un indice'], ['Point (.)', 'relire les dialogues, même au moment de répondre'], ['Entrée, Échap', 'réplique suivante, passer la scène'], ['Espace', 'pause'], ['Alt+S, Alt+L', 'sauvegarder, charger la sauvegarde rapide'], ['V', 'couper ou remettre les voix'], ['O, F', 'options, plein écran'], ['Manette', 'stick gauche pour marcher, gâchettes pour courir, A et X pour agir, LB/RB pour viser, Y pour la sacoche, croix à gauche pour relire']].map(q => `<b>${colle(q[0])}</b><span>${colle(q[1])}</span>`).join('')), btn('Retour', options)); }); }
+  function commandes() {
+    if (G.tactile) return panel('Commandes tactiles', p => {
+      for (const [titre, t] of [
+        ['Décor', 'Touchez le sol pour marcher, deux fois pour courir. Touchez un élément puis choisissez le geste. Maintenez pour examiner.'],
+        ['Repères', 'Affiche les éléments à portée de vue. Touchez un nom pour agir sur un petit objet.'],
+        ['Sacoche', 'Touchez un objet, puis « Prendre en main ». Touchez sa cible ou rouvrez la sacoche pour le combiner avec un autre objet.'],
+        ['Dialogues', 'Touchez la scène pour avancer. Faites défiler les choix au doigt. « Relire » retrouve les répliques précédentes.'],
+        ['Épreuves', 'Un appui long remplace le clic droit. Les commandes de course et de combat sont à l’écran.'],
+        ['Affichage', 'Tournez l’écran pour agrandir le décor. La partie continue pendant la rotation.']
+      ]) p.append(el('b', '', titre), el('p', 'help', t));
+      p.append(btn('Retour', options));
+    });
+    panel('Commandes', p => { p.append(el('div', 'tab', [['Survoler', 'lire ce qu\'Indy a en tête'], ['Clic gauche', 'effectuer la première action affichée'], ['Clic droit', 'effectuer la seconde action affichée'], ['Clic gauche maintenu', 'marcher vers le curseur'], ['Double-clic', 'courir ou franchir aussitôt une sortie'], ['Sacoche (I ou molette)', 'glisser un objet sur un autre ou dans le décor. Un symbole barré indique une action impossible'], ['Flèches', 'marcher'], ['Tab', 'repérer les éléments interactifs'], ['T', 'ce qu\'il reste à faire'], ['H', 'chercher un indice'], ['Point (.)', 'relire les dialogues, même au moment de répondre'], ['Entrée, Échap', 'réplique suivante, passer la scène'], ['Espace', 'pause'], ['Alt+S, Alt+L', 'sauvegarder, charger la sauvegarde rapide'], ['V', 'couper ou remettre les voix'], ['O, F', 'options, plein écran'], ['Manette', 'stick gauche pour marcher, gâchettes pour courir, A et X pour agir, LB/RB pour viser, Y pour la sacoche, croix à gauche pour relire']].map(q => `<b>${colle(q[0])}</b><span>${colle(q[1])}</span>`).join('')), btn('Retour', options)); }); }
   function logv(retour) { panel('Dialogues récents', p => { const d = el('div', 'log'); for (const [n, t] of G.log.slice(-80)) { const q = el('p'); const b = el('b'); if (n) b.textContent = n + '\u00a0: '; q.append(b, document.createTextNode(colle(t))); d.append(q); } p.append(d, btn('Retour', retour)); setTimeout(() => d.scrollTop = 1e6, 0); }); }
   function preuves(n=0) {
     const traces = Object.entries(G.s.enquete || {}).filter(([id])=>PLANS_ENQUETE[id]).reverse();
