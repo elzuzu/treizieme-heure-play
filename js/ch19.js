@@ -312,6 +312,9 @@ N: Nous sommes montés par le chemin du village. Derrière nous, le poste était
 N: C'était un bel été. Il a duré encore quarante-cinq jours.`);
   music('mystere'); await card('Soixante-douze jours plus tard', 'Le musée de Marcus', 4200, 'Princeton, New Jersey. 28 septembre 1939, le soir.');
   await enquete('soleil');
+  await insertRecit('journal', 'Une coupure dans le courrier', 'Princeton · 28 septembre 1939', 'bg_epi_musee', [], `*sfx papier
+N: Dans la première enveloppe, un journal du premier septembre. La guerre.
+*wait 1300`);
   await go('epi_musee', 'def');
 }
 
@@ -695,8 +698,9 @@ LEI: « Je rentre dimanche. »
 N: Il y avait une flèche, et trois mots dans la marge.
 LEI: « Vérifie le paquebot. »
 *wait 900
-N: J'ai vérifié. Un paquebot italien, attendu à New York le 1er octobre. C'était un dimanche.`); } },
-  { q: 'Reposer le courrier.', end: 1, mute: 1 },
+N: J'ai vérifié. Un paquebot italien, attendu à New York le 1er octobre. C'était un dimanche.
+*wait 1500`); } },
+  { q: 'Reposer le courrier.', end: 1, mute: 1, a: '*wait 750' },
 ]);
 /* ---------- la nuit, la caisse, le téléphone ---------- */
 async function epiSoleil() {

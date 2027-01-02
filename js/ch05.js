@@ -22,7 +22,7 @@ N: Leïla a suivi le signal, casque aux oreilles, de rue en rue. À la nuit tomb
 LEI: Regardez, entre les fleurs. Ça ne pousse pas, ça.
 G: Du fil de cuivre.
 LEI: Neuf. Et tiède.
-N: Derrière un volet, quelqu'un a toussé.`);
+N: Derrière le volet bleu, une petite voix récitait sa leçon.`);
     await enquete('volet');
     await go('air_sidi', 'def');
   },
@@ -75,7 +75,22 @@ R('air_sidi', {
   obs: [pave(228, 928, 385, 968), pave(592, 882, 728, 910), pave(972, 878, 1108, 906)],
   fg: [{ get z() { return SIDSAUT.k === 2 ? 815 : 2000; }, get p() { return SIDCACHE[SIDSAUT.k]; } }, { z: 2000, p: [[0, 855], [26, 922], [89, 889], [155, 824], [117, 955], [133, 978], [222, 922], [291, 928], [200, 989], [294, 1022], [350, 1061], [300, 1056], [320, 1080], [0, 1080]] }, { z: 2000, p: [[2864, 620], [2811, 678], [2778, 756], [2744, 822], [2733, 889], [2716, 922], [2678, 810], [2672, 920], [2633, 839], [2655, 950], [2577, 893], [2635, 985], [2555, 945], [2600, 1010], [2500, 1055], [2520, 1080], [2864, 1080]] }],
   entry: { def: [1330, 960, 'l'], air_cave: [2590, 850, 'l'] },
+  sol(c) {
+    if (F.sid_vu_salma || F.sid_av || F.sid_place) return;
+    // Fil témoin du soir, devant la fenêtre à barreaux.
+    c.save(); c.lineWidth = 2;
+    for (const [dy, couleur] of [[2,'#6e3926'],[0,'#ffcf86']]) {
+      c.strokeStyle = couleur; c.beginPath();
+      c.moveTo(845,177+dy); c.quadraticCurveTo(902,195+dy,952,207+dy); c.stroke();
+    }
+    c.fillStyle = '#f6d29b';
+    for (const [x,y] of [[845,177],[952,207]]) c.fillRect(x-3,y-3,6,6);
+    c.restore();
+  },
   first: `Samedi 24 juin. Deux heures de l'après-midi, trente-six degrés. Le village dort, volets clos. Même les chats ont cessé de juger les gens.
+*gros 902 222 2.55 800
+Le fil de Leïla est intact. La petite est toujours là.
+*large
 LEI: Mon cadre s'affole. Il y a du signal partout. Trop près, une antenne ne sait plus d'où vient le bruit.
 Comment fait-on ?
 LEI: On demande aux témoins.

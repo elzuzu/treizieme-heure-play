@@ -141,6 +141,8 @@ function nomLocuteur(code, texte, acteur) {
   if (G.enCours) return nomPlan(code) || nom;
   if (!id || acteur || G.art || G.card || G.plan || code === 'G' || code === 'N') return nom;
   let source = HORS_CHAMP[id]?.[code];
+  if (id === 'eau_taverne' && code === 'QUA' && F.sel_sorti) return nom;
+  if (id === 'ter_village' && code === 'ASSUN' && !F.ter_sortie) source = 'à la fenêtre';
   if (id === 'epi_musee' && texte.startsWith('«')) source = 'par courrier';
   if (id === 'etn_cratere' && F.etn_scene === 'oeil' && code === 'LEI') source = 'à l’observatoire';
   if (id === 'etn_colonne' && ['AZI','NIN','REP','FAH','FON','CAP','ROC'].includes(code)) source = 'à la radio';

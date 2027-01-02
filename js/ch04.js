@@ -1106,5 +1106,13 @@ CAP: Alors vous me devez un verre. C'est plus facile, et ça flotte aussi.
 ASA: Capitaine ? Le prochain, on l'appellera comment ?
 *wait 600
 CAP: Concetta. Ma mère était têtue.`);
+  await insertRecit('embarquement', 'Le départ de Nino', 'La Goulette · le quai des cargos', 'bg_pal_port', ['pj_nino_0', 'pj_nino_2', ...Array.from({length:8}, (_,i) => 'pj_nino_m_' + i)],
+    F.cale === 'nino' ? `*sfx moteur_bateau
+N: Au bout du quai, Nino avait trouvé une place sur un cargo pour Palerme.
+NIN: Je rentre chercher Turi ! N'oubliez pas, derrière les marionnettes !
+*wait 600` : `*sfx moteur_bateau
+N: De l'autre côté des entrepôts, j'ai revu Nino. Il montait sur un cargo pour Palerme, trempé jusqu’aux os.
+N: Je lui ai fait signe. Il a continué de monter.
+*wait 600`);
   await suivant('LEI: Plein nord. Là-haut, sur la falaise, il y a un village blanc avec des portes bleues. Et beaucoup trop de fil de cuivre.');
 }

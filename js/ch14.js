@@ -103,7 +103,16 @@ En arrivant, j'avais laissé l'étui ouvert sous les arcades, pour l'aérer. Mai
     cloche: { n: 'la cloche du campanile', p: [[2500, 240], [2570, 220], [2630, 260], [2630, 390], [2500, 390]], look: 'Une vraie cloche, qui sonne sept heures à sept heures. Je l\'ai écoutée, ce matin. Elle descend, à la fin. Comme toutes les autres.' },
     cypres: { n: 'le cyprès', p: [[2660, 640], [2650, 520], [2670, 455], [2700, 560], [2695, 640]], look: 'Très droit, très noir, un fil de cuivre autour de la taille. Il capte Rome sans y mettre de passion.' },
     balustrade: { n: 'la balustrade', p: [[1840, 650], [2030, 650], [2030, 720], [2270, 700], [2270, 650], [2780, 640], [2780, 780], [2350, 740], [1840, 730]], look: 'Des colonnettes, et huit cents mètres de vide. On vient y réfléchir. On ne vient pas s\'y appuyer.' },
-    route: { n: 'le chemin qui descend', p: [[2640, 800], [2770, 850], [2725, 900], [2725, 1010], [2600, 940]], at: [2660, 880, 'r'], exit: async () => { if (!has('rou_etui') && !F.rou_sansetui) { F.rou_sansetui = 1; await D('ANG: Sans l\'étui ? Un homme sans violoncelle, c\'est très suspect. Allez voir, si vous voulez. Mais ne dites pas que vous êtes musicien, on vous croirait.\nEt ensuite ?\nANG: Ensuite, on vous demanderait de jouer.'); } return 'rou_barrage'; }, pensee: 'Descendre dans les nuages' },
+    route: { n: 'le chemin qui descend', p: [[2640, 800], [2770, 850], [2725, 900], [2725, 1010], [2600, 940]], at: [2660, 880, 'r'], exit: async () => {
+      if (!has('rou_etui') && !F.rou_sansetui) { F.rou_sansetui = 1; await D('ANG: Sans l\'étui ? Un homme sans violoncelle, c\'est très suspect. Allez voir, si vous voulez. Mais ne dites pas que vous êtes musicien, on vous croirait.\nEt ensuite ?\nANG: Ensuite, on vous demanderait de jouer.'); }
+      if (!F.rou_vignes && !F.train) await D(`*geste LEI 2
+*face l
+LEI: Jones ! La gare, de l'autre côté du barrage. Je coupe par les vignes avec le poste dans mon panier.
+Et si on vous fouille ?
+LEI: Il faudra d'abord éplucher les courgettes.
+*set rou_vignes`);
+      return 'rou_barrage';
+    }, pensee: 'Descendre dans les nuages' },
   },
 });
 /* Perpétue change de nid d'un coup d'aile : de l'étui au panier, à la taille qu'elle a dans chacun */
@@ -194,7 +203,8 @@ Il avait l'air forcé ?
 LEI: Il avait l'air précis.
 *wait 500
 LEI: J'aurais préféré forcé.` },
-    { q: 'Comment passerez-vous le barrage ?', a: `LEI: Par les vignes, avec un panier. Je mets le poste au fond et une courgette par-dessus.
+    { q: 'Comment passerez-vous le barrage ?', a: `*set rou_vignes
+LEI: Par les vignes, avec un panier. Je mets le poste au fond et une courgette par-dessus.
 Et si on vous arrête ?
 LEI: On n'arrête jamais une femme qui porte une courgette. On lui dit comment la cuire.` },
     { q: 'La cloche est bien cachée ?', if: () => has('cloche'), a: `LEI: Contre vous, dans la poche intérieure. Je l'entends quand vous montez un escalier.
@@ -864,19 +874,35 @@ N: Il tourne la page. Ma main est sur la porte du wagon.`);
   await rouMonter('equipe');
 }
 /* il grimpe pour de bon : ses pieds montent de y0 à y1 en s secondes, puis il s'y tient jusqu'au noir */
-async function rouEchelle(x, y0, y1, s) { const h = G.hero, t0 = G.time; h.x = x; while (!presse() && G.time < t0 + s) { h.pose = 'echelle1'; h.y = y0 + (y1 - y0) * (G.time - t0) / s; h.x = x + (h.y - y0) * .1; await new Promise(r => setTimeout(r, 16)); } h.y = y1; rouPendu(); }
-/* il s'y tient jusqu'au prochain noir, même si l'on commence dans le noir */
-async function rouPendu() { const h = G.hero, r = ROOMS.rou_gare; if (HEADLESS) return; r.noShadow = 1; for (let vu = 0; G.room === r && !(vu && G.noir); vu = vu || !G.noir) { h.pose = 'mur'; h.tpose = G.time; await new Promise(q => setTimeout(q, 16)); } h.pose = null; }
+async function rouEchelle(x, y0, y1, s) {
+  const h = G.hero, t0 = G.time;
+  h.x = x;
+  while (!presse() && G.time < t0 + s) {
+    h.pose = 'echelle1';
+    h.y = y0 + (y1 - y0) * (G.time - t0) / s;
+    h.x = x + (h.y - y0) * .1;
+    await new Promise(r => setTimeout(r, 16));
+  }
+  h.y = y1; h.pose = 'echelleHaut';
+  ROOMS.rou_gare.noShadow = 1;
+}
+/* La pose tient le temps du plan. Échap peut passer jour et noir dans la même image. */
 async function rouAction() {
   if (!F.rou_nuit) return D(F.rou_voie ? 'Cette nuit, peut-être. En plein jour, je n\'aurais l\'air que d\'un homme sur un réservoir.' : 'J\'ai le vertige des endroits où je n\'ai rien à faire.');
   if (!voie('action')) return D(voie('ruse') ? 'Sauter sur un train en marche ? J\'ai une feuille verte. Pour une fois, je vais prendre le guichet.' : 'Sauter ? J\'ai trois moines, quatre miroirs et une ingénieure. Ce serait vexant pour eux.');
-  await D(`*walk 1770 792 r
+  try {
+    await D(`*walk 1770 792 r
 *noir
 *sfx metal
 *met LEI 1470 792 r
 *place 1838 590 b
-*pose echelle1`); const haut = rouEchelle(1838, 590, 438, 7); await D(`*jour
-Vingt-deux barreaux. Au vingtième, le vent. Au vingt et unième, le bon sens. Je continue.`); await haut; await D(`N: D'ici, on voit tout. Les projecteurs, les six hommes, le chef de gare qui regarde ailleurs. Et une ombre, près de l'aiguille, avec onze kilos sur le dos.
+*pose echelle1`);
+    const haut = rouEchelle(1838, 590, 438, 7);
+    await D(`*jour
+Vingt-deux barreaux. Au vingtième, le vent. Au vingt et unième, le bon sens. Je continue.`);
+    await haut;
+    await D(`*pose echelleHaut
+N: D'ici, on voit tout. Les projecteurs, les six hommes, le chef de gare qui regarde ailleurs. Et une ombre, près de l'aiguille, avec onze kilos sur le dos.
 *sfx sifflet
 *sfx train
 *shake 8
@@ -887,10 +913,17 @@ N: Une locomotive rouge, treize wagons, tous feux éteints. Leïla bascule le le
 *noir
 *sfx vapeur
 *set rou_train
-*wait 600`); const tient = rouPendu(); await D(`*jour
+*wait 600
+*pose echelleHaut
+*jour
 N: Le train prend la voie 2. Il ne s'y attendait pas. Il freine, il jure par toutes ses soupapes. Quinze à l'heure.
 VOI: Halt! Falsches Gleis! Voie 1 ! VOIE 1 !
-*noir`); await tient; await D(`*sfx fouet
+*noir`);
+  } finally {
+    delete ROOMS.rou_gare.noShadow;
+    G.hero.pose = null;
+  }
+  await D(`*sfx fouet
 N: La lanière s'enroule autour du bras de cuivre. Je compte les wagons qui passent sous mes bottes. Un. Deux. Trois. J'ai toujours été meilleur en histoire.
 N: Je lâche au quatrième.`);
   const ok = await essai('course', { titre: 'Treize wagons', theme: 'train', fond: 'bg_course_sicile', duree: 26, graine: 9, vitesse: 1 });
@@ -920,7 +953,7 @@ async function rouDepart(court, prend, dedans, avant) {
   WAG.on = WAG.etat = 0; delete a.z; delete a.h; delete a.fixe; h.cache = 0; [a.x, a.y, h.x, h.y] = xy;
 }
 async function rouMonter(v, avant = 'N: Je me retourne. Je suis seul. Elle est repartie chercher sa radio.') {
-  F.rou_tu = 1; gagne('rou_monter', 20); await D(v === 'ruse' ? '*vers LEI 1560 800\n*walk 1690 800 b\n*noir' : '*noir'); delete ROOMS.rou_gare.noShadow;
+  F.rou_tu = 1; gagne('rou_monter', 20); await D(v === 'ruse' ? '*vers LEI 1560 800\n*walk 1690 800 b\n*noir' : '*noir');
   if (v !== 'action') await D(`*sfx vapeur
 N: Je me hisse sur le dernier wagon. Et le train repart. ${v === 'ruse' ? 'Huit minutes. Ni sept ni neuf. Quarante hommes remontent en courant, leur amende à la main.' : 'Sur le quai, quelqu\'un a crié « Bravo », en allemand. Les autres ont suivi, puis ils sont remontés, un peu changés.'}`);
   await rouDepart(`N: Elle court le long du wagon, le poste dans les bras. Le quai s'arrête dans dix mètres.

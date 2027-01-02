@@ -32,11 +32,11 @@ const bruLibre = a => a.paused || a.ended;
 function bruPlace(v) { let s = 0; for (const n in BRU.f) for (const a of BRU.f[n].l) if (!bruLibre(a)) s += a.volume * (a.currentTime < .3 ? .85 : .3); return s + v * .85 <= .95 ? v : Math.max(v * .35, Math.min(v, (.95 - s) / .85)); }
 /* joue un son : vrai si un fichier a pu partir. o : v force, r vitesse, orig nom d'origine pour le secours */
 function bruJoue(son, o = {}) {
-  const V = VOLS[son]; if (!V) return false; let k = 1; if (V[0] > 1) { do k = 1 + Math.floor(Math.random() * V[0]); while (k === BRU.der[son]); BRU.der[son] = k; }
+  const V = VOLS[son]; if (!V) return false; let k = o.prise || 1; if (!o.prise && V[0] > 1) { do k = 1 + Math.floor(Math.random() * V[0]); while (k === BRU.der[son]); BRU.der[son] = k; }
   for (let i = 0; i < V[0]; i++) { const g = BRU.f[son + '_' + k]; if (!g || !g.ko) break; k = k % V[0] + 1; if (i === V[0] - 1) return false; }
   const nom = son + '_' + k, g = BRU.f[nom]; let a = g && g.l.find(bruLibre); if (!a) a = !g || g.l.length < 3 && BRU.lecteurs < BRUMAX ? bruLecteur(nom) : g.l.reduce((p, q) => q.currentTime > p.currentTime ? q : p);
   const v = Math.max(0, Math.min(1, V[1] * (o.v || 1) * G.opts.sfx)); if (!v) return true;
-  a.volume = bruPlace(v); a.playbackRate = (o.r || 1) * (.97 + Math.random() * .06); if (a.currentTime) a.currentTime = 0; const f = BRU.f[nom]; if (a.readyState < 2) f.att = o.orig || son; a.play().then(() => { f.att = null; }).catch(() => { }); BRU.dernier = { son, nom, v: a.volume, t: performance.now() }; return true;
+  a.volume = bruPlace(v); a.playbackRate = (o.r || 1) * (o.prise ? 1 : .97 + Math.random() * .06); if (a.currentTime) a.currentTime = 0; const f = BRU.f[nom]; if (a.readyState < 2) f.att = o.orig || son; a.play().then(() => { f.att = null; }).catch(() => { }); BRU.dernier = { son, nom, v: a.volume, t: performance.now() }; return true;
 }
 const bruPlusTard = (ms, f) => setTimeout(() => { if (!G.fast && !document.hidden) f(); }, ms);
 
@@ -53,6 +53,8 @@ function bruCloche() {   // au port, le téléphone de l'atelier sonne deux fois
 /* appelé par sfx() d'audio.js. Vrai : le son est parti. Faux : audio.js calcule l'ancien. */
 function bruitage(n) {
   if (typeof Audio === 'undefined') return false; const h = G.hero || {}, sol = solDe(h.x, h.y); n = SONALIAS[n] || n;
+  // Le même sillon repasse sous l'aiguille, sans changer de prise ni de vitesse.
+  if (n === 'tir' && G.s?.room === 'lis_verriere') return bruJoue('tir', { prise: 1, v: .72 });
   if (n === 'step') return !!VOLS['pas_' + sol] && (G.jeu ? bruJoue('pas_' + sol, { orig: 'step' }) : bruSerie(sol, 4, 430, .8));   // dans un récit : quelqu'un d'autre marche
   if (n === 'pas') return !!VOLS['pas_' + sol] && bruSerie(sol, 4, 330, .9);
   if (n === 'porte') return bruPorte();

@@ -75,7 +75,10 @@ R('feu_quai', {
   async first() {
     await D(`J'ai dormi six heures sur un filet de pêche. J'ai le dos en losanges.
 LEI: Toutes les portes se sont fermées à notre passage. Poliment.
-Une île où on ne claque pas la porte. On la pose.`);
+Une île où on ne claque pas la porte. On la pose.
+*face l
+Qui fond les cloches de l'île ?
+PAS: Pietro. Et si vous voulez qu'on vous ouvre une porte, ici, dites « celui d'en haut ».`);
   },
   async enter() { if (F.feu_soir) F.feu_nuit = 1; if (F.feu_fini && !F.feu_reveil) { F.feu_reveil = 1; await feuReveil(); } },
   actors: {
@@ -131,7 +134,7 @@ PAS: Non. Il regardait ses mains.
     { q: 'Quand pourrons-nous repartir ?', a: `PAS: Il me faut une nuit, de l'étoupe, et qu'on ne m'adresse plus la parole.
 Et si on vous l'adresse quand même ?
 PAS: Deux nuits.` },
-    { q: 'Vous connaissez un fondeur nommé Pietro ?', a: `PAS: Moins fort. Ici, on dit « celui d'en haut ».
+    { q: 'Où est-ce que je trouve Pietro ?', a: `PAS: Moins fort. Vous voyez l'escalier, là-bas ?
 PAS: Toutes les cloches des îles sortent de chez lui. Il n'est pas descendu depuis trois semaines. Un homme en gris est planté à l'escalier, et il ne laisse monter que son café.
 Son café a un laissez-passer ?
 PAS: Son café est attendu, monsieur. Pas vous.

@@ -23,7 +23,7 @@ I('brioche_cir', 'la brioche', { look: 'Ronde, dorée, encore tiède. En Sicile,
 I('cle_soleil', 'la clé au soleil', 'Lourde, avec un petit soleil dans l\'anneau. Il sourit comme quelqu\'un qui a hérité.');
 I('plaques_cir', 'les cinq plaques', { look: tour('Cinq plaques de laiton, cinq noms, cinq épitaphes. Et cinq petits anneaux pour les suspendre.', '« Ruggero Amato. On lui demandait des ordres. Il consultait le ciel. »\n« Agata Spadaro. Elle aimait les roses. Elle choisissait toujours la première. »', '« Pippo Riso. Il devait aller à la plage dimanche. »\n« Concetta Vasile. Trois maris en neuf ans. Elle n\'avait plus le temps de se changer. »', '« Corrado Filangeri. Il n\'a manqué aucune première. Il est mort à l\'entracte. »'), pensee: 'Lire les plaques > Lire la suivante' });
 I('masque_cir', 'mon visage', { look: tour('Moi, en cire d\'abeille. Il a oublié une ride. Ou il a été poli.', 'La cicatrice du menton est du bon côté. C\'est donc le modèle à enterrer. L\'autre modèle se promène.'), use: 'Je le mets devant mon visage. Même tête, un peu plus calme.' });
-I('carnet_cire', 'le carnet de commandes', { look: tour('« Mars. Vale, A., professeur. Un visage. Livré à la thonerie de Marsala. Mort prévue en mai, remise. »\n« Avril. Un lord anglais, deux notaires, une chanteuse. »', '« Juin. Jones, H., deux exemplaires. Un à porter, livré à Paris. Un à enterrer. Date du décès : en blanc. »\nLa date est en blanc. Quelqu\'un a tout de même écrit « juillet » au crayon, puis l\'a gommé.', '« Retrait lundi, dix heures, par la grille. Mot de passe : Sa place est dans un musée. »\nIls ont fait de ma phrase un mot de passe. Je devrais toucher quelque chose.'), pensee: 'Lire le carnet > Tourner la page' });
+I('carnet_cire', 'le carnet de commandes', { look: tour('« Moulé le 12 mars. Vale, A., professeur. Un visage. Dépôt, thonerie de Marsala. Embarquement... » En blanc.\n« Avril. Un lord anglais, deux notaires, une chanteuse. »', '« Juin. Jones, H., deux exemplaires. Un à porter, livré à Paris. Un à enterrer. Date du décès : en blanc. »\nLa date est en blanc. Quelqu\'un a tout de même écrit « juillet » au crayon, puis l\'a gommé.', '« Retrait lundi, dix heures, par la grille. Mot de passe : Sa place est dans un musée. »\nIls ont fait de ma phrase un mot de passe. Je devrais toucher quelque chose.'), pensee: 'Lire le carnet > Tourner la page' });
 X('brioche_cir', 'masque_cir', () => D('Il ne la mangera pas. C\'est même à ça qu\'on nous distingue.'));
 X('carnet_cire', 'plaques_cir', () => D('Des noms de vrais morts d\'un côté, des visages de faux de l\'autre. Entre les deux, il manque quelqu\'un qui tienne les comptes.'));
 
@@ -132,7 +132,7 @@ Il s'adosse aux harnais pour réfléchir.
 NIN: Le fondeur lui fera une casserole. Une seule. Elle dit qu'elle chantera quand l'eau bouillira, mais juste.` : `NIN: Elle a envoyé un bidon d'essence. Avec une facture.
 Combien ?
 NIN: Il y a écrit : « Essence, offerte. Promesse du docteur Jones, à crédit. » Et c'est signé Mirabella.`) },
-    { q: 'Et ton frère ?', a: `NIN: J'ai reçu une carte. « Il fait beau, la tante est gentille. » C'est son écriture.
+    { q: 'Et ton frère ?', a: `NIN: J'ai reçu une carte de Turi, mon frère. « Il fait beau, la tante est gentille. » C'est son écriture.
 Rassurant.
 NIN: Turi ne met jamais d'accents. Là, il y en a partout. Quelqu'un regardait par-dessus son épaule.
 NIN: Et il y avait une tache. J'ai goûté. C'est de la saumure de thon.
@@ -570,7 +570,7 @@ G: Je lui dis bonjour. Je ne vois pas quoi dire d'autre.
 *wait 500
 G: J'ai fouillé des tombes toute ma vie. C'est la première fois que l'une d'elles m'attendait.`);
   F.cir_carnet = 1; music('crypte'); await D(`*give masque_cir
-Sous la paille, un petit carnet noir. Des commandes, des noms, des dates.
+Sous la paille, un petit carnet noir. Trente-sept visages. Pour chacun, la date où la cire a pris.
 *give carnet_cire
 GRA: Vous étiez en deux exemplaires. J'avais prévenu Bianca : on m'a payé pour deux Jones, faites attention à celui qui porte le chapeau.
 *sfx cloche
@@ -622,7 +622,7 @@ GRA: Il a noté ma réponse. Il a mis longtemps à l'écrire.` },
 GRA: Ils l'ont emmené à la thonerie, à Marsala. Il y a une machine à glace qui tombe en panne. La cire a besoin de froid.
 *set cir_turisait` },
     { q: 'Où vont les caisses ?', if: () => F.cir_mange, a: `GRA: À Marsala, dans une thonerie fermée. De là, elles partent en barque. Je ne sais pas où.
-GRA: Moi, je n'ai que les visages. Les noms, les dates, les bateaux, c'est le registre. Il est là-bas. Ils le cachent sous les comptes du thon.
+GRA: Moi, je date les moulages. Les départs, les bateaux, tout ça va dans le registre. Ils le cachent là-bas, sous les comptes du thon.
 Pourquoi sous les comptes du thon ?
 GRA: Qui voudrait les lire ?
 *set cir_registre` },
@@ -951,8 +951,12 @@ async function cirFin() {
   await D(`*sfx moteur
 La cour. Tout le monde y est, même le mort.
 ${voie('action') ? 'Leïla a sorti Ceraulo par la porte du palais, à petits pas, une ombrelle à la main. On les a salués deux fois.\n' : ''}GRA: ${F.voie === 'equipe' ? 'Deux cents personnes, monsieur. J\'ai compté par le trou de la serrure.\nGRA: C\'était beau. J\'ai pleuré, monsieur. De l\'intérieur.' : 'Du soleil. De face. J\'avais oublié que ça chauffe des deux côtés du nez.'}
-LEI: Le carnet dit les visages. Il manque les dates et les bateaux.
-C'est dans le registre, à la thonerie de Marsala.
+*sfx papier
+*geste GRA 2
+LEI: Vale. Le douze mars. Sur quel bateau ?
+GRA: Non, regardez. Le douze, j'ai fait son visage. Là, sous « embarquement », je n'ai rien mis.
+${F.cir_registre ? "GRA: Pour le bateau, je vous l'ai dit, il faudra ouvrir le registre de la thonerie." : "GRA: C'est le comptable de la thonerie de Marsala qui note les départs et les bateaux. Dans son registre, sous les comptes du thon."}
+Alors, à Marsala. Je veux savoir où ils expédient ces visages.
 *enquete thon
 LEI: Et lui ? Que fait-on de lui ?
 *wait 500

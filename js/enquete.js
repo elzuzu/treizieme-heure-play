@@ -65,7 +65,7 @@ const ecritPlan = q => typeof q==='function' ? q() : q;
     [a('Déplier le bon de livraison','papier')],()=>[11,...(!F.cir_camion?[13]:[])], 'Chargement à dix heures','Marsala. Les caisses partent à 10 h, avant la fin des visites à 11 h. Il faut sortir avec le graveur et ses preuves.');
   p('thon',8,'Le carnet incomplet','Retour au garage de Nino','bg_pal_garage','it_carnet_cire it_courroie_cir',[],
     [a('Relever l’adresse du comptable','papier'),a('Comparer la carte de Turi et le carnet','papier')],
-    ()=>[...(!F.cir_entenduTuri?[17,18]:[]),12], 'Les comptes du thon','La liste des visages ne dit ni les dates ni les bateaux. Le registre est à la thonerie de Marsala. Turi y a été emmené. Nino tient à venir.');
+    ()=>[...(!F.cir_entenduTuri?[17,18]:[]),12], 'Les comptes du thon','Le carnet date les moulages. Il manque les dates des départs et les bateaux. Le registre est à la thonerie de Marsala. Turi y a été emmené. Nino tient à venir.');
   p('enseigne',9,'La taverne des Salines','Marsala · 26 juin, 15 h','bg_eau_taverne','pr_ter_camion it_registre',[6],
     [a('Reconnaître le thon de l’enseigne','bois'),a('Confier le théâtre et la mule à Nino','pas')],
     [7,8], 'Le comptable de la thonerie','Le comptable déjeune ici. Nino garde le camion. Leïla vérifie la chaussée. Nous nous retrouverons aux salines.');
@@ -79,11 +79,11 @@ const ecritPlan = q => typeof q==='function' ? q() : q;
     [a('Éponger le dessin','papier'),a('Le présenter à la lampe','bois',4)],
     [2,3], 'Un café avec Vale','Au dos du dessin, Vale me donne rendez-vous le 2 juillet sur le quai de Galata. Il promet le café. Je veux des explications.');
   p('aiguille',11,'Le poste de la citerne','Istanbul · midi passé','bg_east2','pr_etn_casque_pose it_disque',[0,1],
-    [a('Couper le pavillon de la citerne','click'),a('Passer le casque à Vale','radio',8)],
-    [2,3,4,5,11], 'Une autre station','La citerne se tait. Un autre émetteur fonctionne encore. Fahmy conserve la carte à Alexandrie, sans le savoir.');
+    [a('Couper le pavillon de la citerne','click'),a('Passer le casque à Vale','mecanisme')],
+    [2,8,3,4,5,11], 'Une autre station','La citerne se tait. Un autre émetteur fonctionne encore. Fahmy conserve la carte à Alexandrie, sans le savoir.');
   p('calque',12,'La carte de Fahmy','Alexandrie · le soleil tombe','bg_east4','it_disque it_cloche',[0,1],
-    [a('Tourner le calque sur le disque','papier',4),a('Essayer le symbole de la montagne','metal',6)],
-    [2,3,5], 'L’alvéole centrale','Le dessin de la cloche correspond au trou du disque. Stromboli pour la fondre, la montagne ensuite. Fahmy prévient le passeur de Mozia.');
+    [a('Tourner le calque sur le disque','papier'),a('Essayer le symbole de la montagne','metal')],
+    [4,6,2,3,5], 'L’alvéole centrale','Le dessin de la cloche correspond au trou du disque. Stromboli pour la fondre, la montagne ensuite. Fahmy prévient le passeur de Mozia.');
   p('noeud',13,'La cloche muette','Stromboli · avant le départ','bg_feu_quai','it_cloche it_sacoche',[],
     ()=>[a('Examiner le nœud du battant','bois'),a(F.disque==='vale'?'Dérouler l’imperméable de Vale':'Vérifier le sac de Leïla','papier',F.disque==='vale'?5:4)],
     [0,1,2,3], 'Ce que Vale a laissé',()=> (F.disque==='vale'?'Le disque était sous le lit, dans son imperméable.':'Le disque est toujours sous les lampes de Leïla.')+' Vale a laissé la cloche et noué son battant. Est-il parti de son plein gré ?');
@@ -113,11 +113,11 @@ const ecritPlan = q => typeof q==='function' ? q() : q;
     [4,5,6,7,8], 'L’essai de 17 heures','Plusieurs voitures ont franchi le barrage. La prochaine émission d’essai est à 17 h. Monter le cadre, prévenir nos amis et viser la coupole.');
   p('appels',17,'La halte dans les vignes','Sur la route de l’Etna · à l’aube','bg_etn_refuge','pr_rou_poste it_etn_cadre',[10],
     [a('Bobiner les quarante mètres de cuivre','mecanisme'),a('Envoyer les rendez-vous de repli','morse')],
-    ()=>[F.cale==='nino'?11:12,F.aziz==='famille'?13:14,...(F.ouvriers?[15]:[]),9,16,...(voie('equipe')?[19]:[])], 'Le rendez-vous de la plage',
+    ()=>[F.cale==='nino'?11:12,9,16], 'Le rendez-vous de la plage',
     ()=> (F.cale==='nino'?'Nino suit le câble et descendra par la route de service.':'Nino va directement à la plage par la côte.')+' '+(F.aziz==='famille'?'Aziz vient à la poste.':'Aziz peut répondre de Tunis.')+' La coupole sert de repère. Trois relevés doivent localiser l’orgue.');
   p('large',18,'Les deux navires','Méditerranée · après 23 h 57','bg_eau_barque','pr_etn_casque_pose',[],
-    ()=>[a(voie('equipe')?'Prendre le casque de Leïla':'Rétablir l’écoute de la passerelle','radio',0),a('Surveiller les deux feux de position','eau',6)],
-    [1,2,3,4,5,7,8], 'La confirmation','Les deux navires se sont croisés. L’ordre n’a pas provoqué la collision. Le disque, au cœur, conserve encore les voix. Reste à décider de leur sort.');
+    ()=>[a(voie('equipe')?'Prendre le casque de Leïla':'Rétablir l’écoute de la passerelle','radio',0),a('Surveiller les deux feux de position','eau')],
+    [1,2,3,6,4,5,7,8], 'La confirmation','Les deux navires se sont croisés. L’ordre n’a pas provoqué la collision. Le disque, au cœur, conserve encore les voix. Reste à décider de leur sort.');
   p('cheval',19,'Le théâtre sur le sable','18 juillet · cinq heures du matin','bg_epi_plage','pr_ter_camion pr_rou_pupi pr_epi_radio',()=>[6,F.cale==='nino'?7:8],
     [a('Aider Nino à relever son cheval','bois'),a('Écarter la toile du castelet','pas')],[0,1,2,3,4,5],
     'Le point de repli',()=> (F.cale==='nino'?'Nino est descendu par la route de service.':'Nino a rejoint la côte avec son théâtre.')+' Leïla veut écouter la radio du bateau. Qu’a-t-on entendu de notre nuit ?');
@@ -156,6 +156,14 @@ async function enquete(id) {
   if(faitPlan(id))return;
   const p=PLANS_ENQUETE[id];
   if(!p)throw Error('Plan inconnu '+id);
+  return projettePlan(p);
+}
+// Ces deux inserts se déroulent sans choix et ne produisent aucune note.
+async function insertRecit(id,lieu,moment,fond,images,recit){
+  return projettePlan({id,lieu,moment,fond,images,gestes:[],recit});
+}
+async function projettePlan(p){
+  const id=p.id;
   const q={...p,options:ecritPlan(p.gestes),debut:G.time,action:null};
   const visible=!presse(), ancien=G.plan, noir=G.noir, alpha=G.fadeA;
   let ui;
@@ -167,11 +175,23 @@ async function enquete(id) {
       q.debut=G.time; G.plan=c=>{dessineEnquete(c,q);drawTalk()};
       await fade(0,360);await wait(460);
     }
+    if(p.recit){
+      await D(p.recit);
+      return;
+    }
     if(id==='signature')await ditPlan(7,5,6,7);
+    if(id==='volet'){
+      await ditPlan(5,8);
+      sfx('verrou'); await wait(420);
+      await ditPlan(5,9);
+    }
     await ditPlan(p.ch,ecritPlan(p.avant));
     const i=await choisirPlan(q);
     q.action=i; q.instant=G.time;
     if(!presse()){sfx(q.options[i].son);await wait(710)}
+    if(id==='aiguille'){
+      sfx('radio'); await wait(280); sfx('morse'); await wait(850);
+    }
     await ditPlan(p.ch,q.options[i].dit);
     await ditPlan(p.ch,typeof p.apres==='function'?p.apres(i):p.apres);
     consignePlan(id,i,q.options[i].titre);
@@ -189,8 +209,8 @@ function nomPlan(c) {
   const id=G.enCours.id;
   if(c==='RAD') return id==='rayure'?'Leïla · à la radio':id==='large'?'La passerelle · par radio':'La station d’essai · par radio';
   const voix={
-    CON:'Le concierge · à la loge',CTR:'Un professeur · à la porte',TLA:'La dame du premier compartiment',
-    AGU:'L’employé du port',ASA:'Sadok · le mousse',MEC:'Un machiniste · en coulisses',QUA:'Une voix derrière l’aquarium',
+    SSA:'Une enfant · derrière le volet',CON:'Le concierge · à la loge',CTR:'Un professeur · à la porte',TLA:'La dame du premier compartiment',
+    AGU:'L’employé du port',ASA:'Sadok · le mousse',MEC:'Un machiniste · en coulisses',QUA:id==='gue'?'Quaglia':'Une voix derrière l’aquarium',
     INS:'L’inspecteur · sur le quai',ANG:'Frère Angelo · avec les musiciens',OST:'La patronne · en cuisine'
   };
   return voix[c];

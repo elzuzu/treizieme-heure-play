@@ -141,7 +141,8 @@ R('etn_refuge', {
   obs: [pave(180, 770, 765, 812), pave(590, 755, 975, 790), rond(1551, 780, 292, 30), { si: () => F.etn_meubles, p: pave(1575, 915, 1825, 955) }, { si: () => !F.etn_monte, p: pave(2050, 836, 2310, 858) }],
   fg: [{ z: 2000, p: [[0, 585], [40, 592], [64, 660], [86, 700], [74, 768], [100, 766], [150, 772], [168, 815], [152, 850], [160, 868], [190, 868], [194, 900], [176, 925], [165, 950], [245, 916], [320, 940], [345, 985], [380, 1010], [396, 1056], [440, 1050], [485, 1080], [0, 1080]] }, { z: 2000, p: [[0, 0], [150, 0], [215, 60], [130, 140], [70, 290], [60, 420], [0, 520]] }, { z: 2000, p: [[2859, 610], [2800, 660], [2770, 700], [2766, 760], [2750, 805], [2770, 868], [2690, 868], [2640, 905], [2560, 915], [2525, 968], [2400, 996], [2368, 1052], [2285, 1080], [2859, 1080]] }],
   entry: { def: [1190, 830, 'r'], etn_bois: [2480, 850, 'l'] },
-  first: `Cinq heures du soir. Il pleut de la cendre sur la place, et personne ne lève la tête.
+  async first() {
+    await D(`Cinq heures du soir. Il pleut de la cendre sur la place, et personne ne lève la tête.
 LEI: Ils n'ont pas l'air inquiets.
 C'est de la politesse. Ici, on ne dévisage pas la voisine.
 *cam 2100
@@ -154,7 +155,19 @@ La montagne se tait. C'est une coïncidence. Une coïncidence de quatre secondes
 CAR: Le sentier est fermé ! Danger d'éruption ! Seule la mission scientifique est autorisée à monter !
 *cam x
 LEI: Une mission scientifique. Kessler a encore loué des costumes.
-*give etn_cadre`,
+*give etn_cadre`);
+    if (F.aziz === 'famille') {
+      await D(`*cam 1560
+*face r
+*pose pointe
+*geste AZI 2
+Aziz ! Ici, devant la poste !`);
+      await ditPlan(17, 13);
+      await D('*cam x');
+    } else await ditPlan(17, 14);
+    await D('*sfx radio');
+    await ditPlan(17, 19);
+  },
   actors: {
     lei: { c: 'LEI', x: 1010, y: 850, talk: () => etnaLeila(), look: tour(`Elle a dormi trois heures dans une étable, et elle a l'air de sortir d'un rendez-vous. Moi, j'ai l'air d'être resté dans l'étable.`, `Elle cherche un poteau, un fil, n'importe quoi. Il n'y en a pas. Certains regardent les monuments. Elle, elle regarde ce qui devrait passer au-dessus.`), pensee: 'Faire le point avec Leïla|Regarder Leïla', on: { etn_cadre: () => etnaReleve(), etn_granit: `LEI: « Granit. » Même moi, je sais que non. Montre-le à quelqu'un que ça mettra en colère.`, etn_figue: `LEI: Je les aime sans les épines. Je suis une femme simple.`, etn_lampe: `LEI: Il lui faut de l'eau. Pas à côté. Dedans.`, '*': `LEI: Garde. J'ai déjà les piles.` } },
     car: { c: 'CAR', x: 2585, y: 800, flip: true, manies: [7], if: () => !(F.etn_libre && voie('ruse')), talk: () => etnaBrigadier(), look: tour(`Un brigadier de carabiniers. Il est posté dos au volcan. On lui a dit de surveiller le sentier. On ne lui a rien dit du volcan.`, `Sa consigne dépasse de sa poche. Elle est pliée en huit, et usée aux plis. Il doit la relire le soir.`), pensee: 'Discuter avec le brigadier > Insister auprès du brigadier|Observer le brigadier', on: { etn_granit: `CAR: « Granit. » C'est écrit. Et alors ?
@@ -356,8 +369,7 @@ Elle a raison. Je note ça dans la colonne des dettes.
   await go('etn_bois');
 }
 async function etnaAziz() {
-  if (!F.etn_azi) { F.etn_azi = 1; await D(`AZI: Docteur ! Madame Mansour m'a envoyé un message de Messine. Six mots. J'ai pris le bateau.
-Aziz. Votre mère ?
+  if (!F.etn_azi) { F.etn_azi = 1; await D(`Aziz. Votre mère ?
 AZI: À Sfax, chez ma tante, avec ma sœur. Elles se disputent toute la journée. Je n'ai jamais rien entendu d'aussi beau.
 AZI: Kessler n'a plus l'adresse de personne. Alors j'ai le droit d'être en colère, maintenant.`); }
   await tree('etn_azi', [
@@ -487,11 +499,22 @@ R('etn_glaciere', {
   walk: [[45, 755], [180, 728], [760, 726], [1100, 700], [1360, 704], [1640, 706], [1800, 738], [1900, 762], [1900, 870], [1800, 940], [1660, 1010], [1610, 1045], [290, 1045], [130, 975], [50, 910]],
   fg: [{ z: 2000, p: [[0, 920], [60, 945], [110, 1005], [180, 1012], [270, 1080], [0, 1080]] }, { z: 2000, p: [[1920, 875], [1850, 925], [1800, 968], [1690, 972], [1650, 1020], [1605, 1080], [1920, 1080]] }],
   entry: { def: [330, 850, 'r'], etn_bois: [330, 850, 'r'], etn_honorine: [1080, 760, 'f'] },
-  first: `Deux siècles d'hivers, rangés sous de la paille.
+  async first() {
+    if (F.ouvriers && !(F.etn_libre && voie('equipe'))) {
+      await D(`*sfx metal
+*wait 380
+*sfx pierre
+*wait 380
+Une pioche. Quelqu'un creuse derrière la glace.
+*geste ROC 2`);
+      await ditPlan(17, 15);
+    }
+    await D(`Deux siècles d'hivers, rangés sous de la paille.
 Les évêques de Catane avaient le monopole de la neige. Ils en vendaient jusqu'à Malte. On péchait par la chaleur, on se faisait pardonner par le sorbet, et l'argent ne sortait pas de la maison.
 LEI: Il fait deux degrés. Kessler grave ses voix dans de la cire. À trente degrés, la cire coule.
 *wait 300
-LEI: Et il a installé sa machine dans un volcan.`,
+LEI: Et il a installé sa machine dans un volcan.`);
+  },
   actors: {
     lei: { c: 'LEI', x: 720, y: 830, talk: () => etnaLeila(), look: `Elle souffle dans ses mains. Elle regarde les blocs un par un, comme une vitrine où quelqu'un aurait changé une étiquette.`, pensee: 'Faire le point avec Leïla|Regarder Leïla', on: { etn_cadre: () => etnaReleve(), etn_essai: () => etnaEcouter(), etn_cires: `LEI: Garde-les dans la paille. Et ne chante pas à côté.`, '*': `LEI: J'ai les doigts gelés. Pose ça quelque part.` } },
     roc: { c: 'ROC', x: 1180, y: 800, flip: true, if: () => !!F.ouvriers && !(F.etn_libre && voie('equipe')), talk: () => etnaRocco(), look: tour(`Rocco. Casque, pioche, barbe de trois jours. Il écoute la paroi, la main en cornet. Pour un mineur, c'est comme lire le journal.`, `Il fait froid à fendre les pierres, et il est en bras de chemise. C'est la première fois depuis un an qu'il n'a pas chaud.`), pensee: 'Parler à Rocco > Reparler à Rocco|Regarder Rocco écouter la paroi', on: { etn_lampe: `ROC: Une « lumière à eau ». Mettez-lui de la neige dans le ventre et tournez la molette. Mais tenez-la loin de la moustache. J'en avais une, avant.`, etn_lampe2: `ROC: Belle flamme. Droite. Quand elle se couche, vous courez.`, '*': `ROC: Gardez. J'ai ma pioche et mon opinion.` } },
@@ -610,7 +633,7 @@ async function etnaRocco() {
 Rocco enlève son gant. Il a la main chaude. Ici, c'est presque indécent.
 ${F.ouvriers === 'secours' ? `ROC: Ils sont tous sortis. Le petit aussi, debout, à cause du public. Ce matin, il s'est assis, et il râle : c'est bon signe. Il dit que votre montre marche très bien, et que tout le monde chante faux sauf lui.` : `ROC: Le petit a encore sa jambe. Il dit que vous lui avez raconté Troie pour le tenir éveillé. Maintenant il veut y aller. Je lui ai dit qu'il n'y avait plus personne.`}`); }
   await tree('etn_roc', [
-    { q: `Qu'est-ce que vous faites ici ?`, a: `ROC: Je cherche par où ils sont entrés. Mes quatre hommes ont creusé pour ces gens-là. Un puits, dans la faille, derrière le cratère. Avec une porte d'acier au bout.
+    { q: `Qu'est-ce que vous faites ici ?`, a: `ROC: Je suis la faille, derrière le cratère. Au bout du puits, ils ont mis une porte d'acier.
 ROC: On ne force pas une porte d'acier. Mais on n'est pas obligé d'entrer par la porte.
 *set etn_acier` },
     { q: 'Vous entendez quelque chose, dans la paroi ?', a: `*geste ROC 7

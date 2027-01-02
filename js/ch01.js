@@ -452,6 +452,10 @@ async function p1EntrerInstitut() {
 *ouvre porte
 *pose
 *walk 580 945 r
+*geste BOU 2
+BOU: Le grand en manteau de cuir a demandé la même clé, hier. « Herr Kessler », qu'ils l'appelaient.
+Poli, avec une voix à vous faire remettre votre pardessus ?
+BOU: J'ai boutonné le mien. En juin.
 BOU: Sept heures douze. Ils entrent. Je n'ai rien vu.
 Merci.
 BOU: C'est ce que j'ai écrit.

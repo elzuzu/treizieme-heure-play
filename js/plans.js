@@ -181,9 +181,38 @@ function dessineEnquete(c,q) {
       });objet(0,1302+180*k,484-66*k,408,-.03);
       if(k>.4)fiche(1080,565,536,.072,'RÉPARATION',['Horloge du bord'],'Souk de Tunis');
       break;
+    case 'embarquement': {
+      // Le quai est cadré sur la passerelle. Le premier garde-corps passe devant les jambes.
+      if(!fond.ok)break;
+      const avance=Math.max(0,Math.min(1,(t-.65)/4.65)), marche=avance>0 && avance<1;
+      const x=199-103*avance, y=233-59*avance, h=61-11*avance;
+      groupe(-140,-236,0,()=>{
+        c.scale(4.6,4.6);
+        c.drawImage(fond,0,0,900,340);
+        c.fillStyle='#1b0d0760';c.beginPath();c.ellipse(x+5,y,16,2,.32,0,2*pi);c.fill();
+        const image=marche?2+Math.floor(t*9)%8:avance===1&&F.cale==='nino'?1:0;
+        objet(image,x,y-h/2,h,0,marche||F.cale!=='nino'?-1:1);
+        c.save(); c.beginPath();
+        for(const [ax,ay,bx,by] of [[78,145,182,199],[78,157,182,212],[77,145,77,174],[100,158,100,187],[127,171,127,203],[154,185,154,219],[182,199,182,236]]){
+          c.moveTo(ax-1.25,ay);c.lineTo(bx-1.25,by+1);c.lineTo(bx+1.25,by-1);c.lineTo(ax+1.25,ay-1);c.closePath()
+        }
+        c.clip();c.drawImage(fond,0,0,900,340);c.restore();
+        groupe(343,198,-.027,()=>{
+          rect(-42,-11,84,22,'#402517');rect(-41,-10,82,20,'#e4bd78');
+          for(const x of [-38,38])for(const y of [-7,7])rond(x,y,1.3,'#714531');
+          txt('PALERMO',0,0,11,encre,69)
+        });
+      });
+      break;
+    }
     case 'volet':
       for(let i=0;i<10;i++){const x=315+i*70;rect(x,201,63,600,nuance(201,590,'#21536b','#367d93','#122738'))}
       for(let i=0;i<3;i++)trait(i===1?'#f3bd73':'#a76232',6,330,285+i*6,587,338+i*6+Math.sin(t*10)*5,913,303+i*6,1122,500);
+      groupe(612,559,-.06,()=>{
+        txt('7  ×  6  =  42',0,-50,39,'#fff2c6e6',355,'center','italic');
+        txt('7  ×  7  =  49',0,8,39,'#fff2c6e6',355,'center','italic');
+        txt('7  ×  8  =',-26,66,39,'#fff2c6e6',355,'center','italic')
+      });
       objet(0,978,597,285,.22);
       fiche(1357,514,458,.076,'LA RONDE',['Soir      •      deux','Nuit      •      deux','Sieste   •    relève'],k>.4?'DEMAIN':'23 JUIN');break;
     case 'relais':
@@ -225,7 +254,15 @@ function dessineEnquete(c,q) {
       cadran(563,654,9,45,124);break;
     case 'thon':
       objet(0,677,481,524,-.097);objet(1,1318,387,346,.11);
-      fiche(1195,599,681,-.03,'MARSALA',['Visages    •    Dates    •    Navires','37             —              —'],k>.4?'THONERIE':'REGISTRE ?');break;
+      papier(1180,585,759,360,-.032,()=>{
+        txt('CERAULO   •   COMMANDES',0,-120,35);
+        trait(encre,3,-331,-81,331,-81);trait(encre,2,-331,14,331,14);
+        for(const [x,s,v] of [[-239,'Visage','A. Vale'],[-47,'Moulage','12 mars'],[189,'Embarquement','—']]){
+          txt(s,x,-33,29,encre,241);txt(v,x,58,37,rouge,215,'center','italic')
+        }
+        for(const x of [-147,53])trait(encre,2,x,-81,x,91);
+        if(k>.4)txt('Registre   •   Thonerie de Marsala',0,125,32,rouge)
+      });break;
     case 'enseigne':
       objet(0,1352+69*k,628,346);objet(1,572,645,305,-.16);
       groupe(695,138,.034*Math.sin(t*2.5),()=>{
@@ -273,10 +310,22 @@ function dessineEnquete(c,q) {
       groupe(696+94*(1-k),475-52*(1-k),-.8*(1-k),()=>{
         rect(-279,-273,558,546,'#eedfbb88');rond(0,0,210,encre,4);
         for(let i=0;i<12;i++)groupe(0,0,i*pi/6,()=>rond(0,-211,21,encre,4));
-        rond(0,0,47,rouge,7);trait(rouge,5,0,51,0,154,175,232);txt('STROMBOLI',100,163,27,rouge);
+        rond(0,0,47,rouge,7);trait(rouge,5,0,51,0,94);
+        rect(-126,94,252,50,'#f6e3b9ed');txt('STROMBOLI',0,120,33,rouge);
       });
-      objet(1,1295-601*k,478,323-231*k,.12-.12*k);
-      if(k>.54)fiche(1323,492,468,.04,'LA FONTE',['Stromboli','puis la montagne'],'D’ABORD');
+      // Les deux symboles restent dans le champ après la superposition.
+      trait(or,4,749,476,947,476,1046,385);
+      papier(1321,465,562,433,.04,()=>{
+        trait(encre,6,-207,67,-79,-90,-33,-83,13,-93,203,67,-207,67);
+        trait(rouge,6,-33,-106,-68,-147,-28,-137,-18,-169,10,-132,47,-149,15,-103);
+        txt('LA MONTAGNE',0,116,34,encre);
+        txt('pour émettre',0,161,31,rouge,370,'center','italic')
+      });
+      objet(1,1057-361*k,633-158*k,221-129*k,.12-.12*k);
+      if(k>.54){
+        rect(487,754,418,104,'#160c08bf');
+        txt('LA CLOCHE',695,785,34,craie);txt('pour la faire taire',695,831,30,or,365,'center','italic')
+      }
       break;
     case 'noeud':
       objet(1,1300,494,491,.18);objet(0,670,455,515,-.1+.064*Math.cos(t));
@@ -316,11 +365,15 @@ function dessineEnquete(c,q) {
       break;
     case 'gonds':
       objet(0,692,499,478,-.081,Math.abs(1-2*k));objet(1,1286,513,454,.145);
-      if(k>.4)papier(959,488,625,478,.034,()=>{
-        rect(-117,-169,234,317,vert);rect(-93,-144,186,263,'#316462');
-        for(const y of [-106,82])rect(78,y,60,22,encre);
-        rond(-59,23,24,or,9);trait(rouge,7,-153,85,-217,58,-228,0,-211,-48,-226,-45,-211,-48,-200,-31);
-        txt('À DROITE',0,193,37,rouge)
+      if(k>.4)papier(959,488,780,478,.034,()=>{
+        for(let x=-301;x<-8;x+=32){
+          trait(encre,7,x,106,x,-142);trait(encre,4,x-6,-136,x,-156,x+6,-136)
+        }
+        for(const y of [-111,72])trait(encre,9,-315,y,5,y);
+        rect(93,-112,189,219,vert);rect(109,-95,157,185,'#316462');
+        for(const y of [-75,60])rect(242,y,53,18,encre);
+        rond(144,13,17,or,6);trait(encre,4,-339,107,338,107);
+        txt('Grille',-154,160,32,encre);txt('Petite porte',185,160,32,vert)
       });break;
     case 'lots':
       papier(662,518,547,473,-.048,()=>{txt('LOT  XII',0,-168,43);txt('Un ordre à la flotte',0,172,37,encre,425,'center','italic')});
@@ -350,7 +403,7 @@ function dessineEnquete(c,q) {
       objet(1,638,453,460,-.108);
       for(let i=0;i<6+18*k;i++)trait('#c97b45',3,523-i,341+i*6,730-i,309+i*6);
       trait('#d38e4e',5,555,436,841,720,1143,696,1357,529);objet(0,1329,477,348);
-      if(k>.43)fiche(927,534,576,.069,'Rendez-vous',['La coupole à 17 h','Puis la plage'],'CONFIRMÉ');break;
+      if(k>.43)fiche(927,534,641,.069,'ESSAI À 17 HEURES',['Premier relevé sur la place','Puis le bois et l’observatoire'],'TROIS RELEVÉS');break;
     case 'large':
       rect(0,0,1920,1080,'#00122dc4');mer(386,'#16383f');
       for(const i of [-1,1]){
@@ -365,6 +418,16 @@ function dessineEnquete(c,q) {
       cheval(875,539+12*(1-k));
       rect(566,719,806,67,'#65311c');txt('TEATRO DEI PUPI',964,753,37,craie);
       pts=[[816,613],[1322,427]];break;
+    case 'journal':
+      papier(971,528,1098,538,-.035,()=>{
+        txt('LE JOURNAL',0,-185,74,encre,886);
+        trait(encre,5,-492,-128,492,-128);trait(encre,2,-492,-120,492,-120);
+        txt('Vendredi 1ᵉʳ septembre 1939',0,-78,36,encre,804,'center','italic');
+        trait(encre,3,-492,-37,492,-37);
+        txt('LA GUERRE',0,38,85,rouge,928);
+        txt('Les troupes allemandes entrent en Pologne',0,118,44,encre,961,'center','italic');
+        for(let i=0;i<3;i++)for(let z=0;z<6;z++)rect(-488+i*332,169+z*10,282+(i*7+z*13)%24,4,'#53391f99')
+      });break;
     case 'soleil':
       objet(1,1264,521,428,.08);objet(0,1372,561,300,.16);
       groupe(648,546-99*k,.13*t+k,()=>{
@@ -380,11 +443,11 @@ function dessineEnquete(c,q) {
   // Garder les chiffres en marge des billets, des dates et des noms.
   const marges={
     cours:[[392,590],[1360,517]],carbone:[[473,350],[1454,372]],quai:[[342,609],[1518,339]],
-    volet:[[590,475],[1568,661]],relais:[[1551,403]],erratum:[[315,309],[1582,386]],
-    plomb:[[494,417],[1315,490]],chargement:[[1430,408]],thon:[[515,582],[1522,697]],
+    volet:[[397,435],[1568,661]],relais:[[1551,403]],erratum:[[315,309],[1582,386]],
+    plomb:[[494,417],[1315,490]],chargement:[[1430,408]],thon:[[515,582],[1613,672]],
     enseigne:[[477,327],[1315,490]],soupes:[[527,623],[1420,455]],
     horaire:[[402,353],[1408,608]],lots:[[550,518],[1502,433]],
-    aiguille:[[474,460],[1426,460]],phares:[[498,608],[1435,485]]
+    calque:[[492,527],[1487,532]],aiguille:[[474,460],[1426,460]],phares:[[498,608],[1435,485]]
   };
   q.cibles=(marges[q.id] || pts).slice(0,q.options.length);
   if(q.prendre)q.cibles.forEach(([x,y],i)=>{

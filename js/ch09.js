@@ -261,12 +261,10 @@ R('eau_mozia', {
   obs: [],
   fg: [{ z: 2000, p: [[0, 620], [62, 628], [70, 692], [128, 688], [128, 730], [104, 790], [190, 792], [188, 830], [150, 868], [104, 890], [130, 912], [200, 925], [262, 975], [275, 1032], [335, 1040], [388, 1080], [0, 1080]] }, { z: 2000, p: [[2858, 530], [2826, 640], [2790, 560], [2806, 700], [2770, 760], [2700, 640], [2742, 790], [2640, 712], [2738, 830], [2572, 757], [2700, 838], [2600, 868], [2690, 872], [2650, 905], [2700, 925], [2560, 946], [2536, 1000], [2452, 990], [2340, 1045], [2318, 1080], [2858, 1080]] }],
   entry: { def: [2380, 850, 'l'], eau_taverne: [2380, 850, 'l'], eau_tonnara: [620, 850, 'r'], fin: [900, 890, 'r'] },
-  first: `La lagune. Rose, plate, avec des moulins. Et le soleil couchant.
+  first: `La lagune. Rose, plate, avec des moulins. On dirait déjà le soir.
 *wait 500
 Je regarde ma montre. Trois heures vingt-cinq.
-LEI: Je l'ai vu aussi. Ce doit être un mirage. L'air est brûlant au-dessus du sel, il plie la lumière. Le vrai soleil est plus haut.
-Où ça ?
-LEI: Je le cherche.
+LEI: Le soleil sur l'eau, c'est un mirage. Le vrai est encore haut. Regardez les ombres, sous le moulin.
 *wait 400
 LEI: Écoutez. Pas une vague, pas un clapot. Il y a deux mille hectares d'eau, et on dirait qu'elle retient son souffle.
 Au bord de la route, un douanier lève les bras. Les grenouilles se taisent.`,
@@ -310,7 +308,7 @@ Au bord de la route, un douanier lève les bras. Les grenouilles se taisent.`,
 });
 async function selLeila() {
   await tree('sel_lei', [
-    { q: 'Vous avez retrouvé le vrai soleil ?', a: `LEI: Non. Et j'ai un autre problème. J'ai chanté une note, tout bas, au ras de l'eau.
+    { q: 'Vous étudiez toujours les reflets ?', a: `LEI: Non. Le son, maintenant. J'ai chanté une note, tout bas, au ras de l'eau.
 Et alors ?
 LEI: L'eau a fait un rond.
 C'est normal.
@@ -681,8 +679,19 @@ R('eau_tonnara', {
   obs: [pave(768, 836, 985, 862), pave(2080, 836, 2215, 858)],
   fg: [{ z: 2000, p: [[0, 440], [24, 560], [62, 660], [110, 740], [182, 840], [180, 890], [204, 960], [208, 1080], [0, 1080]] }, { z: 2000, p: [[2856, 0], [2620, 0], [2668, 90], [2706, 250], [2680, 262], [2690, 330], [2712, 350], [2706, 640], [2694, 850], [2620, 900], [2600, 950], [2560, 1000], [2530, 1080], [2856, 1080]] }],
   entry: { def: [1800, 815, 'r'] },
+  draw(c) {
+    // Le même après-midi qu'aux salines, jusque dans la cour de la conserverie.
+    c.save();
+    const reflet = c.createLinearGradient(0,0,0,H);
+    reflet.addColorStop(0,'#d2717090'); reflet.addColorStop(.54,'#ff967456'); reflet.addColorStop(1,'#d57b830d');
+    c.globalCompositeOperation = 'soft-light'; c.fillStyle = reflet; c.fillRect(0,0,roomW(),H);
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = .34; c.fillRect(0,0,roomW(),H);
+    const ciel = c.createLinearGradient(0,0,0,524);
+    ciel.addColorStop(0, '#eb737d68'); ciel.addColorStop(.6, '#fa967c33'); ciel.addColorStop(1, '#ff9c8900');
+    c.globalAlpha = 1; c.globalCompositeOperation = 'overlay'; c.fillStyle = ciel; c.fillRect(0,0,roomW(),524); c.restore();
+  },
   first: `La thonerie. Des ancres au garde-à-vous, des filets qui sèchent depuis huit ans, deux chaudières grandes comme des chapelles.
-De ce côté du mur, il fait plein jour. Le ciel est bleu. Je préfère ne pas comparer.
+Sur les murs, le même reflet rose qu'aux salines. Et sur les dalles, une piste de souliers mouillés.
 *wait 300
 LEI: Une demi-heure que je vous attends. J'ai eu le temps de sécher.
 *vers SBI 2050 880

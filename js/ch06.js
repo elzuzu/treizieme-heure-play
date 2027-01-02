@@ -589,10 +589,25 @@ R('pal_diner', {
   obs: [pave(1380, 862, 1650, 900)],
   fg: [{ z: 2000, p: [[0, 0], [90, 0], [80, 300], [40, 420], [70, 720], [0, 735]] }],
   entry: { def: [150, 910, 'r'], pal_hotel: [150, 910, 'r'] },
+  sol(c) {
+    // Le jour du hall passe sous le velours. Le rai se resserre quand la porte claque.
+    const fin = F.hot_rideau, largeur = fin ? 18 : 73;
+    c.save(); c.globalCompositeOperation = 'screen';
+    const rai = c.createLinearGradient(21,726,fin ? 349 : 793,883);
+    rai.addColorStop(0, '#fff8cf'); rai.addColorStop(.31, fin ? '#ffd28b55' : '#ffde9a9a'); rai.addColorStop(1, '#ffc46a00');
+    c.fillStyle = rai; c.beginPath(); c.moveTo(0,736); c.lineTo(90,724);
+    c.lineTo(898,820); c.lineTo(792,830 + largeur * 2); c.closePath(); c.fill();
+    c.shadowBlur = 14; c.shadowColor = '#ffe4a9'; c.fillStyle = '#fff3c9';
+    c.beginPath(); c.moveTo(0,736); c.lineTo(86,723); c.lineTo(74,731); c.lineTo(0,743); c.fill();
+    c.restore();
+  },
   first: `*sfx feu
-J'écarte un rideau de velours. La porte se referme derrière moi.
-Il est neuf heures du soir. Dans le couloir, il était cinq heures et quart.
-HBA: La porte, jeune homme. Vous faites entrer le matin.`,
+*sfx step
+J'écarte un rideau de velours. Dans mon dos, le garçon d'étage traverse encore le hall.
+Ici, il est neuf heures du soir. Dans le couloir, il était cinq heures et quart.
+HBA: La porte, jeune homme. Vous faites entrer le matin.
+*sfx porte_bois_ferme
+*set hot_rideau`,
   props: {
     baronne: { img: 'pr_hot_baronne', x: 1515, y: 898, h: 455, n: 'la baronne', at: [1260, 915, 'r'], talk: () => hotBaronne(), look: tour('Une très vieille dame en dentelle noire, dans un fauteuil à roues. Un éventail, deux yeux. Les yeux ont trente ans de moins que l\'éventail.', 'Elle a un sac à ouvrage sur les genoux. De temps en temps, l\'ouvrage se déplace tout seul.\n*set hot_vusac'), pensee: 'Parler à la baronne > Reparler à la baronne|Observer la baronne', on: {
       hot_journal: 'HBA: Le journal de demain ? Je n\'en suis qu\'à mars 1911, jeune homme.', hot_soulier: 'HBA: L\'autre avait les mêmes. Les deux. Il me les a montrés plusieurs fois.', hot_cliche: 'HBA: On voit mon éventail, là, dans le coin. Ils m\'avaient juré que non. Je suis flattée.', hot_lettre: 'HBA: Un billet au citron ! De mon temps, on brûlait la moitié de nos lettres d\'amour rien qu\'en les lisant.', hot_sac: 'HBA: Gardez-la encore un peu. Elle vous aime bien. Elle ne mord que les gens qui chantent faux.', '*': 'HBA: C\'est charmant. Remportez-le.' } },

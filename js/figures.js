@@ -5,7 +5,7 @@ const HK = { hm: .93, hm_face: 1, hm_dos: 1, ha_face: 1, ha_cote: 1, ha_dos: 1, 
 const POSES = {
   reach: ['ha_cote', 3], haut: ['ha_cote', 4], crouch: ['ha_cote', 5], pousse: ['ha_cote', 6], tire: ['ha_cote', 7], pointe: ['ha_cote', 2],
   shock: ['ha_face', 5], shrug: ['ha_face', 3], pense: ['ha_face', 4], carnet: ['ha_face', 6], chapeau: ['ha_face', 7], face: ['ha_face', 0],
-  mur: ['ha_dos', 1], mur_haut: ['ha_dos', 2], mur_bas: ['ha_dos', 3], suspendu: ['ha_dos', 6], echelle1: ['ha_dos', 4], echelle2: ['ha_dos', 5], hanches: ['ha_dos', 7],
+  mur: ['ha_dos', 1], echelleHaut: ['ha_dos', 1], mur_haut: ['ha_dos', 2], mur_bas: ['ha_dos', 3], suspendu: ['ha_dos', 6], echelle1: ['ha_dos', 4], echelle2: ['ha_dos', 5], hanches: ['ha_dos', 7],
   fouet: ['ha_fouet', 0], fouet1: ['ha_fouet', 1], fouet2: ['ha_fouet', 2], fouet3: ['ha_fouet', 3], balance: ['ha_fouet', 4], balance2: ['ha_fouet', 5], chute: ['ha_fouet', 6], enroule: ['ha_fouet', 7],
   assis: ['hi_assis', 0], assis_sol: ['hi_assis', 1],   // sur un siège, par terre : de profil, tourné comme lui
 };

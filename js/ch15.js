@@ -237,15 +237,20 @@ Un coup de fer, et un homme debout. Un coup de bois, et un homme couché. Le ven
 *set ter_code
 La langue du fond. Les mineurs s'en servent quand les lampes sont mortes. Elle la lit couramment. Personne n'avait pensé à le lui demander.
 *pts ter_code 10`);
+async function terArdoiseAgata() {
+  if (F.ter_nunzia) return;
+  await D(`*pose reach
+ASSUN: Cette ardoise... C'est celle de Nunzia, ma fille. La ficelle, c'est un lacet de son père.
+*set ter_nunzia`);
+}
 async function terAssunta() {
   if (F.ter_equ && !F.ter_femmes) return terAppel();
   if (!F.ter_a1) { F.ter_a1 = 1; await D(`ASSUN: Il n'y a personne.
 C'est ce que je vois. Bonjour, personne.
 ASSUN: Je ne vous ai pas vus. Ni vous, ni la dame. Et je ne vous demande pas si vous avez soif, la fontaine est devant vous.`); }
+  await terArdoiseAgata();
   await tree('ter_ass', [
-    { q: 'Qui est l\'enfant à l\'ardoise ?', a: `ASSUN: Quel enfant ?
-*wait 400
-ASSUN: Nunzia. C'est la mienne. Elle s'habille avec les affaires de son père.
+    { q: 'Pourquoi l\'enfant ne parle-t-elle pas ?', a: `ASSUN: Elle s'habille avec les affaires de son père.
 ASSUN: Avant, elle parlait tellement que les voisins nous l'empruntaient pour les veillées. Depuis la Saint-Jean, plus un mot. Elle tape.
 Elle tape quoi ?
 ASSUN: Leur air. Vanni le tapait sur son seau, en rentrant. Elle répondait sur la casserole. La dernière note, c'était lui. Toujours.
@@ -289,6 +294,7 @@ ASSUN: C'est la bonne. Celle de ma mère. Vous direz au ventilateur qu'il a de l
 }
 async function terFromage() {
   if (F.ter_assunta) return D('ASSUN: Gardez-le. Montrez-le à Rocco. Je veux qu\'il le voie.');
+  await terArdoiseAgata();
   F.ter_vivants = 1; await D(`*pose reach
 Je déplie mon mouchoir devant la fente.
 ASSUN: Un noyau. Une croûte.

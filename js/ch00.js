@@ -193,6 +193,13 @@ R('lis_verriere', {
   first: `*walk 520 962 r
 *sfx verre
 *wait 500
+*sfx tir
+*pose shock
+*wait 750
+*sfx tir
+*wait 550
+Deux coups de feu. Avec le même petit craquement, juste avant.
+*pose
 À côté, quelqu'un traîne quelque chose de lourd. Puis une porte. Puis plus rien.
 VOI: ... schnell. Und vergessen Sie den Hut nicht.
 « Vite. Et n'oubliez pas le chapeau. » Ils sont arrivés avant moi.`,
@@ -348,6 +355,16 @@ R('lis_tresor', {
   obs: [[[745, 750], [1195, 750], [1115, 822], [975, 832], [830, 822]]],
   fg: [{ z: 2000, p: [[0, 0], [130, 0], [100, 60], [60, 110], [55, 190], [20, 290], [8, 480], [8, 820], [20, 940], [55, 1000], [60, 1040], [100, 1080], [0, 1080]] }, { z: 2000, p: [[1920, 880], [1898, 960], [1868, 990], [1862, 1040], [1822, 1080], [1920, 1080]] }],
   entry: { def: [330, 850, 'r'], lis_statues: [330, 850, 'r'] },
+  draw(c) {
+    if (!F.lis_etiquette || F.lis_choix || F.lis_ouvert) return;
+    // Sous la charnière, dans le gros plan du cadran.
+    c.save(); c.translate(1079, 311); c.rotate(.19);
+    c.strokeStyle='#b99b68'; c.lineWidth=2;
+    c.beginPath(); c.moveTo(-19,-31); c.quadraticCurveTo(-30,15,7,0); c.stroke();
+    c.fillStyle='#ead6a2'; c.fillRect(1,-13,139,29);
+    c.strokeStyle='#906a48'; c.setLineDash([3,2]); c.strokeRect(4,-10,133,23);
+    c.fillStyle='#38261c'; c.font='bold 17px Georgia'; c.textAlign='center'; c.fillText('H. KESSLER',70,8); c.restore();
+  },
   first: `Une vitrine vide, montée sur une balance. Des disques de bronze au mur.
 Quelqu'un a construit une pièce entière pour protéger du vide. Ou pour nous le faire croire.`,
   props: {
@@ -373,6 +390,10 @@ Accroché du premier coup. Je préviens tout de suite les étudiants : ça n'arr
 *corde -
 *gros 960 300 1.6
 Le soleil pivote. Derrière, un cadran à quatre tambours.
+${F.lis_choix ? '' : `*set lis_etiquette
+*gros 1100 320 2.4 550
+Un morceau de doublure, pris dans la charnière. L'étiquette du tailleur est encore dessus. « H. Kessler. »
+Kessler. Il achète des antiquités pour des gens qui n'aiment que les leurs.`}
 *large
 *lose grappin -
 *pts lis_soleil 10`), fouet: 'Trop haut, et le cuir glisse sur le bronze. Il me faudrait un crochet.', cable: 'Un câble sans crochet, c\'est une ficelle prétentieuse.', crochet: 'Lancé tout seul, le crochet va traverser la vitrine. Il lui faut une corde.' }, pensee: 'Atteindre l\'anneau du soleil|Examiner le disque du soleil' },
