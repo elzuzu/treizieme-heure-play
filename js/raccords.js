@@ -6,15 +6,15 @@
    gardent la main (scène sur une scène de théâtre, lorgnette, plongée…). */
 const LIAISONS = [
   "Un billet pour le dernier tram. Vale m’attend au musée.",
-  "Au dos de la photo, une date et un lieu. À l’hôtel, un mot me donne rendez-vous au café d’en face.",
+  "Leïla m’a donné rendez-vous le 19 à la Sorbonne. Au guichet, je dois demander l’heure.",
   "Quelqu’un a mis mon nom au programme. Je voudrais le voir faire mon cours.",
   "Pour empêcher le naufrage, il faut être à Tunis avant vendredi. Le train de Marseille part ce soir.",
   "À Marseille, on quitte le rapide pour l’hydravion. Il reste une nuit pour retrouver le bac.",
   "La radio a annoncé la mort des passagers qu’on vient de sauver. Leïla remonte le signal.",
   "L’adresse de l’émetteur mène au Grand Hôtel. Suite 23.",
   "Le journal m’accuse d’un vol au théâtre. J’ai quelques heures pour trouver ce que je suis censé voler.",
-  "D’après Bianca, on a enterré le graveur qu’on cherche. Il reçoit jusqu’à onze heures.",
-  "Les visages de cire ont pris la route de Marsala. Nous aussi.",
+  "Ceraulo a gravé ce poinçon. Pour le retrouver, Nino veut me montrer un chevalier, au garage.",
+  "À Marsala, le comptable de la thonerie peut relier les visages à des bateaux et à des dates.",
   "Une croix dans le registre de Kessler. Le passeur nous attend au port.",
   "Vale nous a donné rendez-vous sur le quai de Galata. Cette fois, je compte bien le voir.",
   "Pour lire la carte des orgues de pierre, il nous faut la bibliothèque de Fahmy.",
@@ -94,15 +94,24 @@ const PASSAGES = {
 const REPERES = {
   air_sidi: "Le lendemain de la reconnaissance, à l’heure de la sieste.",
   pal_douane: "La caisse du ténor doit passer par la douane du port.",
-  pal_garage: "Un peu plus tôt, vers huit heures.",
-  eau_taverne: "Quatre heures plus tôt, à trois heures de l’après-midi.",
-  rou_couvent: "À l’abri des inspecteurs, chez le frère Angelo.",
-  etn_refuge: "Après une nuit de marche, le 17 juillet à cinq heures du soir.",
-  epi_plage: "Nino a installé son théâtre sur le sable pendant la nuit."
+  pal_garage: "Chez Nino. La ruelle du palais est de l’autre côté de la cour.",
+  eau_taverne: "Quinze heures. Le comptable prend ses repas ici.",
+  rou_couvent: "Deux heures de marche et trois heures de sommeil chez frère Angelo.",
+  etn_refuge: "Le 17 juillet à 17 h. C’est l’heure de l’essai.",
+  epi_plage: "Le théâtre de Nino marque le point de rendez-vous."
 };
 // Une voix qui traverse une cloison ou un appareil n'annonce pas une entrée.
 // Ces précisions font partie du sous-titrage, jamais du texte envoyé au doublage.
 const HORS_CHAMP = {
+  par_amphi: { DOY: "au premier rang", CTR: "au premier rang" },
+  eau_taverne: { OST: "dans la cuisine", QUA: "derrière l’aquarium" },
+  pal_diner: { HBA: "à la table" },
+  pal_ruelle: { PLE: "au balcon" },
+  air_ferry: { ASA: "à bord" },
+  vil_train: { MEC: "dans la locomotive" },
+  ter_village: { ASSUN: "dans le village" },
+  ter_sanctuaire: { MELO: "sous la voûte" },
+  ter_temple: { ASSUN: "à la sortie", MELO: "à la sortie" },
   lis_tram: { REC: "à l’arrière du tram" },
   par_cafe: { FJO: "derrière la vitre" },
   par_reserve: { SBI: "dans la cage du monte-charge" },
@@ -129,6 +138,7 @@ const HORS_CHAMP = {
 };
 function nomLocuteur(code, texte, acteur) {
   const nom = CHARS[code].n, id = G.s?.room;
+  if (G.enCours) return nomPlan(code) || nom;
   if (!id || acteur || G.art || G.card || G.plan || code === 'G' || code === 'N') return nom;
   let source = HORS_CHAMP[id]?.[code];
   if (id === 'epi_musee' && texte.startsWith('«')) source = 'par courrier';
@@ -219,9 +229,14 @@ function situer(q) {
 function dessineLieu(c) {
   const l = G.lieuDit;
   if (!l) return;
-  const t = G.time - l.t, fin = l.note ? 4.5 : 2.6;
-  if (G.skip || G.choosing || G.jeu || G.showHS || G.held || t >= fin) { G.lieuDit = null; return; }
-  if (G.hover || G.noir) return;
+  if (G.skip) { G.lieuDit = null; return; }
+  const dt = G.time - (l.dernier ?? l.t); l.dernier = G.time;
+  if (G.noir || G.fadeA > .3 || G.choosing || G.jeu || G.showHS || G.held || G.talk || G.hover) {
+    l.t += dt;
+    return;
+  }
+  const t = G.time - l.t, fin = l.note ? 6.8 : 3.8;
+  if (t >= fin) { G.lieuDit = null; return; }
   const k = Math.min(1.25, G.opts.txt || 1), x = 78;
   // La deuxième ligne reste fixe. À grande taille, remonter le lieu pour
   // séparer les jambages du nom et les majuscules accentuées de la note.

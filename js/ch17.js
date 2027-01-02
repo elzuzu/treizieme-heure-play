@@ -11,12 +11,9 @@ CH[17] = {
   async intro() {
     music('volcan');
     await art('cine_17a', `N: Nuit du 16 au 17 juillet 1939. Pas de lune. L'Etna fournit l'éclairage.
-N: Vale est quelque part là-haut, avec un homme qui a promis la guerre pour minuit moins trois. Nous, nous sommes entre deux bouleaux, avec une sacoche et quatre biscuits.
-LEI: Regarde. Une coupole. C'est allumé.
-G: L'observatoire. On l'a construit pour étudier les étoiles, sur un volcan en activité. Des gens patients.
-LEI: On y va ?
-G: Par quel sentier ?
-N: Nous avons marché jusqu'à l'aube, dormi dans une étable et demandé notre route à sept portes. À la septième, on nous a donné de la soupe et montré une place.`);
+N: Vale est quelque part là-haut, avec un homme qui a promis la guerre pour minuit moins trois. Nous, nous sommes entre deux bouleaux, avec une sacoche et quatre biscuits.`);
+    await enquete('phares');
+    await enquete('appels');
     await go('etn_refuge', 'def');
   },
 };
@@ -157,9 +154,7 @@ La montagne se tait. C'est une coïncidence. Une coïncidence de quatre secondes
 CAR: Le sentier est fermé ! Danger d'éruption ! Seule la mission scientifique est autorisée à monter !
 *cam x
 LEI: Une mission scientifique. Kessler a encore loué des costumes.
-LEI: Tiens. Je l'ai fait cette nuit, avec un cadre de la villa et quarante mètres de fil.
-*give etn_cadre
-LEI: Ce soir, il fait des essais. Avec trois relevés, on saura d'où il parle. Et on ira lui rendre visite en ligne droite.`,
+*give etn_cadre`,
   actors: {
     lei: { c: 'LEI', x: 1010, y: 850, talk: () => etnaLeila(), look: tour(`Elle a dormi trois heures dans une étable, et elle a l'air de sortir d'un rendez-vous. Moi, j'ai l'air d'être resté dans l'étable.`, `Elle cherche un poteau, un fil, n'importe quoi. Il n'y en a pas. Certains regardent les monuments. Elle, elle regarde ce qui devrait passer au-dessus.`), pensee: 'Faire le point avec Leïla|Regarder Leïla', on: { etn_cadre: () => etnaReleve(), etn_granit: `LEI: « Granit. » Même moi, je sais que non. Montre-le à quelqu'un que ça mettra en colère.`, etn_figue: `LEI: Je les aime sans les épines. Je suis une femme simple.`, etn_lampe: `LEI: Il lui faut de l'eau. Pas à côté. Dedans.`, '*': `LEI: Garde. J'ai déjà les piles.` } },
     car: { c: 'CAR', x: 2585, y: 800, flip: true, manies: [7], if: () => !(F.etn_libre && voie('ruse')), talk: () => etnaBrigadier(), look: tour(`Un brigadier de carabiniers. Il est posté dos au volcan. On lui a dit de surveiller le sentier. On ne lui a rien dit du volcan.`, `Sa consigne dépasse de sa poche. Elle est pliée en huit, et usée aux plis. Il doit la relire le soir.`), pensee: 'Discuter avec le brigadier > Insister auprès du brigadier|Observer le brigadier', on: { etn_granit: `CAR: « Granit. » C'est écrit. Et alors ?

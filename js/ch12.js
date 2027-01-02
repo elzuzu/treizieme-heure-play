@@ -968,6 +968,7 @@ FAH: Vous le savez très bien.
 *wait 800
 Je signe. J'ai signé des centaines de reçus dans ma vie. C'est le premier que j'ai l'intention de respecter.
 FAH: Pour la carte, vous la recopierez. Je garde l'original. Et je compte mes crayons.`);
+  await enquete('calque');
   await D(`*wait 500
 VOI: Il vous reste une minute. Merci de votre patience.
 *wait 400

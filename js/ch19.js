@@ -87,7 +87,7 @@ Je me suis senti compris.`), use: `Je passe la tête entre les rideaux. La salle
 });
 async function epiMatin() {
   await D(`*cam 700
-N: Il était cinq heures. Un camion de citrons nous avait descendus jusqu'à la mer. Le chauffeur n'a rien demandé. Le soleil sortait de l'eau, comme si on ne lui avait rien dit.
+*enquete cheval
 *wait 700
 *cam 1500
 N: Nous étions ${epiFin() === 'preuves' ? 'cinq' : 'quatre'} sur une plage${F.etn_cloche ? ', plus un village entier avec ses matelas' : ''}. Je ne compte pas les chevaliers.
@@ -310,7 +310,9 @@ N: Elle l'a dit comme quelqu'un qui a l'intention de vérifier.
 N: Nous sommes montés par le chemin du village. Derrière nous, le poste était resté allumé. Il a écouté la mer toute la journée, je crois, jusqu'à ce que Nino vienne reprendre sa cuirasse.
 *wait 900
 N: C'était un bel été. Il a duré encore quarante-cinq jours.`);
-  music('mystere'); await card('Soixante-douze jours plus tard', 'Le musée de Marcus', 4200, 'Princeton, New Jersey. 28 septembre 1939, le soir.'); await go('epi_musee', 'def');
+  music('mystere'); await card('Soixante-douze jours plus tard', 'Le musée de Marcus', 4200, 'Princeton, New Jersey. 28 septembre 1939, le soir.');
+  await enquete('soleil');
+  await go('epi_musee', 'def');
 }
 
 /* ================= LE MUSÉE ================= */

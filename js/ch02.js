@@ -10,11 +10,13 @@ CH[2] = {
     music('paris');
     await art('cine_02a', `N: Sorbonne, mardi 20 juin 1939. Neuf heures quatre.
 G: J'avais prévu d'arriver avant moi. J'ai perdu dix minutes à convaincre l'appariteur que je n'étais pas déjà entré.
+N: À la porte, un homme me tend des lunettes et se met à serrer mon nœud papillon.
 LEI: Vous portez des lunettes ?
 G: Et un nœud papillon. C'est fou ce que les gens écoutent un nœud papillon.
+CYL: « ... Car les villes ne meurent pas, mesdames et messieurs. Elles attendent leur tour. »
+*enquete cours
 N: Huit cents personnes dans l'amphithéâtre. Des étudiants, des professeurs, deux généraux et une dame avec un tricot.
 N: Personne à la chaire. Un phonographe tournait tout seul sur le bureau. Dans le pavillon, il y avait ma voix.
-CYL: « ... Car les villes ne meurent pas, mesdames et messieurs. Elles attendent leur tour. »
 G: C'est une bonne phrase. J'aurais préféré la trouver moi-même.
 LEI: L'autre n'a pas osé revenir. Ils ont envoyé sa voix.
 G: Alors, il reste une place pour moi.`);
@@ -252,6 +254,7 @@ DOY: J'ai trouvé cela excessif. Mais il avait souligné « tout ».
 DOY: Voici la clé de son bureau. Vous l'avez méritée. Nous avions prévu des sifflets.
 *give cle_bureau
 *pts p2_cours 10`); await D('LEI: « Le prénom de sa mère. » C\'était dans le carnet ?\nNon. C\'était dans la salle.');
+  await enquete('planParis');
 }
 async function p2SortirAmphi() {
   if (!F.cours_fini) { await D(F.p2_cyl_stop ? 'LEI: Si vous sortez maintenant, ils remettront le cylindre.' : 'Je viens d\'entrer. Ma voix n\'a pas fini sa phrase, mais moi, j\'ai deux mots à lui dire.'); return; }

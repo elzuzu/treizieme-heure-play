@@ -316,6 +316,7 @@ EMP: Je l'ai tamponné.
 *geste EMP 5
 EMP: Merci, monsieur. Vous m'avez gagné quatorze minutes. Je vais en dormir douze, et garder les deux autres pour les fêtes.
 *pts p3_liste 10`);
+  await enquete('carbone');
 }
 async function p3Porte1() {
   if (!F.p3_liste) { F.p3_k1 = 1; return D(F.p3_k1b ? 'TLA: C\'est pour la répétition ? On m\'avait dit Tunis !' : '*set p3_k1b\n*sfx coup\nTLA: Je dors ! Je n\'ai rien vu !\n*wait 300\nTLA: Enfin... pas encore.'); }

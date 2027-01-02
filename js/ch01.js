@@ -2,14 +2,13 @@
 /* CHAPITRE 2 — PARIS. Un négatif très positif. 19 juin 1939, au matin. Retrouver Leïla, développer le film du sosie, comprendre où l'on a photographié demain. */
 CH[1] = {
   titre: 'Un négatif très positif', lieu: 'Paris', ville: 'Paris', date: '19 juin 1939, 6 h 10', image: 'cine_01a', debut: 'par_cafe', entree: 'def',
-  but: () => !F.par_film_info ? 'Quelqu\'un a bu mon café. Comprendre qui, et ce que Leïla lui a pris.' : F.par_photo ? 'La photo a été prise juste au-dessus de nous, dans la réserve. Il reste peut-être quelque chose du décor.' : has('film_cuve') ? 'Le film est dans sa cuve. Il me faut un bain, une lumière rouge et un peu de noir.' : F.par_ouvert ? 'Descendre à la chambre noire de Vale, sans réveiller le siffleur.' : 'Développer le film du faux Jones. La chambre noire de Vale est à l\'Institut de phonétique. Et l\'Institut est fermé.',
+  but: () => !F.par_film_info ? 'Un autre Jones a eu mon rendez-vous. Vérifier qui est cette femme et ce qu’il lui voulait.' : F.par_photo ? 'La photo a été prise juste au-dessus de nous, dans la réserve. Il reste peut-être quelque chose du décor.' : has('film_cuve') ? 'Le film est dans sa cuve. Il me faut un bain, une lumière rouge et un peu de noir.' : F.par_ouvert ? 'Descendre à la chambre noire de Vale, sans réveiller le siffleur.' : 'Développer le film du faux Jones. La chambre noire de Vale est à l\'Institut de phonétique. Et l\'Institut est fermé.',
   resume: 'À Paris, Leïla Mansour attend Indy dans un café. Un autre Indy est passé avant lui. Dans la poche de ce sosie, elle a pris un rouleau de film. Il faut le développer dans la chambre noire de Vale, à l\'Institut de phonétique, fermé la veille par des hommes en gris.',
   garde: [], acquis: { f: { par_photo: 1, par_decor: 1 }, inv: ['carnet_vale'] },
   async intro() {
     music('paris');
+    await enquete('loge');
     await art('cine_01a', `N: Paris, lundi 19 juin 1939. Six heures du matin, et il pleut comme si c'était le métier de la ville.
-G: Dix-huit jours que je cherche le professeur Vale. J'ai trouvé trois hommes qui portaient son nom. Aucun ne savait ce qu'est un diapason.
-G: Hier soir, un mot m'attendait à l'hôtel. « Le café en face de l'Institut. Six heures. Venez seul, si vous en êtes capable. »
 LEI: Vous êtes en retard. Enfin, vous. L'autre était en avance.
 G: J'ai compris la phrase en voyant la vitre. Il y avait deux chapeaux dans le reflet. J'en portais un seul.`);
     await go('par_cafe', 'def');
@@ -125,6 +124,7 @@ Alors j'ai réussi l'examen ?
 LEI: De justesse, et à l'oral.`);
     else await D('LEI: C\'est vous. Lui, il m\'a demandé quel coup de feu.\n*pts par_verif 5');
   }
+  await enquete('billet');
   await D(`LEI: Leïla Mansour. Enchantée, pour la deuxième fois de la matinée.
 Il me ressemblait tant que ça ?
 LEI: Un chapeau gris, un blouson noir qui sentait encore le magasin, des gants. Et une petite moustache.
@@ -900,5 +900,6 @@ LEI: Demain se fabrique, Jones. Il suffit d'un bon menuisier et d'un homme ponct
 G: Je n'ai jamais été ponctuel.
 LEI: Alors ne changez rien. Le cours commence à neuf heures. Il faut que quelqu'un y soit avant vous.
 G: Une salle pleine, un cours que je n'ai pas écrit. J'ai connu des tombeaux plus tranquilles.`);
+  await ditPlan(1,7);
   await suivant();
 }

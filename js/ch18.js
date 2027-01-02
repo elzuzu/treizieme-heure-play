@@ -1210,6 +1210,7 @@ VAL: Elle ne l'a pas rendue. J'ai attendu. Tout le monde est passé, et pas elle
 LEI: Professeur. Donnez-moi votre bras.
 VAL: Je n'ai pas fermé l'œil depuis... Est-ce que je peux m'asseoir ? Non. Non, il ne faut pas.
 *wait 500
+*enquete large
 VAL: Jones, le disque. Il a rendu, mais il n'est pas fermé. Écoutez.
 *sfx souffle
 N: Au fond des masques, ça parlait encore. Bas, en désordre. La montagne en avait pris l'habitude.

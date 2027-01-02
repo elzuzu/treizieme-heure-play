@@ -22,7 +22,8 @@ N: Leïla a suivi le signal, casque aux oreilles, de rue en rue. À la nuit tomb
 LEI: Regardez, entre les fleurs. Ça ne pousse pas, ça.
 G: Du fil de cuivre.
 LEI: Neuf. Et tiède.
-N: Derrière un volet, quelqu'un a toussé. Nous sommes revenus le lendemain, à l'heure de la sieste, comme des gens qui n'ont rien à cacher.`);
+N: Derrière un volet, quelqu'un a toussé.`);
+    await enquete('volet');
     await go('air_sidi', 'def');
   },
 };
@@ -929,5 +930,6 @@ LEI: J'ai le registre, les cylindres, son témoignage. J'ai tout ce qu'il nous f
 LEI: Ne me dites rien.
 Je n'allais rien dire.`);
   }
-  await suivant('N: L\'hydravion postal de Palerme décollait à sept heures. Une heure de moins à la montre, une adresse dans la poche : Grand Hôtel, suite 23.');
+  await enquete('relais');
+  await suivant();
 }

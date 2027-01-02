@@ -3,7 +3,7 @@
 C('TEN', 'Fausto', '#f3cdb8', null, { h: 1 });
 CH[7] = {
   titre: 'Un ténor de trop', lieu: 'Palerme', ville: 'Palerme', date: '25 juin 1939, fin de journée', image: 'cine_07a', debut: 'pal_douane', entree: 'def',
-  but: () => F.opr_soir ? 'Le spectacle commence. Il faut décrocher la lune avant la fin du premier air.' : F.opr_cle ? 'Tout préparer dans les coulisses, puis attendre sept heures.' : F.opr_tano ? 'Rendre à Bianca la malle de Tano. Elle paie bien, et en réponses.' : 'Suivre la caisse numéro 19 et trouver d\'où sort la voix du ténor.',
+  but: () => F.opr_soir ? 'Le spectacle commence. Il faut décrocher la lune avant la fin du premier air.' : F.opr_cle ? 'Tout préparer dans les coulisses, puis attendre sept heures.' : F.opr_tano ? 'Rendre à Bianca la malle de Tano. Elle paie bien, et en réponses.' : avecPlan('plomb') !== 0 && !F.opr_caisse ? 'Retrouver à la douane la caisse du ténor. Qui l’a enregistrée ?' : 'Suivre la caisse numéro 19 et trouver d\'où sort la voix du ténor.',
   resume: 'À Palerme, le plus beau ténor d\'Italie chante la bouche fermée. Sa voix sort d\'une machine de Kessler, et elle appartient à un mort. Le journal de demain annonce qu\'Indy volera cette machine ce soir. Il s\'en voudrait de faire mentir la presse.',
   garde: [], acquis: { f: { tano: 'preuve' }, inv: [] },
   async intro() {
@@ -11,12 +11,12 @@ CH[7] = {
     await art('cine_07a', `N: Palerme, dimanche 25 juin 1939, cinq heures. Répétition générale au Teatro Massimo.
 N: Fausto Bellarosa est le plus beau ténor d'Italie. Il ouvre les bras, et sa voix monte jusqu'aux dernières loges.
 N: Puis il ferme la bouche.
-*wait 600
-N: La voix continue. Quatorze secondes, montre en main.
+*enquete massimo
 G: Derrière le rideau, à un mètre de moi, un pavillon de cuivre. Il chante très bien. Il ne salue pas.
 G: Le journal de demain m'accuse d'un vol, ce soir, au théâtre. Je me demandais quoi. Je crois que j'ai trouvé.
 N: Avant les rappels, des hommes en gris ont remballé la machine. À sept heures, le ténor chante en privé pour le préfet. Pas ici. Dans le plus petit théâtre de la ville.
 G: La caisse voyage sous scellés diplomatiques. Et dans ce port, même les scellés passent par la douane.`);
+    await enquete('plomb');
     await go('pal_douane', 'def');
   },
 };
@@ -40,7 +40,7 @@ RELIQUE('moustache_roland', 7, 'la moustache de Roland', 'Crin de cheval, 1874. 
 COUPURE('journal_pal25', 7, 'Le journal du 25 juin 1939', 'Le Siam change de nom : il faudra dire Thaïlande. Les fabricants de globes demandent un peu de calme.\nÀ Londres, quatre bombes ont explosé samedi dans le quartier des théâtres. Une vingtaine de blessés.\nParis cède le Hatay à la Turquie et échange avec Ankara une promesse d\'assistance.\nCuriosité : un studio présente une jeune première qui n\'existe pas. On l\'a composée avec les photographies de plusieurs actrices. Elle ne réclame aucun cachet. Les autres, si.');
 
 /* ---------- objectifs ---------- */
-OBJ(7, 'guichet', 'Retrouver la caisse numéro 19', () => 1, () => F.opr_caisse, ['Une caisse a quitté le théâtre pour le port. Au port, tout passe par la douane.', 'L\'inspecteur aime tamponner. Quelqu\'un l\'en empêche, et ça le ronge.', 'Parle à l\'inspecteur, à la douane, et dis-lui qu\'une caisse est arrivée du Teatro Massimo.']);
+OBJ(7, 'guichet', 'Identifier la caisse du ténor', () => 1, () => F.opr_caisse, ['Une caisse a quitté le théâtre pour le port. Au port, tout passe par la douane.', 'L\'inspecteur aime tamponner. Quelqu\'un l\'en empêche, et ça le ronge.', 'Parle à l\'inspecteur, à la douane, et dis-lui qu\'une caisse est arrivée du Teatro Massimo.']);
 OBJ(7, 'caisse', 'Savoir ce que contient la caisse numéro 19', () => F.opr_caisse, () => F.opr_bloc, ['L\'inspecteur a tout écrit lui-même. Puis on lui a pris la feuille.', 'Il appuie très fort quand il est vexé. La feuille du dessous s\'en souvient.', 'Prends du paprika à l\'étal d\'épices, au marché, et répands-le sur le bloc du comptoir de la douane.']);
 OBJ(7, 'theatre', 'Trouver le théâtre des pupi', () => F.opr_caisse, () => G.s.seen['room:pal_theatre'], ['Des accessoires d\'opéra, ça finit dans un théâtre.', 'Il y en a un derrière le marché.', 'Sors de la douane vers le port, traverse le marché et passe l\'arche, à droite.']);
 OBJ(7, 'garde', 'Entrer dans les coulisses', () => G.s.seen['room:pal_theatre'], () => G.s.seen['room:pal_coulisses'], ['L\'homme en gris ne bougera pas pour moi. Pour la machine, peut-être.', 'Au fond de la salle, il y a un piano à cylindre. Il donnerait le signal du concert, s\'il avait sa manivelle.', 'Prends la manivelle du phonographe à l\'étal du brocanteur et mets-la sur le piano à cylindre. Si Nino t\'a à la bonne, il peut aussi s\'occuper du garde.']);
@@ -1073,5 +1073,6 @@ BIA: Ne soyez pas bête, docteur. Il reçoit jusqu'à onze heures.${has('rouget'
 *wait 400
 Il me reste un rouget. Il n'aura servi à rien. J'aurais dû m'en douter à la couleur.
 *lose rouget` : ''}`);
+  await enquete('signature');
   await suivant('N: Palerme, le lendemain matin.');
 }

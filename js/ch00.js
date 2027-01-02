@@ -2,7 +2,7 @@
 /* CHAPITRE 1 — LISBONNE. Le mort du dernier tram. Nuit du 1er au 2 juin 1939 (pleine lune). Chapitre modèle : les autres suivent la même forme. */
 CH[0] = {
   titre: 'Le mort du dernier tram', lieu: 'Lisbonne', ville: 'Lisbonne', date: '1er juin 1939, 23 h 57', xy: [232, 640], image: 'cine_00a', debut: 'lis_tram', entree: 'def',
-  but: () => G.s.room === 'lis_tram' ? 'Un billet à mon nom, daté de demain. Le professeur Vale m\'attend au musée. S\'il est encore en état d\'attendre.' : F.lis_photo ? 'Sortir d\'ici avec la photo.' : 'Trouver ce que Vale a caché au musée, avant les hommes en gris.',
+  but: () => G.s.room === 'lis_tram' ? 'Un billet à mon nom, daté de demain. Comment le faire accepter ce soir ?' : F.lis_radio ? 'Descendre vers le dépôt. Leïla m’attend à Paris le 19 juin.' : F.lis_photo ? 'Sortir d\'ici avec la photo.' : 'Trouver ce que Vale a caché au musée, avant les hommes en gris.',
   resume: 'Le professeur Vale, spécialiste des sons anciens, donne rendez-vous à Indy dans un musée fermé. Quand Indy arrive, Vale a disparu. Dans une vitrine que personne n\'avait ouverte depuis un siècle, une photo montre Indy en train d\'ouvrir cette vitrine.',
   garde: ['billet'], acquis: { f: { police: 0, lis_photo: 1 }, inv: ['photo'] },
   async intro() {
@@ -311,6 +311,7 @@ async function choixPolice() {
 La police politique de ce pays commence toujours par interroger celui qui téléphone. Mais si personne n'appelle, ces hommes traversent la ville tranquillement.`);
   const i = await choose(['Appeler la police, et leur mettre les gabardines aux trousses.', 'Ne prévenir personne, et suivre leur piste moi-même.']); F.lis_choix = 1; F.police = i === 0 ? 1 : 0;
   if (i === 0) {
+    await ditPlan(0,5);
     await D('*walk 210 838 b\n*sfx porte'); await go('lis_verriere', 'lis_statues');
     await D('*walk 1262 918 l\n*pose touche\n*wait 450'); F.lis_ligne = 1;
     await D(`*pose chapeau
@@ -523,9 +524,10 @@ RAD: Parce que chaque fois que quelqu'un vous donnera l'heure, il voudra quelque
 *sfx declic
 *large
 *pts lis_radio 10`);
+  await enquete('rayure');
 }
 async function finLisbonne() {
-  await D('*sfx grille\nLe dépôt, puis la gare. Vale est vivant, on l\'a enlevé, et on a mis en scène sa mort pour moi.\n*walk 2606 962 b'); music('mystere');
+  sfx('grille'); await ditPlan(0,4); await D('*walk 2606 962 b'); music('mystere');
   if (!presse()) { G.hero.hf = depthH(962); G.hero.y = 930; for (const y of [1010, 1100, 1190]) { sfx('step'); await grimpe(2643, y, 700, [[2200, -100], [2950, -100], [2950, 905], [2800, 915], [2753, 929], [2631, 941], [2525, 859], [2200, 700]]); } }
   await art('cine_00b', `G: « Sorbonne, 19 juin. » Dix-huit jours à attendre. Ou à chercher.
 G: J'ai cherché. Porto, Madrid, Biarritz. Trois hôtels, trois Vale, aucun vrai.

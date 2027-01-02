@@ -17,10 +17,8 @@ LEI: On a dû dicter votre signalement au téléphone.
 G: À qui ?
 LEI: À un enfant. Pressé.
 *wait 400
-N: Deux inspecteurs remontent le quai, un carnet à la main. Ils s'arrêtent devant chaque chapeau. Bientôt le mien.
-ANG: Calogero ! Enfin !
-N: On me met dans les bras quelque chose de noir, de lourd et de vaguement humain.
-ANG: Toussez, et ne dites rien. À partir de maintenant, vous êtes le violoncelle.`);
+N: Deux inspecteurs remontent le quai, un carnet à la main. Ils s'arrêtent devant chaque chapeau. Bientôt le mien.`);
+    await enquete('chaise');
     await go('rou_couvent', 'def');
   },
 };
@@ -71,6 +69,9 @@ ANG: Bien dormi ?
 Trois heures. Comme un accordéon.
 ANG: C'est le lit de Calogero. Il s'en plaignait aussi.
 *wait 300
+*enquete eauTrain
+*enquete horaire
+*set rou_siffle
 En arrivant, j'avais laissé l'étui ouvert sous les arcades, pour l'aérer. Maintenant, il me regarde.`,
   actors: {
     ang: { c: 'ANG', x: 445, y: 905, manies: [6], talk: () => rouAngelo(), look: tour('Frère Angelo. Soixante-dix ans, des sandales, un violon. Il a menti à deux inspecteurs avec une douceur que j\'ai mis vingt ans à ne pas acquérir.', 'Il accorde son violon avant de jouer. Ça ne change rien, mais ça montre du respect.'), pensee: 'Parler à frère Angelo|Observer frère Angelo', on: { rou_petite: 'ANG: Celles de l\'arbre du fond sont meilleures. Celles-ci sont surtout décoratives.', rou_orange: 'ANG: La Présidente ! Vous avez décroché la Présidente ! ... Non, non, c\'est très bien. Elle allait finir par tuer quelqu\'un.', rou_etui: 'ANG: Portez-le comme on porte un oncle endormi. Avec affection, et loin des portes.', rou_partition: 'ANG: Je ne peux pas vous aider. Chacun doit trouver son tempo.', '*': 'ANG: Vous êtes bien aimable. J\'ai fait vœu de ne rien posséder, et ma cellule est déjà pleine.' } },

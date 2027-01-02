@@ -1,10 +1,12 @@
 # La Treizième Heure
 
-**Jouer : https://elzuzu.github.io/treizieme-heure-play/** (ordinateur, Edge ou Chrome, avec le son)
+**[Jouer à La Treizième Heure](https://elzuzu.github.io/treizieme-heure-play/)** sur ordinateur, avec Edge ou Chrome.
 
-Une aventure d'Indiana Jones à pointer et cliquer, en français et doublée (quelques répliques récentes n'ont pas de voix). Lisbonne, 1er juin 1939, dernier tram : un vieil ami donne rendez-vous à Indy dans un musée fermé.
+Lisbonne, le 1er juin 1939. Dans le dernier tram, Indy découvre un billet pour demain. Un vieil ami lui a donné rendez-vous dans un musée fermé.
 
-Clic gauche : agir. Clic droit : seconde idée d'Indy. `I` : sacoche. `Tab` : montrer ce qui s'utilise. `H` : indice. `V` : couper les voix. `Échap` : passer. La partie se sauvegarde seule, dans le navigateur.
+L’aventure se joue en français, avec sous-titres et doublage. En gros plan, clique sur les repères ou utilise les touches `1` et `2`. Le carnet conserve les pièces découvertes. Ouvre-le avec `T` ou `L` pour retrouver le fil de l’enquête.
+
+Le clic gauche exécute l’action proposée. Le clic droit donne une seconde idée à Indy. Utilise `I` pour la sacoche, `Tab` pour les objets utilisables, `H` pour un indice, `V` pour les voix et `Échap` pour passer une scène. La partie se sauvegarde automatiquement dans le navigateur.
 
 ## Histoire de fan
 

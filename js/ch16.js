@@ -8,7 +8,7 @@ C('THO', 'Barnaby Thorne', '#b8d0f0', null); C('ODI', 'Odile Fauvel', '#f0b8d0',
 
 CH[16] = {
   titre: 'L\'homme qui vendait demain', lieu: 'Villa Malaspada, près de Catane', ville: 'Catane', date: '16 juillet 1939, 22 h 30', image: 'cine_16a', debut: 'vil_grille', entree: 'def', garde: ['ter_carton'],
-  but: () => F.vil_parti ? 'Éteindre le soleil, et partir.' : F.vil_ordre ? 'Occuper quarante hommes en gris jusqu\'au matin, dans une gare qui n\'existe pas.' : F.vil_vale ? 'Sortir du laboratoire. Quarante hommes attendent derrière la porte.' : F.vil_verrou ? 'Trouver Vale, de l\'autre côté du miroir.' : F.vente ? 'Reprendre à l\'autre Jones la clé du miroir.' : F.vil_masques ? 'Apprendre ce que Kessler vend, exactement.' : G.s.seen['room:vil_cuisine'] ? 'Servir le champagne, et découvrir qui se cache sous quel masque.' : 'Entrer à la villa, sans être annoncé.',
+  but: () => F.vil_parti ? 'Éteindre le soleil, et partir.' : F.vil_ordre ? 'Occuper quarante hommes en gris jusqu\'au matin, dans une gare qui n\'existe pas.' : F.vil_vale ? 'Sortir du laboratoire. Quarante hommes attendent derrière la porte.' : F.vil_verrou && G.s.room === 'vil_laboratoire' ? 'Vale est ici. Lui faire expliquer ce qu’il prépare avec Kessler.' : F.vil_verrou ? 'Trouver Vale, de l\'autre côté du miroir.' : F.vente ? 'Reprendre à l\'autre Jones la clé du miroir.' : F.vil_masques ? 'Apprendre ce que Kessler vend, exactement.' : G.s.seen['room:vil_cuisine'] ? 'Servir le champagne, et découvrir qui se cache sous quel masque.' : 'Entrer à la villa, sans être annoncé.',
   resume: 'Dans une villa gardée par des monstres de pierre, cinq acheteurs masqués se disputent la nouvelle de demain. Kessler ne prédit rien : il promet, puis il fait livrer. Demain, à 23 h 57, sous l\'Etna, un orgue de pierre parlera avec des voix volées. Vale y travaille. Il a suivi la seule voix qu\'il voulait entendre.',
   acquis: { f: { vente: 'accuse', vil_double: 'engage', vil_troupe: 1 }, inv: ['catalogue'] },
   async intro() { music('villa'); await go('vil_grille', 'def'); },
@@ -47,7 +47,7 @@ OBJ(16, 'bas', 'Découvrir qui mange au sous-sol', () => F.vil_assiettes, () => 
 OBJ(16, 'demain', 'Apprendre ce que Kessler vend', () => F.vil_masques, () => F.vente, ['Il répond à toutes les questions. C\'est même le plus inquiétant.', 'Il faut savoir deux choses : pourquoi cette heure-là, et à quel endroit.', 'Demande à Kessler « Pourquoi 23 h 57 ? » et « Où cela ? », puis laisse-le reprendre sa vente. Les deux choix mènent au catalogue.']);
 OBJ(16, 'miroirs', 'Suivre Kessler', () => F.vente, () => G.s.seen['room:vil_miroirs'], ['Kessler n\'est pas resté pour les petits fours.', 'Au fond du salon, une porte n\'est plus gardée.', 'Passe la double porte du salon vert : elle mène à la galerie des miroirs.']);
 OBJ(16, 'double', 'Reprendre la clé du miroir', () => F.vente && G.s.seen['room:vil_miroirs'], () => F.vil_verrou, vilIndices('L\'autre Jones a la clé. Il a aussi un rôle, une malle, et beaucoup d\'amour-propre.', 'Fouille sa malle et lis ses six pages. Puis reparle-lui : ta façon de faire est au bout de la conversation.', () => parVoie({ ruse: 'Propose de demander aux gardes lequel est le vrai, puis joue Jones plus mal que lui. Réponds comme les six pages : un temps avant les serpents, « Je ne suis pas à vendre, monsieur », et un regard vers le public.', equipe: 'Demande à Leïla d\'éteindre. Un reflet renvoie la lumière, un comédien cligne des yeux : amène le rayon jusqu\'au masque en basculant les miroirs.', action: 'Propose-lui la scène du duel. Gagné ou perdu, il voudra saluer.' })));
-OBJ(16, 'labo', 'Retrouver Vale, puis sortir du laboratoire', () => F.vil_verrou, () => F.vil_ordre, ['La clé ouvre le grand miroir. Écoute Vale jusqu\'au bout, surtout quand il s\'en va.', '« Le jour, l\'heure, la minute. » Et la seule voix qu\'on n\'ait jamais gravée. Leïla a justement quelque chose dans un sac en papier.', 'Écoute tout ce que Vale a à dire, puis propose-lui de venir avec vous. Kessler le fait partir, et Leïla te donne son disque : pose-le sur le pupitre et copie la voix. Ouvre la porte blindée : 17 à droite, 23 à gauche, 57 à droite. Puis retourne au pupitre, et envoie tout le monde à la gare.']);
+OBJ(16, 'labo', 'Obtenir les explications de Vale et sortir du laboratoire', () => F.vil_verrou, () => F.vil_ordre, ['La clé ouvre le grand miroir. Écoute Vale jusqu\'au bout, surtout quand il s\'en va.', '« Le jour, l\'heure, la minute. » Et la seule voix qu\'on n\'ait jamais gravée. Leïla a justement quelque chose dans un sac en papier.', 'Écoute tout ce que Vale a à dire, puis propose-lui de venir avec vous. Kessler le fait partir, et Leïla te donne son disque : pose-le sur le pupitre et copie la voix. Ouvre la porte blindée : 17 à droite, 23 à gauche, 57 à droite. Puis retourne au pupitre, et envoie tout le monde à la gare.']);
 OBJ(16, 'train', 'Faire partir un train qui ne roule pas', () => F.vil_ordre, () => F.vil_parti, ['Quarante hommes assis attendent un départ. Personne ne tient mieux en place que des gens à qui l\'on annonce un départ. Il faut des professionnels.', 'Les trois comédiens de la cave cherchent un public. Pour le labyrinthe, relis le socle du griffon. Pour le départ, l\'ordre compte : Thorne l\'a appris à Leeds.', 'Engage les comédiens à la cave. Au labyrinthe : le nain, puis là où il n\'y a rien, puis celui qui creuse. À la gare, donne la casquette rouge à Thorne, puis : l\'annonce (parle-leur), le sémaphore, le sifflet de la locomotive, et le poste d\'aiguillage.']);
 OBJ(16, 'soleil', 'Éteindre le soleil', () => F.vil_parti, () => false, ['Dans cette gare, il fait jour parce que quelqu\'un l\'a décidé.', 'Aube, midi, nuit : tout tient dans une manette.', 'Sers-toi du projecteur, à gauche du quai.']);
 
@@ -539,6 +539,7 @@ COM: Je lis ce qui est écrit. « Demain, vingt-trois heures cinquante-sept. La 
 KES: Treize enregistrements sont prêts, sous la montagne. L'acquéreur choisira celui qu'on entendra d'abord. Les autres viendront ensuite. Mais on ne croit jamais que le premier.
 *wait 500
 Les cinq fauteuils ont grincé en même temps.`);
+  await enquete('lots');
   if (F.dette) await D(`COM: Avant d'aller plus loin. Monsieur Jones.
 *wait 300
 COM: Vous me devez une expertise. Signée, à la date de mon choix. C'est maintenant.
@@ -1337,7 +1338,8 @@ C'est ici que demain a déjà eu lieu.
 *wait 300
 Et dans le wagon, bien droits, leur sac sur les genoux, quarante hommes en gris attendent le départ.
 SBI: Wann geht's los?
-« Quand est-ce qu'on part ? » Ils ne vont pas rester sages longtemps.`),
+« Quand est-ce qu'on part ? » Ils ne vont pas rester sages longtemps.
+*enquete vignes`),
   actors: {
     lei: { c: 'LEI', x: 860, y: 905, flip: true, manies: [7], if: () => 1, talk: () => vilLeilaGare(), look: 'Elle a la moitié du visage au soleil levant et l\'autre dans la nuit. C\'est la seule personne au monde à qui j\'aie vu ça.', pensee: 'Parler à Leïla > Reparler à Leïla|Regarder Leïla dans cette lumière' },
   },
@@ -1474,6 +1476,7 @@ PAT: Chez ma sœur ! À Syracuse ! Elle mange, elle !
 ${F.vil_cadre ? 'Leïla a posé le cadre sur son épaule. Elle a coupé quarante mètres de fil en passant, et les monstres se sont tus.' : 'Leïla est redescendue à la cave chercher quelque chose. Elle en revient avec un cadre doré, sans tableau, et quarante mètres de fil.\nC\'était un cheval ?\nLEI: Le cheval est resté. Il avait l\'air soulagé.'}
 *wait 500
 Dehors, il fait vraiment nuit. Là-haut, le volcan respire. Et sur la route qui monte, deux feux rouges s'éloignent, sans se presser.
+LEI: Le faux train pour les gardes. Les deux feux rouges, là-haut, c’est la vraie voiture.
 LEI: Vingt-deux heures.
 Il est deux heures du matin.
 LEI: Non. C'est ce qui nous reste.

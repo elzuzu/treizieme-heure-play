@@ -3,18 +3,12 @@
 C('PLE', 'Donna Assunta', '#e8c8d8', null);
 CH[8] = {
   titre: 'Les saints sans visage', lieu: 'Palerme', ville: 'Palerme', date: '26 juin 1939, au matin', image: 'cine_08a', debut: 'pal_garage', entree: 'def',
-  but: () => F.cir_carnet ? 'Quitter la crypte avant dix heures, avec un mort, un carnet et mon visage.' : F.cir_niche ? 'Ouvrir le cabinet des visages, dans la crypte.' : G.s.seen['room:pal_catacombes'] ? 'Rendre leurs noms aux morts des catacombes. La porte du graveur est à ce prix.' : 'Trouver Maestro Ceraulo, graveur, enterré samedi, visible jusqu\'à onze heures.',
+  but: () => F.cir_carnet ? 'Quitter la crypte avant dix heures, avec un mort, un carnet et mon visage.' : F.cir_niche ? 'Ouvrir le cabinet des visages, dans la crypte.' : G.s.seen['room:pal_catacombes'] ? 'Rendre leurs noms aux morts des catacombes. La porte du graveur est à ce prix.' : F.cir_bon ? 'Trouver Ceraulo avant le départ des caisses à dix heures.' : 'Passer par la ruelle et retrouver le graveur sous le palais Roccaviva. Fin des visites à onze heures.',
   resume: 'Le poinçon de la lune de cuivre mène à Maestro Ceraulo, graveur et cirier, officiellement mort depuis samedi. Il fabrique les visages des faux morts de Kessler. Il en a fait deux de Jones : un pour porter, l\'autre pour enterrer.',
   garde: [], acquis: { f: { cire: 'mort' }, inv: [] },
   async intro() {
     music('crypte');
-    await art('cine_08a', `N: Palerme, lundi 26 juin 1939, dix heures moins vingt.
-G: Voilà. C'est moi.
-*wait 500
-G: Je m'étais toujours demandé de quoi j'aurais l'air, une fois mort. Bien coiffé, apparemment.
-G: Il a les yeux fermés, il ne dit rien, il ne perd pas son chapeau. Tout le monde va le préférer.
-*wait 500
-N: Il faut reprendre un peu plus tôt. Vers huit heures, dans un garage.`);
+    await enquete('renaud');
     await go('pal_garage', 'def');
   },
 };
@@ -38,7 +32,7 @@ RELIQUE('dent_dragon', 8, 'la dent de dragon', 'Achetée une fortune en 1761 par
 COUPURE('journal_pal26', 8, 'Le journal du 26 juin 1939', 'Le roi et la reine d\'Angleterre sont rentrés jeudi à Southampton. En Amérique, le président Roosevelt leur a fait servir des saucisses dans du pain. Londres parle d\'une amitié solide. On ne dit rien de la moutarde.\nÀ New York, mercredi, Joe Louis remet son titre en jeu contre Tony Galento, cafetier, qui ne cache pas son goût pour la bière.\nCuriosité : un milliardaire achète un quotidien, pour que la vérité y soit enfin dite. Il a commencé par la rubrique des milliardaires.');
 
 /* ---------- objectifs ---------- */
-OBJ(8, 'camion', 'Réparer le camion de Nino', () => 1, () => F.cir_camion, ['Le moteur a perdu une courroie. Nino connaît un marchand, à cent kilomètres.', 'Il faut du cuir long et solide. Tout un mur du garage en est couvert.', 'Prends une sangle parmi les harnais, sur le mur de gauche, et mets-la sur le moteur du camion.']);
+OBJ(8, 'camion', 'Réparer le camion de Nino', () => F.cir_bon || F.cir_carnet, () => F.cir_camion, ['Le moteur a perdu une courroie. Nino connaît un marchand, à cent kilomètres.', 'Il faut du cuir long et solide. Tout un mur du garage en est couvert.', 'Prends une sangle parmi les harnais, sur le mur de gauche, et mets-la sur le moteur du camion.']);
 OBJ(8, 'palais', 'Entrer dans le palais', () => 1, () => G.s.seen['room:pal_palais'], ['Quelqu\'un, dans cette ruelle, voit passer tous les enterrements.', 'Donna Assunta pleure pour de l\'argent. Elle voudrait qu\'on la fasse pleurer gratis.', 'Parle au balcon, demande la clé du palais, et raconte d\'où vient ton prénom. Puis prends la clé dans le panier et ouvre la porte rouge.']);
 OBJ(8, 'gris', 'Passer le garde du palais', () => F.cir_vuotto, () => F.cir_otto, ['Il est très patient. Trop.', 'Il ne cligne pas des yeux, il brille, et il sent le miel.', 'Parle-lui trois fois, ou regarde-le de très près. Un coup de fouet donne la réponse plus vite.']);
 OBJ(8, 'voute', 'Descendre sous le palais', () => F.cir_otto, () => G.s.seen['room:pal_catacombes'], ['Un garde en cire ne garde pas grand-chose.', 'Il se tenait devant une voûte. Il en sort un air frais, avec un peu d\'encens.', 'Au fond du palais, passe la voûte sous l\'escalier.']);
@@ -58,12 +52,7 @@ R('pal_garage', {
   obs: [],
   fg: [],
   entry: { def: [420, 900, 'r'], pal_ruelle: [1690, 760, 'l'], fin: [900, 900, 'r'] },
-  first: `Le garage de Nino. Le théâtre des pupi y dort, sur quatre roues.
-NIN: Le petit théâtre, dottore ! Celui pour les villages. Ici, au moins, personne ne l'a loué.
-LEI: Marsala est à cent trente kilomètres. Avec ce camion, comptez la journée.
-NIN: Avec ce camion, comptez d'abord le camion.
-*wait 300
-Avant Marsala, il me faut un mort. Il reçoit jusqu'à onze heures.`,
+  first: `NIN: Le petit théâtre, dottore ! Celui pour les villages. Ici, au moins, personne ne l'a loué.`,
   actors: {
     nin: { c: 'NIN', x: 1010, y: 815, manies: [7], if: () => !F.cir_fini, talk: () => cirNino(), look: () => D(cirAmi() ? 'Il a mis une chemise propre pour la mécanique. Il dit que le moteur est sensible à la politesse.' : 'Il me répond quand je lui parle. Il finit même ses phrases. C\'est très froid.'), pensee: 'Parler mécanique avec Nino > Reparler à Nino|Regarder Nino', on: { courroie_cir: 'NIN: Pas sur moi, dottore. Sur le moteur.', cle_soleil: 'NIN: La porte rouge ! Petit, je jetais des cailloux au soleil. Il ne m\'en a jamais voulu.', masque_cir: 'NIN: Oh. ... Il est bien. Il est mieux que vous le matin.', brioche_cir: 'NIN: Ne me la montrez pas si c\'est pour la donner à un autre.', '*': 'NIN: Ça n\'entre pas dans un moteur. Et j\'ai déjà vu entrer beaucoup de choses.' } },
     lei: { c: 'LEI', x: 1395, y: 822, flip: true, if: () => !F.cir_dedans, talk: () => cirLeila(), look: 'Elle écoute le moteur sans le toucher, et elle lui parle à voix basse. Je n\'écoute pas. Ça a l\'air personnel.', pensee: 'Demander à Leïla son diagnostic > Déranger encore Leïla|Regarder Leïla écouter le moteur', on: { courroie_cir: () => cirReparer(), '*': 'LEI: Si ce n\'est pas une courroie, ça attendra.' } },
@@ -336,7 +325,7 @@ Au fond, sous l'escalier, un homme en gris monte la garde. Il nous a vus. Il ne 
   props: {
     pesee: { img: 'pr_cir_pesee', x: 1370, y: 925, h: 395, if: () => F.cir_pesee },
     ottocire: { img: 'pr_cir_otto', x: 2310, y: 806, h: 310, ombre: 0, get z() { return OTTO.c ? 700 : 806; }, get clip() { return OTTO.c ? [[2400, 738], [2400, 520], [2425, 490], [2480, 470], [2535, 490], [2558, 520], [2558, 738]] : null; }, if: () => F.cir_ottotombe && OTTO.c < 2 },
-    caisses: { img: 'pr_cir_caisses', x: 1368, y: 830, h: 185, n: 'les caisses', if: () => !F.cir_charge && !F.cir_pesee, at: [1368, 868, 'b'], look: tour('Trois caisses neuves, sans aucune marque. Dans de la paille, on devine un front.', 'Le bon de livraison est plié sous la corde. « Marsala. Au frais. À charger lundi, dix heures. »\nDix heures. Je regarde ma montre.\n*set cir_bon'), open: 'Une tête de notaire, une tête d\'archevêque, une tête que je ne connais pas et qui a l\'air de s\'en excuser. Je remets la paille.', push: 'Je les pousse d\'un pouce. Elles me repoussent d\'autant.', pensee: { open: 'Ouvrir la caisse du dessus', look: 'Examiner les caisses' } },
+    caisses: { img: 'pr_cir_caisses', x: 1368, y: 830, h: 185, n: 'les caisses', if: () => !F.cir_charge && !F.cir_pesee, at: [1368, 868, 'b'], look: tour('Trois caisses neuves, sans aucune marque. Dans de la paille, on devine un front.', 'Le bon de livraison est plié sous la corde. « Marsala. Au frais. À charger lundi, dix heures. »\nDix heures. Je regarde ma montre.\n*set cir_bon\n*enquete chargement'), open: 'Une tête de notaire, une tête d\'archevêque, une tête que je ne connais pas et qui a l\'air de s\'en excuser. Je remets la paille.', push: 'Je les pousse d\'un pouce. Elles me repoussent d\'autant.', pensee: { open: 'Ouvrir la caisse du dessus', look: 'Examiner les caisses' } },
   },
   hs: {
     clavecin: { n: 'le clavecin', p: [[128, 640], [160, 630], [415, 485], [500, 495], [488, 650], [548, 655], [548, 725], [530, 820], [130, 830]], at: [410, 905, 'b'], look: 'Un clavecin de 1740, laque noire et chinoiseries. Le prince accompagnait ses créanciers jusqu\'à la porte en musique.', use: () => D(F.cir_plaques ? '*sfx applaudir\nUn menuet, presque entier. Leïla ferme les yeux. À la fin, elle les rouvre un peu vite.\nLEI: Vous avez d\'autres qualités, Jones.' : `*sfx faux
@@ -587,6 +576,7 @@ GRA: Vous étiez en deux exemplaires. J'avais prévenu Bianca : on m'a payé pou
 *sfx cloche
 Dix heures moins le quart, au clocher.
 GRA: À dix heures, ils viennent chercher les caisses. D'habitude, je faisais le mort.
+*enquete chargement
 *pts cir_carnet 15`);
 }
 async function cirGraveur() {
@@ -628,6 +618,7 @@ GRA: Il y avait un homme en gris derrière lui, et un autre derrière le premier
 GRA: Il m'a demandé si la cire pouvait garder un rire. Je lui ai dit : la bouche, oui. Le rire, non.
 GRA: Il a noté ma réponse. Il a mis longtemps à l'écrire.` },
     { q: 'Vous n\'auriez pas vu un mécanicien qui chante faux ?', if: () => F.cir_mange && (F.cir_turi || F.opr_turi), a: `GRA: Turi ! Il a réparé mon réchaud. Il chantait Verdi, monsieur, comme on descend un piano par la fenêtre.
+*set cir_entenduTuri
 GRA: Ils l'ont emmené à la thonerie, à Marsala. Il y a une machine à glace qui tombe en panne. La cire a besoin de froid.
 *set cir_turisait` },
     { q: 'Où vont les caisses ?', if: () => F.cir_mange, a: `GRA: À Marsala, dans une thonerie fermée. De là, elles partent en barque. Je ne sais pas où.
@@ -962,6 +953,7 @@ La cour. Tout le monde y est, même le mort.
 ${voie('action') ? 'Leïla a sorti Ceraulo par la porte du palais, à petits pas, une ombrelle à la main. On les a salués deux fois.\n' : ''}GRA: ${F.voie === 'equipe' ? 'Deux cents personnes, monsieur. J\'ai compté par le trou de la serrure.\nGRA: C\'était beau. J\'ai pleuré, monsieur. De l\'intérieur.' : 'Du soleil. De face. J\'avais oublié que ça chauffe des deux côtés du nez.'}
 LEI: Le carnet dit les visages. Il manque les dates et les bateaux.
 C'est dans le registre, à la thonerie de Marsala.
+*enquete thon
 LEI: Et lui ? Que fait-on de lui ?
 *wait 500
 Ceraulo lisse sa blouse. Il attend, comme un homme dont on a déjà décidé une fois.

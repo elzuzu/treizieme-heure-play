@@ -822,7 +822,7 @@ Nous n'avons rien à nous dire. Il a tout raconté au concierge.`), pensee: { us
     armoire: { n: 'l\'armoire', p: [[10, 70], [195, 65], [320, 90], [325, 730], [40, 745]], at: [350, 860, 'l'], exit: () => hotSort(), son: 'bois', look: 'Une armoire sans fond. Derrière les manteaux, il y a le couloir du deuxième. C\'est la porte de service de la suite.', pensee: 'Sortir par l\'armoire|Regarder dans l\'armoire' },
     sismo: { n: 'le sismographe', r: [360, 290, 325, 150], at: [620, 800, 'b'], look: tour('Une plume, un rouleau de papier, une ligne tranquille. Et toutes les nuits, vers onze heures cinquante-sept, un petit tremblement, toujours le même.\nIci, à Palerme, il ne se passe rien à cette heure-là. J\'ai vérifié en dormant.', 'Il écoute quelque chose de très loin. Il a une patience de médecin.'), use: 'Je saute à pieds joints. La plume sursaute. Quelque part, un savant de Catane va téléphoner à un autre savant.', pensee: { use: 'Sauter à côté du sismographe', look: 'Lire le tracé' } },
     tableau: { n: 'le tableau', r: [460, 60, 250, 225], look: 'L\'Etna, à l\'huile, avec un village devant. Encore un volcan. Il y a des gens qui collectionnent les canards.' },
-    carte: { n: 'la carte de Sicile', r: [745, 210, 305, 200], at: [840, 800, 'b'], look: tour('Une carte de l\'île. Trois petits trous d\'épingle : Palerme, la côte de Marsala, l\'Etna. On a retiré les épingles. On a oublié les trous.', 'La carte vient de l\'Institut militaire. Elle porte la mention « Exemplaire unique ». Il y en avait une autre dans le bureau du concierge.') },
+    carte: { n: 'la carte de Sicile', r: [745, 210, 305, 200], at: [840, 800, 'b'], look: tour('Une carte de l\'île. Trois petits trous d\'épingle : Palerme, la côte de Marsala, l\'Etna. On a retiré les épingles. On a oublié les trous.\n*set hot_carte_trous', 'La carte vient de l\'Institut militaire. Elle porte la mention « Exemplaire unique ». Il y en avait une autre dans le bureau du concierge.') },
     coupe: { n: 'la coupe géologique', r: [1115, 205, 195, 180], look: 'Des couches jaunes, rouges, bleues. Du calcaire, de l\'argile, de la lave. Et au crayon, au milieu de la montagne, un petit carré, avec un point d\'interrogation.' },
     relief: { n: 'le plan-relief', p: [[550, 520], [690, 400], [1140, 390], [1285, 500], [1240, 560], [600, 560]], at: [780, 800, 'b'], look: tour('La Sicile en plâtre, trois mètres de long. Quelqu\'un a mis une vraie cendre sur l\'Etna. J\'y passe le doigt : elle est fine comme de la farine.', 'Une société de géologie, disait le registre. Ça explique les cartes, les caisses et le bruit. Pour une couverture, c\'est du travail soigné.\nJe n\'y regarde pas de plus près.'), pensee: 'Examiner la maquette > Toucher le volcan' },
     pieds: { n: 'la grande table', p: [[585, 565], [1275, 565], [1230, 680], [600, 680]], look: 'Des pieds en balustre, une traverse. En dessous, une pantoufle, un noyau de pêche et six pages dactylographiées : « Jones se réveille. »' },
@@ -1200,6 +1200,7 @@ LEI: Le concierge vous a signalé à la police. Il m'a chargée de vous dire que
 Lisez ça.
 *wait 400
 LEI: « Au théâtre. » Lequel ?
+*enquete erratum
 ${N}: Il y en a un grand et un petit. Le grand répète à cinq heures. Un ténor. Tout Palerme veut l'entendre.
 LEI: Celui qui ne respire pas ?
 Qui vous a dit ça ?

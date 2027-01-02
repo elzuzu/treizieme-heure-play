@@ -16,9 +16,8 @@ CH[4] = {
 N: Le cylindre de Vale annonce un naufrage. « Le 23. Cent douze billets. » C'est demain.
 G: L'hydravion nous a posés à trois heures. J'ai demandé l'heure à trois passants. J'ai eu trois réponses.
 LEI: En avril, la Résidence a avancé toutes les montres du pays. Tunis a une heure d'avance sur Paris, sur Rome et sur Berlin. Personne ne s'en est remis.
-N: Au port, un seul bateau prend des passagers à l'aube : le vapeur de Malte. Ici, on dit « le bac ». Cent douze places. Toutes prises.
-G: J'ai prévenu le guichet, la douane et la gendarmerie maritime. J'ai obtenu deux cafés et une chaise.
-N: Personne ne croit aux naufrages la veille.`);
+N: Au port, un seul bateau prend des passagers à l'aube : le vapeur de Malte. Ici, on dit « le bac ». Cent douze places. Toutes prises.`);
+    await enquete('quai');
     await go('air_tunis', 'def');
   },
 };

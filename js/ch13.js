@@ -1162,6 +1162,7 @@ ${F.rose_veillee ? 'Il me l\'a rendue. Il aurait pu partir avec. Je n\'aurais ri
 }
 async function feuDepart() {
   if (!F.feu_vutraces || !F.feu_paye) return D(!F.feu_vutraces ? 'LEI: Sans savoir par où il est parti ? Il y a des traces dans le sable, Jones. Vous êtes payé pour lire ce genre de choses.' : 'LEI: Et l\'auberge ? S\'il est passé dire au revoir à quelqu\'un, c\'est là.');
+  await enquete('noeud');
   if (F.feu_promis && !F.feu_midi) {
     await D('LEI: Vous n\'oubliez rien ?'); const i = await choose(['Sonner midi.', 'Kessler a deux heures d\'avance. Nous partons.']);
     if (i === 0) await feuMidi(); else { F.feu_midi = 0; await D(`LEI: Vous aviez promis.
@@ -1175,7 +1176,7 @@ LEI: J'ai capté la vedette pendant que vous dormiez. Trois mots : « Messine. L
 Quel train ?
 LEI: Il a dit « le train », comme on dit « le volcan ». Il n'y en a qu'un.
 PAS: Messine, je veux bien. Mais après, c'est la dernière fois.`);
-  await suivant('LEI: Vous croyez qu\'il est parti le chercher, ou le rejoindre ?\nJe crois qu\'il ne le sait pas lui-même. Et ça ne me rassure pas.');
+  await suivant('LEI: Vous croyez que Vale est parti chercher Kessler, ou le rejoindre ?\nJe crois qu\'il ne le sait pas lui-même. Et ça ne me rassure pas.');
 }
 async function feuMidi() {
   F.feu_midi = 1; gagne('feu_midi', 15); await D(`Je dénoue le nœud papillon. Je le mets dans ma poche.

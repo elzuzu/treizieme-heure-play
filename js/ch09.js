@@ -8,14 +8,7 @@ CH[9] = {
   garde: ['registre'], acquis: { f: { page: 'entiere' }, inv: ['registre'] },
   async intro() {
     music('lagune');
-    await art('cine_09a', `N: Lagune de Marsala, 26 juin 1939. Il est bientôt sept heures, et le soleil descend.
-G: Il est à l'heure. Moi, je suis en retard. On se croise.
-*wait 400
-G: Au milieu de la barque, il y a un comptable. Il meurt vendredi. C'est lui qui l'a noté, dans la colonne de droite.
-G: Au bout, il y a un douanier. Il ne dit rien. Il bat la mesure avec le genou.
-G: On m'avait dit : trois places. On ne m'avait pas dit avec qui.
-*wait 500
-N: Quatre heures plus tôt, il n'était question que de déjeuner.`);
+    await enquete('enseigne');
     await go('eau_taverne', 'def');
   },
 };
@@ -54,10 +47,7 @@ R('eau_taverne', {
   fg: [],
   entry: { def: [1095, 700, 'f'], eau_mozia: [1095, 700, 'f'] },
   first: `La taverne des Salines. Il fait frais, ça sent le vin et le thon.
-Nino garde le camion et la mule. Leïla est allée voir la lagune. Elle a dit : « Elle ne fait pas de bruit. Ça m'inquiète. »
-OST: Asseyez-vous ! Il y a déjà deux clients, je ne peux pas être partout !
-*wait 300
-La voix vient de la cuisine. Je compte les clients. J'en trouve un.`,
+*enquete soupes`,
   actors: {
     fau: { c: 'FAU', x: 880, y: 812, flip: true, manies: [6], if: () => !G.s.seen['room:eau_tonnara'] && !F.sel_fauquai, talk: () => selFaussaire(), look: tour('Costume blanc, panama, une main qui dessine toute seule sur la nappe. On dirait un artiste qui attend des excuses.', 'Il vient de signer l\'addition. Avec le nom du maire.'), pensee: 'Aborder l\'homme au panama > Reparler au faussaire|Observer l\'homme au panama', on: { avis_sel: 'FAU: « Embarquation »... Qu\'on m\'apporte un siège.', bonbonne_sel: 'FAU: Une œuvre mineure. J\'étais jeune, et l\'étiquette aussi.', laissez_sel: 'FAU: Ne me le rendez pas. Un artiste ne reprend pas ses enfants.', photo: 'FAU: Six doigts ! C\'est elle. C\'est la machine. Elle met des doigts partout, comme un pâtissier met du sucre.', carnet_cire: 'FAU: Ceraulo ! Un grand homme. On me dit qu\'il est mort. J\'ai fait sa couronne. Enfin, le ruban.', '*': 'FAU: C\'est un vrai. Je ne peux rien pour vous.' } },
   },
@@ -426,10 +416,12 @@ QUA: Je ne peux pas rester avec l'uniforme. Je vais tout avouer. J'ai déjà com
 DOU: Je ne peux pas rester avec l'homme au panama. Nous sommes lundi : si je le vois, je l'arrête.
 FAU: Qu'on ne laisse pas la bonbonne avec le comptable. Quand il a peur, il compte les gorgées.
 PAS: Ni avec l'autre. Il souffle dedans.
+LEI: Je passe à pied pendant que l’eau est basse. Prenez le comptable et retrouvez-moi de l’autre côté.
 *vers LEI 1400 560
 *set sel_embarque
 *geste LEI 3
 Leïla est déjà partie à pied, par la chaussée. Elle fait signe que c'est par là.`);
+  await enquete('gue');
   const ok = await essai('traversee', { titre: 'Trois places', aide: 'Deux passagers à la fois, plus Indy. Cliquez pour embarquer ou débarquer. Attention à qui reste avec qui.', passagers: ['Quaglia', 'Bellafirma', 'le brigadier', 'la bonbonne'], conflits: [[0, 2, 'Quaglia a déjà avoué une dette de 1911. Il ne faut pas le laisser avec l\'uniforme.'], [1, 2, 'Le brigadier sort ses menottes. Bellafirma lui propose de les refaire en mieux.'], [0, 3, 'Quaglia compte les gorgées. Il en est à quatre.'], [2, 3, 'Le brigadier souffle dans le goulot pour avoir un la. On nous entendrait jusqu\'à Trapani.']], places: 2, rives: ['Les salines', 'La thonerie'] });
   if (!ok) return D('PAS: Revenez quand vous serez d\'accord entre vous.');
   /* le dernier voyage : tout le monde est à bord, le brigadier devant, le dos tourné au panama */

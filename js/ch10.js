@@ -1128,6 +1128,8 @@ PAS: On rentre.
 *wait 700
 Il l'a dit tout bas, vers l'eau. Pas vers nous.
 *wait 900
-La lagune ne fait pas un rond.`); lose('moz_plan', 'moz_dessin', 'moz_notes');
+La lagune ne fait pas un rond.`);
+  await enquete('dessin');
+  lose('moz_plan', 'moz_dessin', 'moz_notes');
   await suivant('G: Trapani, Rome, Brindisi, Athènes, Istanbul. Six jours, quatre hydravions, et une boîte bleue que personne n\'a voulu peser.');
 }

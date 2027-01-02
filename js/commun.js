@@ -142,7 +142,7 @@ function viderSac(n) { const g = new Set([...(CH[n].garde || [])]); G.s.inv = G.
 async function depart(n, o = {}) {
   const c = CH[n]; if (!c) throw new Error('chapitre inconnu ' + n);
   if (o.reprise || n === 0) reprendrePlaces();
-  if (o.reprise) { const vieux = G.s, s = newState(); s.mode = vieux ? vieux.mode : 'c'; s.act = n; G.ended = false; G.started = true; G.s = s; if (vieux) { s.rel = vieux.rel || []; s.fins = vieux.fins || []; } for (let k = 0; k < n; k++) if (CH[k] && CH[k].acquis) { Object.assign(s.f, CH[k].acquis.f || {}); for (const i of CH[k].acquis.inv || []) if (!s.inv.includes(i)) s.inv.push(i); } if (vieux && vieux.f && vieux.f.voie) s.f.voie = vieux.f.voie; if (o.voie) s.f.voie = o.voie; G.busy = true; UI.busy(true); }
+  if (o.reprise) { G.log = []; const vieux = G.s, s = newState(); s.mode = vieux ? vieux.mode : 'c'; s.act = n; G.ended = false; G.started = true; G.s = s; if (vieux) { s.rel = vieux.rel || []; s.fins = vieux.fins || []; } for (let k = 0; k < n; k++) if (CH[k] && CH[k].acquis) { Object.assign(s.f, CH[k].acquis.f || {}); for (const i of CH[k].acquis.inv || []) if (!s.inv.includes(i)) s.inv.push(i); } if (vieux && vieux.f && vieux.f.voie) s.f.voie = vieux.f.voie; if (o.voie) s.f.voie = o.voie; G.busy = true; UI.busy(true); }
   G.s.act = n; G.held = null; viderSac(n); UI.inv(); LS.set('loin', Math.max(n, LS.get('loin') || 0)); G.skip = false;
   const motif = LIAISONS[n];
   if (motif) G.log.push([c.lieu, motif]);

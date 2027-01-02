@@ -1007,13 +1007,14 @@ LEI: Je ne vous ai pas demandé votre avis.
 VAL: Non. C'est juste.
 *wait 500
 Elle le glisse au fond de son sac, sous les lampes de rechange. Vale regarde le sac un peu trop longtemps.`);
+  await ditPlan(11,F.disque === 'vale' ? 10 : 9);
+  await enquete('aiguille');
   await D(`*wait 600
-VAL: Le disque n'est pas seul. Ils ont construit plusieurs orgues, dans la pierre. Mozia n'en est qu'un bout. Il existe une carte.
-Où ?
 VAL: Alexandrie. Le docteur Fahmy l'a sous la main, et il ne sait pas que c'est une carte.
 *wait 400
-VAL: Je viens avec vous. Enfin, je viens derrière vous. Je lui ai emprunté un livre, en 1933. Je préférerais croiser Kessler.
-Et les douze pavillons ?
+VAL: Je viens avec vous. Enfin, je viens derrière vous. Je lui ai emprunté un livre, en 1933. Je préférerais croiser Kessler.`);
+  await ditPlan(11,6,7);
+  await D(`Et les douze pavillons ?
 VAL: Madame Telsiz a un marteau et une liste. Je suis en haut de la liste. Il vaut mieux que je ne sois plus là quand elle descendra.
 *wait 800
 *sfx goutte

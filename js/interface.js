@@ -65,6 +65,7 @@ if (!HEADLESS) UI = (() => {
   }
   function bouge(e) {
     [mx, my] = pos(e); if (G.pad) { G.pad = false; document.body.classList.remove('manette'); focusT = null; }
+    if (G.enCours) { G.enCours.sur = ciblePlan(mx, my); return; }
     if (press && !press.tire && !G.held && press.b === 0 && Math.hypot(mx - press.x, my - press.y) > 12) { press.tire = true; prendre(press.id); }
     if (G.held && sacOn && !dansSac(mx, my)) sac(false); if (G.held) hold(); survol();
   }
@@ -76,7 +77,7 @@ if (!HEADLESS) UI = (() => {
     stage = $('#stage'); cv = $('#cv'); cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; fit(); addEventListener('resize', fit); requestAnimationFrame(frame);
     addEventListener('pointermove', bouge); addEventListener('pointerup', relache); addEventListener('pointercancel', () => { sol = false; poser(); });
     cv.addEventListener('contextmenu', e => { e.preventDefault(); [mx, my] = pos(e); if (G.held) return poser(); if (G.busy && !G.approach) { passer(); return; } if (G.room && G.started) clicScene(false, true); });
-    cv.addEventListener('pointerdown', e => { if (e.button) return; audioStart(); [mx, my] = pos(e); if (G.busy && !G.approach) { if (G.plan && G.passY && mx > W - 360 && Math.abs(my - G.passY) < 60) skipScene(); else passer(); return; } if (!G.room || !G.started) return; const d = performance.now() - lastClick < 350; lastClick = performance.now(); clicScene(d); });
+    cv.addEventListener('pointerdown', e => { if (e.button) return; audioStart(); [mx, my] = pos(e); if (G.enCours?.prendre) { G.enCours.prendre(ciblePlan(mx,my)); return; } if (G.busy && !G.approach) { if (G.plan && !G.enCours && G.passY && mx > W - 360 && Math.abs(my - G.passY) < 60) skipScene(); else passer(); return; } if (!G.room || !G.started) return; const d = performance.now() - lastClick < 350; lastClick = performance.now(); clicScene(d); });
     addEventListener('wheel', e => { if (!libre()) return; if (e.deltaY < 0 && !sacOn) sac(true); else if (e.deltaY > 0 && sacOn) sac(false); }, { passive: true });
     addEventListener('keydown', key); addEventListener('keyup', e => { if (e.key === 'Tab') G.showHS = false; delete touches[e.key]; }); addEventListener('blur', () => { touches = {}; sol = false; G.showHS = false; });
     $('#sacb').onclick = () => { audioStart(); if (G.held) return poser(); sac(!sacOn); }; $('#gear').onclick = () => { if (G.busy && !G.approach) return; menu(true); }; $('#vx').onclick = () => { audioStart(); voixBascule(); $('#vx').blur(); }; voix();
@@ -85,6 +86,7 @@ if (!HEADLESS) UI = (() => {
   let touches = {};
   function key(e) {
     if (panneau()) { const d = $('.log'); if (e.key === 'Escape') menu(false); else if (d && !G.jeu && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { d.scrollTop += e.key === 'ArrowUp' ? -120 : 120; e.preventDefault(); } return; }
+    if (e.key === 'Escape' && passerPlan()) return;
     const k = e.key.toLowerCase(); if (k === '.' && (G.choosing || libre())) return logv(() => menu(false)); if (G.choosing) { const n = +e.key; if (n && n <= G.choosing.opts.length) $$('.choice')[n - 1].click(); return; }
     if (e.altKey && (k === 's' || k === 'l')) { e.preventDefault(); return k === 's' ? rapide() : rappel(); }
     if (e.key === 'Escape') { if (G.held) poser(); else if (sacOn) sac(false); else if (G.busy) skipScene(); else if (G.started) menu(true); return; } if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (G.busy) skipLine(); else if (e.key === ' ' && libre()) menu(true); return; }
@@ -168,9 +170,36 @@ if (!HEADLESS) UI = (() => {
   }
   function commandes() { panel('Commandes', p => { p.append(el('div', 'tab', [['Survoler', 'lire ce qu\'Indy a en tête'], ['Clic gauche', 'faire ce qu\'il pense en premier'], ['Clic droit', 'faire ce qu\'il pense en second'], ['Clic gauche maintenu', 'marcher vers le curseur'], ['Double-clic', 'courir ; sur une sortie, passer tout de suite'], ['Sacoche (I ou molette)', 'faire glisser un objet sur un autre, ou dans la scène ; barré, il ne sert pas là'], ['Flèches', 'marcher'], ['Tab', 'montrer tout ce qui s\'utilise'], ['T', 'ce qu\'il reste à faire'], ['H', 'chercher un indice'], ['Point (.)', 'relire les dialogues, même au moment de répondre'], ['Entrée, Échap', 'réplique suivante, passer la scène'], ['Espace', 'pause'], ['Alt+S, Alt+L', 'sauvegarde rapide, la reprendre'], ['V', 'couper ou remettre les voix'], ['O, F', 'options, plein écran'], ['Manette', 'stick pour marcher, gâchettes pour courir, A et X pour agir, LB/RB pour viser, Y pour la sacoche, croix à gauche pour relire']].map(q => `<b>${q[0]}</b><span>${q[1]}</span>`).join('')), btn('Retour', options)); }); }
   function logv(retour) { panel('Dialogues récents', p => { const d = el('div', 'log'); for (const [n, t] of G.log.slice(-80)) { const q = el('p'); const b = el('b'); if (n) b.textContent = n + ' : '; q.append(b, document.createTextNode(t)); d.append(q); } p.append(d, btn('Retour', retour)); setTimeout(() => d.scrollTop = 1e6, 0); }); }
+  function preuves(n=0) {
+    const traces = Object.entries(G.s.enquete || {}).filter(([id])=>PLANS_ENQUETE[id]).reverse();
+    if (!traces[n]) return carnet();
+    const [id, q] = traces[n], plan = PLANS_ENQUETE[id];
+    panel(plan.piece, p => {
+      const v = el('canvas','indiceVu');
+      v.width=W; v.height=H;
+      p.append(v,el('p','motif',q.texte));
+      const nav = el('div','nav');
+      if (n+1<traces.length) nav.append(btn('‹ Plus ancien',()=>preuves(n+1),'pbtn'));
+      nav.append(btn('Carnet · '+(traces.length-n)+' / '+traces.length, carnet, 'pbtn'));
+      if (n>0) nav.append(btn('Plus récent ›',()=>preuves(n-1),'pbtn'));
+      p.append(nav);
+      loadAll([plan.fond,...plan.images]).then(()=>{
+        if(!v.isConnected)return;
+        dessineEnquete(v.getContext('2d'),{...plan,action:q.choix,instant:G.time-2,debut:G.time-3,options:[]});
+        v.setAttribute('aria-label',plan.piece);
+      });
+      if (q.geste) p.append(el('p','avant',q.geste));
+      for (const [i,[cle]] of traces.entries()) if(i!==n)
+        p.append(btn(PLANS_ENQUETE[cle].piece,()=>preuves(i),'pbtn'));
+    }, 'papier');
+  }
   function carnet() {
     const L = HINTS.filter(h => (h.ch == null || h.ch === G.s.act) && (h.done() || h.when())), c = CH[G.s.act] || {}; panel(c.titre || 'Carnet', p => {
-      if (c.date) p.append(el('p', 'avant', [c.lieu, c.date].filter(Boolean).join(' · ')));
+      if (c.date) p.append(el('p','avant',repereCourant(c)));
+      const raison = raisonDuLieu();
+      if (raison) p.append(el('p','motif',raison));
+      const nb = Object.keys(G.s.enquete || {}).length;
+      if (nb) p.append(btn('Pièces de l’enquête ('+nb+')',()=>preuves(), 'pbtn'));
       const but = typeof c.but === 'function' ? c.but() : c.but; if (but) p.append(el('p', 'leg', but)); if (!L.length) p.append(el('p', 'leg', 'Regarder. Écouter. Toucher à tout, surtout si c\'est interdit.'));
       for (const h of L) { const f = h.done(), d = el('div', 'tache n0' + (f ? ' fait' : '')); d.innerHTML = '<i></i>'; d.append(el('span', '', h.title)); p.append(d); }
       p.append(el('p', 'avant', `Quotient d'aventure : ${G.s.pts} sur 1000${NOMVOIE[F.voie] ? ' · Voie : ' + NOMVOIE[F.voie] : ''}`), btn('Chercher un indice', indices, 'pbtn'), btn('Reliques et coupures de presse', reliques, 'pbtn'), btn('Refermer le carnet', () => menu(false), 'pbtn'));

@@ -19,6 +19,7 @@ LEI: Ils sont debout.
 G: Et alors ?
 LEI: Les morts, les enfants les dessinent couchés.
 N: L'enfant m'a mis l'ardoise dans les mains et s'est sauvé. Sous la casquette, il y avait deux tresses.`);
+    await enquete('craie');
     G.s.inv.push('ter_ardoise'); await go('ter_village', 'def');
   },
 };
@@ -1392,6 +1393,7 @@ ASSUN: Tes poules mangent comme quatre.`);
   music('mine'); await D(`ROC: Cette invitation, à la villa. Elle est au nom du patron ?
 Il faudra que je la lui rende.
 ROC: Le plus tard possible.
+*enquete gonds
 ${F.ouvriers === 'blesse' ? 'MELO: La porte verte, professeur. L\'anneau, à l\'envers !' : 'ROC: Ce soir, je serai derrière le mur de cette villa, avec six hommes et une échelle. J\'ai perdu quatre hommes trois semaines. Je ne vais pas en perdre un cinquième.'}
 LEI: Il nous reste quatre heures, un camion gris et un costume à trouver.
 Un costume ?
